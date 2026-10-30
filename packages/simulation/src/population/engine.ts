@@ -1,0 +1,227 @@
+import { type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
+  type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
+  type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
+import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext } from './brains';
+
+export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
+const COHORT_SIZE = 128;
+const TASK_KIND = 'population.cohort';
+const round = (value: number) => Math.round(Math.max(0, Math.min(100, value)) * 1000) / 1000;
+const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Three light shared decision engines, one persisted state per citizen, one central temporal queue. */
+export class PopulationEngine {
+  private readonly individual = new IndividualBrain();
+  private readonly collective = new CollectiveFullBrain();
+  private readonly simple = new CollectiveSimpleBrain();
+  private readonly unsubscribers: (() => void)[] = [];
+  private installed = false;
+  private readonly ids: string[];
+  private readonly regionIds = new Map<string, string[]>();
+
+  constructor(private readonly ctx: PopulationContext) {
+    this.ids = Object.keys(ctx.world.citizens).sort();
+    for (const id of this.ids) {
+      const citizen = ctx.world.citizens[id]!;
+      const ids = this.regionIds.get(citizen.position.regionId) ?? [];
+      ids.push(id); this.regionIds.set(citizen.position.regionId, ids);
+    }
+  }
+
+  install(): void {
+    if (this.installed) return;
+    this.installed = true;
+    const { scheduler, world, bus } = this.ctx;
+    scheduler.register(TASK_KIND, task => this.runCohort(task));
+    const pending = new Set(scheduler.pending.map(task => task.id));
+    for (let offset = 0; offset < this.ids.length; offset += COHORT_SIZE) {
+      const ids = this.ids.slice(offset, offset + COHORT_SIZE);
+      const taskId = `population:${String(offset / COHORT_SIZE).padStart(5, '0')}`;
+      if (!pending.has(taskId) && ids.some(id => world.citizens[id]?.alive)) {
+        scheduler.schedule({ id: taskId, kind: TASK_KIND, dueAt: Math.max(world.time, Math.min(...ids.filter(id => world.citizens[id]?.alive).map(id => world.citizens[id]!.nextDecisionAt))),
+          priority: 30, payload: ids, maxInterval: 120, estimatedCost: ids.length });
+      }
+    }
+    this.unsubscribers.push(bus.on('entity.moved', event => {
+      if (event.actorId === world.player.id) scheduler.wake(TASK_KIND, world.time);
+    }));
+    this.unsubscribers.push(bus.on('weather.changed', () => scheduler.wake(TASK_KIND, world.time)));
+    this.unsubscribers.push(bus.on('citizen.died', () => scheduler.wake(TASK_KIND, world.time)));
+    this.unsubscribers.push(bus.on('world.changed', event => {
+      // Narrative promotions or external need changes must not wait for a distant routine interval.
+      if (event.source !== 'population' && event.commands.includes('citizen.update')) scheduler.wake(TASK_KIND, world.time);
+    }));
+  }
+
+  dispose(): void {
+    for (const unsubscribe of this.unsubscribers.splice(0)) unsubscribe();
+    this.installed = false;
+  }
+
+  brainCounts(): Record<BrainTier, number> {
+    const result: Record<BrainTier, number> = { individual: 0, batch: 0, simple: 0 };
+    for (const id of this.ids) { const citizen = this.ctx.world.citizens[id]; if (citizen?.alive) result[citizen.brain]++; }
+    return result;
+  }
+
+  private contextFor(regionId: string): SharedContext {
+    const { world } = this.ctx;
+    const region = world.regions[regionId];
+    if (!region) throw new Error(`Population references unknown region ${regionId}`);
+    const candidates = (this.regionIds.get(regionId) ?? []).slice(0, 24).map(id => world.citizens[id]).filter((citizen): citizen is Citizen => Boolean(citizen));
+    return regionalContext(world, region, candidates);
+  }
+
+  private runCohort(task: Readonly<ScheduledTask>): TaskOutcome | void {
+    const { world, resolver } = this.ctx;
+    if (!Array.isArray(task.payload) || !task.payload.every(id => typeof id === 'string') || task.payload.length > COHORT_SIZE) throw new Error('Invalid population cohort payload');
+    const contexts = new Map<string, SharedContext>();
+    let nextAt = Infinity;
+    let decisions = 0;
+    let transitions = 0;
+    let wages = 0;
+    for (const id of task.payload as string[]) {
+      const citizen = world.citizens[id];
+      if (!citizen?.alive) continue;
+      let context = contexts.get(citizen.position.regionId);
+      if (!context) { context = this.contextFor(citizen.position.regionId); contexts.set(citizen.position.regionId, context); }
+      const brain = chooseBrain(citizen, world.player.position, world.time);
+      const emergency = context.storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
+      const due = citizen.nextDecisionAt <= world.time || emergency;
+      if (brain === citizen.brain && !due) { nextAt = Math.min(nextAt, citizen.nextDecisionAt); continue; }
+      const patch: CitizenPatch = {};
+      const commands: WorldCommand[] = [];
+      let paid = 0;
+      if (brain !== citizen.brain) {
+        patch.brain = brain;
+        patch.nextDecisionAt = Math.min(citizen.nextDecisionAt, world.time + (brain === 'individual' ? 20 : brain === 'batch' ? 50 : 120));
+      }
+      if (due) {
+        const calculated = this.updateCitizen(citizen, brain, context, emergency);
+        Object.assign(patch, calculated.patch); commands.push(...calculated.commands); paid = calculated.wages;
+      }
+      commands.push({ type: 'citizen.update', citizenId: id, patch });
+      const resolution = resolver.resolve([{ id: `${task.id}:${id}:${world.time}`, source: 'population', priority: emergency ? 70 : 30, commands }]);
+      if (resolution.rejected.length) throw new Error(`Population proposal rejected: ${resolution.rejected[0]!.reason}`);
+      if (patch.brain !== undefined) transitions++;
+      if (due) { decisions++; wages += paid; }
+      nextAt = Math.min(nextAt, world.citizens[id]!.nextDecisionAt);
+    }
+    if (decisions || transitions || wages) {
+      const commands: WorldCommand[] = [
+        ...(decisions ? [{ type: 'stats.add' as const, key: 'decisions' as const, value: decisions }] : []),
+        ...(transitions ? [{ type: 'stats.add' as const, key: 'brainTransitions' as const, value: transitions }] : []),
+        ...(wages ? [{ type: 'stats.add' as const, key: 'wagesPaidCents' as const, value: wages }] : []),
+      ];
+      resolver.resolve([{ id: `${task.id}:stats:${world.time}`, source: 'population', priority: 30, commands }]);
+    }
+    if (Number.isFinite(nextAt)) return { nextAt: Math.max(world.time + 1, Math.min(world.time + 120, nextAt)) };
+  }
+
+  private updateCitizen(citizen: Citizen, brain: BrainTier, context: SharedContext, emergency: boolean): { patch: CitizenPatch; commands: WorldCommand[]; wages: number } {
+    const { world } = this.ctx;
+    const now = world.time;
+    const elapsed = Math.max(0, now - citizen.lastUpdateAt);
+    const needs = this.evolveNeeds(citizen, elapsed, context);
+    const patch: CitizenPatch = { needs, lastUpdateAt: now };
+    const commands: WorldCommand[] = [];
+    const current = { ...citizen, needs };
+    let wages = 0;
+    const completed = citizen.activity.until <= now;
+    if (!completed && !emergency) {
+      patch.nextDecisionAt = this.nextDecision(current, brain, context, citizen.activity.until);
+      return { patch, commands, wages };
+    }
+    if (citizen.activity.kind === 'working') {
+      const employer = citizen.workplaceId ? world.buildings[citizen.workplaceId] : undefined;
+      const amountCents = Math.max(0, Math.min(now, citizen.activity.until) - citizen.activity.startedAt) * 25;
+      if (employer && amountCents > 0 && (world.accounts[employer.accountId]?.balanceCents ?? 0) >= amountCents) {
+        commands.push({ type: 'money.transfer', from: employer.accountId, to: citizen.accountId, amountCents, reason: `Salário: ${citizen.id}, turno ${citizen.activity.startedAt}–${Math.min(now, citizen.activity.until)}` });
+        wages = amountCents;
+      }
+    }
+    if (citizen.activity.kind === 'walking' && completed && citizen.activity.destination) {
+      current.position = { ...citizen.activity.destination };
+      commands.push({ type: 'entity.move', actorId: citizen.id, to: current.position, reason: 'arrival' });
+    } else if (citizen.activity.kind === 'walking' && emergency && citizen.activity.destination) {
+      const fraction = Math.max(0, Math.min(1, (now - citizen.activity.startedAt) / Math.max(1, citizen.activity.until - citizen.activity.startedAt)));
+      current.position = { x: citizen.position.x + (citizen.activity.destination.x - citizen.position.x) * fraction,
+        y: citizen.position.y + (citizen.activity.destination.y - citizen.position.y) * fraction, regionId: citizen.position.regionId };
+      commands.push({ type: 'entity.move', actorId: citizen.id, to: current.position, reason: 'journey interrupted by hazard' });
+    }
+    if (citizen.activity.kind === 'eating' && completed) current.needs = { ...needs, hunger: round(needs.hunger - 65) };
+    if (citizen.activity.kind === 'socializing' && completed) {
+      current.needs = { ...current.needs, social: round(current.needs.social + 35) };
+      const partner = citizen.activity.targetId ? world.citizens[citizen.activity.targetId] : undefined;
+      if (partner?.alive) commands.push({ type: 'relationship.change', a: citizen.id, b: partner.id, affinity: 2, trust: 1 });
+    }
+    patch.needs = current.needs;
+    const intention = this.decide(current, brain, context);
+    const result = this.activityFor(current, intention, context);
+    patch.activity = result.activity;
+    patch.emotion = emergency ? 'alert' : intention.kind === 'socialize' ? 'content' : intention.kind === 'rest' ? 'tired' : 'calm';
+    patch.nextDecisionAt = this.nextDecision({ ...current, activity: result.activity }, brain, context, result.activity.until);
+    if (emergency) {
+      patch.memories = this.addMemory(citizen.memories, { id: `${citizen.id}:danger:${now}`, at: now, kind: 'danger', summary: `Procurou abrigo devido às condições em ${context.region.name}.`, importance: 0.4 });
+    }
+    return { patch, commands, wages };
+  }
+
+  private decide(citizen: Citizen, brain: BrainTier, context: SharedContext): Intention {
+    if (brain === 'individual') return this.individual.decide(citizen, context);
+    if (brain === 'batch') return this.collective.decide(citizen, context);
+    return this.simple.decide(citizen, context);
+  }
+
+  private evolveNeeds(citizen: Citizen, elapsed: number, context: SharedContext): Needs {
+    const activity = citizen.activity.kind;
+    const sleeping = activity === 'sleeping';
+    const exertion = activity === 'walking' ? 0.09 : activity === 'working' ? 0.055 : 0.025;
+    return {
+      hunger: round(citizen.needs.hunger + elapsed * (sleeping ? 0.035 : 0.07)),
+      energy: round(citizen.needs.energy + elapsed * (sleeping ? 0.18 : -exertion)),
+      social: round(citizen.needs.social - elapsed * (sleeping ? 0.006 : 0.018)),
+      safety: round(citizen.needs.safety + elapsed * (context.storm && activity !== 'sheltering' && !sleeping ? -0.12 : 0.08)),
+    };
+  }
+
+  private activityFor(citizen: Citizen, intention: Intention, context: SharedContext): { activity: Activity } {
+    const { world } = this.ctx;
+    const now = world.time;
+    const target = intention.targetId ? world.buildings[intention.targetId] : undefined;
+    if (target && distance(citizen.position, target.position) > 4) {
+      const speed = context.storm ? 42 : context.region.weather.condition === 'rain' || context.region.weather.condition === 'snow' ? 60 : 78;
+      return { activity: { kind: 'walking', startedAt: now, until: now + Math.max(1, Math.ceil(distance(citizen.position, target.position) / speed)), targetId: target.id, destination: { ...target.position } } };
+    }
+    let kind: Activity['kind'];
+    let duration: number;
+    switch (intention.kind) {
+      case 'work': kind = 'working'; duration = Math.min(60, 960 - context.minuteOfDay); break;
+      case 'rest': kind = 'sleeping'; duration = context.isNight ? context.minuteOfDay >= 1320 ? 1440 - context.minuteOfDay + 390 : 390 - context.minuteOfDay : 90; break;
+      case 'eat': kind = 'eating'; duration = 20; break;
+      case 'socialize': kind = 'socializing'; duration = 30; break;
+      case 'shelter': kind = 'sheltering'; duration = 20; break;
+      default: kind = 'idle'; duration = 45;
+    }
+    // Stop idle actions at routine boundaries instead of skipping an entire shift or night during fast-forward.
+    const boundaries = [390, 480, 960, 1320, 1440].filter(minute => minute > context.minuteOfDay);
+    if (kind === 'idle' && boundaries[0] !== undefined) duration = Math.min(duration, boundaries[0] - context.minuteOfDay);
+    return { activity: { kind, startedAt: now, until: now + Math.max(1, duration), ...(intention.targetId ? { targetId: intention.targetId } : {}) } };
+  }
+
+  private nextDecision(citizen: Citizen, brain: BrainTier, context: SharedContext, actionEndsAt: number): number {
+    const now = this.ctx.world.time;
+    const precision = brain === 'individual' ? 20 : brain === 'batch' ? 50 : 120;
+    const hungerThreshold = brain === 'individual' ? 56 : brain === 'batch' ? 73 : 76;
+    const hungerAt = citizen.needs.hunger < hungerThreshold ? now + Math.ceil((hungerThreshold - citizen.needs.hunger) / 0.07) : now + precision;
+    const energyAt = citizen.needs.energy > 25 && citizen.activity.kind !== 'sleeping' ? now + Math.ceil((citizen.needs.energy - 25) / 0.09) : now + precision;
+    const hazardPrecision = context.storm ? 5 : context.region.weather.condition === 'rain' ? Math.min(precision, 25) : precision;
+    return Math.max(now + 1, Math.min(now + hazardPrecision, actionEndsAt, hungerAt, energyAt));
+  }
+
+  private addMemory(memories: readonly Memory[], entry: Memory): Memory[] {
+    const important = memories.filter(memory => memory.importance >= 0.5);
+    const routine = [...memories.filter(memory => memory.importance < 0.5), entry].slice(-24);
+    return [...important, ...routine].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
+}

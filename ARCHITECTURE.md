@@ -1,0 +1,70 @@
+# Arquitetura
+
+## Responsabilidades
+
+O estado e a lógica determinística de `core` não dependem de DOM, PixiJS nem `simulation`. O pacote mantém os modelos serializáveis, o RNG, os eventos, o resolvedor, o scheduler e a persistência; o adaptador IndexedDB usa APIs do navegador apenas quando chamado e pode ser importado em Node sem as executar. `simulation` compõe motores independentes através de `EngineContext`. `content` depende de `core` e Zod: schemas e ficheiros JSON descrevem condições e consequências, sem importar a interface. `apps/game` apresenta e controla a simulação; `apps/tools` executa a mesma lógica em Node.
+
+A configuração usa um projeto TypeScript estrito com aliases `@blackwater/*` e um lockfile. As pastas têm limites lógicos de pacote, sem publicação npm nesta fase.
+
+## Fluxo WEGO
+
+1. A aplicação pede uma ação ou `Simulation.advance(minutos)`.
+2. O scheduler visita os instantes necessários até ao alvo, sem ticks gráficos nem timers por cidadão.
+3. `onTime` sincroniza o relógio do mundo antes de cada callback.
+4. Um motor consulta o estado e produz propostas de comandos.
+5. O resolvedor ordena as propostas por prioridade e ID, verifica conflitos e valida cada proposta inteira.
+6. Uma transação copy-on-write aplica as alterações aceites; eventos só são emitidos depois do commit.
+7. Dependências despertam tarefas; uma interrupção pode devolver o controlo antes do alvo.
+8. A aplicação interpola os resultados sem modificar a lógica.
+
+O relógio só avança por ações explícitas. Os estados ambientais são atualizados nos instantes agendados a partir do delta lógico decorrido; a suavidade dos modelos sazonais não implica integração contínua em tempo de parede.
+
+Alterações iniciais na geração e a progressão do relógio são operações de construção/tempo do núcleo. As alterações dos motores após a criação passam pelo resolvedor. As referências aos cidadãos são relidas a cada decisão: um commit pode substituir um objeto individual, mas nunca recria a identidade devido à troca de cérebro.
+
+## Scheduler adaptativo
+
+Uma fila com heap binário ordena por tempo, prioridade descendente, sequência e ID. IDs substituíveis permitem cancelamento/reagendamento sem timers independentes. Cada tarefa contém `kind`, payload JSON, dependências, precisão máxima e custo estimado. Os handlers ficam fora do save e são registados novamente ao carregar.
+
+Dependências significam que um ID concluiu pelo menos uma vez; não constituem uma barreira renovada a cada repetição. Uma dependência futura desloca a execução bloqueada, respeitando o limite máximo. Referências ausentes ou ciclos falham explicitamente. `wake(kind, at)` antecipa tarefas após eventos externos. Os limites por avanço e por instante impedem loops infinitos; a fila restante mantém-se recuperável.
+
+Os motores escolhem o próximo instante com base no seu domínio: rotina/necessidade/atividade na população; tendência, risco e estabilidade no ambiente. O scheduler mede custos por tipo com `performance.now()`. Estes valores observacionais não influenciam decisões nem entram no save. O custo estimado está disponível como metadado; não há ainda otimização global automática por orçamento de CPU.
+
+## Estado, conflitos e eventos
+
+`WorldState` é a fonte de verdade: cidadãos, edifícios, regiões, itens únicos, contas, transações, arquivo, ocorrências e flags narrativas. Posições são únicas por entidade. IDs persistem no save. As propostas incluem fonte, prioridade e comandos tipados; conflitos de posição, proprietário, campos individuais e escolhas têm um vencedor determinístico. Propostas disjuntas podem ser aceites juntas. Transferências financeiras são serializadas e conservam o saldo total, sem permitir saldo negativo.
+
+A atomicidade é por proposta. Chamadas separadas ao resolvedor são ordenadas pela execução do scheduler; não formam uma transação mundial única. Módulos que precisam de alterar o mesmo recurso simultaneamente devem enviar propostas na mesma resolução ou definir dependência/prioridade temporal explícita.
+
+O EventBus faz entrega FIFO síncrona, deferindo emissões aninhadas até concluir os ouvintes atuais. Erros de ouvintes ficam em `bus.errors` e não desfazem commits. Testes de integração verificam que os motores não deixam erros nessa fila. Eventos climáticos despertam a população; deslocações do jogador atualizam a atribuição cognitiva.
+
+## População e três cérebros
+
+Um cidadão guarda todos os componentes, independentemente da origem e do cérebro. Três algoritmos partilhados processam coortes de até 128 cidadãos; não há três instâncias por cidadão. O nível individual pondera necessidades, personalidade, objetivos, memórias e vínculos; o batch reutiliza contexto regional e o simples concentra-se em rotina/necessidades distantes. Limiares de referência: 600 m e 2 km, com histerese de 80 m. NPCs manuais usam sempre o individual. `promotedUntil` permite forçar temporariamente esse nível por comando; iniciar uma conversa com um cidadão procedural promove-o durante 60 minutos lógicos.
+
+Atividades têm início, fim e destino lógico. Trocar cérebro preserva atividade, objetivos e memórias. Salários são transferidos de contas de empregadores financiadas na geração; o protótipo não repõe fundos automaticamente. O arquivo de morte conserva identidade, profissão, biografia, relações e consequências pendentes. O registo individual fica inerte para preservar referências e património; compactação profunda é futura.
+
+## Ambiente
+
+Regiões correspondem aos chunks persistentes desta versão. Não existe ainda streaming de subchunks de terreno. Calendário UTC: minuto zero em 1 de setembro de 2026. As estações são derivadas do calendário; temperatura e duração do dia variam continuamente. Cada região possui stream própria de RNG, horizonte adaptativo e estado ecológico persistente.
+
+Temperatura usa °C; vento m/s; precipitação mm/h; humidade, nuvens, solo, vegetação, fogo e inundação usam 0..1. `calendarAt().daylight` representa iluminação 0..1; nascer/pôr do sol usam horas solares. Fauna é uma população agregada fracionária, sem animais individuais nem cérebros por distância. O fogo responde a condições secas/vento/chuva quando já existe no estado; não há ignição ou propagação entre regiões. O modelo é simplificado, sem validação meteorológica/ecológica científica. Os detalhes e unidades estão em [environment/README.md](packages/simulation/src/environment/README.md).
+
+## Conteúdo e narrativa
+
+JSON validado por Zod define eventos, condições, modificadores, escolhas, efeitos e textos pt/en. A seleção aplica elegibilidade, preferências, probabilidade e RNG próprio. As consequências tornam-se comandos do núcleo. Flags, cooldowns, escolhas e próximos acontecimentos persistem; lógica e textos estão separados.
+
+`NarrativeEngine` aceita `pack`, `locale` e categorias permitidas/ocultas na construção. Estas opções não fazem parte de `WorldState` nem do save; o runtime atual utiliza o pack e as preferências padrão. Consentimento explícito pode ser registado por `setConsent()` e é novamente verificado ao concluir uma escolha íntima; o cenário não inclui conteúdo íntimo.
+
+O validador cobre referências, escolhas sem efeito, localização, variáveis e casos estaticamente detetáveis de incompatibilidade/ciclos. Não prova alcançabilidade de todos os estados possíveis de uma simulação aberta.
+
+## Persistência e determinismo
+
+Um save inclui `formatVersion`, mundo, estados das streams de RNG e tarefas pendentes/completadas. Snapshot é uma cópia destacada; JSON e IndexedDB usam o mesmo formato. Cargas validam integridade, relógios, RNG e fila antes de retomar. Versões desconhecidas são rejeitadas explicitamente; não há migração de uma versão anterior porque esta é a primeira.
+
+Mesmo seed, save e sequência de comandos produzem o mesmo estado neste runtime. Custo de parede, frames, GPU e duração real das animações ficam fora da lógica. Algumas ordenações auxiliares da população/ambiente usam `localeCompare`; equivalência bit a bit entre runtimes com dados de internacionalização diferentes não foi certificada. Os testes comparam o save completo após replay e após retomada intermediária.
+
+## Renderização e extensões
+
+PixiJS mantém apenas a cena visual próxima. Sprites procedurais, pontos de ancoragem e projeção isométrica podem ser substituídos por arte definitiva. A ordenação gráfica é independente do nível cognitivo: NPCs distantes podem continuar a pensar sem sprite. Navegação do jogador valida colisões e usa busca em grelha quando necessário; NPCs distantes usam deslocações abstratas.
+
+Os domínios ainda não implementados e os contratos propostos estão em [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). Web Workers, Capacitor e renderização de interiores são etapas posteriores, preservando a fronteira serializável.

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "locales": ["pt", "en"],
+  "events": [
+    {
+      "id": "neighbour-greeting", "category": "social", "tags": ["neighbour"],
+      "probability": 1, "cooldownMinutes": 180, "radiusMetres": 220, "automatic": false,
+      "conditions": [{"type": "age", "minimum": 18}],
+      "modifiers": [{"conditions": [{"type": "personality", "key": "sociability", "operator": "gte", "value": 60}], "factor": 1.2}],
+      "textIds": ["social.greeting.warm", "social.greeting.quiet"], "fallbackTextId": "social.greeting.generic",
+      "consequences": [],
+      "choices": [
+        {
+          "id": "introduce", "labelId": "social.choice.introduce", "conditions": [],
+          "consequences": [
+            {"type": "relationship", "affinity": 8, "trust": 4},
+            {"type": "need", "key": "social", "delta": 12},
+            {"type": "memory", "kind": "introduction", "text": "Conheci {player} junto à costa de Blackwater Bay.", "importance": 0.7},
+            {"type": "flag", "key": "player-met-neighbour", "value": true}
+          ]
+        },
+        {
+          "id": "ask-about-town", "labelId": "social.choice.town", "conditions": [],
+          "consequences": [
+            {"type": "relationship", "affinity": 4, "trust": 2},
+            {"type": "knowledge", "id": "player-interested-in-blackwater"},
+            {"type": "memory", "kind": "conversation", "text": "Contei a {player} como é viver em Blackwater Bay.", "importance": 0.6},
+            {"type": "flag", "key": "player-knows-coastal-trail", "value": true}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coastal-warning", "category": "weather", "tags": ["coast"],
+      "probability": 1, "cooldownMinutes": 360, "radiusMetres": 600, "automatic": true,
+      "conditions": [{"type": "age", "minimum": 18}, {"type": "weather", "values": ["rain", "storm"]}, {"type": "biome", "values": ["coast", "town", "wetland", "island"]}],
+      "modifiers": [], "textIds": ["weather.warning"], "fallbackTextId": "weather.warning.generic",
+      "consequences": [{"type": "knowledge", "id": "coastal-storm-shelters"}],
+      "choices": [
+        {
+          "id": "thank", "labelId": "weather.choice.thank", "conditions": [],
+          "consequences": [
+            {"type": "relationship", "affinity": 3, "trust": 4},
+            {"type": "memory", "kind": "storm-warning", "text": "Avisei {player} do mau tempo; agradeceu o aviso.", "importance": 0.7},
+            {"type": "flag", "key": "player-received-storm-warning", "value": true}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "found-keepsake", "category": "mystery", "tags": ["rumour"],
+      "probability": 0.15, "cooldownMinutes": 1440, "radiusMetres": 150, "automatic": true,
+      "conditions": [{"type": "age", "minimum": 18}, {"type": "flag", "key": "old-marina-note-discussed", "value": false}],
+      "modifiers": [{"conditions": [{"type": "personality", "key": "curiosity", "operator": "gte", "value": 70}], "factor": 2}],
+      "textIds": ["mystery.keepsake"], "fallbackTextId": "mystery.keepsake.generic", "consequences": [],
+      "choices": [
+        {
+          "id": "listen", "labelId": "mystery.choice.listen", "conditions": [],
+          "consequences": [
+            {"type": "knowledge", "id": "old-marina-note"},
+            {"type": "flag", "key": "old-marina-note-discussed", "value": true},
+            {"type": "memory", "kind": "local-rumour", "text": "Falei com {player} sobre o bilhete antigo na marina. Não sabemos se a história é verdadeira.", "importance": 0.8},
+            {"type": "relationship", "affinity": 3, "trust": 2}
+          ]
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {"id": "social.greeting.warm", "locale": "pt", "category": "social", "tags": ["neighbour"], "weight": 2, "priority": 1, "conditions": [{"type": "personality", "key": "sociability", "operator": "gte", "value": 60}], "variables": ["actor", "player"], "text": "{actor} acena da rua costeira. «Ainda não nos conhecemos. És {player}, certo?»"},
+    {"id": "social.greeting.warm", "locale": "en", "category": "social", "tags": ["neighbour"], "weight": 2, "priority": 1, "conditions": [{"type": "personality", "key": "sociability", "operator": "gte", "value": 60}], "variables": ["actor", "player"], "text": "{actor} waves from the coastal street. ‘We haven't met. You're {player}, right?’"},
+    {"id": "social.greeting.quiet", "locale": "pt", "category": "social", "tags": ["neighbour"], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} abranda o passo e cumprimenta-te. Há tempo para uma breve conversa."},
+    {"id": "social.greeting.quiet", "locale": "en", "category": "social", "tags": ["neighbour"], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} slows down and greets you. There is time for a short conversation."},
+    {"id": "social.greeting.generic", "locale": "pt", "category": "social", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} cumprimenta-te em Blackwater Bay."},
+    {"id": "social.greeting.generic", "locale": "en", "category": "social", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} greets you in Blackwater Bay."},
+    {"id": "social.choice.introduce", "locale": "pt", "category": "social", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Apresentar-me e conversar"},
+    {"id": "social.choice.introduce", "locale": "en", "category": "social", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Introduce myself and chat"},
+    {"id": "social.choice.town", "locale": "pt", "category": "social", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Perguntar sobre a cidade"},
+    {"id": "social.choice.town", "locale": "en", "category": "social", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Ask about the town"},
+    {"id": "weather.warning", "locale": "pt", "category": "weather", "tags": ["coast"], "weight": 1, "priority": 1, "conditions": [], "variables": ["actor", "region"], "text": "{actor} observa as nuvens sobre {region}. «O vento está a subir. É melhor procurar abrigo longe da água.»"},
+    {"id": "weather.warning", "locale": "en", "category": "weather", "tags": ["coast"], "weight": 1, "priority": 1, "conditions": [], "variables": ["actor", "region"], "text": "{actor} watches the clouds over {region}. ‘The wind is picking up. Best find shelter away from the water.’"},
+    {"id": "weather.warning.generic", "locale": "pt", "category": "weather", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} avisa-te da mudança de tempo na costa."},
+    {"id": "weather.warning.generic", "locale": "en", "category": "weather", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} warns you about the changing coastal weather."},
+    {"id": "weather.choice.thank", "locale": "pt", "category": "weather", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Agradecer o aviso"},
+    {"id": "weather.choice.thank", "locale": "en", "category": "weather", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Thank them for the warning"},
+    {"id": "mystery.keepsake", "locale": "pt", "category": "mystery", "tags": ["rumour"], "weight": 1, "priority": 1, "conditions": [], "variables": ["actor"], "text": "{actor} menciona um bilhete antigo encontrado no quadro da marina. Fala de uma ilha, mas pode ser apenas uma história local."},
+    {"id": "mystery.keepsake", "locale": "en", "category": "mystery", "tags": ["rumour"], "weight": 1, "priority": 1, "conditions": [], "variables": ["actor"], "text": "{actor} mentions an old note found on the marina noticeboard. It describes an island, but it may just be a local story."},
+    {"id": "mystery.keepsake.generic", "locale": "pt", "category": "mystery", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} partilha um rumor da marina."},
+    {"id": "mystery.keepsake.generic", "locale": "en", "category": "mystery", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": ["actor"], "text": "{actor} shares a rumour from the marina."},
+    {"id": "mystery.choice.listen", "locale": "pt", "category": "mystery", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Escutar a história"},
+    {"id": "mystery.choice.listen", "locale": "en", "category": "mystery", "tags": [], "weight": 1, "priority": 0, "conditions": [], "variables": [], "text": "Listen to the story"}
+  ]
+}

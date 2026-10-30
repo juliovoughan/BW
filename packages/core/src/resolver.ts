@@ -1,0 +1,246 @@
+import type { Account, Building, Citizen, CitizenArchive, CommandProposal, NarrativeOccurrence, Player, Region, Resolution, UniqueItem, WorldCommand, WorldEventMap, WorldLogEntry, WorldState } from './model';
+import { EventBus } from './events';
+import { finite, invariant, tick, validateCitizen, validatePosition, validateRegion } from './validation';
+
+type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
+const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills']);
+const allowedRegionFields = new Set(['weather', 'soilMoisture', 'vegetation', 'flood', 'fire', 'wildlife', 'lastUpdateAt', 'nextUpdateAt', 'revision']);
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+
+/** Copy-on-write transaction. Only objects actually touched by one proposal are copied. */
+class Draft {
+  readonly citizens = new Map<string, Citizen>();
+  readonly buildings = new Map<string, Building>();
+  readonly regions = new Map<string, Region>();
+  readonly accounts = new Map<string, Account>();
+  readonly items = new Map<string, UniqueItem>();
+  readonly archives = new Map<string, CitizenArchive>();
+  readonly occurrences = new Map<string, NarrativeOccurrence>();
+  readonly cooldowns = new Map<string, number>();
+  readonly flags = new Map<string, boolean>();
+  readonly logs: WorldLogEntry[] = [];
+  readonly transactions: WorldState['transactions'] = [];
+  readonly events: PendingEvent[] = [];
+  readonly stats = new Map<keyof WorldState['stats'], number>();
+  nextId: number;
+  player?: Player;
+  constructor(readonly world: WorldState) { this.nextId = world.nextId; }
+  id(prefix: string): string { return `${prefix}:${this.nextId++}`; }
+  citizen(id: string, requireAlive = true): Citizen {
+    let result = this.citizens.get(id);
+    if (!result) {
+      invariant(Object.hasOwn(this.world.citizens, id), `Unknown citizen ${id}`);
+      result = structuredClone(this.world.citizens[id]!); this.citizens.set(id, result);
+    }
+    invariant(!requireAlive || result.alive, `Citizen ${id} is dead`);
+    return result;
+  }
+  actor(id: string, requireAlive = true): Player | Citizen {
+    if (id === this.world.player.id) return this.player ??= structuredClone(this.world.player);
+    return this.citizen(id, requireAlive);
+  }
+  region(id: string): Region {
+    let result = this.regions.get(id);
+    if (!result) { invariant(Object.hasOwn(this.world.regions, id), `Unknown region ${id}`); result = structuredClone(this.world.regions[id]!); this.regions.set(id, result); }
+    return result;
+  }
+  account(id: string): Account {
+    let result = this.accounts.get(id);
+    if (!result) { invariant(Object.hasOwn(this.world.accounts, id), `Unknown account ${id}`); result = { ...this.world.accounts[id]! }; this.accounts.set(id, result); }
+    return result;
+  }
+  building(id: string): Building {
+    let result = this.buildings.get(id);
+    if (!result) { invariant(Object.hasOwn(this.world.buildings, id), `Unknown building ${id}`); result = structuredClone(this.world.buildings[id]!); this.buildings.set(id, result); }
+    return result;
+  }
+  occurrence(id: string): NarrativeOccurrence {
+    let result = this.occurrences.get(id);
+    if (!result) { const original = this.world.narrative.occurrences.find(x => x.id === id); invariant(original, `Unknown occurrence ${id}`); result = structuredClone(original); this.occurrences.set(id, result); }
+    return result;
+  }
+  apply(command: WorldCommand): void {
+    const now = this.world.time;
+    switch (command.type) {
+      case 'entity.move': {
+        const destination = { x: command.to.x, y: command.to.y, regionId: command.to.regionId };
+        validatePosition(destination, this.world);
+        const actor = this.actor(command.actorId);
+        const from = { ...actor.position }; actor.position = destination;
+        this.events.push({ type: 'entity.moved', payload: { actorId: actor.id, from, to: { ...actor.position }, at: now } });
+        break;
+      }
+      case 'citizen.update': {
+        const citizen = this.citizen(command.citizenId);
+        invariant(command.patch && typeof command.patch === 'object', 'Citizen patch missing');
+        for (const key of Object.keys(command.patch)) invariant(allowedCitizenFields.has(key), `Disallowed citizen field ${key}`);
+        const previousBrain = citizen.brain;
+        Object.assign(citizen, structuredClone(command.patch));
+        validateCitizen(citizen, this.world);
+        if (citizen.brain !== previousBrain) this.events.push({ type: 'brain.changed', payload: { citizenId: citizen.id, from: previousBrain, to: citizen.brain, at: now } });
+        break;
+      }
+      case 'region.update': {
+        const region = this.region(command.regionId), previous = region.weather.condition;
+        invariant(command.patch && typeof command.patch === 'object', 'Region patch missing');
+        for (const key of Object.keys(command.patch)) invariant(allowedRegionFields.has(key), `Disallowed region field ${key}`);
+        Object.assign(region, structuredClone(command.patch)); validateRegion(region, this.world);
+        if (region.weather.condition !== previous) this.events.push({ type: 'weather.changed', payload: { regionId: region.id, condition: region.weather.condition, previous, at: now } });
+        break;
+      }
+      case 'item.transfer': {
+        const item = this.items.get(command.itemId) ?? this.world.items[command.itemId];
+        invariant(item && Object.hasOwn(this.world.items, command.itemId), `Unknown item ${command.itemId}`);
+        invariant(command.from !== command.to && item.ownerId === command.from, `Item ${command.itemId} ownership precondition failed`);
+        const from = this.actor(command.from, false), to = this.actor(command.to);
+        invariant(from.inventory.includes(item.id) && !to.inventory.includes(item.id), 'Inventory transfer precondition failed');
+        from.inventory = from.inventory.filter(id => id !== item.id); to.inventory.push(item.id);
+        this.items.set(item.id, { ...item, ownerId: command.to });
+        break;
+      }
+      case 'money.transfer': {
+        invariant(Number.isSafeInteger(command.amountCents) && command.amountCents > 0, 'Money transfer must use positive integer cents');
+        invariant(command.from !== command.to, 'Money transfer requires distinct accounts');
+        const from = this.account(command.from), to = this.account(command.to);
+        invariant(from.balanceCents >= command.amountCents, `Insufficient funds in ${from.id}`);
+        invariant(Number.isSafeInteger(to.balanceCents + command.amountCents), 'Account balance overflow');
+        from.balanceCents -= command.amountCents; to.balanceCents += command.amountCents;
+        this.transactions.push({ id: this.id('transaction'), at: now, from: from.id, to: to.id, amountCents: command.amountCents, reason: command.reason });
+        break;
+      }
+      case 'relationship.change': {
+        finite(command.affinity, 'relationship.affinity'); finite(command.trust, 'relationship.trust');
+        invariant(command.a !== command.b, 'Cannot relate entity to itself');
+        const a = this.actor(command.a), b = this.actor(command.b);
+        const previous = ('relationships' in a ? a.relationships[b.id] : 'relationships' in b ? b.relationships[a.id] : undefined) ?? { affinity: 0, trust: 0, lastInteraction: now };
+        const relationship = { affinity: clamp(previous.affinity + command.affinity, -100, 100), trust: clamp(previous.trust + command.trust, -100, 100), lastInteraction: now };
+        if ('relationships' in a) a.relationships[b.id] = { ...relationship };
+        if ('relationships' in b) b.relationships[a.id] = { ...relationship };
+        break;
+      }
+      case 'citizen.die': {
+        const citizen = this.citizen(command.citizenId);
+        invariant(typeof command.cause === 'string' && command.cause.length > 0, 'Death cause missing');
+        citizen.alive = false; citizen.activity = { kind: 'idle', startedAt: now, until: now }; citizen.nextDecisionAt = now;
+        const home = this.building(citizen.homeId); home.residents = home.residents.filter(id => id !== citizen.id);
+        if (citizen.workplaceId) { const work = this.building(citizen.workplaceId); work.employees = work.employees.filter(id => id !== citizen.id); }
+        this.archives.set(citizen.id, {
+          id: citizen.id, name: citizen.name, age: citizen.age, bornAt: citizen.bornAt, diedAt: now, cause: command.cause, occupation: citizen.occupation,
+          relationships: structuredClone(citizen.relationships), biography: citizen.memories.filter(m => m.importance >= 0.5).slice(-40).map(m => `${m.at}: ${m.summary}`),
+          pendingConsequences: [...(command.pendingConsequences ?? [])],
+        });
+        this.logs.push({ id: this.id('log'), at: now, type: 'citizen.died', message: `${citizen.name}: ${command.cause}`, entityIds: [citizen.id], important: true });
+        this.events.push({ type: 'citizen.died', payload: { citizenId: citizen.id, at: now } });
+        break;
+      }
+      case 'narrative.record': {
+        const occurrence = command.occurrence;
+        invariant(typeof occurrence.id === 'string' && occurrence.id.length > 0 && !this.occurrences.has(occurrence.id) && !this.world.narrative.occurrences.some(x => x.id === occurrence.id), `Duplicate occurrence ${occurrence.id}`);
+        tick(occurrence.at, 'occurrence.at'); tick(command.cooldownUntil, 'occurrence.cooldownUntil');
+        invariant(occurrence.at === now && command.cooldownUntil >= now, 'Narrative occurrence time does not match world');
+        invariant(typeof occurrence.eventId === 'string' && typeof occurrence.textId === 'string' && typeof occurrence.text === 'string' && typeof occurrence.resolved === 'boolean' && Array.isArray(occurrence.choices) && occurrence.choices.every(choice => typeof choice === 'string') && Array.isArray(occurrence.actorIds) && occurrence.actorIds.every(actor => typeof actor === 'string'), 'Invalid narrative occurrence');
+        invariant(!occurrence.choiceId && (!occurrence.resolved || occurrence.choices.length === 0), 'Only passive occurrences may be initially resolved');
+        invariant(new Set(occurrence.choices).size === occurrence.choices.length, 'Duplicate narrative choice');
+        for (const actorId of occurrence.actorIds) invariant(actorId === this.world.player.id || Object.hasOwn(this.world.citizens, actorId) || Object.hasOwn(this.world.archives, actorId), `Unknown narrative actor ${actorId}`);
+        this.occurrences.set(occurrence.id, structuredClone(occurrence)); this.cooldowns.set(occurrence.eventId, command.cooldownUntil);
+        this.events.push({ type: 'narrative.triggered', payload: { occurrenceId: occurrence.id, eventId: occurrence.eventId, at: now } });
+        break;
+      }
+      case 'narrative.resolve': {
+        const occurrence = this.occurrence(command.occurrenceId);
+        invariant(!occurrence.resolved && occurrence.choices.includes(command.choiceId), 'Occurrence already resolved or invalid choice');
+        occurrence.resolved = true; occurrence.choiceId = command.choiceId; break;
+      }
+      case 'flag.set': invariant(typeof command.flag === 'string' && !!command.flag && typeof command.value === 'boolean', 'Invalid flag'); this.flags.set(command.flag, command.value); break;
+      case 'log.add': {
+        invariant(typeof command.entry.message === 'string' && typeof command.entry.type === 'string' && Array.isArray(command.entry.entityIds) && typeof command.entry.important === 'boolean', 'Invalid log entry');
+        this.logs.push({ ...structuredClone(command.entry), id: this.id('log'), at: now }); break;
+      }
+      case 'stats.add': {
+        invariant(Object.hasOwn(this.world.stats, command.key), `Unknown stat ${command.key}`);
+        invariant(Number.isSafeInteger(command.value) && command.value >= 0, 'Stat increments must be nonnegative integers');
+        const value = (this.stats.get(command.key) ?? this.world.stats[command.key]) + command.value;
+        invariant(Number.isSafeInteger(value), 'Stat overflow'); this.stats.set(command.key, value); break;
+      }
+      default: throw new Error(`Unknown world command ${(command as { type: string }).type}`);
+    }
+  }
+  commit(): void {
+    const world = this.world;
+    for (const [id, value] of this.citizens) world.citizens[id] = value;
+    for (const [id, value] of this.buildings) world.buildings[id] = value;
+    for (const [id, value] of this.regions) world.regions[id] = value;
+    for (const [id, value] of this.accounts) world.accounts[id] = value;
+    for (const [id, value] of this.items) world.items[id] = value;
+    for (const [id, value] of this.archives) world.archives[id] = value;
+    if (this.player) world.player = this.player;
+    for (const [id, occurrence] of this.occurrences) {
+      const index = world.narrative.occurrences.findIndex(x => x.id === id);
+      if (index < 0) world.narrative.occurrences.push(occurrence); else world.narrative.occurrences[index] = occurrence;
+    }
+    for (const [key, value] of this.cooldowns) world.narrative.cooldowns[key] = value;
+    for (const [key, value] of this.flags) world.narrative.flags[key] = value;
+    for (const [key, value] of this.stats) world.stats[key] = value;
+    world.transactions.push(...this.transactions);
+    world.log.push(...this.logs);
+    if (world.log.length > 1024 && this.logs.length) {
+      // Keep every important event; retain the most recent 512 ordinary observations.
+      const ordinaryIds = new Set(world.log.filter(entry => !entry.important).slice(-512).map(entry => entry.id));
+      world.log = world.log.filter(entry => entry.important || ordinaryIds.has(entry.id));
+    }
+    world.nextId = this.nextId;
+    world.revision++;
+  }
+}
+
+function resources(command: WorldCommand): string[] {
+  switch (command.type) {
+    case 'entity.move': return [`citizen:${command.actorId}:position`];
+    case 'citizen.update': return Object.keys(command.patch).map(key => `citizen:${command.citizenId}:${key}`);
+    case 'citizen.die': return [`citizen:${command.citizenId}:*`];
+    case 'region.update': return Object.keys(command.patch).map(key => `region:${command.regionId}:${key}`);
+    case 'item.transfer': return [`item:${command.itemId}:owner`];
+    case 'relationship.change': return [`relationship:${[command.a, command.b].sort().join('|')}`];
+    case 'narrative.record': return [`occurrence:${command.occurrence.id}`, `cooldown:${command.occurrence.eventId}`];
+    case 'narrative.resolve': return [`occurrence:${command.occurrenceId}`];
+    case 'flag.set': return [`flag:${command.flag}`];
+    case 'money.transfer': case 'stats.add': case 'log.add': return [];
+  }
+}
+function conflicts(key: string, claimed: Set<string>): boolean {
+  if (claimed.has(key)) return true;
+  if (!key.startsWith('citizen:')) return false;
+  const base = key.slice(0, key.lastIndexOf(':') + 1);
+  if (claimed.has(`${base}*`)) return true;
+  if (key.endsWith(':*')) for (const other of claimed) if (other.startsWith(base)) return true;
+  return false;
+}
+
+/** Deterministic priority resolution. Atomic proposals with disjoint writes merge; losing proposals have no side effects. */
+export class StateResolver {
+  private resolving = false;
+  constructor(readonly world: WorldState, readonly bus: EventBus<WorldEventMap>) {}
+  resolve(proposals: readonly CommandProposal[]): Resolution {
+    invariant(!this.resolving, 'StateResolver cannot resolve reentrantly');
+    this.resolving = true;
+    const resolution: Resolution = { accepted: [], rejected: [] }, claimed = new Set<string>(), ids = new Set<string>(), events: PendingEvent[] = [];
+    try {
+      const ordered = [...proposals].sort((a, b) => b.priority - a.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      for (const proposal of ordered) {
+        try {
+          invariant(typeof proposal.id === 'string' && !!proposal.id && !ids.has(proposal.id), `Duplicate/invalid proposal ID ${proposal.id}`); ids.add(proposal.id);
+          finite(proposal.priority, 'proposal.priority'); invariant(Array.isArray(proposal.commands), 'Proposal commands missing');
+          const writes = proposal.commands.flatMap(resources);
+          const conflict = writes.find(key => conflicts(key, claimed)); invariant(!conflict, `Conflicting resource ${conflict}`);
+          const draft = new Draft(this.world);
+          for (const command of proposal.commands) draft.apply(command);
+          draft.commit();
+          for (const key of writes) claimed.add(key);
+          resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type) } });
+        } catch (error) { resolution.rejected.push({ id: proposal.id, reason: error instanceof Error ? error.message : String(error) }); }
+      }
+    } finally { this.resolving = false; }
+    for (const event of events) this.bus.emit(event.type, event.payload);
+    return resolution;
+  }
+}
