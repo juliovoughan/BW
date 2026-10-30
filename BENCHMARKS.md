@@ -1,16 +1,16 @@
 # Benchmarks medidos
 
-Execução: 2026-10-30T14:01:07.656Z. Node v24.19.0, linux/x64; CPU AMD EPYC 9V45 96-Core Processor, 3 CPUs lógicas visíveis, 9.73 GiB RAM visível. O container pode ter quotas inferiores.
+Execução: 2026-10-30T18:00:58.297Z. Node v24.19.0, linux/x64; CPU AMD EPYC 9V45 96-Core Processor, 3 CPUs lógicas visíveis, 9.73 GiB RAM visível. O container pode ter quotas inferiores.
 
 Comando: `npm run benchmark -- --minutes 1440 --step 60 --populations 100,300,1000,3000,10000`. Seed: `blackwater-benchmark-v1`. Cada passo representa 60 minutos lógicos; cada cenário avança 1440 minutos.
 
 | NPCs | Criação ms | Simulação ms | Média/passo ms | p95 ms | Máximo ms | Save JSON ms | Carregar/validar ms | Save MiB | Heap processo MiB |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 6.39 | 185.34 | 7.72 | 13.51 | 23.21 | 1.86 | 2.64 | 0.25 | 19.09 |
-| 300 | 5.82 | 329.34 | 13.72 | 21.01 | 30.22 | 4.52 | 4.76 | 0.73 | 46.50 |
-| 1000 | 17.29 | 995.66 | 41.48 | 65.10 | 83.38 | 13.42 | 18.17 | 2.39 | 52.05 |
-| 3000 | 31.42 | 3183.43 | 132.64 | 201.53 | 249.48 | 37.56 | 47.23 | 7.10 | 199.48 |
-| 10000 | 155.44 | 11806.32 | 491.93 | 764.93 | 987.90 | 194.47 | 214.77 | 23.47 | 209.23 |
+| 100 | 9.78 | 184.99 | 7.71 | 10.29 | 27.49 | 2.87 | 2.55 | 0.32 | 22.87 |
+| 300 | 6.96 | 407.80 | 16.99 | 26.09 | 32.51 | 4.93 | 8.60 | 0.91 | 29.39 |
+| 1000 | 18.54 | 1178.47 | 49.10 | 74.11 | 91.51 | 17.54 | 22.01 | 2.96 | 56.16 |
+| 3000 | 57.04 | 4023.90 | 167.66 | 230.15 | 269.36 | 91.36 | 91.61 | 8.77 | 90.75 |
+| 10000 | 225.04 | 17260.99 | 719.20 | 951.25 | 1218.36 | 188.75 | 363.94 | 29.00 | 259.36 |
 
 Todos os cenários passaram validação de integridade e conservação de dinheiro. Dados completos, custos por motor, cérebros, decisões e transições estão em [artifacts/benchmarks.json](artifacts/benchmarks.json).
 
