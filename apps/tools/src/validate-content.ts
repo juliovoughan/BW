@@ -1,6 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { contentPack, contentPackSchema, generateTextTemplates, validateContent } from '@blackwater/content';
+import { creationCatalog } from '../../../packages/simulation/src/creation';
+import { economyCatalog } from '../../../packages/simulation/src/economy/catalog';
+import { objectDefinitions } from '../../../packages/simulation/src/objects/catalog';
 
 const args = process.argv.slice(2);
 function argument(name: string): string | undefined {
@@ -13,6 +16,14 @@ function argument(name: string): string | undefined {
 
 try {
   const file = argument('--file');
+  if (!file) {
+    const goods = new Set(economyCatalog.goods.map(good => good.id));
+    if (new Set(objectDefinitions.map(d => d.id)).size !== objectDefinitions.length) throw new Error('Duplicate object definition ID.');
+    if (new Set(economyCatalog.recipes.map(r => r.id)).size !== economyCatalog.recipes.length) throw new Error('Duplicate recipe ID.');
+    for (const scenario of creationCatalog.scenarios) for (const good of Object.keys(scenario.goods)) if (!goods.has(good)) throw new Error(`Scenario ${scenario.id}: unknown good ${good}.`);
+    for (const definition of objectDefinitions) for (const action of definition.actions) for (const good of Object.keys(action.goodsCost)) if (!goods.has(good)) throw new Error(`Object ${definition.id}: unknown good ${good}.`);
+    console.log(`Life catalogs validated: ${creationCatalog.scenarios.length} scenarios, ${creationCatalog.challenges.filter(c => c.available).length} available challenges, ${objectDefinitions.length} object types, ${goods.size} goods.`);
+  }
   const input: unknown = file ? JSON.parse(await readFile(resolve(file), 'utf8')) : contentPack;
   const issues = validateContent(input);
   for (const issue of issues) console.log(`${issue.severity.toUpperCase()} ${issue.code} ${issue.path}: ${issue.message}`);

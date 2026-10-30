@@ -1,5 +1,6 @@
-import { IndexedDbSaveStore, parseSave, serializeSave, type Position, type SaveSnapshot } from '@blackwater/core';
-import { createSimulation, Simulation } from '@blackwater/simulation';
+import { IndexedDbSaveStore, parseSave, serializeSave, type LifeResult, type Position, type SaveSnapshot } from '@blackwater/core';
+import { createSimulation, Simulation, type CreationOptions } from '@blackwater/simulation';
+import { readCreationForm } from './life-panel';
 import { BayScene, MAP } from './scene';
 import { BayControls } from './controls';
 import { BayUI } from './ui';
@@ -14,6 +15,13 @@ interface BrowserDebugAPI {
   selectCitizen(id: string): void;
   save(): Promise<void>;
   load(): Promise<void>;
+  newWorld(creation: CreationOptions): void;
+  useObject(objectId: string, affordanceId: string): LifeResult;
+  startObject(objectId: string, affordanceId: string): LifeResult;
+  cancelObject(): LifeResult;
+  buyGoods(buildingId: string, goodId: string, quantity: number): LifeResult;
+  applyForJob(buildingId: string): LifeResult;
+  quitJob(): LifeResult;
   ready: boolean;
 }
 declare global { interface Window { __blackwater: BrowserDebugAPI } }
@@ -42,6 +50,7 @@ async function start(): Promise<void> {
   const scene = new BayScene(document.querySelector<HTMLElement>('#viewport')!, simulation.world, {
     selectCitizen: id => { ui.selectCitizen(id); scene.select(id); },
     selectBuilding: id => { ui.selectBuilding(id); scene.select(id); },
+    selectObject: id => { ui.showLife(); scene.select(id); },
     moveTo: position => { if (!ui.hasModal) { controls.goTo(position); scene.followPlayer(); } },
   });
 
@@ -94,6 +103,24 @@ async function start(): Promise<void> {
     if (!snapshot) { ui.toast('Ainda não existe um mundo guardado neste dispositivo.'); return; }
     replaceSimulation(snapshot); ui.toast('Mundo carregado: cidadãos, memórias e relógio restaurados.');
   };
+  const newWorld = (creation: CreationOptions): void => {
+    const next = createSimulation({ seed: simulation.world.seed, population, creation });
+    simulation.dispose(); simulation = next; controls.clear();
+    scene.setWorld(simulation.world); scene.select(undefined); ui.reset();
+    ui.toast('Novo mundo de teste criado. O save guardado não foi alterado.');
+  };
+  const result = (action: () => LifeResult): LifeResult => {
+    controls.clear();
+    const outcome = action();
+    ui.toast(outcome.ok ? 'Comando aplicado pela engine.' : outcome.reason ?? 'A ação não está disponível.', !outcome.ok);
+    ui.update(true); return outcome;
+  };
+  const useObject = (objectId: string, affordanceId: string) => result(() => simulation.useObject(objectId, affordanceId));
+  const startObject = (objectId: string, affordanceId: string) => result(() => simulation.objects.use(simulation.world.player.id, objectId, affordanceId));
+  const cancelObject = () => result(() => simulation.objects.cancel(simulation.world.player.id));
+  const buyGoods = (buildingId: string, goodId: string, quantity: number) => result(() => simulation.buyGoods(buildingId, goodId, quantity));
+  const applyForJob = (buildingId: string) => result(() => simulation.applyForJob(buildingId));
+  const quitJob = () => result(() => simulation.quitJob());
 
   ui = new BayUI(document.querySelector<HTMLElement>('#interface')!, () => simulation, {
     advance: minutes => run(() => { advance(minutes); }),
@@ -122,6 +149,21 @@ async function start(): Promise<void> {
     },
     storm: () => run(() => { simulation.environment.startStorm(simulation.world.player.position.regionId); ui.toast('A tempestade aproxima-se. Observa o clima e as decisões dos cidadãos.'); ui.update(true); }),
     zoom: delta => scene.zoom(delta), center: () => scene.center(),
+    lifeAction: (action, button) => run(() => {
+      if (action === 'life-use') useObject(button.dataset.object!, button.dataset.affordance!);
+      else if (action === 'life-cancel') cancelObject();
+      else if (action === 'life-buy') buyGoods(button.dataset.market!, button.dataset.good!, 1);
+      else if (action === 'life-apply') applyForJob(button.dataset.id!);
+      else if (action === 'life-quit') quitJob();
+      else if (action === 'life-new-custom' || action === 'life-new-challenge') newWorld(readCreationForm(document.querySelector<HTMLElement>('#interface')!, action === 'life-new-challenge'));
+      else if (action === 'life-approach-object') {
+        const object = simulation.world.life?.objects[button.dataset.id!];
+        if (object) { move(object.position); scene.followPlayer(); }
+      } else if (action === 'life-approach-market') {
+        const building = simulation.world.buildings[button.dataset.id!];
+        if (building) { move({ ...building.position, y: building.position.y + building.height / 2 + 12 }); scene.followPlayer(); }
+      }
+    }),
   });
 
   controls = new BayControls({
@@ -141,7 +183,7 @@ async function start(): Promise<void> {
     get simulation() { return simulation; },
     advance, move, interact: id => interact(id), choose,
     selectCitizen: id => { ui.selectCitizen(id); scene.select(id); },
-    save, load, ready: true,
+    save, load, newWorld, useObject, startObject, cancelObject, buyGoods, applyForJob, quitJob, ready: true,
   };
   document.querySelector<HTMLElement>('#loading')!.classList.add('done');
   setTimeout(() => document.querySelector('#loading')?.remove(), 600);

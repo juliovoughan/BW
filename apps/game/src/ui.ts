@@ -1,10 +1,12 @@
 import type { Citizen, WorldState } from '@blackwater/core';
 import { calendarAt, type Simulation } from '@blackwater/simulation';
+import { renderLifePanel } from './life-panel';
 
 export interface UIActions {
   advance(minutes: number): void; interact(citizenId?: string): void; approach(citizenId: string): void;
   selectCitizen(id: string): void; choose(occurrenceId: string, choiceId: string): void; save(): void; load(): void;
   exportSave(): void; importSave(file: File): void; storm(): void; zoom(delta: number): void; center(): void;
+  lifeAction(action: string, button: HTMLButtonElement): void;
 }
 const escape = (value: unknown): string => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const activityNames: Record<string, string> = { idle: 'a observar', walking: 'em deslocação', working: 'a trabalhar', sleeping: 'a dormir', eating: 'a comer', socializing: 'a conversar', sheltering: 'a procurar abrigo' };
@@ -17,7 +19,7 @@ const timeString = (time: number): string => { const c = calendarAt(time); retur
 export class BayUI {
   private selectedCitizen?: string;
   private selectedBuilding?: string;
-  private tab: 'citizen' | 'world' | 'scheduler' = 'world';
+  private tab: 'citizen' | 'world' | 'scheduler' | 'life' = 'world';
   private showInspector = !window.matchMedia('(max-width: 760px)').matches;
   private lastRevision = -1;
   private lastTime = -1;
@@ -37,7 +39,7 @@ export class BayUI {
       <div class="top-actions"><button data-action="save" title="Guardar no dispositivo">Guardar</button><button data-action="load" title="Carregar o último mundo guardado">Carregar</button><button data-action="inspector" class="icon-button" aria-label="Abrir observatório" title="Observatório [I]">☷</button></div>
       <aside class="inspector" id="inspector" aria-label="Observatório da simulação">
         <div class="panel-heading"><div><span class="eyebrow">MUNDO PERSISTENTE</span><h2>Observatório</h2></div><button data-action="inspector" class="close-button" aria-label="Fechar observatório">×</button></div>
-        <div class="panel-tabs" role="tablist"><button data-action="tab-world" role="tab" aria-selected="true">A baía</button><button data-action="tab-citizen" role="tab" aria-selected="false">Cidadão</button><button data-action="tab-scheduler" role="tab" aria-selected="false">Engine</button></div>
+        <div class="panel-tabs" role="tablist"><button data-action="tab-world" role="tab" aria-selected="true">A baía</button><button data-action="tab-citizen" role="tab" aria-selected="false">Cidadão</button><button data-action="tab-scheduler" role="tab" aria-selected="false">Engine</button><button data-action="tab-life" role="tab" aria-selected="false">Vida</button></div>
         <div id="inspector-content" class="panel-content"></div>
       </aside>
       <div class="camera-controls"><button data-action="zoom-in" aria-label="Aproximar câmara">+</button><button data-action="zoom-out" aria-label="Afastar câmara">−</button><button data-action="center" aria-label="Centrar no jogador" title="Centrar no jogador">⌖</button></div>
@@ -57,7 +59,8 @@ export class BayUI {
   }
 
   private handleAction(action: string, button: HTMLButtonElement): void {
-    if (action.startsWith('advance-')) this.actions.advance(Number(action.split('-')[1]));
+    if (action.startsWith('life-')) this.actions.lifeAction(action, button);
+    else if (action.startsWith('advance-')) this.actions.advance(Number(action.split('-')[1]));
     else if (action === 'save') this.actions.save();
     else if (action === 'load') this.actions.load();
     else if (action === 'export') this.actions.exportSave();
@@ -77,6 +80,7 @@ export class BayUI {
 
   selectCitizen(id: string): void { this.selectedCitizen = id; this.selectedBuilding = undefined; this.tab = 'citizen'; this.showInspector = true; this.update(true); }
   selectBuilding(id: string): void { this.selectedBuilding = id; this.selectedCitizen = undefined; this.tab = 'citizen'; this.showInspector = true; this.update(true); }
+  showLife(): void { this.tab = 'life'; this.showInspector = true; this.update(true); }
   toggleInspector(): void { this.showInspector = !this.showInspector; this.update(true); }
   get hasModal(): boolean { return !this.host.querySelector<HTMLElement>('#narrative-modal')!.hidden; }
   get selectedId(): string | undefined { return this.selectedCitizen ?? this.selectedBuilding; }
@@ -122,7 +126,7 @@ export class BayUI {
     inspector.classList.toggle('is-hidden', !this.showInspector); inspector.inert = !this.showInspector; inspector.setAttribute('aria-hidden', String(!this.showInspector));
     this.host.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.action === `tab-${this.tab}`)));
     const panel = this.host.querySelector('#inspector-content')!;
-    panel.innerHTML = this.tab === 'world' ? this.worldPanel(world) : this.tab === 'scheduler' ? this.schedulerPanel() : this.citizenPanel(world);
+    panel.innerHTML = this.tab === 'world' ? this.worldPanel(world) : this.tab === 'scheduler' ? this.schedulerPanel() : this.tab === 'life' ? renderLifePanel(world, id => this.simulation.objects.available(world.player.id, id)) : this.citizenPanel(world);
     const pending = [...world.narrative.occurrences].reverse().find(o => !o.resolved && !this.dismissed.has(o.id));
     if (pending && !this.activeOccurrence) this.showNarrative(pending.id);
   }

@@ -7,3 +7,4 @@ export * from './resolver';
 export * from './validation';
 export * from './persistence';
 export * from './indexeddb';
+export * from './life-model';

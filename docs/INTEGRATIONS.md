@@ -1,13 +1,13 @@
 # Contratos de expansão (propostos, não implementados)
 
-Os domínios abaixo ainda não possuem motores completos próprios. O protótipo já oferece contas e transferências, rotinas de trabalho, salários, vínculos e memórias; estas peças devem ser reutilizadas nas expansões. Este documento propõe os contratos adicionais, sem os apresentar como implementações executáveis.
+Os domínios abaixo ainda não possuem motores completos próprios. O protótipo já oferece mercados/produção básicos, contratos/candidaturas, objetos, contas, salários, vínculos e memórias; estas peças devem ser reutilizadas nas expansões. Ver [LIFE_ENGINE.md](LIFE_ENGINE.md) para as APIs executáveis. A tabela descreve apenas os contratos adicionais.
 
 Todo motor deverá receber `EngineContext`, registar handlers identificáveis, ler um snapshot lógico e enviar `CommandProposal[]` ao resolvedor. O payload de uma tarefa deve ser JSON; handlers e caches derivados ficam fora do save. Cada nova espécie de estado exige validação, invariantes, comandos e migração do formato quando aplicável.
 
 | Domínio | Estado a acrescentar | Comandos / recursos em disputa | Eventos e dependências |
 | --- | --- | --- | --- |
-| Economia | Mercadorias, inventários de estabelecimentos, ordens e preços | Reservar/transferir lotes e dinheiro atomicamente | Produção, consumo, escassez; emprego e transporte |
-| Emprego/serviços | Contratos, vagas, qualificações, turnos | Contratar, despedir, pagar e reservar capacidade | Turno alterado, serviço aberto; propriedade e saúde |
+| Economia | Ordens comerciais, novos bens, falências, impostos e investimento | Reutilizar transações de stocks/dinheiro; reservar encomendas | Logística, escassez e finanças municipais |
+| Emprego/serviços | Qualificações, promoções, avaliação e contratos especializados | Reutilizar vagas/contratos/salários; reservar capacidade de serviço | Turno alterado, serviço aberto; propriedade e saúde |
 | Transporte | Grafo viário, veículos, viagens, cargas | Reservar passagem/assento/carga; concluir viagem uma vez | Via bloqueada, chegada; clima e logística |
 | Propriedade/construção | Títulos, arrendamentos, projetos, materiais | Transferir título/custos, consumir materiais, alterar chunk | Obra concluída, herança; economia e transporte |
 | Saúde | Diagnósticos, riscos, tratamentos, contactos | Aplicar lesão/tratamento, incapacidade e morte | Exposição, emergência; ambiente e serviços |

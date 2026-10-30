@@ -2,13 +2,20 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { assertWorldIntegrity, parseSave, serializeSave } from '@blackwater/core';
-import { createSimulation, Simulation, calendarAt } from '@blackwater/simulation';
+import { createSimulation, Simulation, calendarAt, DEFAULT_CREATION_OPTIONS, creationOptionsSchema } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from './arguments';
 
 const args = argumentsMap();
+if (args.has('load') && (args.has('scenario') || args.has('challenge'))) throw new Error('A loaded character cannot be recreated.');
+const creation = args.has('challenge') ? creationOptionsSchema.parse({ mode: 'challenge', challengeId: args.get('challenge') })
+  : ['scenario', 'name', 'trait', 'gender'].some(key => args.has(key)) ? creationOptionsSchema.parse({
+    ...DEFAULT_CREATION_OPTIONS, scenarioId: args.get('scenario') ?? 'newcomer', name: args.get('name') ?? 'Alex Morgan',
+    appearance: { ...DEFAULT_CREATION_OPTIONS.appearance, gender: args.get('gender') ?? 'nonbinary' },
+    ...(args.has('trait') ? { extraTraitId: args.get('trait') } : {}),
+  }) : undefined;
 const simulation = args.has('load')
   ? Simulation.fromSave(parseSave(await readFile(args.get('load')!, 'utf8')))
-  : createSimulation({ seed: args.get('seed') ?? 'blackwater-headless', population: integerArgument(args, 'population', 100) });
+  : createSimulation({ seed: args.get('seed') ?? 'blackwater-headless', population: integerArgument(args, 'population', 100), creation });
 const started = performance.now();
 const advance = simulation.advance(integerArgument(args, 'minutes', 1440), { interruptible: args.has('interruptible') });
 const elapsedMs = performance.now() - started;
@@ -27,6 +34,8 @@ console.log(JSON.stringify({
   alive: Object.values(simulation.world.citizens).filter(c => c.alive).length,
   clock: calendarAt(simulation.world.time), advance, elapsedMs,
   brains: simulation.population.brainCounts(), stats: simulation.world.stats,
+  player: { ...simulation.world.player, profile: simulation.world.life?.profiles[simulation.world.player.id], goods: simulation.world.life?.inventories[simulation.world.player.id], job: simulation.world.life?.jobs[simulation.world.player.id] },
+  life: { stats: simulation.world.life?.stats, challenge: simulation.challenges.status(), expenses: simulation.world.life?.expenses },
   scheduler: { ...simulation.scheduler.metrics, pending: simulation.scheduler.pending.length },
   environment: Object.values(simulation.world.regions).map(r => ({ id: r.id, weather: r.weather.condition, temperature: r.weather.temperature, flood: r.flood, nextUpdateAt: r.nextUpdateAt })),
   totalMoneyCents: Object.values(simulation.world.accounts).reduce((sum, a) => sum + a.balanceCents, 0),

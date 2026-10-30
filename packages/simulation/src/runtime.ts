@@ -1,14 +1,19 @@
 import {
   EventBus, RandomStreams, StateResolver, WorldScheduler, assertWorldIntegrity, createSave, validateSave,
-  type AdvanceResult, type Position, type SaveSnapshot, type WorldEventMap, type WorldState,
+  type AdvanceResult, type Position, type SaveSnapshot, type WorldEventMap, type WorldState, type LifeResult,
 } from '@blackwater/core';
 import { NarrativeEngine } from '@blackwater/content';
 import { EnvironmentEngine } from './environment';
 import { PopulationEngine } from './population';
 import { createWorld } from './world';
+import { initializeLife } from './life';
+import { EconomyEngine, EmploymentEngine } from './economy';
+import { ObjectEngine } from './objects';
+import { ChallengeEngine, type CreationOptions } from './creation';
+import { PlayerNeedsEngine } from './player-needs';
 import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_METRES_PER_MINUTE } from './navigation';
 
-export interface SimulationOptions { seed?: string; population?: number }
+export interface SimulationOptions { seed?: string; population?: number; creation?: CreationOptions }
 
 export class Simulation {
   readonly bus = new EventBus<WorldEventMap>();
@@ -16,6 +21,11 @@ export class Simulation {
   readonly population: PopulationEngine;
   readonly environment: EnvironmentEngine;
   readonly narrative: NarrativeEngine;
+  readonly economy: EconomyEngine;
+  readonly employment: EmploymentEngine;
+  readonly objects: ObjectEngine;
+  readonly challenges: ChallengeEngine;
+  private readonly playerNeeds: PlayerNeedsEngine;
   private advancing = false;
   private interruptReason: string | undefined;
   private disposed = false;
@@ -26,16 +36,24 @@ export class Simulation {
     this.environment = new EnvironmentEngine(context);
     this.population = new PopulationEngine(context);
     this.narrative = new NarrativeEngine(context);
+    this.economy = new EconomyEngine(context);
+    this.employment = new EmploymentEngine(context);
+    this.objects = new ObjectEngine(context);
+    this.challenges = new ChallengeEngine(context);
+    this.playerNeeds = new PlayerNeedsEngine(context);
     this.bus.on('simulation.interrupt', event => { if (this.advancing) this.interruptReason = event.reason; });
     this.environment.install();
     this.population.install();
     this.narrative.install();
+    this.economy.install(); this.employment.install(); this.playerNeeds.install();
+    this.objects.install(); this.challenges.install();
   }
 
   static create(options: SimulationOptions = {}): Simulation {
     const seed = options.seed ?? 'blackwater-bay';
     const rng = new RandomStreams(seed);
     const world = createWorld(seed, options.population ?? 100, rng);
+    initializeLife(world, options.creation);
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time));
   }
@@ -43,6 +61,8 @@ export class Simulation {
   static fromSave(save: SaveSnapshot): Simulation {
     const copy = structuredClone(save);
     validateSave(copy);
+    initializeLife(copy.world, undefined, true);
+    assertWorldIntegrity(copy.world);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
     return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler));
   }
@@ -64,6 +84,7 @@ export class Simulation {
 
   movePlayer(destination: Position): { ok: boolean; reason?: string } {
     this.ensureActive();
+    if (this.world.life?.activeActions[this.world.player.id]) return { ok: false, reason: 'Interrompe a ação em curso antes de caminhar.' };
     const to = { ...destination, regionId: nearestRegion(this.world, destination.x, destination.y) };
     const route = findWalkingRoute(this.world, this.world.player.position, to);
     if (!route) return { ok: false, reason: 'O destino está bloqueado ou fora da área acessível.' };
@@ -109,9 +130,30 @@ export class Simulation {
     return createSave(this.world, this.rng, this.scheduler);
   }
 
+  useObject(objectId: string, affordanceId: string): LifeResult {
+    this.ensureActive();
+    const result = this.objects.use(this.world.player.id, objectId, affordanceId);
+    if (!result.ok) return result;
+    const outcome = this.advance(result.durationMinutes ?? 0);
+    if (outcome.interrupted && this.world.life?.activeActions[this.world.player.id]) {
+      const cancelled = this.objects.cancel(this.world.player.id);
+      return { ...cancelled, reason: outcome.reason, durationMinutes: outcome.to - outcome.from };
+    }
+    return result;
+  }
+
+  buyGoods(buildingId: string, goodId: string, quantity = 1): LifeResult {
+    this.ensureActive();
+    return this.economy.buy(this.world.player.id, buildingId, goodId, quantity);
+  }
+  applyForJob(workplaceId: string): LifeResult { this.ensureActive(); return this.employment.apply(this.world.player.id, workplaceId); }
+  quitJob(): LifeResult { this.ensureActive(); return this.employment.quit(this.world.player.id); }
+  cancelAction(): LifeResult { this.ensureActive(); return this.objects.cancel(this.world.player.id); }
+
   dispose(): void {
     if (this.disposed) return;
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
+    this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.disposed = true;
   }
 

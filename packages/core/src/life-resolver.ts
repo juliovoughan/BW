@@ -1,0 +1,198 @@
+import type { Building, Citizen, Player, WorldState } from './model';
+import type { LifeCommand, LifeState, ObjectActionKind } from './life-model';
+import { invariant, tick, validateNeeds } from './validation';
+import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, validateExpense } from './life-validation';
+
+interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building }
+type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
+type Collection = keyof Collections;
+type Entry<K extends Collection> = Collections[K][string];
+
+/** Lazy record-level transaction. Large stock/profile dictionaries are never cloned per decision. */
+export class LifeDraft {
+  private readonly changes = new Map<Collection, Map<string, unknown>>();
+  private readonly stats = new Map<keyof LifeState['stats'], number>();
+  private needsAt?: number;
+  private challenge?: LifeState['challenge'];
+  private readonly actionCounts = new Map<string, Partial<Record<ObjectActionKind, number>>>();
+  constructor(private readonly host: Host) {}
+  private get life(): LifeState { invariant(this.host.world.life, 'Life extension is not initialized'); return this.host.world.life; }
+  private get<K extends Collection>(key: K, id: string): Entry<K> | undefined {
+    const changes = this.changes.get(key);
+    return (changes?.has(id) ? changes.get(id) : this.life[key][id]) as Entry<K> | undefined;
+  }
+  private set<K extends Collection>(key: K, id: string, value: Entry<K> | undefined): void {
+    let changes = this.changes.get(key); if (!changes) { changes = new Map(); this.changes.set(key, changes); }
+    changes.set(id, value);
+  }
+  private edit<K extends Collection>(key: K, id: string): Entry<K> {
+    const old = this.get(key, id); invariant(old, `Unknown ${key} ${id}`);
+    const changes = this.changes.get(key);
+    if (changes?.has(id)) return old;
+    const copy = structuredClone(old); this.set(key, id, copy); return copy;
+  }
+  private actor(id: string): Player | Citizen { return this.host.actor(id); }
+  apply(command: LifeCommand): void {
+    const world = this.host.world, now = world.time;
+    switch (command.type) {
+      case 'goods.adjust': {
+        inventoryOwner(world, command.ownerId); lifeId(command.goodId, 'good');
+        invariant(Object.hasOwn(this.life.goods, command.goodId), `Unknown good ${command.goodId}`);
+        invariant(Number.isSafeInteger(command.delta) && command.delta !== 0, 'Goods delta must be a nonzero integer'); lifeId(command.reason, 'goods reason');
+        let inventory = this.get('inventories', command.ownerId);
+        if (!inventory) { inventory = {}; this.set('inventories', command.ownerId, inventory); } else inventory = this.edit('inventories', command.ownerId);
+        const next = (inventory[command.goodId] ?? 0) + command.delta;
+        integer(next, 'stock quantity'); inventory[command.goodId] = next; break;
+      }
+      case 'market.price': {
+        invariant(Object.hasOwn(this.life.goods, command.goodId), 'Unknown priced good'); integer(command.priceCents, 'market price', 1);
+        this.edit('markets', command.buildingId).prices[command.goodId] = command.priceCents; break;
+      }
+      case 'object.reserve': {
+        this.actor(command.actorId); tick(command.until, 'reservation until'); invariant(command.until > now, 'Reservation must end in the future');
+        const object = this.edit('objects', command.objectId);
+        invariant(object.condition > 0, 'Object is broken');
+        const previous = object.reservedBy === undefined ? undefined : this.get('activeActions', object.reservedBy);
+        invariant(!previous || previous.objectId !== object.id, 'Object has a pending action');
+        invariant(object.reservedBy === undefined || object.reservedUntil! <= now, 'Object is already reserved');
+        object.reservedBy = command.actorId; object.reservedUntil = command.until; break;
+      }
+      case 'object.release': {
+        const object = this.edit('objects', command.objectId);
+        invariant(object.reservedBy === command.actorId, 'Reservation owner mismatch');
+        invariant(this.get('activeActions', command.actorId)?.objectId !== object.id, 'Finish the active action before releasing object');
+        delete object.reservedBy; delete object.reservedUntil; break;
+      }
+      case 'action.start': {
+        const action = command.action; lifeId(action.id, 'action'); this.actor(action.actorId);
+        invariant(!this.get('activeActions', action.actorId), 'Actor already has an active action');
+        const object = this.get('objects', action.objectId); invariant(object && object.condition > 0, 'Action object missing or broken');
+        const affordance = this.life.objectDefinitions[object.definitionId]?.actions.find(a => a.id === action.affordanceId);
+        invariant(affordance && affordance.kind === action.kind, 'Action affordance mismatch');
+        tick(action.startedAt, 'action startedAt'); tick(action.endsAt, 'action endsAt');
+        invariant(action.startedAt === now && action.endsAt > now && action.endsAt - now <= affordance.durationMinutes, 'Invalid action duration/start');
+        invariant(object.reservedBy === action.actorId && object.reservedUntil! >= action.endsAt, 'Action lacks exclusive reservation');
+        invariant(!affordance.ownerOnly || object.ownerId === action.actorId, 'Object is private');
+        if (object.buildingId && world.buildings[object.buildingId]?.kind === 'home') {
+          const home = this.get('profiles', action.actorId)?.homeId ?? world.citizens[action.actorId]?.homeId;
+          invariant(home === object.buildingId, 'Object belongs to another residence');
+        }
+        this.set('activeActions', action.actorId, structuredClone(action)); break;
+      }
+      case 'action.finish': {
+        const action = this.get('activeActions', command.actorId);
+        invariant(action && action.id === command.actionId, 'No matching active action');
+        invariant(command.status === 'completed' || command.status === 'interrupted', 'Invalid action finish status');
+        invariant(command.status === 'interrupted' || now >= action.endsAt, 'Action cannot complete early');
+        if (command.status === 'completed') {
+          const counts = this.actionCounts.get(action.actorId) ?? { ...this.life.actionCounts?.[action.actorId] };
+          const next = (counts[action.kind] ?? 0) + 1; integer(next, 'completed action count');
+          counts[action.kind] = next; this.actionCounts.set(action.actorId, counts);
+        }
+        const object = this.edit('objects', action.objectId);
+        invariant(object.reservedBy === command.actorId, 'Action reservation owner changed');
+        delete object.reservedBy; delete object.reservedUntil;
+        this.set('activeActions', command.actorId, undefined); break;
+      }
+      case 'player.needs': {
+        validateNeeds(command.needs, 'player.needs'); this.host.actor(world.player.id).needs = structuredClone(command.needs);
+        if (command.lastNeedsAt !== undefined) { tick(command.lastNeedsAt, 'lastNeedsAt'); invariant(command.lastNeedsAt >= (this.needsAt ?? this.life.lastNeedsAt) && command.lastNeedsAt <= now, 'Needs clock cannot go backwards or into future'); this.needsAt = command.lastNeedsAt; }
+        break;
+      }
+      case 'job.assign': {
+        const actor = this.actor(command.actorId), old = this.get('jobs', command.actorId);
+        invariant(!this.get('activeActions', command.actorId), 'Cannot change employment during an active action');
+        const contract = command.contract;
+        if (contract) { invariant(contract.actorId === command.actorId, 'Job actor mismatch'); validateContract(contract, world); }
+        if ('occupation' in actor && actor.workplaceId && (actor.activity.kind === 'working' || actor.activity.kind === 'walking' && actor.activity.targetId === actor.workplaceId)) {
+          invariant(contract !== null && contract.workplaceId === actor.workplaceId && (!old || contract.wageCentsPerMinute === old.wageCentsPerMinute), 'Settle and reset in-flight work before changing employment');
+        }
+        if ('workplaceId' in actor && actor.workplaceId) { const building = this.host.building(actor.workplaceId); building.employees = building.employees.filter(id => id !== actor.id); }
+        if (contract) {
+          const building = this.host.building(contract.workplaceId);
+          const playerContract = command.actorId === world.player.id ? contract : this.get('jobs', world.player.id);
+          const extraPlayer = playerContract?.workplaceId === building.id ? 1 : 0;
+          invariant(building.employees.length + extraPlayer + (actor.id === world.player.id ? 0 : 1) <= building.jobs, 'No job vacancies');
+          if ('occupation' in actor) { actor.workplaceId = contract.workplaceId; actor.occupation = building.kind === 'shop' ? 'comércio' : 'serviços locais'; building.employees.push(actor.id); }
+          this.set('jobs', actor.id, structuredClone(contract));
+        } else {
+          if ('occupation' in actor) { delete actor.workplaceId; actor.occupation = 'unemployed'; }
+          this.set('jobs', actor.id, undefined);
+        }
+        // No direct money changes occur here: wages must share an atomic completion proposal.
+        break;
+      }
+      case 'expense.update': {
+        validateExpense(command.expense, world);
+        const previous = this.get('expenses', command.expense.id);
+        invariant(!previous || previous.actorId === command.expense.actorId && previous.payeeAccountId === command.expense.payeeAccountId && command.expense.nextDueAt >= previous.nextDueAt, 'Expense identity/due date cannot regress');
+        this.set('expenses', command.expense.id, structuredClone(command.expense)); break;
+      }
+      case 'trait.acquire': {
+        this.actor(command.actorId); lifeId(command.traitId, 'trait');
+        const profile = this.edit('profiles', command.actorId);
+        invariant(!profile.traits.some(t => t.id === command.traitId), 'Trait already acquired');
+        profile.traits.push({ id: command.traitId, source: 'gameplay', acquiredAt: now });
+        if (command.actorId !== world.player.id) { const citizen = this.host.citizen(command.actorId); if (!citizen.traits.includes(command.traitId)) citizen.traits.push(command.traitId); }
+        break;
+      }
+      case 'challenge.update': {
+        validateChallenge(command.challenge, world);
+        const old = this.challenge ?? this.life.challenge;
+        if (old) {
+          invariant(command.challenge.definitionId === old.definitionId && command.challenge.startedAt === old.startedAt, 'Challenge identity cannot change');
+          invariant(old.completedAt === undefined || command.challenge.completedAt === old.completedAt, 'Completed challenge cannot reset');
+          for (const [id, progress] of Object.entries(old.progress)) invariant((command.challenge.progress[id] ?? -1) >= progress, 'Challenge progress cannot regress');
+        }
+        this.challenge = structuredClone(command.challenge); break;
+      }
+      case 'life.stats': {
+        invariant(Object.hasOwn(this.life.stats, command.key), 'Unknown life statistic'); integer(command.delta, 'life stat delta');
+        const next = (this.stats.get(command.key) ?? this.life.stats[command.key]) + command.delta; integer(next, 'life statistic'); this.stats.set(command.key, next); break;
+      }
+      default: throw new Error(`Unknown world command ${(command as { type: string }).type}`);
+    }
+  }
+  onDeath(actorId: string): void {
+    if (!this.host.world.life) return;
+    const action = this.get('activeActions', actorId);
+    if (action) {
+      const object = this.edit('objects', action.objectId);
+      const affordance = this.life.objectDefinitions[object.definitionId]?.actions.find(a => a.id === action.affordanceId);
+      if (action.kind === 'eat') for (const [goodId, count] of Object.entries(affordance?.goodsCost ?? {})) this.apply({ type: 'goods.adjust', ownerId: actorId, goodId, delta: count, reason: 'Prepared food returned after death' });
+      if (object.reservedBy === actorId) { delete object.reservedBy; delete object.reservedUntil; }
+      this.set('activeActions', actorId, undefined);
+    }
+    for (const object of Object.values(this.life.objects)) if (object.reservedBy === actorId) { const changed = this.edit('objects', object.id); delete changed.reservedBy; delete changed.reservedUntil; }
+    this.set('jobs', actorId, undefined);
+  }
+  commit(): void {
+    if (!this.host.world.life) return;
+    for (const [key, changes] of this.changes) for (const [id, value] of changes) {
+      const target = this.life[key] as Record<string, unknown>;
+      if (value === undefined) delete target[id]; else target[id] = value;
+    }
+    for (const [key, value] of this.stats) this.life.stats[key] = value;
+    if (this.needsAt !== undefined) this.life.lastNeedsAt = this.needsAt;
+    if (this.challenge !== undefined) this.life.challenge = this.challenge;
+    if (this.actionCounts.size) {
+      this.life.actionCounts ??= {};
+      for (const [actorId, counts] of this.actionCounts) this.life.actionCounts[actorId] = counts;
+    }
+  }
+}
+
+export function lifeResources(command: LifeCommand): string[] {
+  switch (command.type) {
+    case 'goods.adjust': case 'life.stats': return [];
+    case 'market.price': return [`market:${command.buildingId}:${command.goodId}`];
+    case 'object.reserve': case 'object.release': return [`object:${command.objectId}`];
+    case 'action.start': return [`citizen:${command.action.actorId}:action`, `object:${command.action.objectId}`];
+    case 'action.finish': return [`citizen:${command.actorId}:action`];
+    case 'player.needs': return ['player:needs'];
+    case 'job.assign': return [`citizen:${command.actorId}:*`];
+    case 'expense.update': return [`expense:${command.expense.id}`];
+    case 'trait.acquire': return [`citizen:${command.actorId}:traits`];
+    case 'challenge.update': return ['challenge'];
+  }
+}

@@ -55,7 +55,7 @@ for (const count of populations) {
   console.log(JSON.stringify(result));
   sim.dispose();
 }
-const report = { hardware, notes: 'Single run per population, in one Node process, no forced GC. Heap is process-wide, not per-world allocation. No browser/GPU/rendering measured. Instrumentation included. Workload: default seeded world, wages/routines/weather/narrative, no player movement; initialization and validation reported separately.', results };
+const report = { hardware, notes: 'Single run per population, in one Node process, no forced GC. Heap is process-wide, not per-world allocation. No browser/GPU/rendering measured. Instrumentation included. Workload: default seeded world with life extension, funded wages, finite pantries, markets/recipes, rent, routines/weather/narrative; no player object use/movement. Initialization and validation reported separately.', results };
 await mkdir('artifacts', { recursive: true });
 await writeFile('artifacts/benchmarks.json', JSON.stringify(report, null, 2) + '\n');
 const f = (n: number) => n.toFixed(2);

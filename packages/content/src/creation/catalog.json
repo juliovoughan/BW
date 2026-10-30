@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "hairStyles": ["short", "long", "curly", "shaved", "braids"],
+  "faces": ["oval", "round", "square", "angular"],
+  "traits": [
+    {"id":"resourceful","name":"Engenhoso"}, {"id":"resilient","name":"Resiliente"},
+    {"id":"newcomer","name":"Recém-chegado"}, {"id":"working-class","name":"Origem trabalhadora"},
+    {"id":"diligent","name":"Diligente"}, {"id":"privileged","name":"Privilegiado"},
+    {"id":"well-connected","name":"Bem relacionado"}, {"id":"patient","name":"Paciente"},
+    {"id":"outgoing","name":"Sociável"}, {"id":"curious","name":"Curioso"},
+    {"id":"determined","name":"Determinado"}, {"id":"independent","name":"Independente"},
+    {"id":"first-earner","name":"Primeiro salário"}, {"id":"self-reliant","name":"Autossuficiente"}
+  ],
+  "creationTraits": ["patient","outgoing","curious","determined","resourceful","resilient","diligent"],
+  "scenarios": [
+    {"id":"homeless","name":"Sem morada","description":"Sem casa nem emprego, com uma refeição e água para começar.","balanceCents":0,"traits":["resourceful","resilient"],"housed":false,"ownedHome":false,"rentCents":0,"employed":false,"goods":{"bread":1,"water":1}},
+    {"id":"newcomer","name":"Recém-chegado","description":"Uma pequena poupança, um quarto arrendado e uma cidade por conhecer.","balanceCents":20000,"traits":["newcomer"],"housed":true,"ownedHome":false,"rentCents":1500,"employed":false,"goods":{"bread":4,"water":4}},
+    {"id":"worker","name":"Vida trabalhadora","description":"Um emprego inicial no comércio, uma casa arrendada e contas para pagar.","balanceCents":35000,"traits":["working-class","diligent"],"housed":true,"ownedHome":false,"rentCents":2000,"employed":true,"goods":{"bread":8,"water":8}},
+    {"id":"heir","name":"Herdeiro milionário","description":"Cinco milhões de dólares e uma casa própria; a fortuna inicial faz parte da geração do save.","balanceCents":500000000,"traits":["privileged","well-connected"],"housed":true,"ownedHome":true,"rentCents":0,"employed":false,"goods":{"bread":12,"water":12}}
+  ],
+  "challenges": [
+    {"id":"first-paycheck","name":"O primeiro salário","available":true,"scenarioId":"worker","character":{"name":"Casey Brooks","age":31,"appearance":{"gender":"nonbinary","hairStyle":"short","face":"square","skin":14726541,"hair":3153962,"shirt":5994902}},"traits":["determined"],"rewardTraitId":"first-earner","objectives":[{"id":"earn","label":"Receber 10 dólares por trabalho concluído","kind":"wages","target":1000},{"id":"buy","label":"Comprar pelo menos um produto","kind":"purchases","target":1}]},
+    {"id":"self-sufficient","name":"Uma vida pelas próprias mãos","available":true,"scenarioId":"homeless","character":{"name":"Robin Chen","age":26,"appearance":{"gender":"female","hairStyle":"braids","face":"oval","skin":13014895,"hair":5527081,"shirt":7902584}},"traits":["independent"],"rewardTraitId":"self-reliant","objectives":[{"id":"job","label":"Conseguir um emprego","kind":"job","target":1},{"id":"earn","label":"Ganhar 5 dólares com trabalho","kind":"wages","target":500},{"id":"meal","label":"Concluir uma refeição usando um objeto","kind":"action","actionKind":"eat","target":1},{"id":"rest","label":"Concluir um descanso usando um objeto","kind":"action","actionKind":"rest","target":1}]},
+    {"id":"magic-mastery","name":"Mestre de todas as magias","available":false,"unavailableReason":"O motor de magia ainda não está implementado. Este desafio só pode ser ativado quando existir um catálogo real de magias e regras de mestria.","scenarioId":"newcomer","character":{"name":"Avery Vale","age":29,"appearance":{"gender":"male","hairStyle":"long","face":"angular","skin":15912875,"hair":7951164,"shirt":9400990}},"traits":["curious"],"objectives":[]}
+  ]
+}

@@ -1,5 +1,10 @@
 # Decisões arquiteturais
 
+14. **Extensão de vida versionada e bootstrap explícito.** O formato base continua a aceitar saves originais. A simulação inicializa uma extensão ausente uma única vez, com registo de migração e preservação de fundos/identidade/tempo/RNG. Saves expandidos retomam as ações sem recriação.
+15. **Objetos como affordances de dados.** Reserva, ação, bens e pagamentos partilham transações. Comida preparada é devolvida ao cancelar ou morrer; efeitos não alimentares e trabalho são proporcionais. Fixtures ficam nas entradas enquanto não houver interiores; o painel é uma bancada de testes da engine.
+16. **Criação separada de apresentação.** Cenários e desafios são JSON com schemas estritos. Traços de cenário mais no máximo uma escolha livre; aquisição posterior recebe proveniência de gameplay. Desafios indisponíveis não simulam sistemas ainda inexistentes.
+17. **Economia pequena mas conservativa.** Três bens e uma receita fecham o primeiro ciclo de consumo/abastecimento pago. Preços, inventários, vagas e dívida são reais; logística física, falência e qualificações complexas ficam para expansão.
+
 1. **TypeScript estrito, Vite, PixiJS v8 e Vitest.** Cumpre a stack preferida. Um único lockfile e configuração de tipos reduzem fricção na primeira versão; publicação de pacotes separados não traz benefício imediato.
 2. **Minutos lógicos inteiros.** Epoch UTC fixa elimina dependência de fuso horário. Granularidade suficiente para rotinas e clima; combate e física subsegundo exigirão subdivisão explícita, sem usar tempo de frame como autoridade.
 3. **Um scheduler central com heap.** IDs e payloads JSON são persistentes; funções ficam em registos de handlers. Foram evitados timers por NPC e ticks universais. Dependências são barreiras de conclusão pelo menos uma vez, documentadas e testadas.

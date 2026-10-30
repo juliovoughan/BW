@@ -1,5 +1,7 @@
 import type { Account, Building, Citizen, CitizenArchive, CommandProposal, NarrativeOccurrence, Player, Region, Resolution, UniqueItem, WorldCommand, WorldEventMap, WorldLogEntry, WorldState } from './model';
 import { EventBus } from './events';
+import { LifeDraft, lifeResources } from './life-resolver';
+import type { LifeCommand } from './life-model';
 import { finite, invariant, tick, validateCitizen, validatePosition, validateRegion } from './validation';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
@@ -22,6 +24,7 @@ class Draft {
   readonly transactions: WorldState['transactions'] = [];
   readonly events: PendingEvent[] = [];
   readonly stats = new Map<keyof WorldState['stats'], number>();
+  private readonly lifeDraft = new LifeDraft(this);
   nextId: number;
   player?: Player;
   constructor(readonly world: WorldState) { this.nextId = world.nextId; }
@@ -121,6 +124,7 @@ class Draft {
       case 'citizen.die': {
         const citizen = this.citizen(command.citizenId);
         invariant(typeof command.cause === 'string' && command.cause.length > 0, 'Death cause missing');
+        this.lifeDraft.onDeath(citizen.id);
         citizen.alive = false; citizen.activity = { kind: 'idle', startedAt: now, until: now }; citizen.nextDecisionAt = now;
         const home = this.building(citizen.homeId); home.residents = home.residents.filter(id => id !== citizen.id);
         if (citizen.workplaceId) { const work = this.building(citizen.workplaceId); work.employees = work.employees.filter(id => id !== citizen.id); }
@@ -162,7 +166,7 @@ class Draft {
         const value = (this.stats.get(command.key) ?? this.world.stats[command.key]) + command.value;
         invariant(Number.isSafeInteger(value), 'Stat overflow'); this.stats.set(command.key, value); break;
       }
-      default: throw new Error(`Unknown world command ${(command as { type: string }).type}`);
+      default: this.lifeDraft.apply(command); break;
     }
   }
   commit(): void {
@@ -188,6 +192,7 @@ class Draft {
       const ordinaryIds = new Set(world.log.filter(entry => !entry.important).slice(-512).map(entry => entry.id));
       world.log = world.log.filter(entry => entry.important || ordinaryIds.has(entry.id));
     }
+    this.lifeDraft.commit();
     world.nextId = this.nextId;
     world.revision++;
   }
@@ -205,6 +210,7 @@ function resources(command: WorldCommand): string[] {
     case 'narrative.resolve': return [`occurrence:${command.occurrenceId}`];
     case 'flag.set': return [`flag:${command.flag}`];
     case 'money.transfer': case 'stats.add': case 'log.add': return [];
+    default: return lifeResources(command as LifeCommand);
   }
 }
 function conflicts(key: string, claimed: Set<string>): boolean {

@@ -9,11 +9,18 @@
 - Protótipo gráfico isométrico, controlo desktop/toque, inspeção e save/load local.
 - Eventos JSON com consequências e textos externos localizados; validação de cobertura.
 - Ferramentas headless, benchmarks de escala e testes do núcleo/integrados/browser.
+- Economia local com stocks finitos, receitas, abastecimento pago, compras e alimentação dos cidadãos.
+- Candidaturas, contratos, demissão, salários de turnos e despesas/dívida.
+- Objetos utilizáveis com reserva, duração, efeitos, interrupção e save em curso.
+- Aparência adulta, quatro cenários, um traço extra na criação e aquisição posterior com proveniência.
+- Dois desafios económicos com personagens fixos e objetivos persistentes.
 
 ## Parcial e limites
 
-- Emprego: horários, atividades e salários; sem contratação dinâmica, candidaturas, produtividade empresarial ou escola técnica.
-- Economia: contas/transferências conservativas; sem mercados, produção, impostos, comércio exterior ou logística.
+- Emprego: vagas de entrada, candidaturas, contratos e salários; sem qualificações avançadas, promoções ou escola técnica.
+- Economia: três bens, uma receita e mercados regionais; sem impostos, transporte de carga, falências ou macroeconomia. Fornecedores têm reservas iniciais finitas e empregadores ainda podem esgotar fundos.
+- Objetos: fixtures nas entradas dos edifícios para testar a engine; interiores e mobiliário editável não existem ainda. NPCs usam alimentação/economia autonomamente; uso geral de mobiliário é uma API, sem planeador autónomo completo.
+- Traços: aquisição e proveniência persistem; catálogo completo de efeitos, oposição/substituição e evolução de personalidade ainda pendentes.
 - Relações/conhecimento: afinidade, confiança, memórias e flags; sem rede de rumores, crenças completas ou personalidade evolutiva.
 - Cérebros: algoritmos partilhados e promoção por 60 minutos após iniciar conversa; análise cognitiva e variedade de objetivos ainda simplificadas.
 - Navegação: colisão/rota do jogador e deslocações lógicas dos NPCs; sem tráfego, carros ou interiores navegáveis.
@@ -26,13 +33,13 @@
 
 ## Ainda não iniciado
 
-Veículos e transporte público; cadeia de abastecimento; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento e evolução demográfica; migração de saves antigos; arte definitiva; áudio; interiores e vários pisos.
+Veículos e transporte público; logística espacial; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento e evolução demográfica; arte definitiva; áudio; interiores e vários pisos. Saves originais recebem uma extensão de vida explícita; migrações de versões futuras continuam pendentes.
 
 ## Próximas prioridades
 
 1. Perfilar no navegador e em Android real; separar lotes em worker se o custo medido justificar.
 2. Reforçar rotas e reserva de espaço: entradas de edifícios, interiores, ocupação e horários de serviços.
-3. Dar receitas e custos aos estabelecimentos para fechar o ciclo de emprego/consumo sem criar dinheiro arbitrariamente.
+3. Expandir o ciclo económico existente com produtividade, insolvência, fornecedores e contratos qualificados.
 4. Expandir necessidades/saúde e consequências sociais com testes de estabilidade de semanas e meses.
 5. Compactar histórico financeiro e cidadãos mortos preservando proveniência e obrigações pendentes.
 6. Criar editor de conteúdo/mapa e melhorar a cobertura narrativa com o autor.

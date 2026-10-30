@@ -31,6 +31,7 @@ jobs:
         run: |
           export CHROMIUM_PATH="$(node --input-type=module -e 'import { chromium } from "playwright"; process.stdout.write(chromium.executablePath());')"
           npm run test:browser
+          npm run test:life-browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,3 +39,5 @@ jobs:
           path: |
             artifacts/browser-checks.json
             artifacts/browser/
+            artifacts/life-browser-checks.json
+            artifacts/life-*.png

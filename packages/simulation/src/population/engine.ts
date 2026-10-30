@@ -2,6 +2,7 @@ import { type Activity, type BrainTier, type Citizen, type CitizenPatch, type Ev
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext } from './brains';
+import { planMeal, planWorkPayment } from '../economy';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
 const COHORT_SIZE = 128;
@@ -18,6 +19,7 @@ export class PopulationEngine {
   private installed = false;
   private readonly ids: string[];
   private readonly regionIds = new Map<string, string[]>();
+  private readonly marketIdsByRegion = new Map<string, string[]>();
 
   constructor(private readonly ctx: PopulationContext) {
     this.ids = Object.keys(ctx.world.citizens).sort();
@@ -25,6 +27,12 @@ export class PopulationEngine {
       const citizen = ctx.world.citizens[id]!;
       const ids = this.regionIds.get(citizen.position.regionId) ?? [];
       ids.push(id); this.regionIds.set(citizen.position.regionId, ids);
+    }
+    for (const id of Object.keys(ctx.world.life?.markets ?? {}).sort()) {
+      const regionId = ctx.world.buildings[id]?.position.regionId;
+      if (!regionId) continue;
+      const ids = this.marketIdsByRegion.get(regionId) ?? [];
+      ids.push(id); this.marketIdsByRegion.set(regionId, ids);
     }
   }
 
@@ -49,7 +57,7 @@ export class PopulationEngine {
     this.unsubscribers.push(bus.on('citizen.died', () => scheduler.wake(TASK_KIND, world.time)));
     this.unsubscribers.push(bus.on('world.changed', event => {
       // Narrative promotions or external need changes must not wait for a distant routine interval.
-      if (event.source !== 'population' && event.commands.includes('citizen.update')) scheduler.wake(TASK_KIND, world.time);
+      if (event.source !== 'population' && event.commands.some(command => command === 'citizen.update' || command === 'action.finish' || command === 'job.assign')) scheduler.wake(TASK_KIND, world.time);
     }));
   }
 
@@ -83,11 +91,21 @@ export class PopulationEngine {
     for (const id of task.payload as string[]) {
       const citizen = world.citizens[id];
       if (!citizen?.alive) continue;
+      const externalAction = world.life?.activeActions[id];
+      if (externalAction) {
+        // ObjectEngine owns effects and elapsed needs until it completes/cancels.
+        // Re-running the old routine here would pay wages or consume a meal twice.
+        nextAt = Math.min(nextAt, Math.max(world.time + 1, externalAction.endsAt));
+        continue;
+      }
       let context = contexts.get(citizen.position.regionId);
       if (!context) { context = this.contextFor(citizen.position.regionId); contexts.set(citizen.position.regionId, context); }
       const brain = chooseBrain(citizen, world.player.position, world.time);
       const emergency = context.storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
-      const due = citizen.nextDecisionAt <= world.time || emergency;
+      const contract = world.life?.jobs[id];
+      const jobChanged = !!world.life && (citizen.goals.some(goal => goal.kind === 'work' && goal.targetId !== contract?.workplaceId)
+        || !!contract && !citizen.goals.some(goal => goal.kind === 'work'));
+      const due = citizen.nextDecisionAt <= world.time || emergency || jobChanged;
       if (brain === citizen.brain && !due) { nextAt = Math.min(nextAt, citizen.nextDecisionAt); continue; }
       const patch: CitizenPatch = {};
       const commands: WorldCommand[] = [];
@@ -127,17 +145,33 @@ export class PopulationEngine {
     const commands: WorldCommand[] = [];
     const current = { ...citizen, needs };
     let wages = 0;
+    const contract = world.life?.jobs[citizen.id];
+    if (world.life) {
+      const existingWorkGoals = citizen.goals.filter(goal => goal.kind === 'work');
+      if (contract ? existingWorkGoals.length !== 1 || existingWorkGoals[0]!.targetId !== contract.workplaceId : existingWorkGoals.length > 0) {
+        const goals = citizen.goals.filter(goal => goal.kind !== 'work');
+        if (contract) goals.push({ ...(existingWorkGoals[0] ?? { id: `${citizen.id}:work`, kind: 'work' as const, priority: 50 }), targetId: contract.workplaceId });
+        patch.goals = goals;
+      }
+      const workTime = contract ? contract.startMinute < contract.endMinute
+        ? context.minuteOfDay >= contract.startMinute && context.minuteOfDay < contract.endMinute
+        : context.minuteOfDay >= contract.startMinute || context.minuteOfDay < contract.endMinute : false;
+      context = { ...context, isWorkTime: workTime, isNight: context.isNight && !workTime };
+    }
     const completed = citizen.activity.until <= now;
     if (!completed && !emergency) {
       patch.nextDecisionAt = this.nextDecision(current, brain, context, citizen.activity.until);
       return { patch, commands, wages };
     }
     if (citizen.activity.kind === 'working') {
-      const employer = citizen.workplaceId ? world.buildings[citizen.workplaceId] : undefined;
-      const amountCents = Math.max(0, Math.min(now, citizen.activity.until) - citizen.activity.startedAt) * 25;
-      if (employer && amountCents > 0 && (world.accounts[employer.accountId]?.balanceCents ?? 0) >= amountCents) {
-        commands.push({ type: 'money.transfer', from: employer.accountId, to: citizen.accountId, amountCents, reason: `Salário: ${citizen.id}, turno ${citizen.activity.startedAt}–${Math.min(now, citizen.activity.until)}` });
-        wages = amountCents;
+      if (world.life) commands.push(...planWorkPayment(world, citizen.id, citizen.activity.startedAt, Math.min(now, citizen.activity.until)));
+      else {
+        const employer = citizen.workplaceId ? world.buildings[citizen.workplaceId] : undefined;
+        const amountCents = Math.max(0, Math.min(now, citizen.activity.until) - citizen.activity.startedAt) * 25;
+        if (employer && amountCents > 0 && (world.accounts[employer.accountId]?.balanceCents ?? 0) >= amountCents) {
+          commands.push({ type: 'money.transfer', from: employer.accountId, to: citizen.accountId, amountCents, reason: `Salário: ${citizen.id}, turno ${citizen.activity.startedAt}–${Math.min(now, citizen.activity.until)}` });
+          wages = amountCents;
+        }
       }
     }
     if (citizen.activity.kind === 'walking' && completed && citizen.activity.destination) {
@@ -149,7 +183,16 @@ export class PopulationEngine {
         y: citizen.position.y + (citizen.activity.destination.y - citizen.position.y) * fraction, regionId: citizen.position.regionId };
       commands.push({ type: 'entity.move', actorId: citizen.id, to: current.position, reason: 'journey interrupted by hazard' });
     }
-    if (citizen.activity.kind === 'eating' && completed) current.needs = { ...needs, hunger: round(needs.hunger - 65) };
+    if (citizen.activity.kind === 'eating' && completed) {
+      if (!world.life) current.needs = { ...needs, hunger: round(needs.hunger - 65) };
+      else {
+        const meal = planMeal(world, citizen.id, this.marketIdsByRegion.get(citizen.position.regionId) ?? []);
+        if (meal.fed) {
+          commands.push(...meal.commands);
+          current.needs = { ...needs, hunger: round(needs.hunger - (world.life.goods.bread?.nutrition ?? 0)) };
+        }
+      }
+    }
     if (citizen.activity.kind === 'socializing' && completed) {
       current.needs = { ...current.needs, social: round(current.needs.social + 35) };
       const partner = citizen.activity.targetId ? world.citizens[citizen.activity.targetId] : undefined;
@@ -196,7 +239,12 @@ export class PopulationEngine {
     let kind: Activity['kind'];
     let duration: number;
     switch (intention.kind) {
-      case 'work': kind = 'working'; duration = Math.min(60, 960 - context.minuteOfDay); break;
+      case 'work': {
+        kind = 'working';
+        const endMinute = world.life?.jobs[citizen.id]?.endMinute ?? 960;
+        const untilShiftEnd = (endMinute - context.minuteOfDay + 1440) % 1440;
+        duration = Math.min(60, untilShiftEnd || 1440); break;
+      }
       case 'rest': kind = 'sleeping'; duration = context.isNight ? context.minuteOfDay >= 1320 ? 1440 - context.minuteOfDay + 390 : 390 - context.minuteOfDay : 90; break;
       case 'eat': kind = 'eating'; duration = 20; break;
       case 'socialize': kind = 'socializing'; duration = 30; break;

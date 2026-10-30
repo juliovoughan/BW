@@ -1,4 +1,5 @@
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
+import { assertLifeIntegrity } from './life-validation';
 
 export function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -165,4 +166,5 @@ export function assertWorldIntegrity(world: WorldState): void {
   for (const value of Object.values(world.narrative.flags)) invariant(typeof value === 'boolean', 'Narrative flag must be boolean');
   invariant(world.stats && typeof world.stats === 'object', 'World stats missing');
   for (const key of ['brainTransitions', 'decisions', 'events', 'wagesPaidCents'] as const) invariant(Number.isSafeInteger(world.stats[key]) && world.stats[key] >= 0, 'Stats must be nonnegative integers');
+  assertLifeIntegrity(world);
 }

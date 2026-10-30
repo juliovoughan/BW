@@ -17,7 +17,7 @@ function diamond(g: Graphics, x: number, y: number, color: number, alpha = 1): v
 }
 
 interface CharacterVisual { node: Container; sprite: Sprite; x: number; y: number; targetX: number; targetY: number; phase: number }
-export interface SceneCallbacks { selectCitizen: (id: string) => void; selectBuilding: (id: string) => void; moveTo: (position: Position) => void }
+export interface SceneCallbacks { selectCitizen: (id: string) => void; selectBuilding: (id: string) => void; selectObject?: (id: string) => void; moveTo: (position: Position) => void }
 
 export class BayScene {
   readonly app = new Application();
@@ -38,6 +38,7 @@ export class BayScene {
   private elapsed = 0;
   private frameCallback?: () => void;
   private drawnBuildings = '';
+  private drawnUsables = '';
   private readonly buildingLayer = new Container();
   private readonly resizeObserver: ResizeObserver;
 
@@ -70,6 +71,7 @@ export class BayScene {
     for (const entry of this.characters.values()) entry.node.destroy({ children: true });
     this.characters.clear();
     this.drawnBuildings = '';
+    this.drawnUsables = '\u0000';
     this.drawBuildings();
     this.center();
   }
@@ -131,6 +133,8 @@ export class BayScene {
         if (distance < nearestDistance) { nearestDistance = distance; nearest = citizen; }
       }
       if (nearest) { this.callbacks.selectCitizen(nearest.id); return; }
+      const usable = Object.values(this.world.life?.objects ?? {}).find(object => Math.hypot(position.x - object.position.x, position.y - object.position.y) < 10);
+      if (usable) { this.callbacks.selectObject?.(usable.id); return; }
       const building = Object.values(this.world.buildings).find(b => Math.abs(position.x - b.position.x) < b.width / 2 && Math.abs(position.y - b.position.y) < b.height / 2);
       if (building) this.callbacks.selectBuilding(building.id);
       else this.callbacks.moveTo(position);
@@ -203,6 +207,22 @@ export class BayScene {
     for (const building of buildings) this.objects.addChild(this.makeBuilding(building));
   }
 
+  private drawUsables(): void {
+    const objects = Object.values(this.world.life?.objects ?? {}).filter(object => this.inViewport(object.position)).slice(0, 100);
+    const key = objects.map(object => `${object.id}:${object.position.x}:${object.position.y}:${object.reservedBy ?? ''}`).join('|');
+    if (key === this.drawnUsables) return;
+    this.drawnUsables = key;
+    for (const node of [...this.objects.children]) if ((node.label ?? '').startsWith('usable:')) node.destroy({ children: true });
+    for (const object of objects) {
+      const p = project(object.position), node = new Container();
+      node.label = `usable:${object.id}`; node.position.set(p.x, p.y); node.zIndex = p.y;
+      const color = object.reservedBy ? 0xd8b474 : object.definitionId.includes('bed') ? 0x88775b : object.definitionId.includes('fridge') ? 0xc1c9b7 : object.definitionId.includes('work') ? 0x668b96 : 0x7e9381;
+      const icon = new Graphics().ellipse(0, 0, 10, 5).fill({ color: 0x111e20, alpha: 0.35 }).rect(-8, -16, 16, 15).fill(color).rect(-6, -13, 12, 3).fill(0x354a46);
+      node.addChild(icon); node.eventMode = 'static'; node.cursor = 'pointer'; node.on('pointertap', () => this.callbacks.selectObject?.(object.id));
+      this.objects.addChild(node);
+    }
+  }
+
   private makeBuilding(building: Building): Container {
     const node = new Container(); node.label = `building:${building.id}`;
     const { x, y } = building.position;
@@ -239,16 +259,19 @@ export class BayScene {
     return node;
   }
 
-  private characterTexture(skin: number, hair: number, shirt: number, player: boolean): Texture {
-    const key = `${skin}:${hair}:${shirt}:${player}`;
+  private characterTexture(skin: number, hair: number, shirt: number, player: boolean, hairStyle = 'short', face = 'oval'): Texture {
+    const key = `${skin}:${hair}:${shirt}:${player}:${hairStyle}:${face}`;
     const cached = this.textures.get(key); if (cached) return cached;
     const canvas = document.createElement('canvas'); canvas.width = CHARACTER_FRAME.width; canvas.height = CHARACTER_FRAME.height;
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = '#1c2a2b'; ctx.fillRect(10, 39, 5, 6); ctx.fillRect(18, 39, 5, 6);
     ctx.fillStyle = '#36464a'; ctx.fillRect(11, 30, 5, 11); ctx.fillRect(17, 30, 5, 11);
     ctx.fillStyle = cssColor(shirt); ctx.fillRect(9, 20, 15, 14); ctx.fillRect(6, 22, 4, 10); ctx.fillRect(24, 22, 4, 10);
-    ctx.fillStyle = cssColor(skin); ctx.fillRect(6, 31, 4, 4); ctx.fillRect(24, 31, 4, 4); ctx.fillRect(11, 7, 13, 13); ctx.fillRect(14, 19, 7, 4);
-    ctx.fillStyle = cssColor(hair); ctx.fillRect(10, 5, 15, 5); ctx.fillRect(10, 9, 4, 5);
+    ctx.fillStyle = cssColor(skin); ctx.fillRect(6, 31, 4, 4); ctx.fillRect(24, 31, 4, 4); ctx.fillRect(face === 'round' ? 10 : 11, 7, face === 'round' || face === 'square' ? 14 : 12, face === 'angular' ? 12 : 13); ctx.fillRect(14, 19, 7, 4);
+    ctx.fillStyle = cssColor(hair);
+    if (hairStyle !== 'shaved') { ctx.fillRect(10, hairStyle === 'curly' ? 3 : 5, 15, hairStyle === 'curly' ? 7 : 5); ctx.fillRect(10, 9, 4, hairStyle === 'long' || hairStyle === 'braids' ? 15 : 5); }
+    if (hairStyle === 'long') ctx.fillRect(23, 8, 4, 15);
+    if (hairStyle === 'braids') { ctx.fillRect(24, 9, 3, 18); ctx.fillStyle = '#baa57e'; ctx.fillRect(24, 21, 3, 2); }
     ctx.fillStyle = '#263435'; ctx.fillRect(19, 12, 2, 2);
     if (player) { ctx.fillStyle = '#d6b878'; ctx.fillRect(12, 22, 3, 9); ctx.fillRect(19, 22, 3, 9); }
     const texture = Texture.from(canvas); texture.source.scaleMode = 'nearest'; this.textures.set(key, texture); return texture;
@@ -256,13 +279,13 @@ export class BayScene {
 
   private inViewport(p: Position): boolean { return p.x >= -100 && p.x <= MAP.width + 100 && p.y >= -100 && p.y <= MAP.height + 100; }
 
-  private updateCharacter(id: string, position: Position, appearance: { skin: number; hair: number; shirt: number }, dt: number, player: boolean): void {
+  private updateCharacter(id: string, position: Position, appearance: { skin: number; hair: number; shirt: number; hairStyle?: string; face?: string }, dt: number, player: boolean): void {
     let visual = this.characters.get(id);
     const p = project(position);
     if (!visual) {
       const node = new Container(); const shadow = new Graphics().ellipse(0, 0, player ? 12 : 9, 4).fill({ color: 0x111e20, alpha: 0.35 });
       if (player) shadow.ellipse(0, 0, 13, 6).stroke({ color: 0xd7bd7f, width: 1.5, alpha: 0.85 });
-      const sprite = new Sprite(this.characterTexture(appearance.skin, appearance.hair, appearance.shirt, player)); sprite.anchor.set(CHARACTER_FRAME.anchorX, CHARACTER_FRAME.anchorY);
+      const sprite = new Sprite(this.characterTexture(appearance.skin, appearance.hair, appearance.shirt, player, appearance.hairStyle, appearance.face)); sprite.anchor.set(CHARACTER_FRAME.anchorX, CHARACTER_FRAME.anchorY);
       node.addChild(shadow, sprite); node.eventMode = 'static'; node.cursor = player ? 'default' : 'pointer';
       if (!player) node.on('pointertap', () => this.callbacks.selectCitizen(id));
       this.objects.addChild(node);
@@ -279,9 +302,9 @@ export class BayScene {
   private frame(): void {
     const now = performance.now(); const dt = Math.min(0.05, (now - this.lastTime) / 1000); this.lastTime = now; this.elapsed += dt;
     this.frameCallback?.();
-    this.drawBuildings();
+    this.drawBuildings(); this.drawUsables();
     const active = new Set([this.world.player.id]);
-    this.updateCharacter(this.world.player.id, this.world.player.position, { skin: 0xd6b08b, hair: 0x423930, shirt: 0x8b9c91 }, dt, true);
+    this.updateCharacter(this.world.player.id, this.world.player.position, this.world.life?.profiles[this.world.player.id]?.appearance ?? { skin: 0xd6b08b, hair: 0x423930, shirt: 0x8b9c91 }, dt, true);
     for (const citizen of Object.values(this.world.citizens)) if (citizen.alive && this.inViewport(citizen.position)) {
       active.add(citizen.id); this.updateCharacter(citizen.id, citizen.position, citizen.appearance, dt, false);
     }
@@ -299,7 +322,8 @@ export class BayScene {
     if (this.selectedId) {
       const character = this.characters.get(this.selectedId);
       const b = this.world.buildings[this.selectedId];
-      const p = character ? { x: character.x, y: character.y } : b ? project(b.position) : undefined;
+      const object = this.world.life?.objects[this.selectedId];
+      const p = character ? { x: character.x, y: character.y } : b ? project(b.position) : object ? project(object.position) : undefined;
       if (p) this.selection.ellipse(p.x, p.y + 1, 19, 9).stroke({ color: 0xd9c48e, width: 1.5, alpha: 0.8 });
     }
     const region = this.world.regions[this.world.player.position.regionId];

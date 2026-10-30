@@ -1,3 +1,4 @@
+import type { LifeCommand, LifeState } from './life-model';
 /** All coordinates are metres; time is integer minutes since 2026-09-01 00:00 UTC. */
 export type EntityId = string;
 export type Tick = number;
@@ -29,6 +30,7 @@ export interface WorldLogEntry { id: string; at: Tick; type: string; message: st
 export interface Player { id: string; name: string; age: number; position: Position; needs: Needs; accountId: string; inventory: string[] }
 export interface NarrativeOccurrence { id: string; eventId: string; at: Tick; actorIds: string[]; textId: string; text: string; choices: string[]; resolved: boolean; choiceId?: string }
 export interface WorldState {
+  life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;
   citizens: Record<EntityId, Citizen>; archives: Record<EntityId, CitizenArchive>; buildings: Record<EntityId, Building>;
   regions: Record<string, Region>; items: Record<string, UniqueItem>; accounts: Record<string, Account>; transactions: Transaction[];
@@ -38,6 +40,7 @@ export interface WorldState {
 export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills'>>;
 export type RegionPatch = Partial<Omit<Region, 'id' | 'name' | 'biome' | 'center' | 'radius'>>;
 export type WorldCommand =
+  | LifeCommand
   | { type: 'entity.move'; actorId: string; to: Position; reason: string }
   | { type: 'citizen.update'; citizenId: string; patch: CitizenPatch }
   | { type: 'region.update'; regionId: string; patch: RegionPatch }

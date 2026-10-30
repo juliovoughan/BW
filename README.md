@@ -18,10 +18,13 @@ Abrir `http://localhost:5173`. Para abrir num navegador Android, executar no com
 ```sh
 npm run check                    # tipos, testes, conteúdo e build
 npm run test:browser             # teste real Chromium; inicia Vite se necessário
+npm run test:life-browser        # playtest dos cenários, objetos e ciclo económico
 npm run build
 npm run preview                 # servir dist, porta padrão 4173
 npm run headless -- --population 300 --minutes 1440 --seed minha-cidade --save artifacts/cidade.save.json
 npm run headless -- --load artifacts/cidade.save.json --minutes 1440
+npm run headless -- --scenario worker --name Riley --trait patient --minutes 1440
+npm run headless -- --challenge first-paycheck --minutes 60
 npm run inspect -- --load artifacts/cidade.save.json --id npc-00001
 npm run validate:content
 npm run validate:content -- --file caminho/pack.json --templates artifacts/novos-textos.json
@@ -48,6 +51,13 @@ O mundo não avança em tempo real enquanto o jogador fica parado. As ações WE
 - Eventos e textos em JSON, condições, escolhas, consequências persistentes, localização pt/en, preferências de conteúdo e validador de cobertura.
 - Cena isométrica PixiJS v8 com arte programática original, ordenação por profundidade, luz diária, câmara e controlos desktop/toque.
 - Ferramentas headless, inspeção de cidadãos, métricas e benchmarks reproduzíveis.
+- Mercados com bens finitos, compras atómicas, produção por receitas, abastecimento pago e preços por escassez. NPCs consomem comida real e compram quando a despensa termina.
+- Contratos, candidaturas a vagas de entrada, demissão, salários por minutos de turno e despesas recorrentes com dívida sem saldo negativo.
+- Objetos com ações declarativas: cama, banco, refeição, lavatório, estante e posto de trabalho; reserva exclusiva, duração, interrupção e retomada de save a meio da ação.
+- Criação adulta configurável por cenários `homeless`, `newcomer`, `worker` e `heir` (cinco milhões de dólares). Aparência, traços do cenário e no máximo um traço livre adicional; traços posteriores têm proveniência de gameplay.
+- Desafios executáveis `first-paycheck` e `self-sufficient` com personagens fixos, objetivos persistentes e recompensa. O exemplo de mestria mágica fica explicitamente indisponível até existir magia real.
+
+Na aba **Vida** do observatório estão os comandos de teste da engine: aproximar de objetos/lojas, utilizar, comprar, procurar emprego e criar mundos com os dois métodos. A aparência e os cenários também são APIs headless; este painel não é a UI final de criação do jogo. A leitura concluída três vezes pode atribuir o traço `curious` durante o jogo. Os traços têm identidade e regras de aquisição; um modelo completo de efeitos comportamentais por traço fica para expansão.
 
 ## Limitações
 
@@ -75,8 +85,10 @@ Ver [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) e [ROADMAP.
 
 ## Verificação desta entrega
 
-Foram executados 98 testes automatizados, typecheck estrito, validação de conteúdo (zero erros/avisos) e build de produção. O [registo das verificações](artifacts/checks.log) contém os resultados. Há dois avisos de anotações da dependência Zod e um aviso de tamanho de bundle no build; a compilação conclui com sucesso.
+Foram executados 141 testes automatizados, typecheck estrito, validação de conteúdo e build de produção. O [registo das verificações](artifacts/checks.log) contém os resultados. Há dois avisos de anotações da dependência Zod e um aviso de tamanho de bundle no build; a compilação conclui com sucesso.
 
 O [teste Chromium](artifacts/browser-checks.json) verifica movimento por teclado/controlos de ponteiro, escolha social persistente, tempestade com abrigo, save/load IndexedDB após recarregar a página e layout móvel. A emulação móvel não substitui testes num Android real. Capturas: [desktop](artifacts/game-desktop.png) e [móvel](artifacts/game-mobile.png).
+
+O [playtest de vida](artifacts/life-browser-checks.json) cobre criação personalizada, refeições, save/load durante descanso e um desafio concluído por trabalho e compra. Capturas da bancada: [desktop](artifacts/life-desktop.png) e [móvel](artifacts/life-mobile.png). A API e os limites de cada sistema estão em [docs/LIFE_ENGINE.md](docs/LIFE_ENGINE.md).
 
 O [ensaio prolongado](artifacts/endurance.json) comparou oito dias ininterruptos com sete dias, save/load e mais um dia: os saves finais de 300 cidadãos são idênticos byte a byte. Os [benchmarks](BENCHMARKS.md) medem 100 a 10.000 cidadãos com auditoria de integridade, conservação monetária e zero erros do event bus. Foi preparada uma workflow de CI; a execução remota depende de o repositório ser colocado no GitHub.

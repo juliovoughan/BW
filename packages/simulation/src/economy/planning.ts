@@ -1,0 +1,91 @@
+import type { LifeResult, Needs, WorldCommand, WorldState } from '@blackwater/core';
+
+export function actorFor(world: WorldState, id: string) {
+  if (id === world.player.id) return world.player;
+  const citizen = world.citizens[id];
+  return citizen?.alive ? citizen : undefined;
+}
+export function isMarketOpen(world: WorldState, buildingId: string): boolean {
+  const market = world.life?.markets[buildingId];
+  if (!market) return false;
+  const minute = world.time % 1440;
+  return market.opensAt < market.closesAt ? minute >= market.opensAt && minute < market.closesAt : minute >= market.opensAt || minute < market.closesAt;
+}
+function clamp(value: number) { return Math.max(0, Math.min(100, Math.round(value * 1000) / 1000)); }
+export function consumptionNeeds(needs: Needs, nutrition: number): Needs { return { ...needs, hunger: clamp(needs.hunger - nutrition) }; }
+export function needCommand(world: WorldState, actorId: string, needs: Needs): WorldCommand {
+  return actorId === world.player.id ? { type: 'player.needs', needs } : { type: 'citizen.update', citizenId: actorId, patch: { needs } };
+}
+
+export interface TradePlan extends LifeResult { commands: WorldCommand[] }
+export function planPurchase(world: WorldState, actorId: string, buildingId: string, goodId: string, quantity: number): TradePlan {
+  const life = world.life, actor = actorFor(world, actorId), building = world.buildings[buildingId];
+  const fail = (reason: string): TradePlan => ({ ok: false, reason, commands: [] });
+  if (!life || !actor || !building || !life.markets[buildingId]) return fail('Unknown living actor or market.');
+  if (life.activeActions[actorId]) return fail('Actor is busy.');
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1000) return fail('Quantity must be an integer between 1 and 1000.');
+  if (!life.goods[goodId]) return fail('Unknown good.');
+  if (!isMarketOpen(world, buildingId)) return fail('Market is closed.');
+  if (actorId === world.player.id) {
+    const dx = Math.max(0, Math.abs(actor.position.x - building.position.x) - building.width / 2);
+    const dy = Math.max(0, Math.abs(actor.position.y - building.position.y) - building.height / 2);
+    if (actor.position.regionId !== building.position.regionId || Math.hypot(dx, dy) > 80) return fail('Approach the market (80m).');
+  } else if (actor.position.regionId !== building.position.regionId) return fail('NPC market must be in the same region.');
+  if ((life.inventories[buildingId]?.[goodId] ?? 0) < quantity) return fail('Out of stock.');
+  const price = life.markets[buildingId]!.prices[goodId];
+  if (!Number.isSafeInteger(price) || price! < 1 || !Number.isSafeInteger(price! * quantity)) return fail('Invalid market price.');
+  const total = price! * quantity;
+  if ((world.accounts[actor.accountId]?.balanceCents ?? 0) < total) return fail('Insufficient funds.');
+  if (actor.accountId === building.accountId) return fail('Cannot trade with the same account.');
+  return { ok: true, commands: [
+    { type: 'money.transfer', from: actor.accountId, to: building.accountId, amountCents: total, reason: `Purchase: ${goodId} ×${quantity} from ${building.id}` },
+    { type: 'goods.adjust', ownerId: building.id, goodId, delta: -quantity, reason: 'retail sale' },
+    { type: 'goods.adjust', ownerId: actor.id, goodId, delta: quantity, reason: 'retail purchase' },
+    { type: 'life.stats', key: 'trades', delta: 1 },
+  ] };
+}
+
+/** Atomic meal plan, without needs mutations. Callers may cache market IDs by region. */
+export function planMeal(world: WorldState, actorId: string, marketIds?: readonly string[]): { commands: WorldCommand[]; fed: boolean } {
+  const life = world.life, actor = actorFor(world, actorId);
+  if (!life || !actor || !life.goods.bread) return { fed: false, commands: [] };
+  let commands: WorldCommand[] = [];
+  if ((life.inventories[actorId]?.bread ?? 0) < 1) {
+    const ids = marketIds ?? Object.keys(life.markets).sort();
+    let purchase: TradePlan | undefined;
+    for (const id of ids) {
+      const candidate = planPurchase(world, actorId, id, 'bread', 1);
+      if (candidate.ok) { purchase = candidate; break; }
+    }
+    if (!purchase) return { fed: false, commands: [] };
+    commands = purchase.commands;
+  }
+  return { fed: true, commands: [...commands,
+    { type: 'goods.adjust', ownerId: actorId, goodId: 'bread', delta: -1, reason: 'meal consumption' },
+    { type: 'life.stats', key: 'consumed', delta: 1 },
+  ] };
+}
+
+/** Actual shift-overlap minutes. A completed action ID supplies payment idempotency in its enclosing transaction. */
+export function planWorkPayment(world: WorldState, actorId: string, start: number, end: number): WorldCommand[] {
+  const contract = world.life?.jobs[actorId], actor = actorFor(world, actorId);
+  if (!contract || !actor || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start || end > world.time || end - start > 525600) return [];
+  const building = world.buildings[contract.workplaceId];
+  if (!building || building.accountId === actor.accountId) return [];
+  let minutes = 0;
+  for (let day = Math.floor(start / 1440); day <= Math.floor(end / 1440); day++) {
+    const base = day * 1440;
+    if (contract.startMinute < contract.endMinute) minutes += Math.max(0, Math.min(end, base + contract.endMinute) - Math.max(start, base + contract.startMinute));
+    else {
+      minutes += Math.max(0, Math.min(end, base + 1440) - Math.max(start, base + contract.startMinute));
+      minutes += Math.max(0, Math.min(end, base + contract.endMinute) - Math.max(start, base));
+    }
+  }
+  const amount = Math.min(minutes * contract.wageCentsPerMinute, world.accounts[building.accountId]?.balanceCents ?? 0);
+  if (!Number.isSafeInteger(amount) || amount <= 0) return [];
+  return [
+    { type: 'money.transfer', from: building.accountId, to: actor.accountId, amountCents: amount, reason: `Wage: ${actorId} ${start}–${end}` },
+    { type: 'life.stats', key: 'wagesCents', delta: amount },
+    { type: 'stats.add', key: 'wagesPaidCents', value: amount },
+  ];
+}
