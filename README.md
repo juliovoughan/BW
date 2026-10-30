@@ -72,3 +72,11 @@ artifacts            resultados medidos
 ```
 
 Ver [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) e [ROADMAP.md](ROADMAP.md).
+
+## Verificação desta entrega
+
+Foram executados 98 testes automatizados, typecheck estrito, validação de conteúdo (zero erros/avisos) e build de produção. O [registo das verificações](artifacts/checks.log) contém os resultados. Há dois avisos de anotações da dependência Zod e um aviso de tamanho de bundle no build; a compilação conclui com sucesso.
+
+O [teste Chromium](artifacts/browser-checks.json) verifica movimento por teclado/controlos de ponteiro, escolha social persistente, tempestade com abrigo, save/load IndexedDB após recarregar a página e layout móvel. A emulação móvel não substitui testes num Android real. Capturas: [desktop](artifacts/game-desktop.png) e [móvel](artifacts/game-mobile.png).
+
+O [ensaio prolongado](artifacts/endurance.json) comparou oito dias ininterruptos com sete dias, save/load e mais um dia: os saves finais de 300 cidadãos são idênticos byte a byte. Os [benchmarks](BENCHMARKS.md) medem 100 a 10.000 cidadãos com auditoria de integridade, conservação monetária e zero erros do event bus. Foi preparada uma workflow de CI; a execução remota depende de o repositório ser colocado no GitHub.
