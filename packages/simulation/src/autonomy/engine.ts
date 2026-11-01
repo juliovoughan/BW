@@ -36,6 +36,7 @@ export class AutonomyEngine {
       this.commit(actor, []); this.schedule(bucketFor(actor.actorId));
     }));
     this.subscriptions.push(bus.on('world.changed', event => {
+      if (world.economics && event.commands.includes('economic.open')) this.actionExecutor.refreshWorkplaces();
       if (event.commands.some(command => command.startsWith('demography.'))) for (const id of event.actorIds ?? []) {
         this.actionExecutor.moved(id);
         if (isUrbanResident(world, id)) this.wake(id);

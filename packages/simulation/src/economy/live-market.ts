@@ -29,7 +29,16 @@ export class ProductionMarketEngine {
     this.sync();
     for (const [id, job] of Object.entries(world.life!.jobs)) { this.workerBusiness.set(id, job.workplaceId); this.signatures.set(id, this.signature(id)); }
     this.subscriptions.push(bus.on('world.changed', event => {
-      if (event.source === 'economy-live') return;
+      if (event.source === 'economy-live') {
+        // Structural decisions have already settled/reprepared their production explicitly.
+        // Keep the derived cache canonical now, rather than creating extra ticks after a save/load.
+        for (const id of event.actorIds ?? []) {
+          this.signatures.set(id,this.signature(id));
+          const workplace = world.life!.jobs[id]?.workplaceId;
+          if (workplace) this.workerBusiness.set(id,workplace); else this.workerBusiness.delete(id);
+        }
+        return;
+      }
       const affected = new Set<string>();
       for (const id of event.actorIds ?? []) {
         const signature = this.signature(id), previous = this.signatures.get(id); if (signature === previous) continue;

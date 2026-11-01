@@ -21,10 +21,14 @@ export class AutonomyActions {
   private readonly buckets = new Map<string, Set<string>>();
   private readonly actorBucket = new Map<string, string>();
   constructor(private readonly ctx: EngineContext, private readonly services: AutonomyServices) {
-    for (const building of Object.values(ctx.world.buildings).sort((a, b) => a.id.localeCompare(b.id))) if (building.kind !== 'home' && building.jobs > 0) {
+    this.refreshWorkplaces();
+    for (const actor of Object.values(ctx.world.citizens)) this.moved(actor.id);
+  }
+  refreshWorkplaces(): void {
+    const { world } = this.ctx; this.workplaces.clear();
+    for (const building of Object.values(world.buildings).sort((a, b) => a.id.localeCompare(b.id))) if (building.kind !== 'home' && building.jobs > 0) {
       const ids = this.workplaces.get(building.position.regionId) ?? []; ids.push(building.id); this.workplaces.set(building.position.regionId, ids);
     }
-    for (const actor of Object.values(ctx.world.citizens)) this.moved(actor.id);
   }
   moved(id: string): void {
     const previous = this.actorBucket.get(id); if (previous) { const members = this.buckets.get(previous); members?.delete(id); if (!members?.size) this.buckets.delete(previous); }
