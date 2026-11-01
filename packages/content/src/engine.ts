@@ -155,9 +155,19 @@ export class NarrativeEngine {
     // Explicit consent must still hold when a delayed choice is committed.
     if (event.category === 'intimacy' && !event.conditions.filter(condition => condition.type === 'consent').every(condition => matchesConditions([condition], context))) return { ok: false, reason: 'Consent is no longer present.' };
     const plan = this.planConsequences(choice.consequences, context, `${occurrenceId}:${choiceId}`);
+    const development: WorldCommand[] = [];
+    const player = world.player;
+    if (world.life?.development && event.id === 'neighbour-greeting' && actor.position.regionId === player.position.regionId && Math.hypot(actor.position.x - player.position.x, actor.position.y - player.position.y) <= 100) {
+      for (const participant of [actor, player]) {
+        development.push(
+          { type: 'development.record', evidence: { id: `${occurrenceId}:${choiceId}:${participant.id}:communication`, actorId: participant.id, at: world.time, kind: 'practice', targetId: 'communication', minutes: 1 } },
+          { type: 'development.record', evidence: { id: `${occurrenceId}:${choiceId}:${participant.id}:outgoing`, actorId: participant.id, at: world.time, kind: 'personality.support', targetId: 'outgoing' } },
+        );
+      }
+    }
     const result = resolver.resolve([{
       id: `choice:${occurrenceId}:${choiceId}`, source: 'narrative', priority: 30,
-      commands: [{ type: 'narrative.resolve', occurrenceId, choiceId }, ...plan.commands,
+      commands: [{ type: 'narrative.resolve', occurrenceId, choiceId }, ...plan.commands, ...development,
         { type: 'log.add', entry: { type: 'narrative.choice', message: `${actor.name}: ${this.choiceLabel(choice.labelId, context)}`, entityIds: occurrence.actorIds, important: true } }],
     }]);
     if (result.rejected.length > 0) return { ok: false, reason: result.rejected[0]!.reason };

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personalityDefinition } from '@blackwater/core';
 import rawCatalog from './catalog.json';
 
 const identifier = z.string().min(1).max(80).regex(/^[a-z][a-z0-9-]*$/);
@@ -39,6 +40,7 @@ export const creationCatalogSchema = z.strictObject({
   }
   const traits = new Set(pack.traits.map(trait => trait.id));
   const scenarios = new Set(pack.scenarios.map(scenario => scenario.id));
+  for (const id of pack.creationTraits) if (!personalityDefinition(id)) error(`Creation choices must be personality traits: ${id}.`);
   for (const id of [...pack.creationTraits, ...pack.scenarios.flatMap(scenario => scenario.traits), ...pack.challenges.flatMap(challenge => [...challenge.traits, ...(challenge.rewardTraitId ? [challenge.rewardTraitId] : [])])]) if (!traits.has(id)) error(`Unknown trait ${id}.`);
   for (const challenge of pack.challenges) {
     if (!scenarios.has(challenge.scenarioId)) error(`Unknown scenario ${challenge.scenarioId}.`);

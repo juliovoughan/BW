@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { EventBus, RandomStreams, StateResolver, WorldScheduler, assertWorldIntegrity, createSave, parseSave, serializeSave, type LifeState, type WorldCommand } from '@blackwater/core';
+import { EventBus, RandomStreams, StateResolver, WorldScheduler, assertWorldIntegrity, createSave, migrateDevelopment, parseSave, serializeSave, type LifeState, type WorldCommand } from '@blackwater/core';
 import { fixtureWorld } from '../../../core/src/test-fixture';
 import { EconomyEngine, EmploymentEngine, initializeEconomy, planMeal, planWorkPayment } from './index';
+import { CharacterDevelopmentEngine } from '../development';
 
 function harness() {
   const world = fixtureWorld();
   world.life = { version: 1, profiles: {}, goods: {}, inventories: {}, markets: {}, objectDefinitions: {}, objects: {}, activeActions: {}, jobs: {}, expenses: {}, lastNeedsAt: world.time, stats: { produced: 0, consumed: 0, trades: 0, wagesCents: 0, expensesCents: 0, defaultsCents: 0 } } satisfies LifeState;
   initializeEconomy(world);
+  migrateDevelopment(world);
   const bus = new EventBus(), rng = new RandomStreams(world.seed), scheduler = new WorldScheduler(world.time), resolver = new StateResolver(world, bus);
   const context = { world, bus, rng, scheduler, resolver };
   const economy = new EconomyEngine(context), employment = new EmploymentEngine(context);
@@ -145,6 +147,32 @@ describe('employment and expenses', () => {
     expect(h.employment.quit('alice').ok).toBe(false);
     expect(h.world.accounts['account:alice']!.balanceCents).toBe(before + 1000);
     assertWorldIntegrity(h.world);
+  });
+  it('preserves actual shift-overlap practice on resignation through save/load without crediting a settled routine twice', () => {
+    const h = harness();
+    h.world.time = 540; h.scheduler.advanceTo(540);
+    h.world.citizens.alice!.activity = { kind: 'working', startedAt: 470, until: 600 };
+    h.world.life!.jobs.alice!.startMinute = 500; h.world.life!.jobs.alice!.endMinute = 520;
+    expect(h.employment.quit('alice').ok).toBe(true);
+    const evidence = h.world.life!.development!.pending;
+    expect(evidence).toEqual([expect.objectContaining({ id: 'alice:routine:work:470:600:practice', actorId: 'alice', targetId: 'service', minutes: 20 })]);
+    expect(evidence.some(entry => entry.kind.startsWith('social.'))).toBe(false);
+    const checkpoint = parseSave(serializeSave(createSave(h.world, h.rng, h.scheduler)));
+    const world = checkpoint.world, rng = RandomStreams.fromSnapshot(checkpoint.rng), scheduler = WorldScheduler.fromSnapshot(checkpoint.scheduler), bus = new EventBus(), resolver = new StateResolver(world, bus);
+    const restored = { world, rng, scheduler, bus, resolver };
+    const originalDevelopment = new CharacterDevelopmentEngine(h), restoredDevelopment = new CharacterDevelopmentEngine(restored);
+    originalDevelopment.install(); restoredDevelopment.install();
+    h.advance(0); scheduler.advanceTo(world.time);
+    expect(originalDevelopment.skill('alice', 'service').xp).toBe(50);
+    expect(restoredDevelopment.skill('alice', 'service').xp).toBe(50);
+    expect(serializeSave(createSave(world, rng, scheduler))).toBe(serializeSave(createSave(h.world, h.rng, h.scheduler)));
+    // A producer retry using the routine's stable evidence ID cannot grant practice twice.
+    expect(h.commit([{ type: 'development.record', evidence: { ...evidence[0]!, at: h.world.time } }]).rejected).toEqual([]);
+    h.advance(0);
+    expect(originalDevelopment.skill('alice', 'service').xp).toBe(50);
+    expect(h.employment.quit('alice').ok).toBe(false);
+    assertWorldIntegrity(h.world); assertWorldIntegrity(world);
+    originalDevelopment.dispose(); restoredDevelopment.dispose();
   });
   it('collects recurring rent once, preserves arrears without overdraft, and wakes newly created bills', () => {
     const h = harness(); h.employment.install();

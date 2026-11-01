@@ -4,6 +4,8 @@ import { contentPack, contentPackSchema, generateTextTemplates, validateContent 
 import { creationCatalog } from '../../../packages/simulation/src/creation';
 import { economyCatalog } from '../../../packages/simulation/src/economy/catalog';
 import { objectDefinitions } from '../../../packages/simulation/src/objects/catalog';
+import { developmentCatalog, personalityDefinition, skillDefinition } from '@blackwater/core';
+import { employmentRoles } from '../../../packages/simulation/src/economy/roles';
 
 const args = process.argv.slice(2);
 function argument(name: string): string | undefined {
@@ -18,6 +20,11 @@ try {
   const file = argument('--file');
   if (!file) {
     const goods = new Set(economyCatalog.goods.map(good => good.id));
+    const traitIds = new Set([...developmentCatalog.personalities, ...developmentCatalog.social].map(t => t.id).concat(developmentCatalog.backgrounds, developmentCatalog.milestones));
+    for (const id of creationCatalog.creationTraits) if (!personalityDefinition(id)) throw new Error(`Creation extra ${id} must be a personality trait.`);
+    for (const scenario of creationCatalog.scenarios) for (const id of scenario.traits) if (!traitIds.has(id)) throw new Error(`Scenario ${scenario.id}: unknown trait ${id}.`);
+    for (const role of employmentRoles) if (!skillDefinition(role.skillId)) throw new Error(`Role ${role.id}: unknown skill ${role.skillId}.`);
+    console.log(`Development catalogs validated: ${developmentCatalog.personalities.length} personality traits, ${developmentCatalog.social.length} social traits, ${developmentCatalog.skills.length} skills, ${employmentRoles.length} employment roles.`);
     if (new Set(objectDefinitions.map(d => d.id)).size !== objectDefinitions.length) throw new Error('Duplicate object definition ID.');
     if (new Set(economyCatalog.recipes.map(r => r.id)).size !== economyCatalog.recipes.length) throw new Error('Duplicate recipe ID.');
     for (const scenario of creationCatalog.scenarios) for (const good of Object.keys(scenario.goods)) if (!goods.has(good)) throw new Error(`Scenario ${scenario.id}: unknown good ${good}.`);

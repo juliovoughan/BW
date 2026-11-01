@@ -2,6 +2,8 @@ import type { Building, Citizen, Player, WorldState } from './model';
 import type { LifeCommand, LifeState, ObjectActionKind } from './life-model';
 import { invariant, tick, validateNeeds } from './validation';
 import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, validateExpense } from './life-validation';
+import { DevelopmentDraft } from './development/resolver';
+import type { DevelopmentCommand } from './development-model';
 
 interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building }
 type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
@@ -15,7 +17,8 @@ export class LifeDraft {
   private needsAt?: number;
   private challenge?: LifeState['challenge'];
   private readonly actionCounts = new Map<string, Partial<Record<ObjectActionKind, number>>>();
-  constructor(private readonly host: Host) {}
+  private readonly development: DevelopmentDraft;
+  constructor(private readonly host: Host) { this.development = new DevelopmentDraft(host); }
   private get life(): LifeState { invariant(this.host.world.life, 'Life extension is not initialized'); return this.host.world.life; }
   private get<K extends Collection>(key: K, id: string): Entry<K> | undefined {
     const changes = this.changes.get(key);
@@ -129,6 +132,7 @@ export class LifeDraft {
         this.set('expenses', command.expense.id, structuredClone(command.expense)); break;
       }
       case 'trait.acquire': {
+        if (this.life.version === 2) { this.development.acquire(command.actorId, command.traitId); break; }
         this.actor(command.actorId); lifeId(command.traitId, 'trait');
         const profile = this.edit('profiles', command.actorId);
         invariant(!profile.traits.some(t => t.id === command.traitId), 'Trait already acquired');
@@ -150,11 +154,15 @@ export class LifeDraft {
         invariant(Object.hasOwn(this.life.stats, command.key), 'Unknown life statistic'); integer(command.delta, 'life stat delta');
         const next = (this.stats.get(command.key) ?? this.life.stats[command.key]) + command.delta; integer(next, 'life statistic'); this.stats.set(command.key, next); break;
       }
-      default: throw new Error(`Unknown world command ${(command as { type: string }).type}`);
+      default: {
+        if (command.type.startsWith('development.')) { this.development.apply(command as DevelopmentCommand); break; }
+        throw new Error(`Unknown world command ${(command as { type: string }).type}`);
+      }
     }
   }
   onDeath(actorId: string): void {
     if (!this.host.world.life) return;
+    this.development.onDeath(actorId);
     const action = this.get('activeActions', actorId);
     if (action) {
       const object = this.edit('objects', action.objectId);
@@ -166,6 +174,7 @@ export class LifeDraft {
     for (const object of Object.values(this.life.objects)) if (object.reservedBy === actorId) { const changed = this.edit('objects', object.id); delete changed.reservedBy; delete changed.reservedUntil; }
     this.set('jobs', actorId, undefined);
   }
+  prepare(): void { this.development.prepare(); }
   commit(): void {
     if (!this.host.world.life) return;
     for (const [key, changes] of this.changes) for (const [id, value] of changes) {
@@ -179,6 +188,7 @@ export class LifeDraft {
       this.life.actionCounts ??= {};
       for (const [actorId, counts] of this.actionCounts) this.life.actionCounts[actorId] = counts;
     }
+    this.development.commit();
   }
 }
 
@@ -194,5 +204,10 @@ export function lifeResources(command: LifeCommand): string[] {
     case 'expense.update': return [`expense:${command.expense.id}`];
     case 'trait.acquire': return [`citizen:${command.actorId}:traits`];
     case 'challenge.update': return ['challenge'];
+    case 'development.record': return [];
+    case 'development.actor': return [`citizen:${command.actor.actorId}:development`];
+    case 'development.social': return [`social:${command.communityId}:${command.actorId}:${command.state.id}`];
+    case 'development.consume': return ['development:cursor'];
+    case 'development.stats': return [];
   }
 }

@@ -1,6 +1,7 @@
-import type { LifeResult, WorldCommand } from '@blackwater/core';
+import { getSkillLevel, type LifeResult, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { actorFor, planWorkPayment } from './planning';
+import { employmentRoles } from './roles';
 
 /** Entry-level service contracts and independently scheduled recurring bills. */
 export class EmploymentEngine {
@@ -54,9 +55,13 @@ export class EmploymentEngine {
     });
   }
   dispose(): void { this.unsubscribe?.(); this.unsubscribe = undefined; this.installed = false; }
-  apply(actorId: string, workplaceId: string): LifeResult {
+  apply(actorId: string, workplaceId: string, roleId = 'entry-service'): LifeResult {
     const { world } = this.ctx, life = world.life, actor = actorFor(world, actorId), building = world.buildings[workplaceId];
     if (!life || !actor || actor.age < 18 || !building || building.kind === 'home') return { ok: false, reason: 'Unknown adult candidate or workplace.' };
+    const role = employmentRoles.find(candidate => candidate.id === roleId);
+    if (!role) return { ok: false, reason: 'Unknown employment role.' };
+    const skill = life.development?.actors[actorId]?.skills[role.skillId];
+    if (role.minimumLevel > 0 && (!skill || getSkillLevel(skill, world.time) < role.minimumLevel)) return { ok: false, reason: `This role requires ${role.skillId} level ${role.minimumLevel}.` };
     if (life.activeActions[actorId]) return { ok: false, reason: 'Finish the current object action before applying.' };
     if (life.jobs[actorId]) return { ok: false, reason: 'Quit the current contract before applying.' };
     const occupied = building.employees.length + (life.jobs[world.player.id]?.workplaceId === workplaceId ? 1 : 0);
@@ -67,7 +72,7 @@ export class EmploymentEngine {
       if (actor.position.regionId !== building.position.regionId || Math.hypot(dx, dy) > 80) return { ok: false, reason: 'Approach the workplace to apply (80m).' };
     }
     const commands: WorldCommand[] = [
-      { type: 'job.assign', actorId, contract: { actorId, workplaceId, wageCentsPerMinute: 25, startMinute: 480, endMinute: 960, experience: 0 } },
+      { type: 'job.assign', actorId, contract: { actorId, workplaceId, wageCentsPerMinute: role.wageCentsPerMinute, startMinute: 480, endMinute: 960, experience: 0, roleId: role.id } },
       { type: 'log.add', entry: { type: 'employment.hired', message: `${actor.name} foi contratado em ${building.name}.`, entityIds: [actor.id, workplaceId], important: true } },
     ];
     if (actorId !== world.player.id) {
@@ -85,7 +90,24 @@ export class EmploymentEngine {
       const citizen = world.citizens[actorId]!;
       const working = citizen.activity.kind === 'working';
       const commuting = citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.workplaceId;
-      if (working) commands.push(...planWorkPayment(world, actorId, citizen.activity.startedAt, Math.min(world.time, citizen.activity.until)));
+      if (working) {
+        const end = Math.min(world.time, citizen.activity.until);
+        commands.push(...planWorkPayment(world, actorId, citizen.activity.startedAt, end));
+        const contract = life.jobs[actorId]!;
+        let minutes = 0;
+        for (let day = Math.floor(citizen.activity.startedAt / 1440); day <= Math.floor(end / 1440); day++) {
+          const base = day * 1440;
+          if (contract.startMinute < contract.endMinute) minutes += Math.max(0, Math.min(end, base + contract.endMinute) - Math.max(citizen.activity.startedAt, base + contract.startMinute));
+          else {
+            minutes += Math.max(0, Math.min(end, base + 1440) - Math.max(citizen.activity.startedAt, base + contract.startMinute));
+            minutes += Math.max(0, Math.min(end, base + contract.endMinute) - Math.max(citizen.activity.startedAt, base));
+          }
+        }
+        if (life.development?.actors[actorId] && minutes > 0) commands.push({ type: 'development.record', evidence: {
+          id: `${actorId}:routine:work:${citizen.activity.startedAt}:${citizen.activity.until}:practice`,
+          actorId, kind: 'practice', targetId: 'service', at: world.time, minutes,
+        } });
+      }
       const elapsed = Math.max(0, world.time - citizen.lastUpdateAt);
       const clamp = (v: number) => Math.max(0, Math.min(100, v));
       commands.push({ type: 'citizen.update', citizenId: actorId, patch: {

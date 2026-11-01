@@ -19,6 +19,7 @@ Abrir `http://localhost:5173`. Para abrir num navegador Android, executar no com
 npm run check                    # tipos, testes, conteúdo e build
 npm run test:browser             # teste real Chromium; inicia Vite se necessário
 npm run test:life-browser        # playtest dos cenários, objetos e ciclo económico
+npm run test:development-browser # playtest de personalidade, reputação e competências
 npm run build
 npm run preview                 # servir dist, porta padrão 4173
 npm run headless -- --population 300 --minutes 1440 --seed minha-cidade --save artifacts/cidade.save.json
@@ -26,9 +27,13 @@ npm run headless -- --load artifacts/cidade.save.json --minutes 1440
 npm run headless -- --scenario worker --name Riley --trait patient --minutes 1440
 npm run headless -- --challenge first-paycheck --minutes 60
 npm run inspect -- --load artifacts/cidade.save.json --id npc-00001
+npm run inspect -- --load artifacts/cidade.save.json --id player
 npm run validate:content
 npm run validate:content -- --file caminho/pack.json --templates artifacts/novos-textos.json
 npm run benchmark               # 100, 300, 1.000, 3.000 e 10.000 NPCs
+npm run test:endurance -- --population 300 --days 8
+npm run verify:phase -- 03       # captura sequencial de verificações da fase ainda não registada
+npm run report:phase            # verificar arquivos e regenerar o TXT consolidado
 ```
 
 O teste de browser usa `/usr/bin/chromium` por padrão; `CHROMIUM_PATH` permite escolher outro executável. Em máquinas sem Chromium, instalar o browser do Playwright (`npx playwright install chromium`) e definir o caminho, ou adaptar a opção do teste. As métricas executadas estão em [BENCHMARKS.md](BENCHMARKS.md).
@@ -52,12 +57,14 @@ O mundo não avança em tempo real enquanto o jogador fica parado. As ações WE
 - Cena isométrica PixiJS v8 com arte programática original, ordenação por profundidade, luz diária, câmara e controlos desktop/toque.
 - Ferramentas headless, inspeção de cidadãos, métricas e benchmarks reproduzíveis.
 - Mercados com bens finitos, compras atómicas, produção por receitas, abastecimento pago e preços por escassez. NPCs consomem comida real e compram quando a despensa termina.
-- Contratos, candidaturas a vagas de entrada, demissão, salários por minutos de turno e despesas recorrentes com dívida sem saldo negativo.
+- Contratos, vagas de entrada e uma função qualificada por nível de serviço, demissão, salários por minutos de turno e despesas recorrentes com dívida sem saldo negativo.
 - Objetos com ações declarativas: cama, banco, refeição, lavatório, estante e posto de trabalho; reserva exclusiva, duração, interrupção e retomada de save a meio da ação.
-- Criação adulta configurável por cenários `homeless`, `newcomer`, `worker` e `heir` (cinco milhões de dólares). Aparência, traços do cenário e no máximo um traço livre adicional; traços posteriores têm proveniência de gameplay.
+- Criação adulta configurável por cenários `homeless`, `newcomer`, `worker` e `heir` (cinco milhões de dólares). Aparência, condições do cenário e no máximo um traço livre de personalidade; antecedentes, reputação e marcos têm componentes próprios.
 - Desafios executáveis `first-paycheck` e `self-sufficient` com personagens fixos, objetivos persistentes e recompensa. O exemplo de mestria mágica fica explicitamente indisponível até existir magia real.
+- Desenvolvimento comum a jogador e NPCs: personalidade reforçada por comportamentos em dias distintos, reputação coletiva por comunidade e competências aprendidas com a prática. O desuso reduz o nível de competências aprendidas sem as apagar; a reputação não desaparece só com o tempo.
+- Evidências deduplicadas e persistentes ligam trabalho, leitura e interações sociais às consequências; o scheduler processa lotes, retoma saves pendentes e agenda apenas os prazos de desuso necessários.
 
-Na aba **Vida** do observatório estão os comandos de teste da engine: aproximar de objetos/lojas, utilizar, comprar, procurar emprego e criar mundos com os dois métodos. A aparência e os cenários também são APIs headless; este painel não é a UI final de criação do jogo. A leitura concluída três vezes pode atribuir o traço `curious` durante o jogo. Os traços têm identidade e regras de aquisição; um modelo completo de efeitos comportamentais por traço fica para expansão.
+Na aba **Vida** do observatório estão os comandos de teste da engine: aproximar de objetos/lojas, utilizar, comprar, procurar emprego e criar mundos com os dois métodos. A aparência e os cenários também são APIs headless; este painel não é a UI final de criação do jogo. Concluir leituras em sete dias lógicos distintos pode atribuir `curious`; repetir várias vezes no mesmo dia continua a treinar estudo, mas conta uma única vez para personalidade. A inspeção mostra personalidade, competências, reputação local, antecedentes e marcos. As regras e APIs estão em [docs/DEVELOPMENT_ENGINE.md](docs/DEVELOPMENT_ENGINE.md).
 
 ## Limitações
 
@@ -66,6 +73,8 @@ As rotinas dos NPCs representam deslocações e atividades em tempo lógico, sem
 O mapa visual é uma área costeira pequena; as outras regiões existem no estado lógico e nos painéis de observação. O emprego e as relações demonstram integrações limitadas, não motores sociais completos. A narrativa demonstrativa não contém conteúdo sexual explícito. Idioma e categorias permitidas/ocultas são opções da API narrativa, sem menu de preferências ou persistência dessas opções no save. As verificações de idade incidem sobre os personagens simulados.
 
 O código foi preparado para browser e ferramentas Node, com persistência offline. O empacotamento Capacitor/Android, instalação PWA, cache de assets e perfil de desempenho em dispositivos reais ficam para expansão. A primeira instalação de dependências precisa de rede; o jogo em execução não usa APIs nem modelos generativos.
+
+Os efeitos sociais e profissionais são demonstrativos: oito personalidades, três competências e duas reputações locais, sem um modelo completo de carreira ou de julgamento social individual. O histórico de evidências processadas ainda cresce para preservar a deduplicação; a compactação segura de sessões muito longas é trabalho futuro.
 
 ## Estrutura
 
@@ -76,6 +85,7 @@ packages/content     schemas, JSON, narrativa e cobertura
 apps/game            PixiJS, HTML/CSS, input e inspeção gráfica
 apps/tools           headless, inspeção e validação de conteúdo
 tools/benchmark      cenários de escala e geração de relatórios
+tools/report         arquivo verificável e relatório TXT de cada fase
 tests                integração e teste de browser
 docs                 contratos de expansão
 artifacts            resultados medidos
@@ -85,7 +95,9 @@ Ver [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) e [ROADMAP.
 
 ## Verificação desta entrega
 
-Foram executados 141 testes automatizados, typecheck estrito, validação de conteúdo e build de produção. O [registo das verificações](artifacts/checks.log) contém os resultados. Há dois avisos de anotações da dependência Zod e um aviso de tamanho de bundle no build; a compilação conclui com sucesso.
+O [CHANGELOG_E_TESTES.txt](CHANGELOG_E_TESTES.txt) reúne o changelog, metadados e relatórios integrais disponíveis de cada fase. Os [arquivos por fase](artifacts/phases) conservam os dados originais e manifests com hashes; a ferramenta rejeita alterações em fases já registadas. Os testes antigos sem nomes ou durações individuais preservados estão identificados como dados não registados, sem inventar resultados retroativos. Ver [tools/report/README.md](tools/report/README.md) para registar futuras fases.
+
+`verify:phase` captura tipos, casos individuais Vitest, conteúdo, build, três playtests Chromium, benchmarks e ensaio prolongado, em sequência, com saída e metadados por comando. O registo da fase e a geração do TXT são uma etapa separada, depois de todos os resultados finais e do commit de implementação existirem. Para uma nova fase, escolher o número seguinte; os arquivos já registados não devem ser sobrescritos.
 
 O [teste Chromium](artifacts/browser-checks.json) verifica movimento por teclado/controlos de ponteiro, escolha social persistente, tempestade com abrigo, save/load IndexedDB após recarregar a página e layout móvel. A emulação móvel não substitui testes num Android real. Capturas: [desktop](artifacts/game-desktop.png) e [móvel](artifacts/game-mobile.png).
 

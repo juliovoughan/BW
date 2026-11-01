@@ -51,10 +51,13 @@ export class ChallengeEngine {
     if (!complete && definition.objectives.every(objective => progress[objective.id] === state.progress[objective.id])) return;
     const challenge: ChallengeState = { ...state, progress, ...(complete ? { completedAt: world.time } : {}) };
     const reward = definition.rewardTraitId;
+    const hasReward = reward && (life.development
+      ? life.development.actors[world.player.id]?.milestones.some(milestone => milestone.id === reward)
+      : life.profiles[world.player.id]?.traits.some(trait => trait.id === reward));
     const result = resolver.resolve([{ id: `challenge:${definition.id}:${world.time}:${world.revision}`, source: 'challenge', priority: 10,
       commands: [
         { type: 'challenge.update', challenge },
-        ...(complete && reward && !life.profiles[world.player.id]?.traits.some(trait => trait.id === reward) ? [{ type: 'trait.acquire' as const, actorId: world.player.id, traitId: reward }] : []),
+        ...(complete && reward && !hasReward ? [{ type: 'trait.acquire' as const, actorId: world.player.id, traitId: reward }] : []),
         ...(complete ? [{ type: 'log.add' as const, entry: { type: 'challenge.completed', message: `Desafio concluído: ${definition.name}.`, entityIds: [world.player.id], important: true } }] : []),
       ],
     }]);

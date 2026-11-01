@@ -3,6 +3,7 @@ import type { WorldState } from './model';
 import { RandomStreams } from './rng';
 import { WorldScheduler } from './scheduler';
 import { assertWorldIntegrity, invariant, tick } from './validation';
+import { migrateDevelopment } from './development/migration';
 
 export const SAVE_FORMAT_VERSION = 1 as const;
 export interface SaveSnapshot { formatVersion: 1; world: WorldState; rng: RandomSnapshot; scheduler: SchedulerSnapshot }
@@ -11,6 +12,9 @@ export interface SaveSnapshot { formatVersion: 1; world: WorldState; rng: Random
 export function createSave(world: WorldState, rng: RandomStreams, scheduler: WorldScheduler): SaveSnapshot {
   invariant(world.time === scheduler.now, 'Cannot save: world/scheduler clocks differ');
   const snapshot: SaveSnapshot = { formatVersion: SAVE_FORMAT_VERSION, world: structuredClone(world), rng: rng.snapshot(), scheduler: scheduler.snapshot() };
+  // Validate legacy data before migration, then validate the canonical detached copy.
+  validateSave(snapshot);
+  migrateDevelopment(snapshot.world);
   validateSave(snapshot);
   return snapshot;
 }
@@ -19,6 +23,8 @@ export function parseSave(text: string): SaveSnapshot {
   invariant(typeof text === 'string' && text.length > 0, 'Save text is empty');
   let snapshot: unknown;
   try { snapshot = JSON.parse(text); } catch { throw new Error('Save is not valid JSON'); }
+  validateSave(snapshot);
+  migrateDevelopment(snapshot.world);
   validateSave(snapshot);
   return snapshot;
 }

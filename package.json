@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0", "build": "tsc --noEmit && vite build", "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit", "test": "vitest run", "test:watch": "vitest",
-    "headless": "tsx apps/tools/src/headless.ts", "benchmark": "tsx tools/benchmark/run.ts",
+    "headless": "tsx apps/tools/src/headless.ts", "benchmark": "tsx tools/benchmark/run.ts", "test:endurance": "tsx tools/benchmark/endurance.ts",
     "validate:content": "tsx apps/tools/src/validate-content.ts", "inspect": "tsx apps/tools/src/inspect.ts",
-    "test:browser": "tsx tests/browser.ts", "test:life-browser": "tsx tests/life-browser.ts", "check": "npm run typecheck && npm test && npm run validate:content && npm run build"
+    "test:browser": "tsx tests/browser.ts", "test:life-browser": "tsx tests/life-browser.ts", "test:development-browser": "tsx tests/development-browser.ts", "verify:phase": "tsx tools/report/capture.ts", "report:phase": "tsx tools/report/run.ts", "check": "npm run typecheck && npm test && npm run validate:content && npm run build"
   },
   "dependencies": { "pixi.js": "^8.14.3", "zod": "^4.1.12" },
   "devDependencies": { "@types/node": "^24.0.0", "playwright": "^1.56.1", "tsx": "^4.20.6", "typescript": "^5.9.3", "vite": "^7.1.12", "vitest": "^3.2.4" }

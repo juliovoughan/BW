@@ -1,4 +1,5 @@
 import type { Needs, Position, Tick } from './model';
+import type { DevelopmentCommand, DevelopmentState } from './development-model';
 
 export interface CharacterAppearance { gender: 'female' | 'male' | 'nonbinary'; hairStyle: string; face: string; skin: number; hair: number; shirt: number }
 export interface AcquiredTrait { id: string; source: 'scenario' | 'creation' | 'challenge' | 'gameplay'; acquiredAt: Tick }
@@ -10,12 +11,12 @@ export interface ObjectAffordance { id: string; label: string; kind: ObjectActio
 export interface ObjectDefinition { id: string; name: string; actions: ObjectAffordance[] }
 export interface UsableObject { id: string; definitionId: string; name: string; position: Position; buildingId?: string; ownerId?: string; condition: number; reservedBy?: string; reservedUntil?: Tick }
 export interface LifeAction { id: string; actorId: string; objectId: string; affordanceId: string; kind: ObjectActionKind; startedAt: Tick; endsAt: Tick }
-export interface EmploymentContract { actorId: string; workplaceId: string; wageCentsPerMinute: number; startMinute: number; endMinute: number; experience: number }
+export interface EmploymentContract { actorId: string; workplaceId: string; wageCentsPerMinute: number; startMinute: number; endMinute: number; experience: number; roleId?: string }
 export interface RecurringExpense { id: string; actorId: string; payeeAccountId: string; amountCents: number; periodMinutes: number; nextDueAt: Tick; arrearsCents: number }
 export interface ChallengeState { definitionId: string; startedAt: Tick; completedAt?: Tick; progress: Record<string, number> }
 /** Optional, versioned extension: original v1 saves remain parseable and are explicitly bootstrapped by simulation. */
 export interface LifeState {
-  version: 1; profiles: Record<string, CharacterProfile>; goods: Record<string, GoodDefinition>;
+  version: 1 | 2; development?: DevelopmentState; profiles: Record<string, CharacterProfile>; goods: Record<string, GoodDefinition>;
   inventories: Record<string, Record<string, number>>; markets: Record<string, Market>;
   objectDefinitions: Record<string, ObjectDefinition>; objects: Record<string, UsableObject>;
   activeActions: Record<string, LifeAction>; jobs: Record<string, EmploymentContract>;
@@ -25,6 +26,7 @@ export interface LifeState {
   stats: { produced: number; consumed: number; trades: number; wagesCents: number; expensesCents: number; defaultsCents: number };
 }
 export type LifeCommand =
+  | DevelopmentCommand
   | { type: 'goods.adjust'; ownerId: string; goodId: string; delta: number; reason: string }
   | { type: 'market.price'; buildingId: string; goodId: string; priceCents: number }
   | { type: 'object.reserve'; objectId: string; actorId: string; until: Tick }

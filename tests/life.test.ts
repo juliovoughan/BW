@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertWorldIntegrity, parseSave, serializeSave, createSave, RandomStreams, WorldScheduler, type WorldCommand } from '@blackwater/core';
+import { assertWorldIntegrity, parseSave, serializeSave, createSave, RandomStreams, WorldScheduler, personalityDefinition, type WorldCommand } from '@blackwater/core';
 import { createSimulation, createWorld, Simulation, DEFAULT_CREATION_OPTIONS, creationCatalog, type CreationOptions } from '@blackwater/simulation';
 
 const options = (scenarioId: string): Extract<CreationOptions, { mode: 'custom' }> => ({ ...DEFAULT_CREATION_OPTIONS, mode: 'custom', scenarioId, appearance: { ...DEFAULT_CREATION_OPTIONS.appearance } });
@@ -22,7 +22,7 @@ describe('scenario and challenge construction', () => {
     const profile = s.world.life!.profiles.player!;
     expect(s.world.accounts[s.world.player.accountId]!.balanceCents).toBe(definition.balanceCents);
     expect(profile.traits.filter(t => t.source === 'creation')).toHaveLength(1);
-    expect(profile.traits.filter(t => t.source === 'scenario').map(t => t.id)).toEqual(definition.traits);
+    expect(profile.traits.filter(t => t.source === 'scenario').map(t => t.id).sort()).toEqual(definition.traits.filter(id => personalityDefinition(id)).sort());
     expect(!!profile.homeId).toBe(definition.housed);
     expect(!!s.world.life!.jobs.player).toBe(definition.employed);
     assertWorldIntegrity(s.world); s.dispose();
@@ -120,7 +120,7 @@ describe('timed usable objects and actual livelihood', () => {
     expect(s.buyGoods(workplace, 'bread', 1).ok).toBe(true);
     s.advance(0, { interruptible: false });
     expect(s.challenges.status().completed).toBe(true);
-    expect(s.world.life!.profiles.player!.traits.some(t => t.id === 'first-earner' && t.source === 'gameplay')).toBe(true);
+    expect(s.world.life!.development!.actors.player!.milestones.some(t => t.id === 'first-earner' && t.source === 'gameplay')).toBe(true);
     expect(money(s)).toBe(total);
     expect(s.world.life!.activeActions.player).toBeUndefined();
     expect(s.bus.errors).toEqual([]);
@@ -150,7 +150,7 @@ describe('timed usable objects and actual livelihood', () => {
     }
     s.advance(0, { interruptible: false });
     expect(s.challenges.status().completed).toBe(true);
-    expect(s.world.life!.profiles.player!.traits.some(t => t.id === 'self-reliant' && t.source === 'gameplay')).toBe(true);
+    expect(s.world.life!.development!.actors.player!.milestones.some(t => t.id === 'self-reliant' && t.source === 'gameplay')).toBe(true);
     expect(money(s)).toBe(total); assertWorldIntegrity(s.world); s.dispose();
   });
   it('pays interrupted work once for actual elapsed minutes after saving mid-shift', () => {
@@ -188,7 +188,7 @@ describe('timed usable objects and actual livelihood', () => {
     s.advance(60, { interruptible: false });
     assertWorldIntegrity(s.world); expect(s.bus.errors).toEqual([]); s.dispose();
   });
-  it('awards a new gameplay trait after repeated completed reading without another creation choice', () => {
+  it('same-day reading trains study without instantly acquiring personality or losing progress to log compaction', () => {
     const s = createSimulation({ seed: 'reading', population: 20 });
     const id = 'object:public:bookshelf'; approach(s, id);
     for (let i = 0; i < 3; i++) {
@@ -196,7 +196,8 @@ describe('timed usable objects and actual livelihood', () => {
       const start = s.objects.use('player', id, 'read'); expect(start.ok, start.reason).toBe(true);
       s.advance(start.durationMinutes!, { interruptible: false });
     }
-    expect(s.world.life!.profiles.player!.traits).toContainEqual({ id: 'curious', source: 'gameplay', acquiredAt: s.world.time });
+    expect(s.world.life!.profiles.player!.traits.some(t => t.id === 'curious')).toBe(false);
+    expect(s.development.skill('player', 'study').level).toBe(2);
     expect(s.world.life!.profiles.player!.traits.filter(t => t.source === 'creation')).toHaveLength(0);
     expect(s.world.life!.actionCounts?.player?.read).toBe(3);
     s.dispose();

@@ -8,3 +8,5 @@ export * from './validation';
 export * from './persistence';
 export * from './indexeddb';
 export * from './life-model';
+export * from './development-model';
+export * from './development';

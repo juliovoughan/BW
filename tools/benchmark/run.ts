@@ -48,6 +48,7 @@ for (const count of populations) {
     turnMaxMs: samples.at(-1) ?? 0, integrityMs, snapshotMs, serializationMs, parseMs,
     saveBytes: Buffer.byteLength(text), processHeapUsedMiB: process.memoryUsage().heapUsed / 1024 ** 2,
     brains: sim.population.brainCounts(), stats: { ...sim.world.stats },
+    development: { ...sim.world.life!.development!.stats, pendingEvidence: sim.world.life!.development!.pending.length, receipts: Object.keys(sim.world.life!.development!.receipts).length },
     scheduler: structuredClone(sim.scheduler.metrics), pendingTasks: sim.scheduler.pending.length,
     moneyConserved: true, integrity: 'passed', eventBusErrors: sim.bus.errors.length,
   };

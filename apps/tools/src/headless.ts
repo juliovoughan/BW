@@ -36,6 +36,7 @@ console.log(JSON.stringify({
   brains: simulation.population.brainCounts(), stats: simulation.world.stats,
   player: { ...simulation.world.player, profile: simulation.world.life?.profiles[simulation.world.player.id], goods: simulation.world.life?.inventories[simulation.world.player.id], job: simulation.world.life?.jobs[simulation.world.player.id] },
   life: { stats: simulation.world.life?.stats, challenge: simulation.challenges.status(), expenses: simulation.world.life?.expenses },
+  development: simulation.development.inspect(simulation.world.player.id),
   scheduler: { ...simulation.scheduler.metrics, pending: simulation.scheduler.pending.length },
   environment: Object.values(simulation.world.regions).map(r => ({ id: r.id, weather: r.weather.condition, temperature: r.weather.temperature, flood: r.flood, nextUpdateAt: r.nextUpdateAt })),
   totalMoneyCents: Object.values(simulation.world.accounts).reduce((sum, a) => sum + a.balanceCents, 0),

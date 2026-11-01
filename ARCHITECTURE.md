@@ -1,6 +1,6 @@
 # Arquitetura
 
-Esta versão acrescenta a extensão de vida, descrita em [docs/LIFE_ENGINE.md](docs/LIFE_ENGINE.md): economia, emprego, objetos e criação/desafios são motores executáveis independentes da apresentação. O estado opcional `life` tem versão própria, preserva saves originais e é atualizado pelo mesmo resolvedor atómico. Transações usam cópia apenas dos registos tocados, incluindo stocks, reservas, contratos e despesas.
+Esta versão inclui os motores de [vida](docs/LIFE_ENGINE.md) e [desenvolvimento](docs/DEVELOPMENT_ENGINE.md): economia, emprego, objetos, criação/desafios e evolução dos personagens são executáveis independentes da apresentação. O estado opcional `life`, agora na versão 2, tem versão própria, preserva saves originais por migração e é atualizado pelo mesmo resolvedor atómico. Transações usam cópia apenas dos registos tocados, incluindo stocks, reservas, contratos, despesas e componentes de desenvolvimento.
 
 ## Responsabilidades
 
@@ -45,6 +45,16 @@ Um cidadão guarda todos os componentes, independentemente da origem e do céreb
 
 Atividades têm início, fim e destino lógico. Trocar cérebro preserva atividade, objetivos e memórias. Salários são transferidos de contas de empregadores financiadas na geração; o protótipo não repõe fundos automaticamente. O arquivo de morte conserva identidade, profissão, biografia, relações e consequências pendentes. O registo individual fica inerte para preservar referências e património; compactação profunda é futura.
 
+## Desenvolvimento dos personagens
+
+`CharacterDevelopmentEngine` processa personalidade, reputação coletiva e competências sobre os mesmos componentes de jogador e NPCs. O núcleo define catálogo, tipos, validação, migração, seletores e comandos; a simulação aplica as regras de evolução. Antecedentes e marcos ficam separados das três categorias. A escolha livre da criação aceita apenas uma personalidade adicional.
+
+Motores produtores registam evidências na mesma proposta que conclui a ação. A fila persistente tem sequência FIFO e recibos de deduplicação independentes do log textual. Um processador partilhado consome até 128 evidências por tarefa e aplica componentes, contadores e cursor atomicamente. Não varre todos os personagens a cada turno. Conclusões de objetos usam prioridade 60, desenvolvimento 50 e população 30. Evidências geradas numa decisão influenciam decisões posteriores, sem rever retroativamente a intenção já aplicada.
+
+Personalidade muda por comportamento em dias distintos, com intensidade e remoção difícil; reputação pertence à comunidade e só muda por evidência qualificada, sem desvanecimento temporal. Competências acumulam prática, podem baixar de nível após desuso e preservam para sempre o nível 1 depois de aprendidas. Seletores de competências são puros; coortes de até 128 personagens agendam a próxima perda prevista. Mortos deixam a atualização ativa e são inspecionados no instante do óbito.
+
+Os cérebros usam a personalidade efetiva, as competências e pequenos modificadores da reputação local. A reputação coletiva não escreve diretamente nas relações individuais. Os campos antigos `profile.traits`, `citizen.traits` e `citizen.skills` são projeções de compatibilidade; a fonte de verdade é `life.development`. Regras, APIs e limites completos estão em [docs/DEVELOPMENT_ENGINE.md](docs/DEVELOPMENT_ENGINE.md).
+
 ## Ambiente
 
 Regiões correspondem aos chunks persistentes desta versão. Não existe ainda streaming de subchunks de terreno. Calendário UTC: minuto zero em 1 de setembro de 2026. As estações são derivadas do calendário; temperatura e duração do dia variam continuamente. Cada região possui stream própria de RNG, horizonte adaptativo e estado ecológico persistente.
@@ -61,7 +71,9 @@ O validador cobre referências, escolhas sem efeito, localização, variáveis e
 
 ## Persistência e determinismo
 
-Um save inclui `formatVersion`, mundo, estados das streams de RNG e tarefas pendentes/completadas. Snapshot é uma cópia destacada; JSON e IndexedDB usam o mesmo formato. Cargas validam integridade, relógios, RNG e fila antes de retomar. Versões desconhecidas são rejeitadas explicitamente; não há migração de uma versão anterior porque esta é a primeira.
+Um save inclui `formatVersion`, mundo, estados das streams de RNG e tarefas pendentes/completadas. Snapshot é uma cópia destacada; JSON e IndexedDB usam o mesmo formato. Cargas validam integridade, relógios, RNG e fila antes de retomar. O formato exterior continua na versão 1; a extensão `life` migra de 1 para 2, mantendo tempo, RNG, património e ações. IDs antigos desconhecidos são preservados sem efeitos em campos legados. Saves sem vida recebem bootstrap explícito no runtime. Versões desconhecidas ou uma extensão 2 incompleta são rejeitadas.
+
+Evidências pendentes, recibos e cursores fazem parte do save. Reabrir um mundo retoma processamento e desuso sem recriar personagens ou conceder de novo consequências já recebidas. A fila de desenvolvimento não depende da retenção do log de apresentação. Não há ainda compactação de recibos para sessões de meses ou anos simulados.
 
 Mesmo seed, save e sequência de comandos produzem o mesmo estado neste runtime. Custo de parede, frames, GPU e duração real das animações ficam fora da lógica. Algumas ordenações auxiliares da população/ambiente usam `localeCompare`; equivalência bit a bit entre runtimes com dados de internacionalização diferentes não foi certificada. Os testes comparam o save completo após replay e após retomada intermediária.
 

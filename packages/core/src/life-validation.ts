@@ -1,6 +1,7 @@
 import type { ChallengeState, EmploymentContract, LifeAction, ObjectDefinition, RecurringExpense, UsableObject } from './life-model';
 import type { WorldState } from './model';
 import { invariant, range, tick, validatePosition } from './validation';
+import { assertDevelopmentIntegrity } from './development/validation';
 
 export function lifeId(value: unknown, label: string): asserts value is string {
   invariant(typeof value === 'string' && value.trim().length > 0 && !['__proto__', 'prototype', 'constructor'].includes(value), `Invalid ${label}`);
@@ -60,6 +61,7 @@ export function validateContract(contract: EmploymentContract, world: WorldState
   integer(contract.wageCentsPerMinute, 'wage', 1); integer(contract.startMinute, 'shift start'); integer(contract.endMinute, 'shift end');
   invariant(contract.startMinute < 1440 && contract.endMinute <= 1440 && contract.startMinute !== contract.endMinute, 'Invalid work shift');
   integer(contract.experience, 'job experience');
+  if (contract.roleId !== undefined) invariant(['entry-service', 'qualified-service'].includes(contract.roleId), 'Unknown employment role');
 }
 export function validateExpense(expense: RecurringExpense, world: WorldState): void {
   lifeId(expense.id, 'expense'); knownActor(world, expense.actorId);
@@ -78,7 +80,7 @@ export function validateChallenge(challenge: ChallengeState, world: WorldState):
 }
 export function assertLifeIntegrity(world: WorldState): void {
   const life = world.life; if (life === undefined) return;
-  invariant(life && life.version === 1, 'Unsupported life extension version');
+  invariant(life && (life.version === 1 || life.version === 2), 'Unsupported life extension version');
   for (const key of ['profiles', 'goods', 'inventories', 'markets', 'objectDefinitions', 'objects', 'activeActions', 'jobs', 'expenses', 'stats'] as const) record(life[key], `life.${key}`);
   tick(life.lastNeedsAt, 'life.lastNeedsAt'); invariant(life.lastNeedsAt <= world.time, 'Needs updated in future');
   for (const [id, profile] of Object.entries(life.profiles)) {
@@ -124,4 +126,5 @@ export function assertLifeIntegrity(world: WorldState): void {
     }
   }
   for (const key of ['produced', 'consumed', 'trades', 'wagesCents', 'expensesCents', 'defaultsCents'] as const) integer(life.stats[key], `life stats ${key}`);
+  assertDevelopmentIntegrity(world);
 }

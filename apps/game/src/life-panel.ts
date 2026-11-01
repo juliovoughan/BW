@@ -1,5 +1,6 @@
 import type { ObjectAffordance, WorldState } from '@blackwater/core';
 import { creationCatalog, type CreationOptions } from '@blackwater/simulation';
+import { renderDevelopment } from './development-panel';
 
 const escape = (value: unknown): string => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const money = (cents: number) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'USD' }).format(cents / 100);
@@ -19,6 +20,7 @@ export function renderLifePanel(world: WorldState, available: (objectId: string)
     <p class="panel-intro">Ações reais, inventário finito e tempo lógico. Esta bancada não representa o menu final do jogo.</p>
     <h3>${escape(player.name)}</h3><p>${player.age} anos · ${escape(profile?.scenarioId ?? profile?.challengeId ?? 'legado')}</p>
     <dl><dt>Fome / energia</dt><dd>${Math.round(player.needs.hunger)} / ${Math.round(player.needs.energy)}</dd><dt>Traços</dt><dd>${profile?.traits.map(t => `${escape(t.id)} (${escape(t.source)})`).join(', ') || '—'}</dd><dt>Moradia</dt><dd>${escape(profile?.homeId ? world.buildings[profile.homeId]?.name : 'Sem residência')}</dd></dl>
+    ${renderDevelopment(world, player.id)}
     <div class="section-label">INVENTÁRIO CONSUMÍVEL</div><p class="detail-note">${Object.entries(life.inventories[player.id] ?? {}).map(([id, amount]) => `${escape(life.goods[id]?.name ?? id)}: ${amount}`).join(' · ') || 'Vazio'}</p>
     <div class="section-label">EMPREGO</div><p class="detail-note">${job ? `${escape(world.buildings[job.workplaceId]?.name)} · ${money(job.wageCentsPerMinute * 60)}/h` : 'Sem contrato'}</p>${job ? '<button class="wide-button" data-action="life-quit">Terminar contrato</button>' : ''}
     ${action ? `<p class="detail-note">Ação ${escape(action.kind)} até ao minuto ${action.endsAt}</p><button class="wide-button" data-action="life-cancel">Interromper ação</button>` : ''}
@@ -30,7 +32,7 @@ export function renderLifePanel(world: WorldState, available: (objectId: string)
     <div class="section-label">COMÉRCIO / VAGAS</div>
     ${markets.map(market => {
       const building = world.buildings[market.buildingId]!;
-      return `<div class="life-object"><strong>${escape(building.name)}</strong><small>${Math.round(distance(building.position))} m · ${Math.floor(market.opensAt / 60)}h–${Math.floor(market.closesAt / 60)}h</small><div class="life-buttons"><button data-action="life-approach-market" data-id="${escape(building.id)}">Aproximar</button><button data-action="life-apply" data-id="${escape(building.id)}">Candidatar-me</button>${Object.entries(market.prices).map(([good, price]) => `<button data-action="life-buy" data-market="${escape(building.id)}" data-good="${escape(good)}">${escape(life.goods[good]?.name ?? good)} · ${money(price)} (${life.inventories[building.id]?.[good] ?? 0})</button>`).join('')}</div></div>`;
+      return `<div class="life-object"><strong>${escape(building.name)}</strong><small>${Math.round(distance(building.position))} m · ${Math.floor(market.opensAt / 60)}h–${Math.floor(market.closesAt / 60)}h</small><div class="life-buttons"><button data-action="life-approach-market" data-id="${escape(building.id)}">Aproximar</button><button data-action="life-apply" data-id="${escape(building.id)}">Vaga inicial</button><button data-action="life-apply" data-id="${escape(building.id)}" data-role="qualified-service">Vaga qualificada · serviço nível 2</button>${Object.entries(market.prices).map(([good, price]) => `<button data-action="life-buy" data-market="${escape(building.id)}" data-good="${escape(good)}">${escape(life.goods[good]?.name ?? good)} · ${money(price)} (${life.inventories[building.id]?.[good] ?? 0})</button>`).join('')}</div></div>`;
     }).join('')}
     <div class="section-label">DESPESAS RECORRENTES</div>${Object.values(life.expenses).filter(expense => expense.actorId === player.id).map(expense => `<p class="detail-note">${escape(expense.id)} · ${money(expense.amountCents)} · dívida ${money(expense.arrearsCents)}</p>`).join('') || '<p class="muted">Sem despesas cadastradas.</p>'}
     ${life.challenge ? `<div class="section-label">DESAFIO ${escape(life.challenge.definitionId)}</div><p class="detail-note">${life.challenge.completedAt === undefined ? 'Em curso' : 'Concluído'} · ${Object.entries(life.challenge.progress).map(([id, value]) => `${escape(id)}: ${value}`).join(' · ')}</p>` : ''}

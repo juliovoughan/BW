@@ -77,6 +77,7 @@ class Draft {
         const citizen = this.citizen(command.citizenId);
         invariant(command.patch && typeof command.patch === 'object', 'Citizen patch missing');
         for (const key of Object.keys(command.patch)) invariant(allowedCitizenFields.has(key), `Disallowed citizen field ${key}`);
+        invariant(this.world.life?.version !== 2 || command.patch.skills === undefined, 'Skills are derived from development in life v2');
         const previousBrain = citizen.brain;
         Object.assign(citizen, structuredClone(command.patch));
         validateCitizen(citizen, this.world);
@@ -170,6 +171,7 @@ class Draft {
     }
   }
   commit(): void {
+    this.lifeDraft.prepare();
     const world = this.world;
     for (const [id, value] of this.citizens) world.citizens[id] = value;
     for (const [id, value] of this.buildings) world.buildings[id] = value;

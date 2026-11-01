@@ -1,4 +1,4 @@
-import type { Citizen, LifeAction, LifeResult, Needs, ObjectAffordance, UsableObject, WorldCommand } from '@blackwater/core';
+import type { Citizen, LifeAction, LifeResult, Needs, ObjectAffordance, UsableObject, WorldCommand, DevelopmentEvidence, InterruptionCause } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { planWorkPayment } from '../economy';
 import { settlePlayerNeeds } from '../player-needs';
@@ -43,7 +43,7 @@ export class ObjectEngine {
     this.subscriptions.push(bus.on('entity.moved', event => {
       const action = world.life?.activeActions[event.actorId];
       const object = action && world.life?.objects[action.objectId];
-      if (object && (event.to.regionId !== object.position.regionId || Math.hypot(event.to.x - object.position.x, event.to.y - object.position.y) > 35)) this.cancel(event.actorId);
+      if (object && (event.to.regionId !== object.position.regionId || Math.hypot(event.to.x - object.position.x, event.to.y - object.position.y) > 35)) this.cancel(event.actorId, 'movement');
     }));
   }
 
@@ -90,13 +90,14 @@ export class ObjectEngine {
     return { ok: true, actionId: action.id, durationMinutes: duration };
   }
 
-  cancel(actorId: string): LifeResult {
+  cancel(actorId: string, cause: InterruptionCause = 'system'): LifeResult {
     const action = this.ctx.world.life?.activeActions[actorId];
     if (!action) return fail('Não existe ação em curso.');
-    return this.finish(action, true);
+    if (!['voluntary', 'weather', 'movement', 'system'].includes(cause)) return fail('Causa de interrupção desconhecida.');
+    return this.finish(action, true, cause);
   }
 
-  private finish(action: LifeAction, interrupted: boolean): LifeResult {
+  private finish(action: LifeAction, interrupted: boolean, cause: InterruptionCause = 'system'): LifeResult {
     const { world, resolver, scheduler } = this.ctx;
     const life = world.life;
     const object = life?.objects[action.objectId];
@@ -118,15 +119,28 @@ export class ObjectEngine {
       if (quantity) commands.push({ type: 'life.stats', key: 'consumed', delta: quantity });
     }
     if (action.kind === 'work') commands.push(...planWorkPayment(world, action.actorId, action.startedAt, Math.min(world.time, action.endsAt)));
-    // Traits gained during play share the same component as scenario/creation traits.
-    if (!interrupted && action.kind === 'read') {
-      const previousReads = life.actionCounts?.[action.actorId]?.read ?? 0;
-      const profile = life.profiles[action.actorId];
-      if (previousReads >= 2 && profile && !profile.traits.some(t => t.id === 'curious')) commands.push({ type: 'trait.acquire', actorId: action.actorId, traitId: 'curious' });
+    if (life.development) {
+      const evidence = (suffix: string, data: Omit<DevelopmentEvidence, 'id' | 'actorId' | 'at'>): void => {
+        commands.push({ type: 'development.record', evidence: { id: `${action.id}:${suffix}`, actorId: action.actorId, at: world.time, ...data } });
+      };
+      if (elapsed > 0 && (action.kind === 'work' || action.kind === 'read')) evidence('practice', {
+        kind: 'practice', targetId: action.kind === 'work' ? 'service' : 'study', minutes: elapsed, ...(interrupted ? { cause } : {}),
+      });
+      if (!interrupted && (action.kind === 'work' || action.kind === 'read')) evidence('personality', {
+        kind: 'personality.support', targetId: action.kind === 'work' ? 'diligent' : 'curious',
+      });
+      const workplace = object.buildingId ? world.buildings[object.buildingId] : undefined;
+      if (action.kind === 'work' && workplace && workplace.position.regionId === actor.position.regionId) {
+        if (!interrupted) evidence('social', { kind: 'social.support', targetId: 'reliable', communityId: workplace.position.regionId, institutionId: workplace.id });
+        else if (cause === 'voluntary') {
+          evidence('personality', { kind: 'personality.contradict', targetId: 'diligent', cause });
+          evidence('social', { kind: 'social.contradict', targetId: 'reliable', communityId: workplace.position.regionId, institutionId: workplace.id, cause });
+        }
+      }
     }
     if (action.actorId === world.player.id) commands.push({ type: 'player.needs', needs });
     else commands.push({ type: 'citizen.update', citizenId: action.actorId, patch: { needs, lastUpdateAt: world.time, nextDecisionAt: world.time, activity: { kind: 'idle', startedAt: world.time, until: world.time } } });
-    commands.push({ type: 'log.add', entry: { type: interrupted ? 'object.action.interrupted' : 'object.action.completed', message: `${action.kind}: ${affordance.label}`, entityIds: [action.actorId, object.id], important: false } });
+    commands.push({ type: 'log.add', entry: { type: interrupted ? 'object.action.interrupted' : 'object.action.completed', message: `${action.kind}: ${affordance.label}${interrupted ? ` (${cause})` : ''}`, entityIds: [action.actorId, object.id], important: false } });
     const resolution = resolver.resolve([{ id: `finish:${action.id}`, source: 'objects', priority: 60, commands }]);
     if (resolution.rejected.length) return fail(resolution.rejected[0]!.reason);
     scheduler.cancel(taskId(action));

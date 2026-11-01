@@ -1,4 +1,4 @@
-import type { AcquiredTrait, Building, CharacterAppearance, CharacterProfile, WorldState } from '@blackwater/core';
+import { personalityDefinition, type AcquiredTrait, type Building, type CharacterAppearance, type CharacterProfile, type WorldState } from '@blackwater/core';
 import { creationCatalog, creationOptionsSchema, type CreationOptions } from '../../../content/src/creation/schema';
 
 export const DEFAULT_APPEARANCE: CharacterAppearance = { gender: 'nonbinary', hairStyle: 'short', face: 'oval', skin: 0xe0b58d, hair: 0x302c2a, shirt: 0x5b7996 };
@@ -36,7 +36,7 @@ export function initializeCreation(world: WorldState, input?: CreationOptions): 
   if (!scenario) throw new Error(`Unknown creation scenario ${scenarioId}.`);
   if (!creationCatalog.hairStyles.includes(character.appearance.hairStyle) || !creationCatalog.faces.includes(character.appearance.face)) throw new Error('Unsupported hair style or face.');
   const extraTrait = options.mode === 'custom' ? options.extraTraitId : undefined;
-  if (extraTrait && (!creationCatalog.creationTraits.includes(extraTrait) || scenario.traits.includes(extraTrait))) throw new Error('The extra trait must be one distinct, allowed creation trait.');
+  if (extraTrait && (!personalityDefinition(extraTrait) || !creationCatalog.creationTraits.includes(extraTrait) || scenario.traits.includes(extraTrait))) throw new Error('The extra trait must be one distinct, allowed personality trait.');
   for (const goodId of Object.keys(scenario.goods)) if (!life.goods[goodId]) throw new Error(`Scenario references unknown good ${goodId}.`);
   const account = world.accounts[world.player.accountId];
   if (!account) throw new Error('Player account missing.');

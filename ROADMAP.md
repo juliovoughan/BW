@@ -14,14 +14,20 @@
 - Objetos utilizáveis com reserva, duração, efeitos, interrupção e save em curso.
 - Aparência adulta, quatro cenários, um traço extra na criação e aquisição posterior com proveniência.
 - Dois desafios económicos com personagens fixos e objetivos persistentes.
+- Personalidade com intensidade, aquisição por dias distintos, reforço e perda por contradições voluntárias persistentes.
+- Reputação coletiva isolada por comunidade, prova institucional/testemunhas, perda por abandono voluntário e recuperação por novos dias de apoio, sem perda passiva.
+- Competências de serviço, comunicação e estudo: prática, níveis, perda de XP por desuso e retenção permanente da aprendizagem.
+- Evidências transacionais persistentes, deduplicação, processamento em lotes e agendamento adaptativo do desuso.
+- Mesmos componentes e seletores para jogador/NPCs; efeitos nas decisões, função profissional com nível mínimo e migração de saves anteriores.
+- TXT consolidado por fase com changelog, relatórios disponíveis, metadados e hashes dos arquivos originais.
 
 ## Parcial e limites
 
-- Emprego: vagas de entrada, candidaturas, contratos e salários; sem qualificações avançadas, promoções ou escola técnica.
+- Emprego: vagas de entrada e uma função qualificada por serviço nível 2, candidaturas, contratos e salários; sem progressão profissional completa, promoções ou escola técnica. O nível não provoca despedimento automático e o salário demonstrativo é igual nas duas funções.
 - Economia: três bens, uma receita e mercados regionais; sem impostos, transporte de carga, falências ou macroeconomia. Fornecedores têm reservas iniciais finitas e empregadores ainda podem esgotar fundos.
 - Objetos: fixtures nas entradas dos edifícios para testar a engine; interiores e mobiliário editável não existem ainda. NPCs usam alimentação/economia autonomamente; uso geral de mobiliário é uma API, sem planeador autónomo completo.
-- Traços: aquisição e proveniência persistem; catálogo completo de efeitos, oposição/substituição e evolução de personalidade ainda pendentes.
-- Relações/conhecimento: afinidade, confiança, memórias e flags; sem rede de rumores, crenças completas ou personalidade evolutiva.
+- Desenvolvimento: oito personalidades, três competências, duas reputações e poucos produtores demonstrativos de evidência. Nem todos os traços do catálogo têm comportamentos autónomos de aquisição no cenário; oposição/substituição e catálogo completo de talentos ficam pendentes.
+- Relações/conhecimento: afinidade, confiança, memórias, flags e reputação coletiva local; sem rede de rumores, crenças sociais individuais ou observação espacial com oclusão.
 - Cérebros: algoritmos partilhados e promoção por 60 minutos após iniciar conversa; análise cognitiva e variedade de objetivos ainda simplificadas.
 - Navegação: colisão/rota do jogador e deslocações lógicas dos NPCs; sem tráfego, carros ou interiores navegáveis.
 - Mundo: cinco chunks regionais e uma cena costeira; sem streaming de terreno detalhado nem mapa completo da cidade.
@@ -33,21 +39,21 @@
 
 ## Ainda não iniciado
 
-Veículos e transporte público; logística espacial; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento e evolução demográfica; arte definitiva; áudio; interiores e vários pisos. Saves originais recebem uma extensão de vida explícita; migrações de versões futuras continuam pendentes.
+Veículos e transporte público; logística espacial; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento e evolução demográfica; arte definitiva; áudio; interiores e vários pisos. A migração de vida 1 → 2 está implementada; migrações de futuras versões dependem dos formatos que vierem a existir.
 
 ## Próximas prioridades
 
 1. Perfilar no navegador e em Android real; separar lotes em worker se o custo medido justificar.
 2. Reforçar rotas e reserva de espaço: entradas de edifícios, interiores, ocupação e horários de serviços.
-3. Expandir o ciclo económico existente com produtividade, insolvência, fornecedores e contratos qualificados.
-4. Expandir necessidades/saúde e consequências sociais com testes de estabilidade de semanas e meses.
-5. Compactar histórico financeiro e cidadãos mortos preservando proveniência e obrigações pendentes.
+3. Expandir o ciclo económico existente com produtividade, insolvência, fornecedores e progressão dos contratos qualificados.
+4. Acrescentar produtores reais de evidência para mais personalidades e reputações, formação e consequências profissionais; validar semanas e meses de autonomia.
+5. Compactar recibos de evidências, histórico financeiro e cidadãos mortos preservando deduplicação, proveniência e obrigações pendentes.
 6. Criar editor de conteúdo/mapa e melhorar a cobertura narrativa com o autor.
 7. Adicionar cache offline e empacotamento Capacitor, testando persistência em suspensões e atualizações.
 
 ## Riscos técnicos conhecidos
 
-- Histórico de transações, memórias importantes e ocorrências cresce em sessões longas; não há compactação de longo prazo.
+- Histórico de transações, memórias importantes, ocorrências e recibos de evidências cresce em sessões longas; não há compactação de longo prazo. Os recibos não podem ser apagados junto com o log sem um protocolo que impeça repetição de consequências.
 - Saves JSON fazem cópia e validação síncrona. Isso pode causar pausa em dispositivos lentos; medir e usar worker/incremental quando necessário.
 - Decisões coletivas são simplificações. É necessário validar consistência de resultados entre níveis cognitivos conforme os comportamentos cresçam.
 - Histerese evita oscilação por distância, mas mudanças externas frequentes podem aumentar despertares de coortes.

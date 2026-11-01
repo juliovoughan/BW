@@ -1,5 +1,6 @@
 import type { Citizen, WorldState } from '@blackwater/core';
 import { calendarAt, type Simulation } from '@blackwater/simulation';
+import { renderDevelopment } from './development-panel';
 import { renderLifePanel } from './life-panel';
 
 export interface UIActions {
@@ -158,7 +159,7 @@ export class BayUI {
       <dl><dt>Próxima decisão</dt><dd>${timeString(citizen.nextDecisionAt)}</dd><dt>Estado emocional</dt><dd>${escape(citizen.emotion)}</dd><dt>Conta</dt><dd>${money(world.accounts[citizen.accountId]?.balanceCents ?? 0)}</dd><dt>Afinidade contigo</dt><dd>${Math.round(relationship?.affinity ?? 0)}</dd><dt>Confiança</dt><dd>${Math.round(relationship?.trust ?? 0)}</dd></dl>
       <div class="section-label">OBJETIVOS ATUAIS</div>${citizen.goals.length ? citizen.goals.map(g => `<p class="detail-note">◇ ${escape(({ work: 'Cumprir o turno', rest: 'Descansar', eat: 'Procurar uma refeição', socialize: 'Encontrar companhia', shelter: 'Encontrar abrigo', explore: 'Explorar a cidade' })[g.kind])}</p>`).join('') : '<p class="muted">Sem urgências.</p>'}
       <div class="section-label">MEMÓRIAS RECENTES</div>${citizen.memories.slice(-4).reverse().map(m => `<p class="memory"><small>${timeString(m.at)}</small>${escape(m.summary)}</p>`).join('') || '<p class="muted">A biografia ainda está a começar.</p>'}
-      <div class="section-label">VÍNCULOS PERSISTENTES</div><p class="detail-note">${Object.keys(citizen.relationships).length} relações · ${citizen.knowledge.length} conhecimentos · ${citizen.traits.map(escape).join(', ')}</p>`;
+      <div class="section-label">VÍNCULOS PERSISTENTES</div><p class="detail-note">${Object.keys(citizen.relationships).length} relações · ${citizen.knowledge.length} conhecimentos · ${citizen.traits.map(escape).join(', ')}</p>${renderDevelopment(world, citizen.id)}`;
   }
 
   private schedulerPanel(): string {

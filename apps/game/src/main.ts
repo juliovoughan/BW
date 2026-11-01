@@ -20,7 +20,7 @@ interface BrowserDebugAPI {
   startObject(objectId: string, affordanceId: string): LifeResult;
   cancelObject(): LifeResult;
   buyGoods(buildingId: string, goodId: string, quantity: number): LifeResult;
-  applyForJob(buildingId: string): LifeResult;
+  applyForJob(buildingId: string, roleId?: string): LifeResult;
   quitJob(): LifeResult;
   ready: boolean;
 }
@@ -117,9 +117,9 @@ async function start(): Promise<void> {
   };
   const useObject = (objectId: string, affordanceId: string) => result(() => simulation.useObject(objectId, affordanceId));
   const startObject = (objectId: string, affordanceId: string) => result(() => simulation.objects.use(simulation.world.player.id, objectId, affordanceId));
-  const cancelObject = () => result(() => simulation.objects.cancel(simulation.world.player.id));
+  const cancelObject = () => result(() => simulation.cancelAction());
   const buyGoods = (buildingId: string, goodId: string, quantity: number) => result(() => simulation.buyGoods(buildingId, goodId, quantity));
-  const applyForJob = (buildingId: string) => result(() => simulation.applyForJob(buildingId));
+  const applyForJob = (buildingId: string, roleId?: string) => result(() => simulation.applyForJob(buildingId, roleId));
   const quitJob = () => result(() => simulation.quitJob());
 
   ui = new BayUI(document.querySelector<HTMLElement>('#interface')!, () => simulation, {
@@ -153,7 +153,7 @@ async function start(): Promise<void> {
       if (action === 'life-use') useObject(button.dataset.object!, button.dataset.affordance!);
       else if (action === 'life-cancel') cancelObject();
       else if (action === 'life-buy') buyGoods(button.dataset.market!, button.dataset.good!, 1);
-      else if (action === 'life-apply') applyForJob(button.dataset.id!);
+      else if (action === 'life-apply') applyForJob(button.dataset.id!, button.dataset.role);
       else if (action === 'life-quit') quitJob();
       else if (action === 'life-new-custom' || action === 'life-new-challenge') newWorld(readCreationForm(document.querySelector<HTMLElement>('#interface')!, action === 'life-new-challenge'));
       else if (action === 'life-approach-object') {

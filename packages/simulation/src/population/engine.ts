@@ -1,4 +1,4 @@
-import { type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
+import { getEffectivePersonality, getSkillLevel, getReputation, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext } from './brains';
@@ -143,7 +143,13 @@ export class PopulationEngine {
     const needs = this.evolveNeeds(citizen, elapsed, context);
     const patch: CitizenPatch = { needs, lastUpdateAt: now };
     const commands: WorldCommand[] = [];
-    const current = { ...citizen, needs };
+    const development = world.life?.development?.actors[citizen.id];
+    const current = { ...citizen, needs, ...(development ? { personality: getEffectivePersonality(world, citizen.id) } : {}) };
+    if (development) context = {
+      ...context, serviceLevel: getSkillLevel(development.skills.service, now),
+      communicationLevel: getSkillLevel(development.skills.communication, now),
+      selfReliable: getReputation(world, citizen.position.regionId, citizen.id).reliable?.active ?? false,
+    };
     let wages = 0;
     const contract = world.life?.jobs[citizen.id];
     if (world.life) {
@@ -173,6 +179,22 @@ export class PopulationEngine {
           wages = amountCents;
         }
       }
+      if (development && contract) {
+        const end = Math.min(now, citizen.activity.until);
+        const minutes = this.workedMinutes(citizen.activity.startedAt, end, contract.startMinute, contract.endMinute);
+        if (minutes > 0) {
+          const evidenceId = `${citizen.id}:routine:work:${citizen.activity.startedAt}:${citizen.activity.until}`;
+          commands.push(this.evidence({ id: `${evidenceId}:practice`, actorId: citizen.id, kind: 'practice', targetId: 'service', at: now, minutes }));
+          if (completed) {
+            commands.push(this.evidence({ id: `${evidenceId}:diligent`, actorId: citizen.id, kind: 'personality.support', targetId: 'diligent', at: now }));
+            const employer = world.buildings[contract.workplaceId];
+            if (employer && employer.position.regionId === citizen.position.regionId) commands.push(this.evidence({
+              id: `${evidenceId}:reliable`, actorId: citizen.id, kind: 'social.support', targetId: 'reliable', at: now,
+              communityId: employer.position.regionId, institutionId: employer.id,
+            }));
+          }
+        }
+      }
     }
     if (citizen.activity.kind === 'walking' && completed && citizen.activity.destination) {
       current.position = { ...citizen.activity.destination };
@@ -193,10 +215,20 @@ export class PopulationEngine {
         }
       }
     }
-    if (citizen.activity.kind === 'socializing' && completed) {
-      current.needs = { ...current.needs, social: round(current.needs.social + 35) };
+    if (citizen.activity.kind === 'socializing') {
       const partner = citizen.activity.targetId ? world.citizens[citizen.activity.targetId] : undefined;
-      if (partner?.alive) commands.push({ type: 'relationship.change', a: citizen.id, b: partner.id, affinity: 2, trust: 1 });
+      if (partner?.alive) {
+        if (completed) {
+          current.needs = { ...current.needs, social: round(current.needs.social + 35) };
+          commands.push({ type: 'relationship.change', a: citizen.id, b: partner.id, affinity: 2, trust: 1 });
+        }
+        if (development) {
+          const evidenceId = `${citizen.id}:routine:social:${citizen.activity.startedAt}:${citizen.activity.until}`;
+          const minutes = Math.max(0, Math.min(now, citizen.activity.until) - citizen.activity.startedAt);
+          if (minutes > 0) commands.push(this.evidence({ id: `${evidenceId}:practice`, actorId: citizen.id, kind: 'practice', targetId: 'communication', at: now, minutes }));
+          if (completed) commands.push(this.evidence({ id: `${evidenceId}:outgoing`, actorId: citizen.id, kind: 'personality.support', targetId: 'outgoing', at: now }));
+        }
+      }
     }
     patch.needs = current.needs;
     const intention = this.decide(current, brain, context);
@@ -214,6 +246,21 @@ export class PopulationEngine {
     if (brain === 'individual') return this.individual.decide(citizen, context);
     if (brain === 'batch') return this.collective.decide(citizen, context);
     return this.simple.decide(citizen, context);
+  }
+
+  private evidence(evidence: DevelopmentEvidence): WorldCommand { return { type: 'development.record', evidence }; }
+
+  private workedMinutes(start: number, end: number, shiftStart: number, shiftEnd: number): number {
+    let minutes = 0;
+    for (let day = Math.floor(start / 1440); day <= Math.floor(end / 1440); day++) {
+      const base = day * 1440;
+      if (shiftStart < shiftEnd) minutes += Math.max(0, Math.min(end, base + shiftEnd) - Math.max(start, base + shiftStart));
+      else {
+        minutes += Math.max(0, Math.min(end, base + 1440) - Math.max(start, base + shiftStart));
+        minutes += Math.max(0, Math.min(end, base + shiftEnd) - Math.max(start, base));
+      }
+    }
+    return minutes;
   }
 
   private evolveNeeds(citizen: Citizen, elapsed: number, context: SharedContext): Needs {
