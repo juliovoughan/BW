@@ -1,0 +1,43 @@
+REGISTO DE PROBLEMAS ENCONTRADOS E CORRIGIDOS NA FASE 03
+
+Execução intermédia antes da captura final:
+- npm run typecheck && npm test: TypeScript passou; 193 testes passaram e 1 falhou, em 19 ficheiros (18 passaram, 1 falhou). Duração Vitest apresentada: 8,96 s.
+- Caso: employment and expenses > keeps market/expense task schedules and results exact after JSON restoration.
+- Causa: o harness económico antigo continuava em life.version=1 durante a execução direta, mas o save restaurado já tinha migrado para v2. A migração tardia atribuía timestamps de aprendizagem diferentes.
+- Correção: migrar o mundo de teste imediatamente após inicializar a economia, antes de executar a simulação. A migração em produção mantém o contrato de não alterar o save de entrada.
+- A saída integral dessa execução intermédia não foi preservada num ficheiro; este registo conserva apenas os dados disponíveis. Os relatórios finais incluem os casos individuais e as saídas integrais dos comandos.
+
+Auditoria de regras e integridade:
+- Removido o bónus de XP por personalidade para garantir exatamente 1 XP por minuto de prática.
+- Impedida a eliminação acidental da proveniência de antecedentes, marcos e dados legados por atualizações de desenvolvimento.
+- Reforçadas as validações de cronologia das habilidades, recibos, contadores e ordenação de evidências.
+- A inspeção de habilidades de cidadãos mortos utiliza a data de morte, preservando os valores arquivados.
+- Simulation.fromSave agora valida o estado antigo antes de o migrar, impedindo que duplicados inválidos sejam normalizados silenciosamente. Foi adicionado um teste de rejeição sem alteração do objeto recebido.
+- A terminação de um emprego durante uma rotina de NPC preserva a prática pelos minutos efetivos dentro do turno, na mesma transação do pagamento. Testada também a restauração e deduplicação.
+- Uma conversa interrompida por tempestade preserva a prática de comunicação já realizada, sem atribuir o apoio de personalidade ou a relação de uma conversa concluída.
+
+Primeira captura completa desta fase (preservada em attempt-01):
+- 201 testes passaram em 20 ficheiros, antes dos três últimos testes de regressão.
+- Tipos, conteúdo e build passaram; o playtest geral passou as sete verificações.
+- O playtest de vida passou criação e refeição, mas falhou durante a avaliação que carrega o save após reload: "Execution context was destroyed, most likely because of a navigation".
+- Houve uma edição da simulação com Vite ativo durante essa captura. A verificação final foi repetida depois de estabilizar o código, preservando os logs e metadados dessa primeira tentativa.
+
+Playtest intermédio:
+- O harness Playwright encontrou uma referência __name introduzida pelo tsx ao serializar uma função aninhada para o navegador.
+- Correção: eliminar a função aninhada no callback enviado ao navegador. Era uma falha do harness; as primeiras quatro verificações funcionais já tinham passado.
+- Não existe um relatório integral arquivado dessa tentativa intermédia. O playtest final é capturado separadamente.
+
+Captura anterior à otimização (preservada integralmente em attempt-02):
+- 204 testes e 20 verificações Chromium passaram; oito dias e save/load foram idênticos, com conservação de dinheiro e equivalentes de pão/farinha.
+- O cenário de 10.000 cidadãos simulou um dia em 85.486,32 ms. A inspeção do caminho frequente de evidências encontrou a clonagem e ordenação de toda a fila temporal para apenas consultar a existência de uma tarefa.
+- O scheduler recebeu consultas por ID (hasTask/getTask), com retorno destacado para proteção do estado; o desenvolvimento passou a consultar só as tarefas necessárias.
+- Um teste novo de ciclo de vida inicialmente assumiu que a tarefa em execução continuava pendente. O scheduler já a retira antes do callback; o teste foi corrigido para respeitar esse contrato. A execução dirigida seguinte passou 53 testes em três ficheiros.
+- A comparação final usa a mesma seed e inclui novo teste de isolamento, substituição, cancelamento e restauração da consulta por ID.
+- O teste de extração histórica Git é ignorado explicitamente em arquivos sem .git; continua executado neste repositório. Os relatórios históricos verificados acompanham a distribuição.
+
+Resultados finais:
+- 205 testes passaram em 20 ficheiros. Tipagem, validação de conteúdo e build passaram.
+- Os três playtests Chromium passaram 20 verificações, sem exceções ou erros de consola; Android foi apenas emulado.
+- Os cinco benchmarks passaram integridade, conservação monetária e zero erros do event bus. Em 10.000 cidadãos, o dia simulado passou de 85.486,32 para 31.822,72 ms após a consulta por ID (uma medição por versão).
+- Os estados e contagens permaneceram iguais; o SHA256 do save de oito dias é idêntico antes/depois da otimização e entre execução contínua e retomada.
+- A exportação sem .git passou oito testes da ferramenta de relatórios; o único teste que exige os commits históricos foi explicitamente ignorado. Relatório individual e stdout/stderr preservados nesta pasta.

@@ -95,6 +95,8 @@ Ver [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) e [ROADMAP.
 
 ## Verificação desta entrega
 
+A fase de desenvolvimento das personagens passou 205 testes em 20 ficheiros, os três playtests Chromium (20 verificações) e o build. Nos arquivos de código sem `.git`, o caso que extrai os commits históricos é explicitamente ignorado; os relatórios históricos verificados acompanham o projeto.
+
 O [CHANGELOG_E_TESTES.txt](CHANGELOG_E_TESTES.txt) reúne o changelog, metadados e relatórios integrais disponíveis de cada fase. Os [arquivos por fase](artifacts/phases) conservam os dados originais e manifests com hashes; a ferramenta rejeita alterações em fases já registadas. Os testes antigos sem nomes ou durações individuais preservados estão identificados como dados não registados, sem inventar resultados retroativos. Ver [tools/report/README.md](tools/report/README.md) para registar futuras fases.
 
 `verify:phase` captura tipos, casos individuais Vitest, conteúdo, build, três playtests Chromium, benchmarks e ensaio prolongado, em sequência, com saída e metadados por comando. O registo da fase e a geração do TXT são uma etapa separada, depois de todos os resultados finais e do commit de implementação existirem. Para uma nova fase, escolher o número seguinte; os arquivos já registados não devem ser sobrescritos.

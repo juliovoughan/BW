@@ -1,0 +1,88 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-03/vitest.json
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/simulation.test.ts (12 tests) 3055ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  740ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  695ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  352ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  893ms
+ ✓ tests/life.test.ts (16 tests) 500ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 492ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  431ms
+ ✓ tests/development.integration.test.ts (4 tests) 398ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 56ms
+ ✓ tests/report.test.ts (9 tests) 95ms
+ ✓ packages/simulation/src/economy/economy.test.ts (12 tests) 21ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 47ms
+ ✓ packages/content/src/content.test.ts (16 tests) 32ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 20ms
+ ✓ packages/core/src/events.test.ts (2 tests) 40ms
+ ✓ packages/core/src/scheduler.test.ts (28 tests) 44ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 14ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 14ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 13ms
+ ✓ packages/simulation/src/population/population-development.test.ts (5 tests) 13ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 9ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 10ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 7ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 3ms
+
+ Test Files  20 passed (20)
+      Tests  201 passed (201)
+   Start at  11:03:40
+   Duration  8.55s (transform 390ms, setup 0ms, collect 1.53s, tests 4.88s, environment 2ms, prepare 632ms)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-03/vitest.json
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 893 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.71 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-BmzfyMi6.js                0.90 kB │ gzip:   0.48 kB
+../../dist/assets/getTexelRangeRects-CPM6WLbK.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-C6QkHXfN.js         15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-CuS1juEA.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-CiTocTGA.js           43.93 kB │ gzip:  11.40 kB
+../../dist/assets/RenderTargetSystem-gVePYXzU.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-cFX4fnmg.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-ChVJ-V9N.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-J0znAk4R.js               612.49 kB │ gzip: 189.01 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.60s

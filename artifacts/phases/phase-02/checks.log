@@ -1,0 +1,82 @@
+
+> blackwater-engine@0.1.0 check
+> npm run typecheck && npm test && npm run validate:content && npm run build
+
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/simulation.test.ts (12 tests) 1571ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  388ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  355ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  436ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 485ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  425ms
+ ✓ tests/life.test.ts (16 tests) 351ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 52ms
+ ✓ packages/core/src/events.test.ts (2 tests) 35ms
+ ✓ packages/core/src/scheduler.test.ts (28 tests) 27ms
+ ✓ packages/content/src/content.test.ts (16 tests) 29ms
+ ✓ packages/simulation/src/economy/economy.test.ts (12 tests) 17ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 13ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 13ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 12ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 9ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 4ms
+
+ Test Files  13 passed (13)
+      Tests  141 passed (141)
+   Start at  18:06:34
+   Duration  4.79s (transform 260ms, setup 0ms, collect 765ms, tests 2.62s, environment 1ms, prepare 397ms)
+
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 878 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.70 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-MLMx8oEu.js                0.90 kB │ gzip:   0.48 kB
+../../dist/assets/getTexelRangeRects-PZvR8usk.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-Dc6lVNk5.js         15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-CMmtUu1t.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-CG8mTZrb.js           43.93 kB │ gzip:  11.40 kB
+../../dist/assets/RenderTargetSystem-DEsxRH6Q.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-DKHtUMtZ.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-DVr_CEr3.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-CzzG4BmA.js               576.87 kB │ gzip: 179.50 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.52s

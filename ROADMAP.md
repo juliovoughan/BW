@@ -60,3 +60,4 @@ Veículos e transporte público; logística espacial; construção e mercado imo
 - O terreno lógico e visual precisam de convergir para um único formato de mapas antes de expandir interiores e obstáculos complexos.
 - Float de necessidades/ecologia é reproduzível no runtime testado; determinismo bit a bit entre engines JavaScript diferentes não foi certificado.
 - Benchmarks neste container não estabelecem desempenho móvel. Ver [BENCHMARKS.md](BENCHMARKS.md).
+- Na medição atual, o maior passo de uma hora lógica foi de aproximadamente 542 ms com 3.000 cidadãos e 2,39 s com 10.000. O scheduler central continua síncrono; grandes avanços podem bloquear a UI até existir trabalho dividido ou execução em worker.

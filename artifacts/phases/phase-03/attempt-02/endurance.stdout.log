@@ -1,0 +1,96 @@
+
+> blackwater-engine@0.1.0 test:endurance
+> tsx tools/benchmark/endurance.ts --population 300 --days 8
+
+{
+  "at": "2026-11-01T11:10:26.918Z",
+  "seed": "endurance-development",
+  "population": 300,
+  "durationMinutes": 11520,
+  "intermediateSaveAtMinutes": 10080,
+  "directElapsedMs": 7870.15131,
+  "totalVerificationMs": 16140.821592999999,
+  "sha256": "22a90666e172479fb110eeebb8d51756fcb4fce92cc511e5ce1e0953ba2b85a1",
+  "saveBytes": 5221988,
+  "stats": {
+    "brainTransitions": 1,
+    "decisions": 127788,
+    "events": 2,
+    "wagesPaidCents": 17032350
+  },
+  "lifeStats": {
+    "produced": 3600,
+    "consumed": 4587,
+    "trades": 3687,
+    "wagesCents": 17032350,
+    "expensesCents": 12000,
+    "defaultsCents": 0
+  },
+  "development": {
+    "evidenceRecorded": 36992,
+    "evidenceProcessed": 36992,
+    "personalityChanges": 2000,
+    "skillChanges": 12819,
+    "reputationChanges": 1496,
+    "receipts": 36992,
+    "pendingEvidence": 0
+  },
+  "scheduler": {
+    "scheduled": 24359,
+    "executed": 24309,
+    "cancelled": 0,
+    "rescheduled": 21724,
+    "maxQueue": 20,
+    "byKind": {
+      "environment.update": {
+        "count": 397,
+        "totalMs": 25.88240200000692,
+        "maxMs": 1.533046999999982
+      },
+      "population.cohort": {
+        "count": 20121,
+        "totalMs": 6860.2178920000115,
+        "maxMs": 7.889923999999951
+      },
+      "narrative.scan": {
+        "count": 105,
+        "totalMs": 6.661596999999887,
+        "maxMs": 0.9746030000000019
+      },
+      "economy.market": {
+        "count": 320,
+        "totalMs": 3.3820500000033746,
+        "maxMs": 0.2927919999999915
+      },
+      "development.process": {
+        "count": 2632,
+        "totalMs": 679.5522689999757,
+        "maxMs": 4.567861999999877
+      },
+      "player.needs": {
+        "count": 723,
+        "totalMs": 8.914978999997686,
+        "maxMs": 0.20241599999997106
+      },
+      "economy.expense": {
+        "count": 8,
+        "totalMs": 0.8552429999988362,
+        "maxMs": 0.33541700000000674
+      },
+      "development.decay": {
+        "count": 3,
+        "totalMs": 8.664354000000458,
+        "maxMs": 4.522945000000618
+      }
+    }
+  },
+  "assertions": [
+    "8 days uninterrupted equals 7 days + JSON save/load + one day byte for byte",
+    "cash conserved",
+    "bread/flour equivalents conserved including consumption",
+    "autonomous purchases and production",
+    "full integrity in all three worlds",
+    "zero event-bus errors",
+    "development evidence queue fully drained"
+  ]
+}

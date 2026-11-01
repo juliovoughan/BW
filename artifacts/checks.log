@@ -1,45 +1,51 @@
 
-> blackwater-engine@0.1.0 check
-> npm run typecheck && npm test && npm run validate:content && npm run build
-
-
 > blackwater-engine@0.1.0 typecheck
 > tsc --noEmit
 
 
 > blackwater-engine@0.1.0 test
-> vitest run
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-03/vitest.json
 
 
  RUN  v3.2.7 /workspace/blackwater-engine
 
- ✓ tests/simulation.test.ts (12 tests) 1571ms
-   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  388ms
-   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  355ms
-   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  436ms
- ✓ packages/simulation/src/population/population.test.ts (10 tests) 485ms
-   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  425ms
- ✓ tests/life.test.ts (16 tests) 351ms
- ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 52ms
+ ✓ tests/simulation.test.ts (12 tests) 3009ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  711ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  665ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  348ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  928ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 554ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  477ms
+ ✓ tests/life.test.ts (16 tests) 498ms
+ ✓ tests/development.integration.test.ts (5 tests) 441ms
+ ✓ tests/report.test.ts (9 tests) 87ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 52ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 49ms
  ✓ packages/core/src/events.test.ts (2 tests) 35ms
- ✓ packages/core/src/scheduler.test.ts (28 tests) 27ms
- ✓ packages/content/src/content.test.ts (16 tests) 29ms
- ✓ packages/simulation/src/economy/economy.test.ts (12 tests) 17ms
- ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 13ms
+ ✓ packages/core/src/scheduler.test.ts (29 tests) 32ms
+ ✓ packages/content/src/content.test.ts (16 tests) 26ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 22ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 23ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 19ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 14ms
  ✓ packages/core/src/life-core.test.ts (10 tests) 13ms
- ✓ packages/core/src/resolver.test.ts (11 tests) 12ms
- ✓ packages/core/src/persistence.test.ts (5 tests) 9ms
- ✓ packages/core/src/rng.test.ts (3 tests) 4ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 13ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 9ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 10ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 8ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 3ms
 
- Test Files  13 passed (13)
-      Tests  141 passed (141)
-   Start at  18:06:34
-   Duration  4.79s (transform 260ms, setup 0ms, collect 765ms, tests 2.62s, environment 1ms, prepare 397ms)
+ Test Files  20 passed (20)
+      Tests  205 passed (205)
+   Start at  11:12:00
+   Duration  8.58s (transform 361ms, setup 0ms, collect 1.57s, tests 4.92s, environment 2ms, prepare 625ms)
 
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-03/vitest.json
 
 > blackwater-engine@0.1.0 validate:content
 > tsx apps/tools/src/validate-content.ts
 
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
 Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
 Narrative coverage: 0 errors, 0 warnings.
 
@@ -60,23 +66,23 @@ node_modules/zod/v4/core/regexes.js (74:0): A comment
  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
 
 in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
-✓ 878 modules transformed.
+✓ 893 modules transformed.
 rendering chunks...
 computing gzip size...
 ../../dist/index.html                               1.26 kB │ gzip:   0.70 kB
 ../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
-../../dist/assets/Filter-MLMx8oEu.js                0.90 kB │ gzip:   0.48 kB
-../../dist/assets/getTexelRangeRects-PZvR8usk.js   11.40 kB │ gzip:   2.99 kB
-../../dist/assets/webworkerAll-Dc6lVNk5.js         15.02 kB │ gzip:   4.69 kB
-../../dist/assets/CanvasRenderer-CMmtUu1t.js       17.85 kB │ gzip:   5.98 kB
-../../dist/assets/browserAll-CG8mTZrb.js           43.93 kB │ gzip:  11.40 kB
-../../dist/assets/RenderTargetSystem-DEsxRH6Q.js   53.48 kB │ gzip:  14.64 kB
-../../dist/assets/WebGPURenderer-DKHtUMtZ.js       55.86 kB │ gzip:  15.97 kB
-../../dist/assets/WebGLRenderer-DVr_CEr3.js        73.63 kB │ gzip:  20.14 kB
-../../dist/assets/index-CzzG4BmA.js               576.87 kB │ gzip: 179.50 kB
+../../dist/assets/Filter-C9IA9jnz.js                0.90 kB │ gzip:   0.47 kB
+../../dist/assets/getTexelRangeRects-Cwy_Nx5l.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-Dv98qFmF.js         15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-Y5kyL3v3.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-9-ciZXXb.js           43.93 kB │ gzip:  11.39 kB
+../../dist/assets/RenderTargetSystem-B0pXyOBp.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-BpneN0qk.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-31uu2xWn.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-CWga3l0f.js               613.19 kB │ gzip: 189.19 kB
 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.52s
+✓ built in 2.60s

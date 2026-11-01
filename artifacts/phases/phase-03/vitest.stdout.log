@@ -1,0 +1,39 @@
+
+> blackwater-engine@0.1.0 test
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-03/vitest.json
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/simulation.test.ts (12 tests) 3009ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  711ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  665ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  348ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  928ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 554ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  477ms
+ ✓ tests/life.test.ts (16 tests) 498ms
+ ✓ tests/development.integration.test.ts (5 tests) 441ms
+ ✓ tests/report.test.ts (9 tests) 87ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 52ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 49ms
+ ✓ packages/core/src/events.test.ts (2 tests) 35ms
+ ✓ packages/core/src/scheduler.test.ts (29 tests) 32ms
+ ✓ packages/content/src/content.test.ts (16 tests) 26ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 22ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 23ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 19ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 14ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 13ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 13ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 9ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 10ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 8ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 3ms
+
+ Test Files  20 passed (20)
+      Tests  205 passed (205)
+   Start at  11:12:00
+   Duration  8.58s (transform 361ms, setup 0ms, collect 1.57s, tests 4.92s, environment 2ms, prepare 625ms)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-03/vitest.json

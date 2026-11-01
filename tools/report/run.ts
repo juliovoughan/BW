@@ -34,7 +34,7 @@ if (args.has('--phase')) {
     }
     if (!recordedAt || !Number.isFinite(Date.parse(recordedAt))) throw new Error('Supply --recorded-at ISO timestamp, or commands.json recordedAt/final endedAt.');
     const last = await verifyManifest(join(archives, phaseName(phase - 1)));
-    const summary = git(repository, ['log', '--reverse', '--format=%h %s', `${last.implementationCommit}..${source.hash}`]).trim().split('\n').filter(Boolean);
+    const summary = git(repository, ['log', '--reverse', '--format=%h %s', `${last.evidenceCommit ?? last.implementationCommit}..${source.hash}`]).trim().split('\n').filter(Boolean);
     await archiveManifest(directory, {
       phase, title: args.get('--title') ?? `Desenvolvimento fase ${phase}`, kind: 'current', implementationCommit: source.hash, implementationAt: source.at,
       recordedAt, changelog: summary,
