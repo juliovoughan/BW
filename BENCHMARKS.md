@@ -45,3 +45,25 @@ Medianas: compactação completa 219.14 ms; serialização validada 56.43 → 39
 Estas medições são headless neste container, sem PixiJS, GPU, IndexedDB ou Android real. Não estabelecem fluidez de telemóvel. O scheduler continua síncrono e os passos grandes podem bloquear a interface. JSON inclui cópia/validação; o histórico continua a crescer mesmo com recibos menores.
 
 As evidências das fases anteriores estão preservadas nos respetivos diretórios. Números históricos de uma execução fria não são apresentados como se fossem amostras desta metodologia.
+
+## Resistência prolongada
+
+Seed `phase04-endurance-v1`, workload expandido, avanços de um dia sem comandos externos. Cada caso compara o estado completo normalizado de execução contínua com checkpoint compactado e restauração. Dinheiro, equivalentes pão/farinha/carga e água foram conservados diariamente; a integridade completa foi auditada a cada dez dias e no final. Não ocorreram erros no event bus.
+
+| NPCs × dias | Avanço contínuo s | Verificação total s | Save final MiB | Encontros | Fila pendente min–máx | Equivalência |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| 300 × 90 | 71.33 | 170.41 | 48.63 | 38109 | 26–31 | Sim |
+| 3000 × 30 | 378.23 | 755.87 | 106.53 | 135541 | 93–96 | Sim |
+| 10000 × 1 | 37.58 | 95.74 | 70.24 | 19960 | 210–210 | Sim |
+
+A verificação total inclui ambos os percursos, auditorias, compactação e digest; o avanço contínuo soma somente os dias de um percurso. São execuções únicas prolongadas, não uma série de cinco amostras. O checkpoint ocorre no dia 45/90, 15/30 e 1/1, respetivamente. O stress de um dia testa restauração ao final; a continuidade futura após carga é coberta pelos dois casos maiores em duração.
+
+Os casos de 3.000 e 10.000 usam processos separados por percurso, com máximo RSS de 2120.58 e 2015.59 MiB; estes picos incluem checkpoint/validação. O caso inicial de 300 manteve ambos os mundos no mesmo processo; o maior RSS observado nas amostras foi 1384.71 MiB e não é diretamente comparável.
+
+A primeira tentativa de 3.000 completou os dias, mas abortou por esgotamento do heap ao preparar a comparação final. Foi conservada como falha (código 134). A ferramenta passou a executar percursos separados e calcular um hash em fluxo, comparado em teste com o JSON normalizado nativo, sem omitir dados. A repetição completa passou. O custo elevado de copiar/validar saves continua real.
+
+No final dos 30 dias, às 07:00 lógicas, 2.250/3.000 cidadãos tinham fome ≥90/100, com média 94,47. Esse estado merece investigação de produção, acesso e decisões alimentares; não foi apresentado como uma economia equilibrada. O caso de 10.000/um dia terminou com zero cidadãos nesse limiar. A fila ficou limitada nos cenários medidos, mas o histórico e os saves cresceram.
+
+Relatórios individuais, amostras diárias, hashes e tentativas estão em [endurance.json](artifacts/phases/phase-04/endurance.json). O diagnóstico económico separado pode ser reproduzido com `npx tsx tools/benchmark/economy-diagnostics.ts --population 3000 --days 5 --followup-hours 24`; não modifica regras nem injeta recursos.
+
+Esse diagnóstico de cinco dias, seguido de 24 horas observadas por hora, confirmou um gargalo: cinco mercados servem 3.000 cidadãos; cada atualização produz até 16 lotes de dois pães e o alvo depende dos empregados do mercado, sem dimensionamento para toda a procura regional. Em todas as 24 amostras horárias o stock de pão estava vazio; entre 1.910 e 2.634 cidadãos tinham fome ≥90. Às 07:00 do quinto dia os mercados ainda possuíam 503 unidades de farinha e fundos, e a contraparte exterior possuía 267.408 unidades de farinha. O resultado não pode ser atribuído apenas à exaustão dos recursos exteriores. O balanceamento produtivo e o planeamento perante escassez permanecem pendentes. Um diagnóstico separado de 300 habitantes/30 dias encontrou stock e compras possíveis no mesmo horário, mostrando a importância de medir a escala. Dados integrais em [economy-diagnostics.json](artifacts/phases/phase-04/economy-diagnostics.json) e no ficheiro `.initial.json`.

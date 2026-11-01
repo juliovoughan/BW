@@ -96,6 +96,8 @@ O código foi preparado para browser e ferramentas Node, com persistência offli
 
 Os efeitos sociais e profissionais são demonstrativos: oito personalidades, três competências e duas reputações locais, sem um modelo completo de carreira ou de julgamento social individual. Recibos processados podem ser compactados sem apagar IDs. Histórico financeiro, factos e biografias ainda exigem uma política de longo prazo; não são descartados automaticamente.
 
+O ensaio de 3.000 habitantes por 30 dias manteve integridade e determinismo, mas terminou com 2.250 cidadãos com fome igual ou superior a 90/100 às 07:00 lógicas. Esse indicador é uma observação do estado final; continuidade técnica não demonstra equilíbrio económico nem satisfação das necessidades. Abastecimento, capacidade produtiva e decisões alimentares precisam de uma próxima iteração; os saves também continuam a crescer significativamente.
+
 ## Estrutura
 
 ```text
@@ -115,14 +117,16 @@ Ver [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) e [ROADMAP.
 
 ## Verificação desta entrega
 
-A fase de desenvolvimento das personagens passou 205 testes em 20 ficheiros, os três playtests Chromium (20 verificações) e o build. Nos arquivos de código sem `.git`, o caso que extrai os commits históricos é explicitamente ignorado; os relatórios históricos verificados acompanham o projeto.
+A verificação final da Fase 04 passou 236 testes em 30 ficheiros, TypeScript, validação de conteúdo e build. Os quatro playtests Chromium cobriram 26 verificações distintas, incluindo desktop e viewport móvel emulado. O teste dirigido do digest de saves foi repetido após acrescentar IDs numéricos à cobertura. A Fase 03 tinha 205 testes em 20 ficheiros; esse resultado histórico permanece no seu arquivo. Nos arquivos de código sem `.git`, o caso que extrai os commits históricos é explicitamente ignorado; os relatórios históricos verificados acompanham o projeto.
 
 O [CHANGELOG_E_TESTES.txt](CHANGELOG_E_TESTES.txt) reúne o changelog, metadados e relatórios integrais disponíveis de cada fase. Os [arquivos por fase](artifacts/phases) conservam os dados originais e manifests com hashes; a ferramenta rejeita alterações em fases já registadas. Os testes antigos sem nomes ou durações individuais preservados estão identificados como dados não registados, sem inventar resultados retroativos. Ver [tools/report/README.md](tools/report/README.md) para registar futuras fases.
 
-`verify:phase` captura tipos, casos individuais Vitest, conteúdo, build, três playtests Chromium, benchmarks e ensaio prolongado, em sequência, com saída e metadados por comando. O registo da fase e a geração do TXT são uma etapa separada, depois de todos os resultados finais e do commit de implementação existirem. Para uma nova fase, escolher o número seguinte; os arquivos já registados não devem ser sobrescritos.
+`verify:phase` captura tipos, casos individuais Vitest, conteúdo, build e playtests Chromium; na Fase 04 inclui o inspector social, benchmarks repetidos, compactação e três ensaios prolongados. Conserva saída e metadados por comando. O registo da fase e a geração do TXT são uma etapa separada, depois de todos os resultados finais e do commit de implementação existirem. Para uma nova fase, escolher o número seguinte; os arquivos já registados não devem ser sobrescritos.
 
 O [teste Chromium](artifacts/browser-checks.json) verifica movimento por teclado/controlos de ponteiro, escolha social persistente, tempestade com abrigo, save/load IndexedDB após recarregar a página e layout móvel. A emulação móvel não substitui testes num Android real. Capturas: [desktop](artifacts/game-desktop.png) e [móvel](artifacts/game-mobile.png).
 
 O [playtest de vida](artifacts/life-browser-checks.json) cobre criação personalizada, refeições, save/load durante descanso e um desafio concluído por trabalho e compra. Capturas da bancada: [desktop](artifacts/life-desktop.png) e [móvel](artifacts/life-mobile.png). A API e os limites de cada sistema estão em [docs/LIFE_ENGINE.md](docs/LIFE_ENGINE.md).
 
-O [ensaio prolongado](artifacts/endurance.json) comparou oito dias ininterruptos com sete dias, save/load e mais um dia: os saves finais de 300 cidadãos são idênticos byte a byte. Os [benchmarks](BENCHMARKS.md) medem 100 a 10.000 cidadãos com auditoria de integridade, conservação monetária e zero erros do event bus. Foi preparada uma workflow de CI; a execução remota depende de o repositório ser colocado no GitHub.
+O [playtest social](artifacts/social-browser-checks.json) verifica seleção, paginação, leitura sem alterar o save, profiling e ausência de overflow horizontal. Capturas: [desktop](artifacts/social-desktop.png) e [móvel](artifacts/social-mobile.png).
+
+Os [ensaios prolongados](artifacts/endurance.json) completaram 300 NPCs por 90 dias, 3.000 por 30 dias e 10.000 por um dia, com hashes completos equivalentes após normalizar apenas a representação dos recibos. O checkpoint de 10.000 ocorre ao fim do único dia, verificando restauração; os outros dois cenários incluem avanço posterior à restauração. A primeira tentativa de 3.000 falhou por memória da ferramenta e foi preservada; a repetição passou após separar processos e calcular o digest em fluxo. Os [benchmarks](BENCHMARKS.md) incluem 90 execuções e uma comparação equivalente da otimização. Foi preparada uma workflow de CI; a execução remota depende de o repositório ser colocado no GitHub.

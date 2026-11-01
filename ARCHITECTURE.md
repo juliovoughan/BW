@@ -59,7 +59,7 @@ Os cérebros usam a personalidade efetiva, as competências e pequenos modificad
 
 Regiões correspondem aos chunks persistentes desta versão. Não existe ainda streaming de subchunks de terreno. Calendário UTC: minuto zero em 1 de setembro de 2026. As estações são derivadas do calendário; temperatura e duração do dia variam continuamente. Cada região possui stream própria de RNG, horizonte adaptativo e estado ecológico persistente.
 
-Temperatura usa °C; vento m/s; precipitação mm/h; humidade, nuvens, solo, vegetação, fogo e inundação usam 0..1. `calendarAt().daylight` representa iluminação 0..1; nascer/pôr do sol usam horas solares. Fauna é uma população agregada fracionária, sem animais individuais nem cérebros por distância. O fogo responde a condições secas/vento/chuva quando já existe no estado; não há ignição ou propagação entre regiões. O modelo é simplificado, sem validação meteorológica/ecológica científica. Os detalhes e unidades estão em [environment/README.md](packages/simulation/src/environment/README.md).
+Temperatura usa °C; vento m/s; precipitação mm/h; humidade, nuvens, solo, vegetação, fogo e inundação usam 0..1. `calendarAt().daylight` representa iluminação 0..1; nascer/pôr do sol usam horas solares. No workload legado, fauna é uma população agregada fracionária, sem animais individuais nem cérebros por distância; a extensão ecológica da Fase 04, descrita abaixo, assume as contagens de herbívoros/predadores. O fogo responde a condições secas/vento/chuva quando já existe no estado; não há ignição ou propagação entre regiões. O modelo é simplificado, sem validação meteorológica/ecológica científica. Os detalhes e unidades estão em [environment/README.md](packages/simulation/src/environment/README.md).
 
 ## Conteúdo e narrativa
 

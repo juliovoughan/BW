@@ -52,7 +52,7 @@ Veículos e transporte público; logística rodoviária geral; construção e me
 
 1. Perfilar no navegador e em Android real; separar lotes em worker se o custo medido justificar.
 2. Reforçar rotas e reserva de espaço: entradas de edifícios, interiores, ocupação e horários de serviços.
-3. Expandir o ciclo económico existente com produtividade, insolvência, fornecedores e progressão dos contratos qualificados.
+3. Corrigir o dimensionamento da produção regional identificado no ensaio de 3.000 habitantes: os cinco mercados esgotam pão mesmo com farinha e fundos. Medir procura por hora e planos alimentares; expandir produtividade, insolvência, fornecedores e progressão dos contratos qualificados sem criar dinheiro ou bens arbitrários.
 4. Acrescentar produtores reais de evidência para mais personalidades e reputações, formação e consequências profissionais; validar semanas e meses de autonomia.
 5. Expandir a compactação para histórico financeiro e biografias preservando auditoria, proveniência e obrigações; os recibos já possuem codificação exata opcional.
 6. Criar editor de conteúdo/mapa e melhorar a cobertura narrativa com o autor.

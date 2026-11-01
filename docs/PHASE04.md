@@ -1,5 +1,7 @@
 # Sociedade autónoma, objetivos e expansões da Fase 04
 
+Resultados atuais: 236 testes, quatro playtests Chromium com 26 verificações distintas, 90 execuções de benchmark e resistência de 300/90 dias, 3.000/30 dias e 10.000/um dia. A integridade e continuidade passaram nos cenários medidos; o diagnóstico económico revelou produção insuficiente para 3.000 habitantes e crescimento elevado do histórico. Os estados funcionais e limites abaixo não significam equilíbrio económico. Ver [BENCHMARKS.md](../BENCHMARKS.md) e [evidências da fase](../artifacts/phases/phase-04).
+
 ## Estado e migração
 
 Os novos mundos usam `workload: 'phase04'`. A engine preserva o relógio, RNG por streams, resolvedor atómico, três cérebros partilhados e scheduler existentes. Não há um segundo relógio social ou ecológico.
