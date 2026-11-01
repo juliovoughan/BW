@@ -1,0 +1,45 @@
+BLACKWATER ENGINE — REGRESSÕES E LIMITES DA FASE 04
+
+BASELINE REAL
+O repositório disponível estava no commit 284c567, contendo a entrega e evidências da Fase 03. Foi executado npm run check antes de alterar os caminhos críticos. O log integral está em baseline/checks.log; os resultados históricos não foram apresentados como verificações atuais. As primeiras medições de profiling foram diagnósticas e instrumentadas; a comparação rigorosa usa processos independentes, aquecimento e cinco amostras por população/versão.
+
+INTEGRAÇÃO E CORREÇÕES
+1. A primeira suíte integrada registada em integration-initial.log teve 220 testes aprovados e dois falhados (222 em 26 ficheiros). Os dois casos de frete divergiam na sequência do scheduler após restauração: o harness desativava encomendas automáticas cancelando uma tarefa criada novamente durante o load. Foi acrescentada uma opção explícita de instalação sem encomendas automáticas para esse harness. Os asserts de igualdade integral foram mantidos. O runtime normal conserva as encomendas automáticas.
+2. O comando de frete foi reforçado para reservar bens e contabilizar dinheiro no próprio Draft transacional. Um transport.order isolado não pode criar carga sem stock/pagamento. A chegada também entrega os bens no mesmo resolvedor; duplicação ou chegada prematura é rejeitada.
+3. A instalação do motor social podia atribuir conhecimento profissional novo ao carregar um contrato assinado depois da criação. O bootstrap de conhecimento institucional passou a ocorrer apenas na criação/atualização explícita. Carregar um save moderno não gera conhecimento adicional.
+4. Um teste de carreira para um principiante ficou à espera de um mentor que não conhecia o local de trabalho. A seleção agora exige uma fonte que já conheça a informação ou que esteja realmente em posição de ler o aviso. O raio e a disponibilidade do encontro são respeitados. A orientação profissional é uma interação real, com proveniência e prática posterior por emprego/objetos existentes.
+5. O mesmo ensaio identificou que oito conversas recentes podiam substituir todo o histórico de uma interação profissional importante. O histórico limitado conserva a última interação de carreira, ajuda e conflito, juntamente com contactos recentes. Não cresce sem limite.
+6. Uma API ES2023 usada temporariamente na retenção do histórico não correspondia ao alvo ES2022. Foi substituída por uma procura inversa limitada; o alvo de compilação foi preservado.
+7. A ecologia canónica passou a controlar as projeções antigas de herbívoros/predadores. Alterações contraditórias são rejeitadas e a validação de saves deteta contagem duplicada. A evolução das aves continua no modelo ambiental anterior.
+8. Consequências de relações produzidas pelos sistemas existentes também atualizam o grafo direcional, preservando a compatibilidade das relações simétricas antigas.
+9. A validação social verifica a causa de informações recebidas: o emissor deve possuir o facto anteriormente e a contagem de saltos deve ser coerente. Fontes inexistentes ou que nunca possuíram a informação são rejeitadas.
+
+As tentativas intermédias sem stdout integral preservado têm apenas os dados acima disponíveis; não foram fabricadas durações ou listagens nominais completas. Logs e JSON efetivamente preservados acompanham este diretório. A captura principal passou 233 testes e quatro playtests Chromium; verificações suplementares são registadas separadamente quando presentes.
+
+COMPARAÇÃO E DETERMINISMO
+As 90 execuções do benchmark foram conservadas: cinco populações, três variantes, uma amostra de aquecimento e cinco medições por variante/população. Cada processo também aquece o motor com outro mundo. As versões original e otimizada do workload phase03 têm os mesmos hashes iniciais e finais, contadores e tamanhos de save em todas as amostras. A carga expandida tem uma série separada. Não foram eliminadas amostras desfavoráveis.
+
+A compactação conserva exatamente os IDs dos recibos em blocos ordenados. Não usa filtros probabilísticos e não apaga XP, marcos, reputação, informação social, transações ou tarefas. Os controlos com mais um dia de simulação após compactar produziram o mesmo hash normalizado. Reduzir a representação dos recibos não resolve todo o crescimento dos históricos.
+
+LIMITES ASSUMIDOS
+- O planeamento usa quatro modelos de objetivos e planos curtos, não uma busca geral de projetos de vida. As ambições profissionais iniciais são esparsas; não existe um gerador ilimitado de novas ambições.
+- Existem vínculos formais de irmãos/casamento, com consentimento e consistência. Genealogias, atração e romances autónomos completos não foram implementados.
+- Conhecimento recebido tem capacidade limitada e não há revisão geral/reciclagem automática de crenças. As memórias importantes são conservadas.
+- Os tiers animais partilham equações e precisão temporal global; não foram declarados como dois cérebros comportamentais completos.
+- Transporte implementa frete e rotas abstratas, não veículos, tráfego, transporte público ou um planeador rodoviário geral.
+- A compactação financeira, de biografias e de factos sociais permanece pendente. O histórico ainda cresce; as métricas e tamanhos reais estão nos relatórios.
+- Os testes móveis são em viewport Chromium emulado, não Android físico. O scheduler continua síncrono e pode bloquear a UI em avanços grandes.
+- Os subagentes foram interrompidos por um limite de utilização durante a implementação. A integração e as verificações foram continuadas pelo coordenador; módulos incompletos não foram classificados como concluídos por esse motivo.
+
+RESISTÊNCIA E USO DE MEMÓRIA DA FERRAMENTA
+O primeiro ensaio de 3.000 cidadãos atingiu 30 dias nos dois percursos, mas falhou antes de produzir a comparação final de hashes. O Node abortou com heap esgotado (cerca de 2 GiB de heap JavaScript, código 134). A ferramenta retinha dois mundos e construía cópias completas adicionais durante a normalização. Essa tentativa não foi classificada como equivalência aprovada; stdout, stderr e metadados foram preservados.
+
+A ferramenta foi corrigida para executar cada percurso num processo separado, escrever evidência parcial de progresso e calcular um digest em fluxo equivalente ao JSON completo normalizado. Não foram omitidos campos nem aumentados os intervalos da simulação. Um teste compara bytes e SHA256 com a serialização nativa de mundos compactados e não compactados, incluindo IDs numéricos que usam a ordem de propriedades do JavaScript. A verificação final da suíte passou 236 testes em 30 ficheiros; o teste dirigido do digest foi repetido após cobrir essa ordenação.
+
+O benchmark portátil foi executado a partir de git archive num diretório sem .git e passou; o commit indisponível é apresentado explicitamente como null. As verificações suplementares e as tentativas de resistência são identificadas separadamente, sem apagar a tentativa falhada.
+
+RESULTADOS FINAIS DE RESISTÊNCIA
+Os três cenários pedidos completaram e produziram hashes completos normalizados iguais: 300 NPCs/90 dias, 3.000/30 dias e 10.000/um dia. O caso de 10.000 restaura ao final do único dia; os outros dois verificam também evolução posterior ao load. A tentativa abortada de 3.000 não foi apagada nem contada como aprovada. O novo ensaio de 3.000 usou até 2.120,58 MiB de RSS no processo, incluindo checkpoint/validação; esse valor é distinto do limite de heap JavaScript que abortou a ferramenta anterior. Não existe promessa de memória pequena ou desempenho Android.
+
+LIMITAÇÃO ECONÓMICA OBSERVADA
+No ensaio de 3.000/30 dias, 2.250 cidadãos tinham fome >=90 às 07:00 finais. Um diagnóstico separado de 3.000/5 dias mais 24 observações horárias encontrou zero pão nas prateleiras em todas essas amostras e 1.910 a 2.634 cidadãos com fome elevada. Ainda havia farinha e fundos nos mercados e grande reserva exterior. A capacidade de uma receita limitada por atualização e cinco mercados não escala com a procura de 3.000 habitantes. O diagnóstico de 300/30 dias tinha stock e compras possíveis; não foi usado como prova de equilíbrio em 3.000. O dimensionamento produtivo e a resposta dos planos à escassez permanecem pendentes. A conservação de recursos não foi enfraquecida para esconder esta limitação.

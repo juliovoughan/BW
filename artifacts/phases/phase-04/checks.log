@@ -1,0 +1,115 @@
+Final checks assembled from captured commands; timings are recorded separately in commands.json.
+
+$ npm run typecheck
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+$ npm test -- --reporter=default --reporter=json --outputFile=artifacts/phases/phase-04/vitest.json
+
+> blackwater-engine@0.1.0 test
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-04/vitest.json
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/autonomy.integration.test.ts (3 tests) 5211ms
+   ✓ persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save  4623ms
+   ✓ persistent utility goals and real career actions > retains suspended plans, rejects duplicate active goals, and archives goals on death without resurrecting routines  575ms
+ ✓ tests/simulation.test.ts (12 tests) 3648ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  966ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  883ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  424ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  848ms
+ ✓ tests/society.integration.test.ts (8 tests) 1881ms
+   ✓ autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input  1138ms
+   ✓ autonomous society in the real runtime > preserves exact social state after chunked time and JSON restoration, with pure detached inspection  573ms
+ ✓ tests/environment-trade.integration.test.ts (2 tests) 1109ms
+   ✓ environment, persistent freight and local economy integration > automatically replenishes a depleted bakery, delays its cargo during a real storm, and resumes deliveries and production after loading  1098ms
+ ✓ tests/life.test.ts (16 tests) 752ms
+ ✓ tests/development.integration.test.ts (5 tests) 698ms
+   ✓ character development through the complete simulation > unlocks qualified employment through real paid practice and retains learned skills and contracts after disuse  302ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 663ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  579ms
+ ✓ packages/core/src/compaction/compaction.test.ts (2 tests) 363ms
+   ✓ lossless persistence compaction in the real runtime > preserves pending tasks, every receipt and all future consequences through load and duplicate retries  341ms
+ ✓ tests/canonical-save.test.ts (1 test) 245ms
+ ✓ packages/simulation/src/population/profiling.test.ts (2 tests) 197ms
+ ✓ tests/report.test.ts (9 tests) 86ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 55ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 50ms
+ ✓ packages/simulation/src/ecology/ecology.test.ts (3 tests) 49ms
+ ✓ packages/core/src/events.test.ts (2 tests) 48ms
+ ✓ packages/simulation/src/transport/transport.test.ts (5 tests) 28ms
+ ✓ packages/core/src/scheduler.test.ts (29 tests) 28ms
+ ✓ packages/content/src/content.test.ts (16 tests) 37ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 22ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 23ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 15ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 14ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 14ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 14ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 10ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 10ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 9ms
+ ✓ packages/simulation/src/population/spatial-index.test.ts (3 tests) 8ms
+ ✓ packages/core/src/compaction/receipts.test.ts (2 tests) 6ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 3ms
+
+ Test Files  30 passed (30)
+      Tests  236 passed (236)
+   Start at  17:30:35
+   Duration  23.15s (transform 653ms, setup 0ms, collect 3.55s, tests 15.30s, environment 3ms, prepare 1.20s)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-04/vitest.json
+
+$ npm run validate:content
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Ecology/freight schemas validated: 2 species; freight configuration v1.
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+$ npm run build
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 923 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.71 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-BUVtx26W.js                0.90 kB │ gzip:   0.48 kB
+../../dist/assets/getTexelRangeRects-ChGM6nLv.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-CWzjN3G4.js         15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-BLfwuLOj.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-3T4eXSiZ.js           43.93 kB │ gzip:  11.40 kB
+../../dist/assets/RenderTargetSystem-B8pwhRe4.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-BpAUFtPb.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-xI30B4_Q.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-CvDJNxzP.js               711.52 kB │ gzip: 219.23 kB
+✓ built in 4.07s
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

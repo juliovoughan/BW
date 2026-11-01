@@ -1,0 +1,133 @@
+
+> blackwater-engine@0.1.0 benchmark:compaction
+> tsx tools/benchmark/compaction.ts --workload phase04 --population 300 --minutes 11520 --runs 5 --output artifacts/phases/phase-04/compaction.json
+
+{
+  "at": "2026-11-01T16:57:10.384Z",
+  "command": "tsx tools/benchmark/compaction.ts --workload phase04 --population 300 --minutes 11520 --runs 5 --output artifacts/phases/phase-04/compaction.json",
+  "hardware": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "logicalCpus": 3,
+    "totalMemoryGiB": 9.734611511230469
+  },
+  "input": {
+    "source": "generated world",
+    "seed": "phase04-compaction-v1",
+    "population": 300,
+    "time": 11940,
+    "generatedMinutes": 11520,
+    "workload": "phase04",
+    "sha256": "a7bfe684c8bc77f80595d9590be7a29b6feca181d4e2f97f8679c4103b6ffcbc"
+  },
+  "methodology": {
+    "warmups": 1,
+    "measurements": 5,
+    "futureMinutes": 1440,
+    "note": "Same detached snapshot in every measurement. Serialization includes integrity validation; loading includes parse, validation and compatible migrations. No forced GC, process heap is not isolated per snapshot. Timing metrics are not canonical state. Only exact development receipt IDs are consolidated; ledger, memories, society, plans and scheduler remain unchanged."
+  },
+  "compaction": {
+    "version": 1,
+    "applied": true,
+    "candidateBytes": 6811908,
+    "receipts": 43718,
+    "hotReceipts": 0,
+    "archivedReceipts": 43718,
+    "beforeBytes": 7308259,
+    "afterBytes": 6811908,
+    "savedBytes": 496351,
+    "compactionMs": 156.15965999999935,
+    "beforeSerializationMs": 29.844505999999456,
+    "afterSerializationMs": 17.85261299999911
+  },
+  "measurements": [
+    {
+      "run": 1,
+      "entireCompactionMs": 234.13839000000007,
+      "beforeSerializationMs": 56.11285500000031,
+      "afterSerializationMs": 55.74849799999993,
+      "beforeLoadMs": 81.67711999999938,
+      "afterLoadMs": 56.26019499999984,
+      "processHeapUsedMiB": 180.58562469482422
+    },
+    {
+      "run": 2,
+      "entireCompactionMs": 228.80267699999968,
+      "beforeSerializationMs": 56.87119100000018,
+      "afterSerializationMs": 38.39539499999955,
+      "beforeLoadMs": 92.54416700000002,
+      "afterLoadMs": 60.600045999999566,
+      "processHeapUsedMiB": 213.76907348632812
+    },
+    {
+      "run": 3,
+      "entireCompactionMs": 219.13549500000045,
+      "beforeSerializationMs": 57.30773500000032,
+      "afterSerializationMs": 49.484316000000035,
+      "beforeLoadMs": 73.14214400000128,
+      "afterLoadMs": 58.153731999998854,
+      "processHeapUsedMiB": 268.9507369995117
+    },
+    {
+      "run": 4,
+      "entireCompactionMs": 216.68441499999972,
+      "beforeSerializationMs": 55.94787700000052,
+      "afterSerializationMs": 37.73481600000014,
+      "beforeLoadMs": 88.38971400000082,
+      "afterLoadMs": 55.641208000000915,
+      "processHeapUsedMiB": 325.2880325317383
+    },
+    {
+      "run": 5,
+      "entireCompactionMs": 218.80003300000135,
+      "beforeSerializationMs": 56.42571300000054,
+      "afterSerializationMs": 39.19359000000077,
+      "beforeLoadMs": 128.25746499999877,
+      "afterLoadMs": 47.95317199999954,
+      "processHeapUsedMiB": 181.62740325927734
+    }
+  ],
+  "summary": {
+    "entireCompactionMs": {
+      "min": 216.68441499999972,
+      "median": 219.13549500000045,
+      "max": 234.13839000000007
+    },
+    "beforeSerializationMs": {
+      "min": 55.94787700000052,
+      "median": 56.42571300000054,
+      "max": 57.30773500000032
+    },
+    "afterSerializationMs": {
+      "min": 37.73481600000014,
+      "median": 39.19359000000077,
+      "max": 55.74849799999993
+    },
+    "beforeLoadMs": {
+      "min": 73.14214400000128,
+      "median": 88.38971400000082,
+      "max": 128.25746499999877
+    },
+    "afterLoadMs": {
+      "min": 47.95317199999954,
+      "median": 56.26019499999984,
+      "max": 60.600045999999566
+    }
+  },
+  "futureEquivalence": {
+    "passed": true,
+    "normalizedControlSha256": "f01ae7e205b2f920e7b96bd607359f42475d4b7261fe435ee41c9d722031a218",
+    "normalizedCompactedSha256": "f01ae7e205b2f920e7b96bd607359f42475d4b7261fe435ee41c9d722031a218",
+    "pendingTasksBefore": 26,
+    "pendingTasksAfter": 26
+  },
+  "assertions": [
+    "input snapshot unchanged",
+    "all pending tasks retained exactly",
+    "full receipt IDs preserved by reversible encoding",
+    "future consequences equal after normalized receipt expansion",
+    "zero event-bus errors"
+  ]
+}

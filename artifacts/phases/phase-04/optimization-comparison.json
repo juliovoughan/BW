@@ -1,0 +1,92 @@
+{
+  "at": "2026-11-01T17:03:43.756Z",
+  "sources": [
+    {
+      "variant": "phase03-original",
+      "commit": "284c567e2820129fa0ed997228d9bcd840828861"
+    },
+    {
+      "variant": "phase03-optimized",
+      "commit": "0ea1832b13334ecea7138c4e7463cfa827fe5404"
+    },
+    {
+      "variant": "phase04-expanded",
+      "commit": "0ea1832b13334ecea7138c4e7463cfa827fe5404"
+    }
+  ],
+  "methodology": {
+    "workloadVersion": "phase04-benchmark-v1",
+    "repetitions": 5,
+    "warmups": 1,
+    "inProcessWarmup": {
+      "population": 100,
+      "minutes": 240
+    },
+    "minutes": 1440,
+    "step": 60,
+    "seed": "blackwater-benchmark-v1",
+    "independentProcesses": true,
+    "forcedGc": false,
+    "note": "Each process first warms the engine using a separate 100-citizen world for 240 logical minutes. Separate warmup samples are also retained and labeled. Timing excludes warmup, startup, initialization, snapshot and serialization. Expanded workload is not directly comparable to phase03. Visible resources may exceed container quota; memory includes uncollected warmup allocations."
+  },
+  "comparisons": [
+    {
+      "population": 100,
+      "originalMedianMs": 323.785555,
+      "optimizedMedianMs": 239.00018,
+      "reductionPercent": 26.185657046992105,
+      "initialHash": "766148cc752777eae893db52e634f8432d1f7bd380072047a728ef85088bd68c",
+      "finalHash": "d9f739bccccccaf07c594ca802a2911b7af15966c0029309867370631bfd47d3",
+      "saveBytes": 488517,
+      "equivalent": true
+    },
+    {
+      "population": 300,
+      "originalMedianMs": 843.225913,
+      "optimizedMedianMs": 563.3380709999999,
+      "reductionPercent": 33.19250958550655,
+      "initialHash": "6ec1baa4648d00639226b49d8ea9fe1a16288e978b4ebfaa70e8dc8e07840ff5",
+      "finalHash": "53daedb35ee81bb2296a7bf3178c33eb644cb38581e885c0a72620f7de341306",
+      "saveBytes": 1376055,
+      "equivalent": true
+    },
+    {
+      "population": 1000,
+      "originalMedianMs": 2563.796371,
+      "optimizedMedianMs": 1679.9757430000002,
+      "reductionPercent": 34.47312111044406,
+      "initialHash": "d6af3238a9e88c1da3f81a37c0a97dfc20b05af02dcdeb85b5ad5d03a11365f1",
+      "finalHash": "e47905d274bcf96e7853e2781e1c8679e06a160b485c726b2d5d73e8de157f3a",
+      "saveBytes": 4450324,
+      "equivalent": true
+    },
+    {
+      "population": 3000,
+      "originalMedianMs": 8042.311815,
+      "optimizedMedianMs": 5599.728080999999,
+      "reductionPercent": 30.37166165883113,
+      "initialHash": "7708f1434073c1b7e5b9ec532500cad6c1fde1ba755a186f621227dd530bfbe4",
+      "finalHash": "8897d0fbad165e1455409e2477202e7b208c5b4ac062a5320561c07a4d15403f",
+      "saveBytes": 13146857,
+      "equivalent": true
+    },
+    {
+      "population": 10000,
+      "originalMedianMs": 30700.639822,
+      "optimizedMedianMs": 22895.205977999998,
+      "reductionPercent": 25.424336070047136,
+      "initialHash": "6c26a07bb72a89f9c7c86f3ae90c65058333ec56130117978cef281c19c351a8",
+      "finalHash": "6d09c8ea2de0081d34ce62c66cc562fd6bc411624f4e76e1ba6c712d559bff4b",
+      "saveBytes": 43331493,
+      "equivalent": true
+    }
+  ],
+  "assertions": [
+    "All six runs per legacy variant have identical initial and final full save hashes, citizen counters and save sizes",
+    "Expanded workload is reported separately; optimization percentages compare phase03 to phase03 only"
+  ],
+  "limitations": [
+    "Five measured samples per population/version; no statistical confidence interval or Android/rendering claim",
+    "Profiling categories overlap and should not be summed"
+  ]
+}

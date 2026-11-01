@@ -1,0 +1,169 @@
+{
+  "hardware": {
+    "at": "2026-11-01T17:32:59.153Z",
+    "node": "v24.19.0",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "logicalCpus": 3,
+    "platform": "linux",
+    "arch": "x64",
+    "visibleMemoryGiB": 9.734611511230469
+  },
+  "sources": [
+    {
+      "variant": "phase03-optimized",
+      "commit": null
+    }
+  ],
+  "methodology": {
+    "workloadVersion": "phase04-benchmark-v1",
+    "repetitions": 1,
+    "warmups": 0,
+    "inProcessWarmup": {
+      "population": 100,
+      "minutes": 240
+    },
+    "minutes": 60,
+    "step": 60,
+    "seed": "blackwater-benchmark-v1",
+    "independentProcesses": true,
+    "forcedGc": false,
+    "note": "Each process first warms the engine using a separate 100-citizen world for 240 logical minutes. Separate warmup samples are also retained and labeled. Timing excludes warmup, startup, initialization, snapshot and serialization. Expanded workload is not directly comparable to phase03. Visible resources may exceed container quota; memory includes uncollected warmup allocations."
+  },
+  "summaries": [
+    {
+      "variant": "phase03-optimized",
+      "population": 100,
+      "samples": 1,
+      "medianMs": 40.60925899999995,
+      "minMs": 40.60925899999995,
+      "maxMs": 40.60925899999995,
+      "q1Ms": 40.60925899999995,
+      "q3Ms": 40.60925899999995,
+      "turnP95Ms": 40.6051930000001,
+      "turnMaxMs": 40.6051930000001,
+      "saveBytes": 295225,
+      "maxRssMiB": 124.63671875
+    }
+  ],
+  "samples": [
+    {
+      "variant": "phase03-optimized",
+      "population": 100,
+      "iteration": 0,
+      "warmup": false,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/tmp/blackwater-phase04-portable-OuShP6/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-phase04-portable-OuShP6/tools/benchmark/phase04-worker.ts",
+        "--population",
+        "100",
+        "--minutes",
+        "60",
+        "--step",
+        "60",
+        "--workload",
+        "phase03"
+      ],
+      "cwd": "/tmp/blackwater-phase04-portable-OuShP6",
+      "startedAt": "2026-11-01T17:32:59.158Z",
+      "endedAt": "2026-11-01T17:33:00.152Z",
+      "wallMs": 994.103247,
+      "exitCode": 0,
+      "stderr": "",
+      "result": {
+        "version": "phase04-benchmark-v1",
+        "workload": "phase03",
+        "seed": "blackwater-benchmark-v1",
+        "population": 100,
+        "minutes": 60,
+        "step": 60,
+        "warmupMinutes": 240,
+        "warmupPopulation": 100,
+        "warmupMs": 176.09269100000006,
+        "initializationMs": 4.862833999999907,
+        "elapsedMs": 40.60925899999995,
+        "cpuMs": 33.915,
+        "turnMeanMs": 40.60925899999995,
+        "turnP95Ms": 40.6051930000001,
+        "turnMaxMs": 40.6051930000001,
+        "turns": [
+          40.6051930000001
+        ],
+        "snapshotMs": 4.937044000000014,
+        "serializationMs": 3.5308280000000423,
+        "loadMs": 3.9594899999999598,
+        "saveBytes": 295225,
+        "heapUsedMiB": 26.003631591796875,
+        "rssMiB": 123.29296875,
+        "maxRssMiB": 124.63671875,
+        "initialHash": "766148cc752777eae893db52e634f8432d1f7bd380072047a728ef85088bd68c",
+        "finalHash": "2f2e57a6f879cdecaf8939f2028321176898b4b3dc8ed73508f3e723e3b6f6a9",
+        "brains": {
+          "individual": 36,
+          "batch": 19,
+          "simple": 45
+        },
+        "stats": {
+          "brainTransitions": 0,
+          "decisions": 369,
+          "events": 0,
+          "wagesPaidCents": 0
+        },
+        "development": {
+          "evidenceRecorded": 48,
+          "evidenceProcessed": 48,
+          "personalityChanges": 20,
+          "skillChanges": 24,
+          "reputationChanges": 0,
+          "receipts": 48,
+          "pending": 0
+        },
+        "pendingTasks": 15,
+        "scheduler": {
+          "scheduled": 80,
+          "executed": 65,
+          "cancelled": 0,
+          "rescheduled": 57,
+          "maxQueue": 16,
+          "byKind": {
+            "environment.update": {
+              "count": 5,
+              "totalMs": 0.27474099999994905,
+              "maxMs": 0.15891799999997147
+            },
+            "population.cohort": {
+              "count": 45,
+              "totalMs": 35.83405400000004,
+              "maxMs": 23.54446100000007
+            },
+            "economy.market": {
+              "count": 5,
+              "totalMs": 0.031146999999805303,
+              "maxMs": 0.017135999999936757
+            },
+            "development.process": {
+              "count": 8,
+              "totalMs": 3.199771999999939,
+              "maxMs": 1.7929949999999053
+            },
+            "narrative.scan": {
+              "count": 1,
+              "totalMs": 0.12032999999996719,
+              "maxMs": 0.12032999999996719
+            },
+            "player.needs": {
+              "count": 1,
+              "totalMs": 0.0408509999999751,
+              "maxMs": 0.0408509999999751
+            }
+          }
+        },
+        "moneyConserved": true,
+        "foodConserved": true,
+        "waterConserved": true,
+        "eventBusErrors": 0
+      }
+    }
+  ]
+}

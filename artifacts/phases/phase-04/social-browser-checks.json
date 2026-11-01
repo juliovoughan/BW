@@ -1,0 +1,311 @@
+{
+  "at": "2026-11-01T17:31:16.548Z",
+  "chromium": "154.0.8037.57",
+  "checks": [
+    "NPCs create contacts and acquire information autonomously without a player conversation",
+    "Social & AI Inspector renders actual directional contacts and received information while preserving the entire snapshot",
+    "contact pagination loads a bounded second page and returns to the exact first page without advancing the simulation",
+    "opening social history and measured performance does not change state, RNG or scheduled tasks",
+    "IndexedDB reload preserves the social graph, beliefs, plans and all pending tasks exactly",
+    "social inspector fits desktop and emulated Android viewport with no horizontal overflow or browser errors"
+  ],
+  "errors": [],
+  "observations": {
+    "autonomy": {
+      "id": "npc-00009",
+      "contacts": 6,
+      "elapsedDays": 1,
+      "social": {
+        "actorId": "npc-00009",
+        "contacts": [
+          {
+            "actorId": "npc-00011",
+            "familiarity": 36,
+            "affinity": 38.85,
+            "trust": 47.12,
+            "respect": 73.5,
+            "friendship": 38,
+            "rivalry": 0,
+            "emotionalCloseness": 18.5,
+            "lastInteraction": 1830,
+            "history": [
+              {
+                "at": 1830,
+                "kind": "conversation",
+                "affinityDelta": 1.85,
+                "trustDelta": 1.12
+              }
+            ]
+          },
+          {
+            "actorId": "npc-00010",
+            "familiarity": 30,
+            "affinity": 35,
+            "trust": 45,
+            "respect": 72.5,
+            "friendship": 35,
+            "rivalry": 0,
+            "emotionalCloseness": 17.5,
+            "lastInteraction": 420,
+            "history": []
+          },
+          {
+            "actorId": "npc-00012",
+            "familiarity": 30,
+            "affinity": 35,
+            "trust": 45,
+            "respect": 72.5,
+            "friendship": 35,
+            "rivalry": 0,
+            "emotionalCloseness": 17.5,
+            "lastInteraction": 420,
+            "history": []
+          },
+          {
+            "actorId": "npc-00018",
+            "familiarity": 8,
+            "affinity": 3.7,
+            "trust": 2.24,
+            "respect": 52,
+            "friendship": 2,
+            "rivalry": 0,
+            "emotionalCloseness": 2,
+            "lastInteraction": 840,
+            "history": [
+              {
+                "at": 660,
+                "kind": "conversation",
+                "factId": "meeting:86",
+                "affinityDelta": 1.85,
+                "trustDelta": 1.12
+              },
+              {
+                "at": 840,
+                "kind": "conversation",
+                "affinityDelta": 1.85,
+                "trustDelta": 1.12
+              }
+            ]
+          },
+          {
+            "actorId": "npc-00030",
+            "familiarity": 4,
+            "affinity": 2.78,
+            "trust": 3.36,
+            "respect": 51,
+            "friendship": 1.5,
+            "rivalry": 0,
+            "emotionalCloseness": 1,
+            "lastInteraction": 425,
+            "history": [
+              {
+                "at": 425,
+                "kind": "career",
+                "factId": "meeting:46",
+                "affinityDelta": 2.78,
+                "trustDelta": 3.36
+              }
+            ]
+          }
+        ],
+        "totalContacts": 6,
+        "offset": 0,
+        "limit": 5,
+        "knowledge": [
+          {
+            "factId": "meeting:86",
+            "learnedAt": 660,
+            "source": {
+              "kind": "witness",
+              "id": "npc-00009"
+            },
+            "certainty": 1,
+            "receivedClaim": {
+              "type": "encounter",
+              "a": "npc-00009",
+              "b": "npc-00018",
+              "kind": "conversation"
+            },
+            "hops": 0,
+            "lastSharedDay": -1
+          },
+          {
+            "factId": "job:work-coast-0001:qualified-service",
+            "learnedAt": 425,
+            "source": {
+              "kind": "institution",
+              "id": "work-coast-0001"
+            },
+            "certainty": 1,
+            "receivedClaim": {
+              "type": "job-requirement",
+              "workplaceId": "work-coast-0001",
+              "roleId": "qualified-service",
+              "skillId": "service",
+              "minimumLevel": 2
+            },
+            "hops": 0,
+            "lastSharedDay": -1
+          },
+          {
+            "factId": "meeting:46",
+            "learnedAt": 425,
+            "source": {
+              "kind": "witness",
+              "id": "npc-00009"
+            },
+            "certainty": 1,
+            "receivedClaim": {
+              "type": "encounter",
+              "a": "npc-00030",
+              "b": "npc-00009",
+              "kind": "career"
+            },
+            "hops": 0,
+            "lastSharedDay": 0
+          },
+          {
+            "factId": "training:work-coast-0001:service",
+            "learnedAt": 425,
+            "source": {
+              "kind": "witness",
+              "id": "npc-00009"
+            },
+            "certainty": 1,
+            "receivedClaim": {
+              "type": "training-advice",
+              "workplaceId": "work-coast-0001",
+              "skillId": "service",
+              "method": "paid-practice"
+            },
+            "hops": 0,
+            "lastSharedDay": 1
+          }
+        ],
+        "beliefs": [
+          {
+            "factId": "meeting:86",
+            "claim": {
+              "type": "encounter",
+              "a": "npc-00009",
+              "b": "npc-00018",
+              "kind": "conversation"
+            },
+            "confidence": 1,
+            "source": {
+              "kind": "witness",
+              "id": "npc-00009"
+            },
+            "updatedAt": 660
+          },
+          {
+            "factId": "job:work-coast-0001:qualified-service",
+            "claim": {
+              "type": "job-requirement",
+              "workplaceId": "work-coast-0001",
+              "roleId": "qualified-service",
+              "skillId": "service",
+              "minimumLevel": 2
+            },
+            "confidence": 1,
+            "source": {
+              "kind": "institution",
+              "id": "work-coast-0001"
+            },
+            "updatedAt": 425
+          },
+          {
+            "factId": "meeting:46",
+            "claim": {
+              "type": "encounter",
+              "a": "npc-00030",
+              "b": "npc-00009",
+              "kind": "career"
+            },
+            "confidence": 1,
+            "source": {
+              "kind": "witness",
+              "id": "npc-00009"
+            },
+            "updatedAt": 425
+          },
+          {
+            "factId": "training:work-coast-0001:service",
+            "claim": {
+              "type": "training-advice",
+              "workplaceId": "work-coast-0001",
+              "skillId": "service",
+              "method": "paid-practice"
+            },
+            "confidence": 1,
+            "source": {
+              "kind": "witness",
+              "id": "npc-00009"
+            },
+            "updatedAt": 425
+          }
+        ],
+        "memories": [
+          {
+            "id": "information:npc-00009:job:work-coast-0001:qualified-service",
+            "at": 425,
+            "kind": "information",
+            "actorIds": [],
+            "factId": "job:work-coast-0001:qualified-service",
+            "importance": 0.8,
+            "protected": true
+          },
+          {
+            "id": "information:npc-00009:training:work-coast-0001:service",
+            "at": 425,
+            "kind": "information",
+            "actorIds": [],
+            "factId": "training:work-coast-0001:service",
+            "importance": 0.8,
+            "protected": false
+          },
+          {
+            "id": "information:npc-00009:meeting:86",
+            "at": 660,
+            "kind": "information",
+            "actorIds": [],
+            "factId": "meeting:86",
+            "importance": 0.35,
+            "protected": false
+          },
+          {
+            "id": "information:npc-00009:meeting:46",
+            "at": 425,
+            "kind": "information",
+            "actorIds": [],
+            "factId": "meeting:46",
+            "importance": 0.35,
+            "protected": false
+          }
+        ],
+        "bonds": [],
+        "lastDecision": {
+          "at": 1830,
+          "targetId": "npc-00011",
+          "kind": "conversation",
+          "reason": "Shared location and compatible availability created a social opportunity."
+        },
+        "updates": 6,
+        "nextUpdateAt": 1890
+      },
+      "socialStats": {
+        "encounters": 190,
+        "conflicts": 0,
+        "transmissions": 53,
+        "distortedTransmissions": 6,
+        "facts": 23
+      },
+      "errors": []
+    },
+    "layout": {
+      "client": 265,
+      "scroll": 265
+    }
+  },
+  "note": "Real Chromium software WebGL and IndexedDB. Autonomous simulation uses real engines; mobile viewport is emulated, not actual Android hardware."
+}
