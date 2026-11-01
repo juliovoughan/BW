@@ -1,7 +1,9 @@
 import { z } from 'zod';
-import { assertTransportIntegrity, isFreightRouteBlocked, type FreightOrder, type LifeResult, type TransportCommand, type WorldCommand, type WorldState } from '@blackwater/core';
+import { assertTransportIntegrity, externalUnitPrice, isFreightRouteBlocked, type FreightOrder, type LifeResult, type TransportCommand, type WorldCommand, type WorldState } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import raw from './routes.json';
+import { externalFreightQuote, nextExternalPrices } from './economic-logistics';
+export * from './economic-logistics';
 
 export const freightConfiguration = z.strictObject({ version: z.literal(1), outsideDistanceMeters: z.number().positive(), speedMetersPerMinute: z.number().positive(), freightBaseFeeCents: z.number().int().nonnegative(), freightUnitFeeCents: z.number().int().nonnegative(), reorderIntervalMinutes: z.number().int().positive(), closureRetryMinutes: z.number().int().positive() }).parse(raw);
 const lexical = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
@@ -60,8 +62,10 @@ export class TransportEngine {
     const source = direction === 'import' ? 'world' : marketId;
     if ((life.inventories[source]?.[goodId] ?? 0) < quantity) return { ok: false, reason: 'Finite source stock exhausted.' };
     if (direction === 'export' && (state.externalDemand[goodId] ?? 0) < quantity) return { ok: false, reason: 'No remaining external demand.' };
-    const unitPriceCents = life.goods[goodId]!.basePriceCents, price = quantity * unitPriceCents;
-    const fee = freightConfiguration.freightBaseFeeCents + quantity * freightConfiguration.freightUnitFeeCents;
+    const unitPriceCents = externalUnitPrice(world, goodId), price = quantity * unitPriceCents;
+    const quote = state.externalMarket ? externalFreightQuote(world, marketId, goodId, quantity, direction) : undefined;
+    if (quote && !quote.ok) return { ok: false, reason: quote.reason };
+    const fee = quote?.feeCents ?? freightConfiguration.freightBaseFeeCents + quantity * freightConfiguration.freightUnitFeeCents;
     if (!Number.isSafeInteger(price + fee)) return { ok: false, reason: 'Freight payment overflow.' };
     const payer = direction === 'import' ? building.accountId : state.outsideAccountId;
     if ((world.accounts[payer]?.balanceCents ?? 0) < price + (direction === 'import' ? fee : 0)) return { ok: false, reason: 'Buyer cannot fund shipment.' };
@@ -92,6 +96,7 @@ export class TransportEngine {
   }
   private reorder(): { nextAt: number } {
     const { world } = this.ctx, life = world.life!, state = world.transport!;
+    if (world.economics) return this.reorderEconomic();
     for (const marketId of Object.keys(life.markets).sort(lexical)) {
       const building = world.buildings[marketId]!, inventory = life.inventories[marketId] ?? {}, target = Math.max(12, building.employees.length * 6);
       for (const goodId of ['flour', 'water']) {
@@ -108,6 +113,59 @@ export class TransportEngine {
     const nextAt = world.time + freightConfiguration.reorderIntervalMinutes;
     const result = this.commit('dispatch', [{ type: 'transport.dispatch', nextAt }]);
     if (!result.ok) throw new Error(`Freight dispatch rejected: ${result.reason}`);
+    return { nextAt };
+  }
+  private reorderEconomic(): { nextAt: number } {
+    const { world } = this.ctx, life = world.life!, state = world.transport!;
+    if (!state.externalMarket) throw new Error('Phase05 economic freight metadata is missing.');
+    const prices = nextExternalPrices(world)!;
+    const priceResult = this.commit('external-prices', [{ type: 'transport.external-prices', prices, at: world.time }]);
+    if (!priceResult.ok) throw new Error(`External price update rejected: ${priceResult.reason}`);
+    for (const marketId of Object.keys(life.markets).sort(lexical)) {
+      const business = world.economics!.businesses[marketId];
+      if (!business || business.status !== 'operating') continue;
+      const inventory = life.inventories[marketId] ?? {};
+      const incoming = (goodId: string) => Object.values(state.orders).reduce((n, order) => n + (order.marketId === marketId && order.goodId === goodId && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
+      const target = Math.max(1, Math.ceil(business.inputTarget));
+      const missing = Math.max(0, target - (inventory.flour ?? 0) - incoming('flour'));
+      if (missing > target / 3) {
+        const first = externalFreightQuote(world, marketId, 'flour', 1);
+        const quantity = Math.min(10000, missing, first.availableQuantity, first.capacityQuantity, first.affordableQuantity);
+        if (quantity > 0) {
+          const quote = externalFreightQuote(world, marketId, 'flour', quantity);
+          // Flour yields two loaves. Do not buy inputs whose landed cost alone exceeds expected output revenue.
+          if (quote.ok && quote.landedUnitCents < business.expectedPriceCents * 2) this.import(marketId, 'flour', quantity);
+        }
+      }
+      if (business.effectiveDemand > business.potentialFoodPerDay * 1.08 && business.ovens < world.economics!.settings.maxOvens && business.project?.status !== 'building') {
+        for (const [goodId, needed] of [['oven', 1], ['building-material', world.economics!.settings.materialsPerOven]] as const) {
+          const missingCapital = Math.max(0, needed - (inventory[goodId] ?? 0) - incoming(goodId));
+          if (!missingCapital) continue;
+          const quote = externalFreightQuote(world, marketId, goodId, missingCapital);
+          if (quote.ok && world.accounts[world.buildings[marketId]!.accountId]!.balanceCents > quote.unitPriceCents * missingCapital + quote.feeCents + 480 * 25) this.import(marketId, goodId, missingCapital);
+        }
+      }
+      // Emergency finished-food purchases compete with local production when exterior food actually exists.
+      const reserve = Math.max(1, Math.ceil(business.desiredFoodPerDay / 4));
+      const breadMissing = Math.max(0, reserve - (inventory.bread ?? 0) - incoming('bread'));
+      if (breadMissing > 0) {
+        const first = externalFreightQuote(world, marketId, 'bread', 1);
+        const quantity = Math.min(10000, breadMissing, first.availableQuantity, first.capacityQuantity, first.affordableQuantity);
+        if (quantity > 0) { const quote = externalFreightQuote(world, marketId, 'bread', quantity); if (quote.ok && quote.landedUnitCents <= business.expectedPriceCents) this.import(marketId, 'bread', quantity); }
+      }
+      const surplus = Math.max(0, (inventory.bread ?? 0) - Math.ceil(business.desiredFoodPerDay * 1.5));
+      if (surplus > 0) {
+        const first = externalFreightQuote(world, marketId, 'bread', 1, 'export');
+        const quantity = Math.min(10000, surplus, first.availableQuantity, first.capacityQuantity, first.affordableQuantity);
+        if (quantity > 0) {
+          const quote = externalFreightQuote(world, marketId, 'bread', quantity, 'export');
+          if (quote.ok && quote.landedUnitCents > business.unitCostCents && quote.landedUnitCents >= Math.min(business.expectedPriceCents, life.markets[marketId]!.prices.bread ?? business.expectedPriceCents)) this.export(marketId, 'bread', quantity);
+        }
+      }
+    }
+    const nextAt = world.time + freightConfiguration.reorderIntervalMinutes;
+    const result = this.commit('dispatch', [{ type: 'transport.dispatch', nextAt }]);
+    if (!result.ok) throw new Error(`Economic freight dispatch rejected: ${result.reason}`);
     return { nextAt };
   }
   private commit(label: string, commands: (WorldCommand | TransportCommand)[]): LifeResult {

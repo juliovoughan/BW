@@ -1,4 +1,4 @@
-import type { Citizen, LifeAction, LifeResult, Needs, ObjectAffordance, UsableObject, WorldCommand, DevelopmentEvidence, InterruptionCause } from '@blackwater/core';
+import { isUrbanResident, type Citizen, type LifeAction, type LifeResult, type Needs, type ObjectAffordance, type UsableObject, type WorldCommand, type DevelopmentEvidence, type InterruptionCause } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { planWorkPayment } from '../economy';
 import { settlePlayerNeeds } from '../player-needs';
@@ -152,7 +152,7 @@ export class ObjectEngine {
       payload: { actorId: action.actorId, actionId: action.id }, maxInterval: Math.max(1, action.endsAt - action.startedAt), estimatedCost: 0.1 });
   }
 
-  private actor(actorId: string) { const { world } = this.ctx; return actorId === world.player.id ? world.player : world.citizens[actorId]?.alive ? world.citizens[actorId] : undefined; }
+  private actor(actorId: string) { const { world } = this.ctx; return actorId === world.player.id ? world.player : world.citizens[actorId]?.alive && isUrbanResident(world, actorId) ? world.citizens[actorId] : undefined; }
   private payee(object: UsableObject): string | undefined {
     const { world } = this.ctx;
     if (object.buildingId) return world.buildings[object.buildingId]?.accountId;

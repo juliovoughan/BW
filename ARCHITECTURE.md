@@ -112,3 +112,16 @@ Objetivos conservam ações, cursor, pré-requisitos, utilidade, motivos e estad
 No workload expandido, veados/raposas têm contagens inteiras canónicas, e `Region.wildlife` projeta os seus totais. O modelo fracionário anterior continua disponível no workload da Fase 03; aves continuam agregadas no ambiente. Frete usa stock finito exterior, conta própria, carga persistente e tarefas de chegada/atraso. O abastecimento instantâneo anterior fica desativado nesse workload.
 
 Novos mundos ativam a Fase 04. Cargas de saves antigos preservam o seu workload; `Simulation.fromSave(save, { workload: 'phase04' })` efetua a atualização explícita numa cópia. A configuração declarada não pode perder silenciosamente uma extensão. `snapshot({compact:true})` transforma apenas a representação dos recibos, mantendo os IDs exatos e tarefas pendentes.
+
+
+## Economia e armazenamento da Fase 05
+
+`economics` e `demography` são extensões versionadas do mesmo WorldState, ativadas pelo workload explícito `phase05`. Os contratos `economic.*` e `demography.*` partilham o resolvedor transacional; dinheiro, inventários, contratos, cidadãos e edifícios continuam nos registos canónicos existentes. A atualização de um save anterior opera numa cópia e não concede novamente recursos ao carregar.
+
+A produção conserva um cursor temporal, trabalho fracionário inteiro em milésimos de lote, validade da taxa preparada, disponibilidade de insumos e trabalhadores efetivos. Alterações relevantes liquidam o intervalo anterior antes de preparar a próxima taxa. Máquinas e instalação possuem recursos, pagamento e prazos. Benefícios alimentares dos trabalhadores transferem produto real; comer continua a ser uma ação separada. Os três cérebros podem selecionar um turno curto para produzir alimento num empregador conhecido durante escassez, respeitando deslocação, horário e segurança.
+
+`UrbanContextIndex` mantém projeções numéricas reconstruíveis de região, cidade e agregado por eventos confirmados. Não persiste outra população nem um segundo saldo. Empresas e o exterior fornecem contexto agregado; decisões e transferências individuais alteram a mesma verdade. A hierarquia completa de bairros/organizações ainda não está implementada.
+
+O registo demográfico indica residência, trânsito ou exterior. O cidadão permanece adulto, vivo e identificável; estar fora não equivale a morrer. Contratos, reservas, salários e alojamento são tratados na transação de mudança. Os índices e coortes reconstruídos excluem emigrantes e retomam cidadãos no regresso, conservando o seu estado cognitivo. Esta primeira versão conserva o registo completo do emigrante; não o apresenta como arquivo individual compacto.
+
+A persistência JSON mantém isolamento por snapshot quando solicitado. Checkpoints segmentados capturam a vista quiescente sem um clone mundial adicional, escrevem páginas imutáveis com hashes e ativam um manifesto consistente por compare-and-swap. A restauração segmentada transfere ownership dos registos recém-carregados ao runtime; o `fromSave` público continua a proteger o objeto de entrada. Leitura seletiva e cache limitada servem inspeção, não decisões com I/O síncrono. Journal reexecutável e cold data operacional continuam pendentes.

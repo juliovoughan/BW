@@ -1,13 +1,13 @@
-import type { LifeResult, Needs, WorldCommand, WorldState } from '@blackwater/core';
+import { isUrbanResident, type LifeResult, type Needs, type WorldCommand, type WorldState } from '@blackwater/core';
 
 export function actorFor(world: WorldState, id: string) {
   if (id === world.player.id) return world.player;
   const citizen = world.citizens[id];
-  return citizen?.alive ? citizen : undefined;
+  return citizen?.alive && isUrbanResident(world,id) ? citizen : undefined;
 }
 export function isMarketOpen(world: WorldState, buildingId: string): boolean {
   const market = world.life?.markets[buildingId];
-  if (!market) return false;
+  if (!market || world.economics?.businesses[buildingId]?.status === 'closed') return false;
   const minute = world.time % 1440;
   return market.opensAt < market.closesAt ? minute >= market.opensAt && minute < market.closesAt : minute >= market.opensAt || minute < market.closesAt;
 }
@@ -37,6 +37,7 @@ export function planPurchase(world: WorldState, actorId: string, buildingId: str
   const total = price! * quantity;
   if ((world.accounts[actor.accountId]?.balanceCents ?? 0) < total) return fail('Insufficient funds.');
   if (actor.accountId === building.accountId) return fail('Cannot trade with the same account.');
+  if (world.economics?.businesses[buildingId]) return { ok: true, commands: [{ type: 'economic.purchase', actorId, businessId: buildingId, goodId, quantity, sequence: world.economics.businesses[buildingId]!.saleSequence }] };
   return { ok: true, commands: [
     { type: 'money.transfer', from: actor.accountId, to: building.accountId, amountCents: total, reason: `Purchase: ${goodId} ×${quantity} from ${building.id}` },
     { type: 'goods.adjust', ownerId: building.id, goodId, delta: -quantity, reason: 'retail sale' },
@@ -46,9 +47,23 @@ export function planPurchase(world: WorldState, actorId: string, buildingId: str
 }
 
 /** Atomic meal plan, without needs mutations. Callers may cache market IDs by region. */
-export function planMeal(world: WorldState, actorId: string, marketIds?: readonly string[]): { commands: WorldCommand[]; fed: boolean } {
+export function planMeal(world: WorldState, actorId: string, marketIds?: readonly string[]): { commands: WorldCommand[]; fed: boolean; nutrition?: number } {
   const life = world.life, actor = actorFor(world, actorId);
   if (!life || !actor || !life.goods.bread) return { fed: false, commands: [] };
+  if (world.economics) {
+    const ids = marketIds ?? Object.keys(life.markets).sort();
+    const foods = Object.values(life.goods).filter(g => g.nutrition >= 10).sort((a,b) => (life.inventories[actorId]?.[b.id] ?? 0) - (life.inventories[actorId]?.[a.id] ?? 0) || a.basePriceCents / a.nutrition - b.basePriceCents / b.nutrition || (a.id < b.id ? -1 : 1));
+    for (const good of foods) {
+      let purchase: TradePlan | undefined;
+      if ((life.inventories[actorId]?.[good.id] ?? 0) < 1) {
+        const offers = ids.filter(id => (life.inventories[id]?.[good.id] ?? 0) > 0).sort((a,b) => (life.markets[a]?.prices[good.id] ?? Infinity) - (life.markets[b]?.prices[good.id] ?? Infinity) || (a < b ? -1 : 1));
+        for (const id of offers) { const plan = planPurchase(world, actorId, id, good.id, 1); if (plan.ok) { purchase = plan; break; } }
+        if (!purchase) continue;
+      }
+      return { fed: true, nutrition: good.nutrition, commands: [...(purchase?.commands ?? []), { type: 'economic.consume', actorId, goodId: good.id, quantity: 1 }] };
+    }
+    return { fed: false, commands: [] };
+  }
   let commands: WorldCommand[] = [];
   if ((life.inventories[actorId]?.bread ?? 0) < 1) {
     const ids = marketIds ?? Object.keys(life.markets).sort();
@@ -81,6 +96,7 @@ export function planWorkPayment(world: WorldState, actorId: string, start: numbe
       minutes += Math.max(0, Math.min(end, base + contract.endMinute) - Math.max(start, base));
     }
   }
+  if (world.economics?.businesses[building.id]) return [{ type: 'economic.payroll', businessId: building.id, actorId, from: start, to: end, workedMinutes: minutes, wageCentsPerMinute: contract.wageCentsPerMinute }];
   const amount = Math.min(minutes * contract.wageCentsPerMinute, world.accounts[building.accountId]?.balanceCents ?? 0);
   if (!Number.isSafeInteger(amount) || amount <= 0) return [];
   return [

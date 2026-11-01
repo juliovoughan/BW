@@ -1,0 +1,17 @@
+# Frete económico da Fase 05
+
+O `TransportEngine` continua a usar o relógio, fila, resolvedor, inventários e contas existentes. A Fase 04 conserva o seu comportamento. A inicialização explícita da Fase 05 acrescenta `transport.externalMarket`, sem criar outra economia ou duplicar os bens em trânsito.
+
+`externalFreightQuote(world, marketId, goodId, quantity, direction)` é uma consulta pura: apresenta preço exterior, custo de transporte, custo unitário entregue ou receita líquida de exportação, disponibilidade física, capacidade restante, quantidade financiável, ETA e situação da rota. Não avança RNG, relógio ou scheduler. Uma rota bloqueada continua a poder receber uma encomenda; o ETA é o tempo de viagem previsto, sujeito aos atrasos persistentes do resolvedor.
+
+O stock exterior continua em `life.inventories.world`; a conta exterior recebe pagamentos e frete e paga as exportações. Essa contraparte agrega fornecedor e transportador. Cada despacho reserva bens e dinheiro atomicamente, e a chegada transfere a carga uma única vez. Exportações também reservam procura exterior finita. A fila de entregas e os preços contratados sobrevivem a save/load; preços posteriores não alteram pagamentos de carga já despachada.
+
+As rotas possuem capacidade simultânea finita, partilhada por importações, exportações e tipos de carga. Um forno ocupa oito unidades, materiais duas e outros bens uma. A capacidade inicial de infraestrutura é explícita; não é reconstruída como um segundo inventário. Bens em atraso continuam a ocupar capacidade. O custo inclui uma parcela por distância e uma por unidade de carga. Não existe ainda uma rede rodoviária geral, frota individual ou simulação de congestionamento.
+
+O abastecimento automático lê os negócios canónicos: procura, alvo de insumos, capacidade produtiva, estado operacional, preço esperado e custos. Farinha deixa de estar limitada a 32 unidades por encomenda; a quantidade respeita dinheiro, capacidade, stock exterior e carga pendente. Empresas com capacidade insuficiente podem encomendar equipamento e materiais reais antes de iniciar uma instalação com prazo. Alimentos acabados podem ser importados se existirem no exterior e o preço entregue for competitivo. O fornecedor inicial não possui pão ou bolachas: essas compras não inventam alternativas.
+
+Exportações automáticas exigem reserva local acima de um dia e meio de procura, margem líquida e preço comparável à oportunidade local. Não se exporta o stock necessário para essa reserva. Ordens diretas da API continuam disponíveis para regras económicas externas e testes. A oferta e a procura exteriores são finitas; não há reposição ilimitada ou crescimento autónomo de outro país nesta abstração.
+
+Os preços exteriores ajustam-se gradualmente à disponibilidade finita relativamente ao stock inicial, com amortecimento temporal. É um modelo agregado simples; não representa milhões de empresas externas. A crise e o investimento locais permanecem no `EconomyEngine`, que decide a produção usando trabalho, tempo, equipamentos e insumos.
+
+Verificações executáveis: `npx vitest run tests/logistics05.test.ts packages/simulation/src/transport/transport.test.ts`. Os casos usam o resolvedor/scheduler reais e cobrem capacidade concorrente, rejeição atómica, cotações puras, preços contratados, comércio nos dois sentidos, conservação, deduplicação, tempestade, restauração e reação produtiva. Os testes da Fase 04 continuam a usar o caminho legado.

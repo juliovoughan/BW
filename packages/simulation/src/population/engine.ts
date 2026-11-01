@@ -1,4 +1,4 @@
-import { getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
+import { isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
@@ -35,7 +35,8 @@ export class PopulationEngine {
     for (const [index, id] of this.ids.entries()) {
       const citizen = ctx.world.citizens[id]!;
       this.cohortByActor.set(id, `population:${String(Math.floor(index / COHORT_SIZE)).padStart(5, '0')}`);
-      if (citizen.alive) this.setActorRegion(id, citizen.position.regionId);
+      if (citizen.alive && isUrbanResident(ctx.world, id)) this.setActorRegion(id, citizen.position.regionId);
+      if (ctx.world.demography && (!citizen.alive || !isUrbanResident(ctx.world,id))) continue;
       const ids = this.regionIds.get(citizen.position.regionId) ?? [];
       ids.push(id); this.regionIds.set(citizen.position.regionId, ids);
     }
@@ -56,24 +57,34 @@ export class PopulationEngine {
     for (let offset = 0; offset < this.ids.length; offset += COHORT_SIZE) {
       const ids = this.ids.slice(offset, offset + COHORT_SIZE);
       const taskId = `population:${String(offset / COHORT_SIZE).padStart(5, '0')}`;
-      if (!pending.has(taskId) && ids.some(id => world.citizens[id]?.alive)) {
-        scheduler.schedule({ id: taskId, kind: TASK_KIND, dueAt: Math.max(world.time, Math.min(...ids.filter(id => world.citizens[id]?.alive).map(id => world.citizens[id]!.nextDecisionAt))),
+      if (!pending.has(taskId) && ids.some(id => world.citizens[id]?.alive && isUrbanResident(world, id))) {
+        scheduler.schedule({ id: taskId, kind: TASK_KIND, dueAt: Math.max(world.time, Math.min(...ids.filter(id => world.citizens[id]?.alive && isUrbanResident(world, id)).map(id => world.citizens[id]!.nextDecisionAt))),
           priority: 30, payload: ids, maxInterval: 120, estimatedCost: ids.length });
       }
     }
     this.unsubscribers.push(bus.on('entity.moved', event => {
       if (event.actorId === world.player.id) scheduler.wake(TASK_KIND, world.time);
-      else if (world.society) { this.setActorRegion(event.actorId, event.to.regionId); this.wakeActors([event.actorId]); }
+      else if (world.society) {
+        if (world.demography && this.actorRegions.get(event.actorId) !== (isUrbanResident(world,event.actorId) ? event.to.regionId : undefined)) this.refreshResidency(event.actorId);
+        else { this.setActorRegion(event.actorId,isUrbanResident(world,event.actorId) ? event.to.regionId : undefined); this.wakeActors([event.actorId]); }
+      }
     }));
     this.unsubscribers.push(bus.on('weather.changed', event => {
       if (world.society) this.wakeCohorts(this.regionCohorts.get(event.regionId)?.keys() ?? []);
       else scheduler.wake(TASK_KIND, world.time);
     }));
     this.unsubscribers.push(bus.on('citizen.died', event => {
-      if (world.society) { this.setActorRegion(event.citizenId, undefined); this.wakeActors([event.citizenId]); }
+      if (world.society) { if (world.demography) this.refreshResidency(event.citizenId); else this.setActorRegion(event.citizenId, undefined); this.wakeActors([event.citizenId]); }
       else scheduler.wake(TASK_KIND, world.time);
     }));
     this.unsubscribers.push(bus.on('world.changed', event => {
+      if (event.commands.includes('economic.open')) {
+        this.marketIdsByRegion.clear();
+        for (const id of Object.keys(world.life?.markets ?? {}).sort()) { const region = world.buildings[id]!.position.regionId; const ids = this.marketIdsByRegion.get(region) ?? []; ids.push(id); this.marketIdsByRegion.set(region, ids); }
+      }
+      if (world.demography && event.commands.some(command => command.startsWith('demography.'))) {
+        for (const id of event.actorIds ?? []) this.refreshResidency(id);
+      }
       // Narrative promotions or external need changes must not wait for a distant routine interval.
       if (event.source !== 'population' && event.commands.some(command => command === 'citizen.update' || command === 'action.finish' || command === 'job.assign')) {
         if (world.society && event.actorIds) this.wakeActors(event.actorIds);
@@ -89,8 +100,23 @@ export class PopulationEngine {
 
   brainCounts(): Record<BrainTier, number> {
     const result: Record<BrainTier, number> = { individual: 0, batch: 0, simple: 0 };
-    for (const id of this.ids) { const citizen = this.ctx.world.citizens[id]; if (citizen?.alive) result[citizen.brain]++; }
+    for (const id of this.ids) { const citizen = this.ctx.world.citizens[id]; if (citizen?.alive && isUrbanResident(this.ctx.world, id)) result[citizen.brain]++; }
     return result;
+  }
+
+  private refreshResidency(id: string): void {
+    const { world, scheduler } = this.ctx, citizen = world.citizens[id];
+    if (!citizen) return;
+    const active = citizen.alive && isUrbanResident(world, id);
+    this.setActorRegion(id, active ? citizen.position.regionId : undefined);
+    for (const [regionId, ids] of this.regionIds) this.regionIds.set(regionId, ids.filter(actorId => actorId !== id));
+    if (!active) return;
+    const ids = this.regionIds.get(citizen.position.regionId) ?? [];
+    ids.push(id); ids.sort(); this.regionIds.set(citizen.position.regionId, ids);
+    const cohort = this.cohortByActor.get(id); if (!cohort) return;
+    if (scheduler.hasTask(cohort)) { this.wakeActors([id]); return; }
+    const members = this.ids.filter(actorId => this.cohortByActor.get(actorId) === cohort);
+    scheduler.schedule({ id: cohort, kind: TASK_KIND, dueAt: world.time, priority: 30, payload: members, maxInterval: 120, estimatedCost: members.length });
   }
 
   private setActorRegion(actorId: string, regionId: string | undefined): void {
@@ -119,7 +145,7 @@ export class PopulationEngine {
     const { world } = this.ctx;
     const region = world.regions[regionId];
     if (!region) throw new Error(`Population references unknown region ${regionId}`);
-    const candidates = (this.regionIds.get(regionId) ?? []).slice(0, 24).map(id => world.citizens[id]).filter((citizen): citizen is Citizen => Boolean(citizen));
+    const candidates = (this.regionIds.get(regionId) ?? []).slice(0, 24).map(id => world.citizens[id]).filter((citizen): citizen is Citizen => citizen !== undefined && (!world.demography || isUrbanResident(world, citizen.id) && citizen.position.regionId === regionId));
     return regionalContext(world, region, candidates);
   }
 
@@ -135,7 +161,7 @@ export class PopulationEngine {
     for (const id of task.payload as string[]) {
       const eligibilityStart = this.profiling.start();
       const citizen = world.citizens[id];
-      if (!citizen?.alive) { this.profiling.finish('eligibility', eligibilityStart); continue; }
+      if (!citizen?.alive || !isUrbanResident(world, id)) { this.profiling.finish('eligibility', eligibilityStart); continue; }
       const externalAction = world.life?.activeActions[id];
       if (externalAction) {
         // ObjectEngine owns effects and elapsed needs until it completes/cancels.
@@ -271,14 +297,14 @@ export class PopulationEngine {
         const meal = planMeal(world, citizen.id, this.marketIdsByRegion.get(citizen.position.regionId) ?? []);
         if (meal.fed) {
           commands.push(...meal.commands);
-          current.needs = { ...needs, hunger: round(needs.hunger - (world.life.goods.bread?.nutrition ?? 0)) };
+          current.needs = { ...needs, hunger: round(needs.hunger - (meal.nutrition ?? world.life.goods.bread?.nutrition ?? 0)) };
         }
       }
     }
     const socialStart = this.profiling.start();
     if (citizen.activity.kind === 'socializing') {
       const partner = citizen.activity.targetId ? world.citizens[citizen.activity.targetId] : undefined;
-      if (partner?.alive) {
+      if (partner?.alive && isUrbanResident(world, partner.id)) {
         if (completed) {
           current.needs = { ...current.needs, social: round(current.needs.social + 35) };
           commands.push({ type: 'relationship.change', a: citizen.id, b: partner.id, affinity: 2, trust: 1 });
@@ -293,6 +319,7 @@ export class PopulationEngine {
     }
     this.profiling.finish('social', socialStart, brain);
     patch.needs = current.needs;
+    if (world.economics) context = { ...context, foodProductionOpportunity: this.foodProductionOpportunity(current,context) };
     const utilityStart = this.profiling.start();
     const intention = this.decide(current, brain, context);
     this.profiling.finish('utility', utilityStart, brain);
@@ -312,6 +339,18 @@ export class PopulationEngine {
     if (brain === 'individual') return this.individual.decide(citizen, context);
     if (brain === 'batch') return this.collective.decide(citizen, context);
     return this.simple.decide(citizen, context);
+  }
+
+  private foodProductionOpportunity(citizen: Citizen, context: SharedContext): boolean {
+    const { world } = this.ctx, life = world.life!, employer = citizen.workplaceId, contract = life.jobs[citizen.id];
+    if (!employer || !contract || citizen.needs.hunger < 73 || citizen.needs.energy < 30 || context.storm || context.isNight) return false;
+    const business = world.economics!.businesses[employer];
+    if (!business || business.status !== 'operating' || business.ovens < 1 || (life.inventories[employer]?.flour ?? 0) < 1) return false;
+    const minute=context.minuteOfDay, onShift=contract.startMinute<contract.endMinute ? minute>=contract.startMinute&&minute<contract.endMinute : minute>=contract.startMinute||minute<contract.endMinute;
+    if (!onShift) return false; // The actual employment contract establishes the known workplace.
+    if (Object.entries(life.inventories[citizen.id]??{}).some(([id,quantity])=>quantity>0&&(life.goods[id]?.nutrition??0)>=10)) return false;
+    const funds=world.accounts[citizen.accountId]!.balanceCents;
+    return !(this.marketIdsByRegion.get(citizen.position.regionId)??[]).some(id=>world.economics!.businesses[id]?.status!=='closed' && Object.values(life.goods).some(g=>g.nutrition>=10&&(life.inventories[id]?.[g.id]??0)>0&&(life.markets[id]?.prices[g.id]??Infinity)<=funds));
   }
 
   private evidence(evidence: DevelopmentEvidence): WorldCommand { return { type: 'development.record', evidence }; }
@@ -356,7 +395,7 @@ export class PopulationEngine {
         kind = 'working';
         const endMinute = world.life?.jobs[citizen.id]?.endMinute ?? 960;
         const untilShiftEnd = (endMinute - context.minuteOfDay + 1440) % 1440;
-        duration = Math.min(60, untilShiftEnd || 1440); break;
+        duration = Math.min(context.foodProductionOpportunity ? 10 : 60, untilShiftEnd || 1440); break;
       }
       case 'rest': kind = 'sleeping'; duration = context.isNight ? context.minuteOfDay >= 1320 ? 1440 - context.minuteOfDay + 390 : 390 - context.minuteOfDay : 90; break;
       case 'eat': kind = 'eating'; duration = 20; break;

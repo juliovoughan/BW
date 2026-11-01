@@ -1,3 +1,5 @@
+import { assertEconomicIntegrity } from './economics';
+import { assertDemographyIntegrity, isUrbanResident } from './demography';
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
 import { assertLifeIntegrity } from './life-validation';
 import { assertSocietyIntegrity } from './society';
@@ -29,7 +31,7 @@ export function validatePosition(value: Position, world: Pick<WorldState, 'regio
   finite(value.x, 'position.x'); finite(value.y, 'position.y');
   invariant(typeof value.regionId === 'string' && Object.hasOwn(world.regions, value.regionId), `Unknown region ${value.regionId}`);
 }
-export function validateCitizen(citizen: Citizen, world: Pick<WorldState, 'regions' | 'buildings' | 'accounts'>): void {
+export function validateCitizen(citizen: Citizen, world: Pick<WorldState, 'regions' | 'buildings' | 'accounts'> & Partial<Pick<WorldState,'demography'>>): void {
   invariant(typeof citizen.id === 'string' && citizen.id.length > 0, 'Citizen ID missing');
   invariant(citizen.origin === 'manual' || citizen.origin === 'procedural', `Invalid citizen origin: ${citizen.id}`);
   invariant(Number.isSafeInteger(citizen.age) && citizen.age >= 18, `Citizen ${citizen.id} must be an adult`);
@@ -50,6 +52,7 @@ export function validateCitizen(citizen: Citizen, world: Pick<WorldState, 'regio
   invariant(citizen.activity.until >= citizen.activity.startedAt, `Activity ends before it starts: ${citizen.id}`);
   if (citizen.activity.destination) validatePosition(citizen.activity.destination, world);
   invariant(citizen.alive || citizen.activity.kind === 'idle', `Dead citizen ${citizen.id} has an active routine`);
+  invariant(!world.demography?.residency[citizen.id] || world.demography.residency[citizen.id]!.status === 'resident' || citizen.activity.kind === 'idle', `Nonresident ${citizen.id} has an urban routine`);
   invariant(Array.isArray(citizen.goals) && Array.isArray(citizen.memories), `Citizen ${citizen.id} collections missing`);
   strings(citizen.knowledge, `${citizen.id}.knowledge`); strings(citizen.inventory, `${citizen.id}.inventory`);
   strings(citizen.traits, `${citizen.id}.traits`); strings(citizen.preferences, `${citizen.id}.preferences`);
@@ -96,8 +99,10 @@ export function assertWorldIntegrity(world: WorldState): void {
     invariant(id === citizen.id, `Citizen key mismatch ${id}`); invariant(!entityIds.has(id), `Duplicate entity ${id}`); entityIds.add(id);
     validateCitizen(citizen, world);
     if (citizen.alive) {
-      invariant(world.buildings[citizen.homeId]!.residents.includes(id), `Home does not reference resident ${id}`);
-      if (citizen.workplaceId) invariant(world.buildings[citizen.workplaceId]!.employees.includes(id), `Workplace does not reference employee ${id}`);
+      if (isUrbanResident(world, id)) {
+        invariant(world.buildings[citizen.homeId]!.residents.includes(id), `Home does not reference resident ${id}`);
+        if (citizen.workplaceId) invariant(world.buildings[citizen.workplaceId]!.employees.includes(id), `Workplace does not reference employee ${id}`);
+      }
     } else invariant(Object.hasOwn(world.archives, id), `Dead citizen ${id} archive missing`);
   }
   for (const [id, building] of Object.entries(world.buildings)) {
@@ -171,10 +176,12 @@ export function assertWorldIntegrity(world: WorldState): void {
   invariant(world.stats && typeof world.stats === 'object', 'World stats missing');
   for (const key of ['brainTransitions', 'decisions', 'events', 'wagesPaidCents'] as const) invariant(Number.isSafeInteger(world.stats[key]) && world.stats[key] >= 0, 'Stats must be nonnegative integers');
   assertLifeIntegrity(world);
+  assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
   if (world.simulationConfig) {
-    invariant(world.simulationConfig.version === 1 && world.simulationConfig.workload === 'phase04', 'Unsupported simulation configuration');
+    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
+    if (world.simulationConfig.workload === 'phase05') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
     const distances = world.simulationConfig.brainDistances;
     if (distances) {
       for (const value of Object.values(distances)) invariant(Number.isFinite(value) && value >= 0, 'Invalid brain distance');

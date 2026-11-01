@@ -1,3 +1,4 @@
+import { isUrbanResident } from '@blackwater/core';
 import type {
   Citizen, CitizenPatch, EventBus, NarrativeOccurrence, RandomStreams, StateResolver,
   WorldCommand, WorldEventMap, WorldScheduler, WorldState,
@@ -124,7 +125,7 @@ export class NarrativeEngine {
     if (!occurrence || occurrence.resolved) return [];
     const event = this.events.get(occurrence.eventId);
     const actor = occurrence.actorIds.map(id => world.citizens[id]).find(candidate => candidate !== undefined);
-    if (!event || !actor || !actor.alive || actor.age < 18 || world.player.age < 18) return [{ id: skipChoice, label: this.locale === 'pt' ? 'Ignorar' : 'Skip' }];
+    if (!event || !actor || !actor.alive || !isUrbanResident(world, actor.id) || actor.age < 18 || world.player.age < 18) return [{ id: skipChoice, label: this.locale === 'pt' ? 'Ignorar' : 'Skip' }];
     const context: NarrativeContext = { world, actor };
     const hidden = this.preferences.hiddenCategories.includes(event.category);
     const choices = event.choices.filter(choice => occurrence.choices.includes(choice.id) && matchesConditions(choice.conditions, context)).map(choice => ({
@@ -148,7 +149,7 @@ export class NarrativeEngine {
     }
     if (!this.preferences.allowedCategories.includes(event.category)) return { ok: false, reason: 'Content category is disabled.' };
     const actor = occurrence.actorIds.map(id => world.citizens[id]).find(candidate => candidate !== undefined);
-    if (!actor || !actor.alive || actor.age < 18 || world.player.age < 18) return { ok: false, reason: 'Participant is no longer an eligible adult.' };
+    if (!actor || !actor.alive || !isUrbanResident(world, actor.id) || actor.age < 18 || world.player.age < 18) return { ok: false, reason: 'Participant is no longer an eligible adult.' };
     const choice = event.choices.find(candidate => candidate.id === choiceId);
     const context: NarrativeContext = { world, actor };
     if (!choice || !matchesConditions(choice.conditions, context)) return { ok: false, reason: 'Choice requirements are no longer satisfied.' };
@@ -181,7 +182,7 @@ export class NarrativeEngine {
   setConsent(actorId: string, key: string, consented: boolean): ChoiceResult {
     const { world, resolver } = this.context;
     const actor = world.citizens[actorId];
-    if (!actor?.alive || actor.age < 18 || world.player.age < 18 || !key.trim()) return { ok: false, reason: 'Explicit consent requires living adult participants and a key.' };
+    if (!actor?.alive || !isUrbanResident(world, actor.id) || actor.age < 18 || world.player.age < 18 || !key.trim()) return { ok: false, reason: 'Explicit consent requires living adult participants and a key.' };
     const result = resolver.resolve([{ id: `consent:${key}:${actorId}:${world.time}`, source: 'narrative.consent', priority: 30, commands: [{ type: 'flag.set', flag: consentFlag(key, actorId, world.player.id), value: consented }] }]);
     return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
   }
@@ -195,7 +196,7 @@ export class NarrativeEngine {
   private eligibleActor(event: NarrativeEvent, actor: Citizen): boolean {
     const { world } = this.context;
     const distance = Math.hypot(actor.position.x - world.player.position.x, actor.position.y - world.player.position.y);
-    return actor.alive && actor.age >= 18 && world.player.age >= 18 && distance <= event.radiusMetres
+    return actor.alive && isUrbanResident(world, actor.id) && actor.age >= 18 && world.player.age >= 18 && distance <= event.radiusMetres
       && matchesConditions(event.conditions, { world, actor });
   }
 

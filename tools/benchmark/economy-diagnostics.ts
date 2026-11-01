@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { assertWorldIntegrity } from '@blackwater/core';
+import { assertWorldIntegrity, isUrbanResident } from '@blackwater/core';
 import { createSimulation } from '@blackwater/simulation';
 import { planPurchase } from '../../packages/simulation/src/economy/planning';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
@@ -10,11 +10,13 @@ if (population < 1 || days < 1) throw new RangeError('Population and days must b
 const followupHours = integerArgument(args, 'followup-hours', 24);
 if (followupHours < 0 || followupHours > 168) throw new RangeError('Follow-up must be between zero and 168 hours.');
 const seed = args.get('seed') ?? 'phase04-endurance-v1', output = args.get('output') ?? 'artifacts/economy-diagnostics.json';
-const simulation = createSimulation({ population, seed, workload: 'phase04' }), started = performance.now();
+const workload = args.get('workload') ?? 'phase04';
+if (!['phase04', 'phase05'].includes(workload)) throw new Error('Invalid diagnostic workload');
+const simulation = createSimulation({ population, seed, workload: workload as 'phase04' | 'phase05' }), started = performance.now();
 function sample(day: number) {
   const world = simulation.world, life = world.life!;
   const regions = Object.values(world.regions).map(region => {
-    const citizens = Object.values(world.citizens).filter(c => c.alive && c.position.regionId === region.id);
+    const citizens = Object.values(world.citizens).filter(c => c.alive && isUrbanResident(world,c.id) && c.position.regionId === region.id);
     const markets = Object.values(life.markets).filter(m => world.buildings[m.buildingId]!.position.regionId === region.id);
     const failures: Record<string, number> = {};
     let hungryWithoutBread = 0, canBuy = 0;
@@ -32,7 +34,7 @@ function sample(day: number) {
       markets: markets.map(m => ({ id: m.buildingId, bread: life.inventories[m.buildingId]?.bread ?? 0, flour: life.inventories[m.buildingId]?.flour ?? 0,
         fundsCents: world.accounts[world.buildings[m.buildingId]!.accountId]!.balanceCents, breadPriceCents: m.prices.bread })) };
   });
-  return { day, time: world.time, regions, outside: { ...life.inventories.world }, stats: { ...life.stats }, freight: { ...world.transport!.stats } };
+  return { day, time: world.time, knownCitizens:Object.keys(world.citizens).length, urbanResidents:regions.reduce((n,r)=>n+r.population,0), regions, outside: { ...life.inventories.world }, stats: { ...life.stats }, freight: { ...world.transport!.stats } };
 }
 const samples = [];
 for (let day = 0; day <= days; day++) {
@@ -43,7 +45,7 @@ const hourlyFollowup = [];
 for (let hour = 1; hour <= followupHours; hour++) { simulation.advance(60, { interruptible: false }); hourlyFollowup.push(sample(days + hour / 24)); }
 assertWorldIntegrity(simulation.world);
 if (simulation.bus.errors.length) throw new AggregateError(simulation.bus.errors);
-const report = { at: new Date().toISOString(), command: ['tsx tools/benchmark/economy-diagnostics.ts', ...process.argv.slice(2)].join(' '), seed, population, days, followupHours, elapsedMs: performance.now() - started,
+const report = { diagnosticVersion:2, populationAccounting:'living urban residents; away records excluded from local demand', at: new Date().toISOString(), command: ['tsx tools/benchmark/economy-diagnostics.ts', ...process.argv.slice(2)].join(' '), seed, population, days, workload, followupHours, elapsedMs: performance.now() - started,
   limitations: ['Separate diagnostic scenario, not a continuation of the archived endurance world.', 'Daily probes and a subsequent hourly window are read-only observations, not exhaustive meal failure traces.', 'Failure reasons may overlap when multiple markets are unavailable.'], samples, hourlyFollowup };
 await mkdir(dirname(output), { recursive: true }); await writeFile(output, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ output, population, days, elapsedMs: report.elapsedMs, final: samples.at(-1) }, null, 2)); simulation.dispose();

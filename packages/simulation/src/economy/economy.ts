@@ -1,15 +1,18 @@
 import type { LifeResult, WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { economyCatalog } from './catalog';
+import { ProductionMarketEngine } from './live-market';
 import { actorFor, consumptionNeeds, isMarketOpen, needCommand, planPurchase } from './planning';
 
 /** Finite goods, explicit recipes, paid wholesale imports and demand-sensitive prices. */
 export class EconomyEngine {
   private installed = false;
+  private live?: ProductionMarketEngine;
   constructor(private readonly ctx: EngineContext) {}
   install(): void {
     if (this.installed || !this.ctx.world.life) return;
     this.installed = true;
+    if (this.ctx.world.economics) { this.live = new ProductionMarketEngine(this.ctx); this.live.install(); return; }
     const { scheduler, world } = this.ctx, life = world.life!;
     scheduler.register('economy.market', task => {
       if (typeof task.payload !== 'string' || !world.life?.markets[task.payload]) throw new Error('Invalid market task.');
@@ -19,7 +22,8 @@ export class EconomyEngine {
     const pending = new Set(scheduler.pending.map(t => t.id));
     for (const id of Object.keys(life.markets).sort()) if (!pending.has(`market:${id}`)) scheduler.schedule({ id: `market:${id}`, kind: 'economy.market', dueAt: world.time + 15, priority: 25, payload: id, maxInterval: 180 });
   }
-  dispose(): void { this.installed = false; }
+  dispose(): void { this.live?.dispose(); this.installed = false; }
+  business(command: import('@blackwater/core').EconomicCommand): LifeResult { return this.live?.command(command) ?? { ok: false, reason: 'Live economics not active.' }; }
   buy(actorId: string, buildingId: string, goodId: string, quantity: number): LifeResult {
     const plan = planPurchase(this.ctx.world, actorId, buildingId, goodId, quantity);
     if (!plan.ok) return { ok: false, reason: plan.reason };
@@ -33,9 +37,9 @@ export class EconomyEngine {
     if (!good || good.nutrition <= 0) return { ok: false, reason: 'This good is not edible.' };
     if ((life.inventories[actorId]?.[goodId] ?? 0) < quantity) return { ok: false, reason: 'Not enough food.' };
     return this.commit('consume', [
-      { type: 'goods.adjust', ownerId: actorId, goodId, delta: -quantity, reason: 'food consumed' },
+      ...(world.economics ? [{ type: 'economic.consume' as const, actorId, goodId, quantity }] : [{ type: 'goods.adjust' as const, ownerId: actorId, goodId, delta: -quantity, reason: 'food consumed' }]),
       needCommand(world, actorId, consumptionNeeds(actor.needs, good.nutrition * quantity)),
-      { type: 'life.stats', key: 'consumed', delta: quantity },
+      ...(!world.economics ? [{ type: 'life.stats' as const, key: 'consumed' as const, delta: quantity }] : []),
     ]);
   }
   private commit(kind: string, commands: WorldCommand[]): LifeResult {

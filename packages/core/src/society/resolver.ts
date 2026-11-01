@@ -1,3 +1,4 @@
+import { isUrbanResident } from '../demography';
 import type { Citizen, Player, WorldState } from '../model';
 import { invariant } from '../validation';
 import { getEffectivePersonality, getActorSkillLevel } from '../development/selectors';
@@ -5,7 +6,7 @@ import type { CharacterKnowledge, EncounterKind, FactClaim, FormalBond, SocialAc
 import { jobFactId } from './model';
 import { validateBond, validateClaim, validateSocialActor, validateWorldFact } from './validation';
 
-interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen }
+interface Host { isUrbanResident?(id:string): boolean; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen }
 const clamp = (value: number, minimum = 0, maximum = 100) => Math.round(Math.max(minimum, Math.min(maximum, value)) * 100) / 100;
 const sameClaim = (a: FactClaim, b: FactClaim) => JSON.stringify(a) === JSON.stringify(b);
 const blankContact = (actorId: string): SocialContact => ({ actorId, familiarity: 0, affinity: 0, trust: 0, respect: 50, friendship: 0, rivalry: 0, emotionalCloseness: 0, lastInteraction: 0, history: [] });
@@ -80,6 +81,7 @@ export class SocietyDraft {
         break;
       }
       case 'social.discover-job': {
+        invariant(this.host.isUrbanResident?.(command.actorId) ?? isUrbanResident(world,command.actorId), 'Nonresident cannot inspect an urban posting');
         const physical = this.host.actor(command.actorId), workplace = world.buildings[command.workplaceId];
         invariant(workplace && workplace.kind !== 'home' && workplace.jobs > 0, 'Unknown job opportunity');
         const employed = world.life?.jobs[command.actorId]?.workplaceId === workplace.id;
@@ -98,6 +100,7 @@ export class SocietyDraft {
         invariant(command.witnessIds.length > 0 && new Set(command.witnessIds).size === command.witnessIds.length, 'A fact requires distinct actual witnesses');
         this.addFact(command.fact);
         for (const id of command.witnessIds) {
+          invariant(this.host.isUrbanResident?.(id) ?? isUrbanResident(world,id), 'Nonresident cannot witness an urban event');
           const physical = this.host.actor(id);
           invariant(physical.position.regionId === command.fact.regionId, 'Witness is outside the event region');
           const nearby = command.fact.entityIds.some(entityId => {
@@ -120,7 +123,7 @@ export class SocietyDraft {
         for (const physical of [a, b]) {
           invariant(!world.life?.activeActions[physical.id], 'Participant is occupied by an object action');
           const citizen = world.citizens[physical.id];
-          if (citizen) invariant(!['walking', 'sleeping', 'sheltering'].includes(citizen.activity.kind), 'Participant is unavailable for conversation');
+          if (citizen) invariant((this.host.isUrbanResident?.(citizen.id) ?? isUrbanResident(world,citizen.id)) && !['walking', 'sleeping', 'sheltering'].includes(citizen.activity.kind), 'Participant is unavailable for conversation');
         }
         const actors = [this.actor(a.id), this.actor(b.id)], day = Math.floor(world.time / 1440);
         for (const actor of actors) {

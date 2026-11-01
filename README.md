@@ -86,6 +86,22 @@ npm run headless -- --population 300 --minutes 1440 --profile --compact --save a
 
 Contratos, APIs, estados reais e limites estão em [docs/PHASE04.md](docs/PHASE04.md). A carga `phase03` continua disponível para comparação equivalente; os custos da carga expandida são medidos separadamente.
 
+## Fase 05 — engine económica e persistência
+
+A Fase 05 é ativada explicitamente por `createSimulation({workload:'phase05'})` ou `--workload phase05`. O protótipo gráfico e o workload padrão `phase04` foram preservados; esta fase não acrescenta interface, animações ou controlos.
+
+A economia nova usa tempo produtivo, trabalhadores presentes, qualificações, fornos, insumos e armazenamento. Empresas observam procura física/efetiva, vendas e custos; ajustam preços, pessoal e projetos pagos com prazos, podendo encerrar e conservar dívidas. Frete possui capacidade partilhada, preços externos e stocks finitos. A migração paga e agendada liberta empregos/habitação e conserva identidade, relações e objetivos; emigrantes ficam fora das rotinas urbanas. A chegada de novas identidades adultas permanece pendente; o regresso de antigos residentes funciona.
+
+```sh
+npm run headless -- --workload phase05 --population 300 --minutes 1440 --checkpoint-store artifacts/cidade05
+npm run headless -- --load-checkpoint artifacts/cidade05 --minutes 1440 --checkpoint-store artifacts/cidade05
+npm run headless -- --workload phase05 --population 300 --minutes 1440 --stream --save artifacts/cidade05.save.json
+```
+
+Os checkpoints segmentados usam buffers limitados, hashes, reutilização de páginas e confirmação transacional de uma época. A simulação pausa comandos durante a gravação. Há adaptadores para ficheiros, memória e IndexedDB; o JSON antigo continua legível. O estado operacional ainda é carregado integralmente: não existe um journal de comandos nem descarregamento automático do histórico durante decisões.
+
+Ver [persistência](docs/PERSISTENCE05.md), [memória](docs/MEMORY05.md), [logística](docs/LOGISTICS05.md) e [demografia](packages/core/src/demography/README.md). Os resultados atuais e limitações medidos ficam em [BENCHMARKS.md](BENCHMARKS.md) e nas [evidências da Fase 05](artifacts/phases/phase-05).
+
 ## Limitações
 
 As rotinas dos NPCs representam deslocações e atividades em tempo lógico, sem navegação física completa, inclusive no nível cognitivo individual. Não há envelhecimento contínuo, natalidade, sistema médico completo, simulação macroeconómica, justiça, veículos, construção livre, organizações autónomas ou magia funcional. A morte e o arquivo existem como operação do núcleo; não há ainda um modelo epidemiológico ou de mortalidade natural. A ecologia tem duas espécies contadas e tiers por distância que partilham equações; não há animais individuais nem dois cérebros animais completos, ignição ou propagação de fogo entre regiões.
@@ -96,7 +112,7 @@ O código foi preparado para browser e ferramentas Node, com persistência offli
 
 Os efeitos sociais e profissionais são demonstrativos: oito personalidades, três competências e duas reputações locais, sem um modelo completo de carreira ou de julgamento social individual. Recibos processados podem ser compactados sem apagar IDs. Histórico financeiro, factos e biografias ainda exigem uma política de longo prazo; não são descartados automaticamente.
 
-O ensaio de 3.000 habitantes por 30 dias manteve integridade e determinismo, mas terminou com 2.250 cidadãos com fome igual ou superior a 90/100 às 07:00 lógicas. Esse indicador é uma observação do estado final; continuidade técnica não demonstra equilíbrio económico nem satisfação das necessidades. Abastecimento, capacidade produtiva e decisões alimentares precisam de uma próxima iteração; os saves também continuam a crescer significativamente.
+O ensaio histórico da Fase 04 com 3.000 habitantes por 30 dias manteve integridade e determinismo, mas terminou com 2.250 cidadãos com fome igual ou superior a 90/100 às 07:00 lógicas. Esse indicador é uma observação do estado final; continuidade técnica não demonstra equilíbrio económico nem satisfação das necessidades. Abastecimento, capacidade produtiva e decisões alimentares precisam de uma próxima iteração; os saves também continuam a crescer significativamente.
 
 ## Estrutura
 

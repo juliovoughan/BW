@@ -4,8 +4,9 @@ import { invariant, tick, validateNeeds } from './validation';
 import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, validateExpense } from './life-validation';
 import { DevelopmentDraft } from './development/resolver';
 import type { DevelopmentCommand } from './development-model';
+import { isUrbanResident } from './demography/selectors';
 
-interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building }
+interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean }
 type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
 type Collection = keyof Collections;
 type Entry<K extends Collection> = Collections[K][string];
@@ -52,6 +53,7 @@ export class LifeDraft {
         this.edit('markets', command.buildingId).prices[command.goodId] = command.priceCents; break;
       }
       case 'object.reserve': {
+        invariant(this.host.isUrbanResident?.(command.actorId) ?? isUrbanResident(world,command.actorId), 'Nonresident cannot reserve an urban object');
         this.actor(command.actorId); tick(command.until, 'reservation until'); invariant(command.until > now, 'Reservation must end in the future');
         const object = this.edit('objects', command.objectId);
         invariant(object.condition > 0, 'Object is broken');
@@ -67,6 +69,7 @@ export class LifeDraft {
         delete object.reservedBy; delete object.reservedUntil; break;
       }
       case 'action.start': {
+        invariant(this.host.isUrbanResident?.(command.action.actorId) ?? isUrbanResident(world,command.action.actorId), 'Nonresident cannot start an urban action');
         const action = command.action; lifeId(action.id, 'action'); this.actor(action.actorId);
         invariant(!this.get('activeActions', action.actorId), 'Actor already has an active action');
         const object = this.get('objects', action.objectId); invariant(object && object.condition > 0, 'Action object missing or broken');
@@ -106,6 +109,7 @@ export class LifeDraft {
         const actor = this.actor(command.actorId), old = this.get('jobs', command.actorId);
         invariant(!this.get('activeActions', command.actorId), 'Cannot change employment during an active action');
         const contract = command.contract;
+        if (contract) invariant(this.host.isUrbanResident?.(command.actorId) ?? isUrbanResident(world,command.actorId), 'Nonresident cannot take an urban job');
         if (contract) { invariant(contract.actorId === command.actorId, 'Job actor mismatch'); validateContract(contract, world); }
         if ('occupation' in actor && actor.workplaceId && (actor.activity.kind === 'working' || actor.activity.kind === 'walking' && actor.activity.targetId === actor.workplaceId)) {
           invariant(contract !== null && contract.workplaceId === actor.workplaceId && (!old || contract.wageCentsPerMinute === old.wageCentsPerMinute), 'Settle and reset in-flight work before changing employment');

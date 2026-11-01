@@ -1,7 +1,9 @@
+import { UrbanContextIndex } from './context/urban-index';
 import {
   EventBus, RandomStreams, StateResolver, WorldScheduler, assertWorldIntegrity, createSave, validateSave,
-  migrateDevelopment, initializeSociety, compactSave,
+  migrateDevelopment, initializeSociety, compactSave, isUrbanResident,
   type AdvanceResult, type Position, type SaveSnapshot, type WorldEventMap, type WorldState, type LifeResult,
+  type CheckpointStore, type CheckpointWriteOptions, type CheckpointWriteResult,
 } from '@blackwater/core';
 import { NarrativeEngine } from '@blackwater/content';
 import { EnvironmentEngine } from './environment';
@@ -9,6 +11,8 @@ import { PopulationEngine } from './population';
 import { createWorld } from './world';
 import { initializeLife } from './life';
 import { EconomyEngine, EmploymentEngine } from './economy';
+import { initializeEconomics } from '../../core/src/economics';
+import { DemographyEngine, initializeDemography } from './demography';
 import { ObjectEngine } from './objects';
 import { ChallengeEngine, type CreationOptions } from './creation';
 import { PlayerNeedsEngine } from './player-needs';
@@ -16,14 +20,19 @@ import { CharacterDevelopmentEngine } from './development';
 import { SocialEngine } from './society';
 import { AutonomyEngine, initializeAutonomy } from './autonomy';
 import { EcologicalEngine, initializeEcology } from './ecology';
-import { TransportEngine, initializeTransport } from './transport';
+import { TransportEngine, initializeTransport, initializeEconomicTransport } from './transport';
 import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_METRES_PER_MINUTE } from './navigation';
 
-export type SimulationWorkload = 'phase03' | 'phase04';
+export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05';
 export interface SimulationOptions { seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
   world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
+}
+
+function initializePhase05(world: WorldState): void {
+  initializeEconomics(world); initializeEconomicTransport(world); initializeDemography(world);
+  world.simulationConfig = { ...world.simulationConfig!, version: 1, workload: 'phase05' };
 }
 
 export class Simulation {
@@ -41,14 +50,18 @@ export class Simulation {
   readonly autonomy?: AutonomyEngine;
   readonly ecology?: EcologicalEngine;
   readonly transport?: TransportEngine;
+  readonly demography?: DemographyEngine;
+  readonly urban?: UrbanContextIndex;
   private readonly playerNeeds: PlayerNeedsEngine;
   private advancing = false;
   private interruptReason: string | undefined;
   private disposed = false;
+  private writingCheckpoint = false;
 
   private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false) {
-    this.resolver = new StateResolver(world, this.bus);
-    const context = { world, rng, scheduler, resolver: this.resolver, bus: this.bus };
+    this.resolver = new StateResolver(world, this.bus, () => !this.writingCheckpoint);
+    if (world.economics) this.urban = new UrbanContextIndex(world,this.bus);
+    const context = { world, rng, scheduler, resolver: this.resolver, bus: this.bus, urban: this.urban };
     this.environment = new EnvironmentEngine(context);
     this.population = new PopulationEngine(context, { brainDistances: world.simulationConfig?.brainDistances });
     this.narrative = new NarrativeEngine(context);
@@ -62,6 +75,7 @@ export class Simulation {
     if (world.autonomy && this.social) this.autonomy = new AutonomyEngine(context, { society: this.social, objects: this.objects, employment: this.employment, economy: this.economy });
     if (world.ecology) this.ecology = new EcologicalEngine(context);
     if (world.transport) this.transport = new TransportEngine(context);
+    if (world.demography) this.demography = new DemographyEngine(context);
     this.bus.on('simulation.interrupt', event => { if (this.advancing) this.interruptReason = event.reason; });
     this.environment.install();
     this.population.install();
@@ -69,7 +83,7 @@ export class Simulation {
     this.economy.install(); this.employment.install(); this.playerNeeds.install();
     this.objects.install(); this.challenges.install();
     this.development.install();
-    this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install();
+    this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install(); this.demography?.install();
   }
 
   static create(options: SimulationOptions = {}): Simulation {
@@ -78,25 +92,48 @@ export class Simulation {
     const world = createWorld(seed, options.population ?? 100, rng);
     initializeLife(world, options.creation);
     migrateDevelopment(world);
-    if ((options.workload ?? 'phase04') === 'phase04') initializePhase04(world, options.brainDistances);
-    else if (options.brainDistances) throw new Error('Custom brain distances require the phase04 workload so they persist.');
+    if ((options.workload ?? 'phase04') !== 'phase03') initializePhase04(world, options.brainDistances);
+    else if (options.brainDistances) throw new Error('Custom brain distances require an expanded workload so they persist.');
+    if (options.workload === 'phase05') initializePhase05(world);
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true);
   }
 
   static fromSave(save: SaveSnapshot, options: { workload?: SimulationWorkload } = {}): Simulation {
     const copy = structuredClone(save);
+    return Simulation.restoreOwned(copy,options);
+  }
+
+  private static restoreOwned(copy: SaveSnapshot, options: { workload?: SimulationWorkload }): Simulation {
     validateSave(copy);
-    const upgrade = options.workload === 'phase04' && !copy.world.simulationConfig;
+    const rank = { phase03: 3, phase04: 4, phase05: 5 } as const;
+    const needsLifeMigration = copy.world.life?.version !== 2;
+    const current = copy.world.simulationConfig?.workload ?? 'phase03';
+    const target = options.workload ?? current;
+    if (rank[target] < rank[current]) throw new Error('Expanded saves cannot silently discard their simulation systems.');
+    const bootstrapSocial = rank[target] >= 4 && !copy.world.society;
     migrateDevelopment(copy.world);
-    if (options.workload === 'phase03' && copy.world.simulationConfig) throw new Error('Expanded saves cannot silently discard their simulation systems.');
-    validateSave(copy);
     initializeLife(copy.world, undefined, true);
     migrateDevelopment(copy.world);
-    if (upgrade) initializePhase04(copy.world);
-    assertWorldIntegrity(copy.world);
+    if (rank[target] >= 4 && !copy.world.simulationConfig) initializePhase04(copy.world);
+    if (target === 'phase05' && !copy.world.economics) initializePhase05(copy.world);
+    if (needsLifeMigration || target !== current) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
-    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), upgrade);
+    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial);
+  }
+
+  /** The checkpoint loader creates detached records; private ownership avoids another complete world clone. */
+  static async fromCheckpoint(store: CheckpointStore, slot: string, options: { workload?: SimulationWorkload } = {}): Promise<Simulation | undefined> {
+    const save = await store.load(slot); return save ? Simulation.restoreOwned(save,options) : undefined;
+  }
+
+  /** Pause command submission while bounded pages are persisted; no detached whole-world snapshot is needed. */
+  async checkpoint(store: CheckpointStore, slot: string, options: CheckpointWriteOptions & {compact?: boolean} = {}): Promise<CheckpointWriteResult> {
+    this.ensureActive(); if (this.advancing) throw new Error('Cannot checkpoint during simulation advance');
+    const source = options.compact ? this.snapshot({compact:true}) : {formatVersion:1 as const,world:this.world,rng:this.rng.snapshot(),scheduler:this.scheduler.snapshot()};
+    this.writingCheckpoint = true;
+    try { return await store.save(slot,source,options); }
+    finally { this.writingCheckpoint = false; }
   }
 
   advance(minutes: number, options: { interruptible?: boolean } = {}): AdvanceResult {
@@ -135,7 +172,7 @@ export class Simulation {
   interact(citizenId: string): { ok: boolean; occurrenceId?: string; reason?: string } {
     this.ensureActive();
     const npc = this.world.citizens[citizenId];
-    if (!npc?.alive) return { ok: false, reason: 'Este cidadão não está disponível.' };
+    if (!npc?.alive || !isUrbanResident(this.world, citizenId)) return { ok: false, reason: 'Este cidadão não está disponível.' };
     if (Math.hypot(npc.position.x - this.world.player.position.x, npc.position.y - this.world.player.position.y) > 100) {
       return { ok: false, reason: 'Aproxima-te do cidadão (até 100 m).' };
     }
@@ -188,11 +225,11 @@ export class Simulation {
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();
-    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose();
+    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose(); this.demography?.dispose(); this.urban?.dispose();
     this.disposed = true;
   }
 
-  private ensureActive(): void { if (this.disposed) throw new Error('Simulation has been disposed.'); }
+  private ensureActive(): void { if (this.disposed) throw new Error('Simulation has been disposed.'); if (this.writingCheckpoint) throw new Error('Simulation is paused for checkpoint persistence'); }
 }
 
 export const createSimulation = (options: SimulationOptions = {}): Simulation => Simulation.create(options);

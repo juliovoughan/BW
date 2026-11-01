@@ -14,8 +14,9 @@ export function createSave(world: WorldState, rng: RandomStreams, scheduler: Wor
   const snapshot: SaveSnapshot = { formatVersion: SAVE_FORMAT_VERSION, world: structuredClone(world), rng: rng.snapshot(), scheduler: scheduler.snapshot() };
   // Validate legacy data before migration, then validate the canonical detached copy.
   validateSave(snapshot);
+  const migrated = snapshot.world.life?.version === 1;
   migrateDevelopment(snapshot.world);
-  validateSave(snapshot);
+  if (migrated) validateSave(snapshot);
   return snapshot;
 }
 export function serializeSave(snapshot: SaveSnapshot): string { validateSave(snapshot); return JSON.stringify(snapshot); }
@@ -24,8 +25,9 @@ export function parseSave(text: string): SaveSnapshot {
   let snapshot: unknown;
   try { snapshot = JSON.parse(text); } catch { throw new Error('Save is not valid JSON'); }
   validateSave(snapshot);
+  const migrated = snapshot.world.life?.version === 1;
   migrateDevelopment(snapshot.world);
-  validateSave(snapshot);
+  if (migrated) validateSave(snapshot);
   return snapshot;
 }
 export function validateSave(value: unknown): asserts value is SaveSnapshot {

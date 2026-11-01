@@ -66,6 +66,13 @@ export class EmploymentEngine {
     if (life.jobs[actorId]) return { ok: false, reason: 'Quit the current contract before applying.' };
     const occupied = building.employees.length + (life.jobs[world.player.id]?.workplaceId === workplaceId ? 1 : 0);
     if (occupied >= building.jobs) return { ok: false, reason: 'There are no vacancies.' };
+    const business = world.economics?.businesses[workplaceId];
+    if (business) {
+      if (business.status !== 'operating') return { ok: false, reason: 'The business is not operating.' };
+      const settings = world.economics!.settings;
+      const required = Math.max(1,Math.ceil(Math.min(business.effectiveDemand,business.ovens*settings.machineBatchesPerHour*8*2)*settings.workerMinutesPerBatch/(480*2)));
+      if (occupied >= required || world.accounts[building.accountId]!.balanceCents < settings.hiringReserveDays*(occupied+1)*480*role.wageCentsPerMinute) return { ok:false, reason:'No funded productive vacancy is currently needed.' };
+    }
     if (actorId === world.player.id) {
       const dx = Math.max(0, Math.abs(actor.position.x - building.position.x) - building.width / 2);
       const dy = Math.max(0, Math.abs(actor.position.y - building.position.y) - building.height / 2);

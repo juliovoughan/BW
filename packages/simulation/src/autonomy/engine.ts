@@ -1,4 +1,4 @@
-import { getEffectivePersonality, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
+import { isUrbanResident, getEffectivePersonality, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { AutonomyActions, type AutonomyServices } from './actions';
 import { bucketFor, emptyActorAutonomy, personalGoal, type GoalOptions } from './goals';
@@ -36,6 +36,11 @@ export class AutonomyEngine {
       this.commit(actor, []); this.schedule(bucketFor(actor.actorId));
     }));
     this.subscriptions.push(bus.on('world.changed', event => {
+      if (event.commands.some(command => command.startsWith('demography.'))) for (const id of event.actorIds ?? []) {
+        this.actionExecutor.moved(id);
+        if (isUrbanResident(world, id)) this.wake(id);
+        this.schedule(bucketFor(id));
+      }
       if (event.source === 'autonomy' || !event.commands.some(command => ['job.assign', 'action.finish', 'development.actor', 'social.actor'].includes(command))) return;
       // Phase04 adds affected identities to events. Missing metadata never means global omniscience.
       const ids = (event as typeof event & { actorIds?: string[] }).actorIds ?? [];
@@ -56,7 +61,7 @@ export class AutonomyEngine {
   }
   assignGoal(actorId: string, kind: PersonalGoalKind, options: GoalOptions = {}): LifeResult {
     const { world } = this.ctx, citizen = world.citizens[actorId];
-    if (!world.autonomy || !citizen?.alive || citizen.age < 18) return { ok: false, reason: 'A living adult citizen is required.' };
+    if (!world.autonomy || !citizen?.alive || !isUrbanResident(world, actorId) || citizen.age < 18) return { ok: false, reason: 'A living adult citizen is required.' };
     if (!['career', 'learn-service', 'maintain-contact', 'provision'].includes(kind)) return { ok: false, reason: 'Unknown personal goal kind.' };
     const actor = structuredClone(world.autonomy.actors[actorId] ?? emptyActorAutonomy(world, actorId));
     if (Object.keys(actor.goals).length >= 8) return { ok: false, reason: 'The persistent personal goal limit has been reached.' };
@@ -75,7 +80,7 @@ export class AutonomyEngine {
   private changeStatus(actorId: string, goalId: string, status: 'active' | 'suspended' | 'cancelled'): LifeResult {
     const { world } = this.ctx, current = world.autonomy?.actors[actorId], citizen = world.citizens[actorId];
     if (!current || !current.goals[goalId]) return { ok: false, reason: 'Unknown personal goal.' };
-    if (!citizen?.alive) return { ok: false, reason: 'A dead citizen cannot resume or alter an objective.' };
+    if (!citizen?.alive || !isUrbanResident(world, actorId)) return { ok: false, reason: 'A dead citizen cannot resume or alter an objective.' };
     const actor = structuredClone(current), goal = actor.goals[goalId]!;
     if (goal.status === 'completed' || goal.status === 'cancelled') return { ok: false, reason: 'A terminal objective cannot be restarted.' };
     goal.status = status; goal.updatedAt = world.time; goal.reason = status === 'active' ? 'Resumed the persisted objective.' : `Objective ${status}; its plan and progress are retained.`;
@@ -91,7 +96,7 @@ export class AutonomyEngine {
     let next = Infinity;
     for (const id of this.cohorts.get(bucket) ?? []) {
       const actor = this.ctx.world.autonomy?.actors[id];
-      if (actor && this.ctx.world.citizens[id]?.alive && activeGoals(actor).length) next = Math.min(next, actor.nextAt);
+      if (actor && this.ctx.world.citizens[id]?.alive && isUrbanResident(this.ctx.world, id) && activeGoals(actor).length) next = Math.min(next, actor.nextAt);
     }
     return Number.isFinite(next) ? next : undefined;
   }
@@ -104,7 +109,7 @@ export class AutonomyEngine {
   }
   private wake(id: string): void {
     const { world } = this.ctx, current = world.autonomy?.actors[id];
-    if (!current || !world.citizens[id]?.alive || this.processing.has(id) || !activeGoals(current).length || current.nextAt <= world.time) return;
+    if (!current || !world.citizens[id]?.alive || !isUrbanResident(world, id) || this.processing.has(id) || !activeGoals(current).length || current.nextAt <= world.time) return;
     const actor = structuredClone(current); actor.nextAt = world.time; actor.events++;
     this.commit(actor, []); this.schedule(bucketFor(id));
   }
@@ -114,7 +119,7 @@ export class AutonomyEngine {
     // Stable lexical order also holds after rebuilding the derived membership index on load.
     for (const id of [...(this.cohorts.get(task.payload) ?? [])].sort(lexical)) {
       const actor = this.ctx.world.autonomy?.actors[id];
-      if (!actor || !this.ctx.world.citizens[id]?.alive || actor.nextAt > now || !activeGoals(actor).length) continue;
+      if (!actor || !this.ctx.world.citizens[id]?.alive || !isUrbanResident(this.ctx.world, id) || actor.nextAt > now || !activeGoals(actor).length) continue;
       this.processing.add(id); const start = performance.now();
       try { this.update(id); } finally { this.processing.delete(id); this.decisionTimes.set(id, performance.now() - start); }
     }

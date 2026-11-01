@@ -1,9 +1,11 @@
+import { shiftOverlap } from './economics/production';
 import type { Account, Building, Citizen, CitizenArchive, CommandProposal, NarrativeOccurrence, Player, Region, Resolution, UniqueItem, WorldCommand, WorldEventMap, WorldLogEntry, WorldState } from './model';
 import { EventBus } from './events';
 import { LifeDraft, lifeResources } from './life-resolver';
 import type { LifeCommand } from './life-model';
 import { ExtensionDraft, extensionResources, isExtensionCommand } from './extension-draft';
 import { finite, invariant, tick, validateCitizen, validatePosition, validateRegion } from './validation';
+import { isUrbanResident } from './demography/selectors';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
 const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills']);
@@ -30,6 +32,7 @@ class Draft {
   nextId: number;
   player?: Player;
   constructor(readonly world: WorldState) { this.nextId = world.nextId; }
+  isUrbanResident(id: string): boolean { return this.extensionDraft?.urbanResident(id) ?? isUrbanResident(this.world,id); }
   id(prefix: string): string { return `${prefix}:${this.nextId++}`; }
   citizen(id: string, requireAlive = true): Citizen {
     let result = this.citizens.get(id);
@@ -82,6 +85,7 @@ class Draft {
         invariant(this.world.life?.version !== 2 || command.patch.skills === undefined, 'Skills are derived from development in life v2');
         const previousBrain = citizen.brain;
         Object.assign(citizen, structuredClone(command.patch));
+        invariant(this.isUrbanResident(citizen.id) || citizen.activity.kind === 'idle', 'Nonresident cannot execute an urban routine');
         validateCitizen(citizen, this.world);
         if (citizen.brain !== previousBrain) this.events.push({ type: 'brain.changed', payload: { citizenId: citizen.id, from: previousBrain, to: citizen.brain, at: now } });
         break;
@@ -129,6 +133,12 @@ class Draft {
       case 'citizen.die': {
         const citizen = this.citizen(command.citizenId);
         invariant(typeof command.cause === 'string' && command.cause.length > 0, 'Death cause missing');
+        const job = this.world.life?.jobs[citizen.id], action = this.world.life?.activeActions[citizen.id];
+        if (job && this.world.economics?.businesses[job.workplaceId] && (citizen.activity.kind === 'working' || action?.kind === 'work')) {
+          const from = action?.kind === 'work' ? action.startedAt : citizen.activity.startedAt;
+          const to = Math.min(now, action?.kind === 'work' ? action.endsAt : citizen.activity.until);
+          this.apply({ type: 'economic.payroll', businessId: job.workplaceId, actorId: citizen.id, from, to, workedMinutes: shiftOverlap(from,to,job.startMinute,job.endMinute), wageCentsPerMinute: job.wageCentsPerMinute });
+        }
         this.lifeDraft.onDeath(citizen.id);
         citizen.alive = false; citizen.activity = { kind: 'idle', startedAt: now, until: now }; citizen.nextDecisionAt = now;
         const home = this.building(citizen.homeId); home.residents = home.residents.filter(id => id !== citizen.id);
@@ -235,8 +245,9 @@ function conflicts(key: string, claimed: Set<string>): boolean {
 /** Deterministic priority resolution. Atomic proposals with disjoint writes merge; losing proposals have no side effects. */
 export class StateResolver {
   private resolving = false;
-  constructor(readonly world: WorldState, readonly bus: EventBus<WorldEventMap>) {}
+  constructor(readonly world: WorldState, readonly bus: EventBus<WorldEventMap>, private readonly canResolve: () => boolean = () => true) {}
   resolve(proposals: readonly CommandProposal[]): Resolution {
+    invariant(this.canResolve(), 'World is paused for checkpoint persistence');
     invariant(!this.resolving, 'StateResolver cannot resolve reentrantly');
     this.resolving = true;
     const resolution: Resolution = { accepted: [], rejected: [] }, claimed = new Set<string>(), ids = new Set<string>(), events: PendingEvent[] = [];
@@ -253,7 +264,7 @@ export class StateResolver {
           draft.commit();
           for (const key of writes) claimed.add(key);
           const affected = this.world.society ? {
-            actorIds: [...new Set(proposal.commands.flatMap(command => 'actorId' in command ? [command.actorId] : 'citizenId' in command ? [command.citizenId] : command.type === 'development.actor' ? [command.actor.actorId] : command.type === 'social.encounter' ? [command.a, command.b] : command.type === 'development.record' ? [command.evidence.actorId] : []))].sort(),
+            actorIds: [...new Set(proposal.commands.flatMap(command => 'actorId' in command ? [command.actorId] : 'citizenId' in command ? [command.citizenId] : command.type === 'development.actor' ? [command.actor.actorId] : command.type === 'social.encounter' ? [command.a, command.b] : command.type === 'development.record' ? [command.evidence.actorId] : this.world.demography && 'actorIds' in command ? command.actorIds : this.world.demography && command.type === 'demography.arrive' ? this.world.demography.trips[command.tripId]?.actorIds ?? [] : []).concat(this.world.economics ? [...draft.citizens.keys()] : []))].sort(),
             regionIds: [...new Set(proposal.commands.flatMap(command => command.type === 'region.update' ? [command.regionId] : []))].sort(),
           } : {};
           resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected } });

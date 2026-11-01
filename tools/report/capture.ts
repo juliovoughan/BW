@@ -41,7 +41,15 @@ try {
     await run(script.replaceAll(':', '-'), ['run', script]);
     await copyFile(join('artifacts', report), join(directory, report));
   }
-  if (Number(phase) >= 4) {
+  if (Number(phase) >= 5) {
+    await run('storage-browser', ['run', 'test:storage-browser']);
+    await copyFile('artifacts/storage-browser-checks.json', join(directory, 'storage-browser.json'));
+    await run('memory-profile', ['run', 'profile:memory', '--', '--population', '300', '--days', '8', '--workload', 'phase04', '--mode', 'legacy', '--output', join(directory, 'memory-profile.json')]);
+    await run('memory-segmented', ['run', 'profile:memory', '--', '--population', '300', '--days', '8', '--workload', 'phase04', '--mode', 'segmented', '--output', join(directory, 'memory-segmented.json')]);
+    await run('repeated-benchmarks', ['run', 'benchmark:phase05', '--', '--repetitions', '5', '--warmups', '1', '--output', join(directory, 'benchmarks.json'), ...(process.env.BLACKWATER_REFERENCE_ROOT ? ['--baseline-root', process.env.BLACKWATER_REFERENCE_ROOT] : [])]);
+    await run('economic-scenarios', ['run', 'test:phase05-scenarios', '--', '--output', join(directory, 'economic-scenarios.json')]);
+    for (const [population, days] of [[300, 90], [3000, 30], [10000, 1]]) await run(`endurance-${population}`, ['run', 'test:phase05-endurance', '--', '--population', String(population), '--days', String(days), '--output', join(directory, `endurance-${population}-${days}d.json`)]);
+  } else if (Number(phase) >= 4) {
     await run('population-profile', ['run', 'profile:population', '--', '--population', '3000', '--minutes', '1440', '--output', join(directory, 'profiling.json')]);
     await run('repeated-benchmarks', ['run', 'benchmark:phase04', '--', '--repetitions', '5', '--warmups', '1', '--output', join(directory, 'benchmarks.json'), ...(process.env.BLACKWATER_REFERENCE_ROOT ? ['--baseline-root', process.env.BLACKWATER_REFERENCE_ROOT] : [])]);
     await run('compaction', ['run', 'benchmark:compaction', '--', '--workload', 'phase04', '--population', '300', '--minutes', '11520', '--runs', '5', '--output', join(directory, 'compaction.json')]);

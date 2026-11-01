@@ -4,7 +4,7 @@ import { contentPack, contentPackSchema, generateTextTemplates, validateContent 
 import { creationCatalog } from '../../../packages/simulation/src/creation';
 import { economyCatalog } from '../../../packages/simulation/src/economy/catalog';
 import { objectDefinitions } from '../../../packages/simulation/src/objects/catalog';
-import { developmentCatalog, personalityDefinition, skillDefinition } from '@blackwater/core';
+import { economicCatalog, developmentCatalog, personalityDefinition, skillDefinition } from '@blackwater/core';
 import { employmentRoles } from '../../../packages/simulation/src/economy/roles';
 import { speciesDefinitions } from '../../../packages/simulation/src/ecology';
 import { freightConfiguration } from '../../../packages/simulation/src/transport';
@@ -21,6 +21,7 @@ function argument(name: string): string | undefined {
 try {
   const file = argument('--file');
   if (!file) {
+    console.log(`Phase05 economic catalog validated: ${economicCatalog.goods.length} extra goods and capacity/business settings.`);
     console.log(`Ecology/freight schemas validated: ${speciesDefinitions.length} species; freight configuration v${freightConfiguration.version}.`);
     const goods = new Set(economyCatalog.goods.map(good => good.id));
     const traitIds = new Set([...developmentCatalog.personalities, ...developmentCatalog.social].map(t => t.id).concat(developmentCatalog.backgrounds, developmentCatalog.milestones));

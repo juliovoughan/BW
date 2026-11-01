@@ -13,3 +13,4 @@ export * from './society';
 export * from './autonomy';
 export * from './ecology';
 export * from './transport';
+export * from './demography';

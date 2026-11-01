@@ -1,0 +1,36 @@
+# Cenários económicos e medições da Fase 05
+
+As ferramentas desta fase executam o runtime real, com workload explícito. Nenhum resultado favorável é presumido a partir do nome de um cenário. Os relatórios separam invariantes comprovados de observações económicas; recuperação, investimento, inflação, falência ou migração são contadores e curvas efetivamente produzidos.
+
+```sh
+npm run test:phase05-scenarios -- --scenarios A,B,C,D,E,F --output artifacts/novos-cenarios.json
+npm run benchmark:phase05 -- --baseline-root /tmp/blackwater-phase05-reference --populations 100,300,1000,3000,10000 --repetitions 5 --warmups 1 --output artifacts/novos-benchmarks.json
+npm run test:phase05-endurance -- --population 3000 --days 30 --checkpoint-format segmented --output artifacts/nova-resistencia.json
+```
+
+Novas execuções devem escrever fora dos diretórios de fases já registadas. A referência de comparação precisa de ser uma cópia congelada da Fase 04 com as mesmas dependências instaladas. A ferramenta copia somente os dois ficheiros do harness de medição para a referência e executa cada amostra num processo separado; os módulos da engine da referência permanecem intactos. Arquivos sem Git continuam utilizáveis, identificando metadados indisponíveis como `null`.
+
+## Condições iniciais reutilizáveis
+
+| ID | Condição | O que observar |
+| --- | --- | --- |
+| A | 600 adultos, produtividade inicial por equipamento mais baixa, capital e insumos finitos disponíveis | Investimento, prazo, capacidade, contratação, preços e disponibilidade alimentar |
+| B | Caixa empresarial e alimento de retalho inicialmente alocados ao exterior; rotas indisponíveis por 30 dias | Fome, incumprimento, encerramento, perda de emprego e deslocação possível ou bloqueada por recursos |
+| C | Necessidade alimentar inicial elevada, seguida de saciedade possível, com capacidade inicial limitada | Exposição a expansão excessiva, procura/preços após o pico, produção, margens e perdas |
+| D | Trabalhadores existentes consentem em sair e pagam a mudança, libertando empregos/habitação | Perda simultânea de consumidores e trabalho; eventual resposta de contratação |
+| E | Encomenda de farinha reservada e paga, seguida de tempestade e bloqueio de dois dias | Carga e pagamento preservados, atrasos, chegada posterior e reação dos mercados |
+| F | 100 adultos e capacidade compatível com procura, recursos iniciais finitos | Estabilidade observada, consumo, preços e ausência de crise por atualização incorreta |
+
+A configuração inicial é aplicada a uma cópia destacada antes do percurso medido. As restrições de B transferem recursos existentes para a contraparte exterior, sem os destruir; os comandos de preparação ficam descritos no relatório. D usa a API de migração com consentimento, sem afirmar que todos esses trabalhadores escolheram autonomamente sair. E usa as APIs reais de encomenda, clima e encerramento de rota. Depois da preparação, a ferramenta apenas avança o relógio e consulta os resultados.
+
+O cenário C representa uma exposição a necessidade inicialmente alta; não é uma prova automática de ciclo empresarial completo. A classificação desse requisito depende das curvas medidas. Os testes focados dos motores verificam pré-requisitos, custos, prazos e rejeição de efeitos duplicados; os cenários acrescentam contexto e integração.
+
+## CPU, memória e persistência
+
+`phase05-worker.ts` regista avanços, CPU, passos p95/máximo, snapshot, serialização, parse/validação, restauração operacional, memória e GC. O tempo de simulação soma os avanços síncronos. O tempo de parede inclui cedências entre passos para observar GC. Heap, memória externa e ArrayBuffers são amostras nos limites das operações, que podem perder picos transitórios síncronos; o máximo RSS do sistema operativo é registado separadamente.
+
+Cada amostra aquece um mundo separado de 100 cidadãos por 240 minutos lógicos; aquecimentos adicionais e todas as medições são conservados. A ordem das variantes roda a cada repetição. Workload `phase04` da referência e atual exige hashes iniciais e finais exatos iguais; workload `phase05` tem alterações intencionais de regras e é apresentado numa série própria. Fingerprints dos ficheiros operacionais detetam alterações durante a amostra ou entre processos; metadados incluem commit e estado sujo dos caminhos relevantes.
+
+A resistência executa três processos: percurso contínuo, prefixo até ao checkpoint e continuação restaurada. O processo do prefixo termina antes da carga; não fica outro mundo completo intencionalmente retido. O formato segmentado usa o `CheckpointStore` operacional e restauração com ownership; o formato JSON opcional usa a escrita em fluxo já implementada. O diretório temporário do checkpoint aparece no relatório e pode ser substituído por `--checkpoint CAMINHO`. Não se arquivam automaticamente todos os blobs de saves extensos junto das evidências textuais.
+
+A restauração segmentada reconstrói o mundo operacional completo: não se declara simulação seletiva por páginas. O caso de um dia carrega ao fim desse dia; continuidade futura após carga exige os casos com vários dias. Hashes incluem todo o mundo, RNG e scheduler, normalizando apenas a representação reversível dos recibos. Não se força GC nem se aumenta o heap Node para aprovar os cenários.

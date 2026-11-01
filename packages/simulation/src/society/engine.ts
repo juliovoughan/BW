@@ -1,5 +1,5 @@
 import {
-  RandomStreams, jobFactId, getEffectivePersonality,
+  isUrbanResident, RandomStreams, jobFactId, getEffectivePersonality,
   type EncounterKind, type LifeResult, type ScheduledTask, type SocialActor,
   type SocialTransmission, type SocietyCommand, type WorldCommand,
 } from '@blackwater/core';
@@ -22,12 +22,16 @@ export class SocialEngine {
     if (this.installed || !this.ctx.world.society) return;
     this.installed = true;
     const { world, scheduler, bus } = this.ctx;
-    for (const citizen of Object.values(world.citizens)) this.index.upsert(citizen);
+    for (const citizen of Object.values(world.citizens)) if (isUrbanResident(world, citizen.id)) this.index.upsert(citizen);
     if (this.options.seedEmploymentKnowledge) this.seedEmploymentKnowledge();
     scheduler.register(KIND, task => this.runRegion(task));
     for (const id of Object.keys(world.regions).sort()) if (!scheduler.hasTask(taskId(id))) scheduler.schedule({ id: taskId(id), kind: KIND, dueAt: world.time, priority: 15, payload: id, maxInterval: 180 });
     this.subscriptions.push(bus.on('entity.moved', event => {
-      const citizen = world.citizens[event.actorId]; if (citizen) this.index.upsert(citizen);
+      const citizen = world.citizens[event.actorId]; if (citizen && isUrbanResident(world, citizen.id)) this.index.upsert(citizen); else this.index.remove(event.actorId);
+    }));
+    this.subscriptions.push(bus.on('world.changed', event => {
+      if (!event.commands.some(command => command.startsWith('demography.'))) return;
+      for (const id of event.actorIds ?? []) { const citizen = world.citizens[id]; if (citizen && isUrbanResident(world, id)) this.index.upsert(citizen); else this.index.remove(id); }
     }));
     this.subscriptions.push(bus.on('citizen.died', event => this.index.remove(event.citizenId)));
     this.subscriptions.push(bus.on('weather.changed', event => {
@@ -113,7 +117,7 @@ export class SocialEngine {
     const { world } = this.ctx, state = world.society, actor = state?.actors[id];
     if (!state || !actor || world.life?.activeActions[id]) return false;
     const citizen = world.citizens[id];
-    if (id !== world.player.id && (!citizen?.alive || ['walking', 'sleeping', 'sheltering'].includes(citizen.activity.kind))) return false;
+    if (id !== world.player.id && (!citizen?.alive || !isUrbanResident(world, id) || ['walking', 'sleeping', 'sheltering'].includes(citizen.activity.kind))) return false;
     const day = Math.floor(world.time / 1440);
     return (actor.encounterDay !== day || actor.encountersToday < state.settings.maxEncountersPerDay) && (!actor.updates || world.time - actor.lastEncounterAt >= state.settings.minimumEncounterInterval);
   }

@@ -1,4 +1,4 @@
-import { getActorSkillLevel, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
+import { isUrbanResident, getActorSkillLevel, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import type { ObjectEngine } from '../objects';
 import type { EconomyEngine, EmploymentEngine } from '../economy';
@@ -28,7 +28,7 @@ export class AutonomyActions {
   }
   moved(id: string): void {
     const previous = this.actorBucket.get(id); if (previous) { const members = this.buckets.get(previous); members?.delete(id); if (!members?.size) this.buckets.delete(previous); }
-    const actor = this.ctx.world.citizens[id]; if (!actor?.alive) { this.actorBucket.delete(id); return; }
+    const actor = this.ctx.world.citizens[id]; if (!actor?.alive || !isUrbanResident(this.ctx.world, id)) { this.actorBucket.delete(id); return; }
     const key = this.bucket(actor.position), ids = this.buckets.get(key) ?? new Set<string>(); ids.add(id); this.buckets.set(key, ids); this.actorBucket.set(id, key);
   }
   private bucket(p: Position, x = Math.floor(p.x / 140), y = Math.floor(p.y / 140)): string { return `${p.regionId}:${x}:${y}`; }
@@ -36,7 +36,7 @@ export class AutonomyActions {
     const ids = new Set<string>(), p = actor.position, x = Math.floor(p.x / 140), y = Math.floor(p.y / 140);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const id of this.buckets.get(this.bucket(p, x + dx, y + dy)) ?? []) ids.add(id);
     const { world } = this.ctx, workplace = world.buildings[workplaceId]!, contacts = world.society?.actors[actor.id]?.contacts;
-    return [...ids].sort().slice(0, 64).map(id => world.citizens[id]!).filter(other => other.id !== actor.id && other.alive && !['walking', 'sleeping', 'sheltering'].includes(other.activity.kind) && !world.life?.activeActions[other.id] && distance(actor.position, other.position) <= (world.society?.settings.interactionRadius ?? 80) && getActorSkillLevel(world, other.id, 'service') >= 2 && (this.services.society.knowsJob(other.id, workplaceId) || other.position.regionId === workplace.position.regionId && distance(other.position, workplace.position) <= 80))
+    return [...ids].sort().slice(0, 64).map(id => world.citizens[id]!).filter(other => other.id !== actor.id && other.alive && isUrbanResident(world, other.id) && !['walking', 'sleeping', 'sheltering'].includes(other.activity.kind) && !world.life?.activeActions[other.id] && distance(actor.position, other.position) <= (world.society?.settings.interactionRadius ?? 80) && getActorSkillLevel(world, other.id, 'service') >= 2 && (this.services.society.knowsJob(other.id, workplaceId) || other.position.regionId === workplace.position.regionId && distance(other.position, workplace.position) <= 80))
       .sort((a, b) => (contacts?.[b.id]?.trust ?? 0) - (contacts?.[a.id]?.trust ?? 0) || distance(actor.position, a.position) - distance(actor.position, b.position) || (a.id < b.id ? -1 : 1))[0];
   }
   private commit(commands: WorldCommand[], id: string): LifeResult {
@@ -141,7 +141,7 @@ export class AutonomyActions {
     }
     if (action.kind === 'meet-contact') {
       const targetId = goal.targetId, other = targetId ? world.citizens[targetId] : undefined;
-      if (!other?.alive || !targetId || !world.society?.actors[actor.id]?.contacts[targetId]) return { nextAt: now + DAY, reason: 'No living known contact is eligible; strangers are not assumed to be known.', outcome: 'waiting-contact' };
+      if (!other?.alive || !isUrbanResident(world, other.id) || !targetId || !world.society?.actors[actor.id]?.contacts[targetId]) return { nextAt: now + DAY, reason: 'No living known contact is eligible; strangers are not assumed to be known.', outcome: 'waiting-contact' };
       if (other.position.regionId !== actor.position.regionId || distance(actor.position, other.position) > 100) return { nextAt: now + 180, reason: 'Waiting for a real local opportunity to meet the known contact.', outcome: 'contact-not-present' };
       const met = this.services.society.encounter(actor.id, other.id, 'conversation');
       return met.ok ? { ...this.complete(goal, action, `Maintained contact with ${other.name}.`), started: true } : { nextAt: now + 120, reason: met.reason!, outcome: 'contact-busy' };
