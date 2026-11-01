@@ -16,7 +16,11 @@ const variants = [
   { id: 'phase03-optimized', root, workload: 'phase03' },
   ...(args.has('legacy-only') ? [] : [{ id: 'phase04-expanded', root, workload: 'phase04' }]),
 ];
-const sources = variants.map(v => ({ variant: v.id, commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: v.root, encoding: 'utf8' }).trim() }));
+const sources = variants.map(v => {
+  let commit: string | null = null;
+  try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: v.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch { /* Source archives can run benchmarks without Git metadata. */ }
+  return { variant: v.id, commit };
+});
 const samples: Record<string, unknown>[] = [];
 const hardware = { at: new Date().toISOString(), node: process.version, cpu: cpus()[0]?.model, logicalCpus: cpus().length, platform: platform(), arch: arch(), visibleMemoryGiB: totalmem() / 1024 ** 3 };
 await mkdir(resolve(output, '..'), { recursive: true });

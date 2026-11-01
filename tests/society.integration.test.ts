@@ -84,4 +84,29 @@ describe('autonomous society in the real runtime', () => {
     expect(serializeSave(resumed.snapshot())).toBe(serializeSave(direct.snapshot()));
     expect(resumed.bus.errors).toEqual([]); direct.dispose(); resumed.dispose();
   });
+
+  it('does not invent qualification knowledge when loading a newly signed employment contract', () => {
+    const s = createSimulation({ seed: 'new-job-knowledge-checkpoint', population: 100 });
+    const candidate = Object.values(s.world.citizens).find(c => c.alive && c.age < 65 && !s.world.life!.jobs[c.id])!;
+    const workplace = Object.values(s.world.buildings).find(b => b.kind !== 'home' && b.position.regionId === candidate.position.regionId && b.jobs > b.employees.length)!;
+    expect(s.social!.knowsJob(candidate.id, workplace.id)).toBe(false);
+    expect(s.employment.apply(candidate.id, workplace.id).ok).toBe(true);
+    const saved = serializeSave(s.snapshot()), restored = Simulation.fromSave(s.snapshot());
+    expect(restored.social!.knowsJob(candidate.id, workplace.id)).toBe(false);
+    expect(serializeSave(restored.snapshot())).toBe(saved); s.dispose(); restored.dispose();
+  });
+
+  it('preserves the complete social and personal state when the observer moves across cognitive boundaries', () => {
+    const s = createSimulation({ seed: 'brain-social-continuity', population: 50 });
+    s.advance(600, { interruptible: false });
+    const citizen = Object.values(s.world.citizens).find(c => c.origin === 'procedural' && c.brain === 'individual' && c.promotedUntil <= s.world.time)!;
+    const personal = structuredClone({ goals: citizen.goals, memories: citizen.memories, activity: citizen.activity, development: s.world.life!.development!.actors[citizen.id], social: s.world.society!.actors[citizen.id], autonomy: s.world.autonomy!.actors[citizen.id] });
+    expect(commit(s, [{ type: 'entity.move', actorId: s.world.player.id, to: { x: citizen.position.x + 6000, y: citizen.position.y, regionId: 'forest' }, reason: 'Observer relocation for cognitive continuity verification' }]).rejected).toEqual([]);
+    s.advance(0, { interruptible: false });
+    const changed = s.world.citizens[citizen.id]!;
+    expect(changed.brain).toBe('simple');
+    expect({ goals: changed.goals, memories: changed.memories, activity: changed.activity, development: s.world.life!.development!.actors[citizen.id], social: s.world.society!.actors[citizen.id], autonomy: s.world.autonomy!.actors[citizen.id] }).toEqual(personal);
+    expect(s.world.citizens['npc-00001']!.brain).toBe('individual');
+    assertWorldIntegrity(s.world); s.dispose();
+  });
 });

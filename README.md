@@ -20,6 +20,7 @@ npm run check                    # tipos, testes, conteúdo e build
 npm run test:browser             # teste real Chromium; inicia Vite se necessário
 npm run test:life-browser        # playtest dos cenários, objetos e ciclo económico
 npm run test:development-browser # playtest de personalidade, reputação e competências
+npm run test:social-browser      # grafo social, conhecimento, planos e inspeção pura
 npm run build
 npm run preview                 # servir dist, porta padrão 4173
 npm run headless -- --population 300 --minutes 1440 --seed minha-cidade --save artifacts/cidade.save.json
@@ -30,9 +31,13 @@ npm run inspect -- --load artifacts/cidade.save.json --id npc-00001
 npm run inspect -- --load artifacts/cidade.save.json --id player
 npm run validate:content
 npm run validate:content -- --file caminho/pack.json --templates artifacts/novos-textos.json
-npm run benchmark               # 100, 300, 1.000, 3.000 e 10.000 NPCs
+npm run benchmark               # cenário simples; para medições repetidas usar benchmark:phase04
+npm run benchmark:phase04 -- --repetitions 5 --warmups 1
+npm run profile:population -- --population 3000 --minutes 1440
+npm run benchmark:compaction -- --workload phase04 --population 300
+npm run test:phase04-endurance -- --population 300 --days 90
 npm run test:endurance -- --population 300 --days 8
-npm run verify:phase -- 03       # captura sequencial de verificações da fase ainda não registada
+npm run verify:phase -- 04       # apenas antes de registar a fase; usa o próximo número depois do arquivo
 npm run report:phase            # verificar arquivos e regenerar o TXT consolidado
 ```
 
@@ -66,15 +71,30 @@ O mundo não avança em tempo real enquanto o jogador fica parado. As ações WE
 
 Na aba **Vida** do observatório estão os comandos de teste da engine: aproximar de objetos/lojas, utilizar, comprar, procurar emprego e criar mundos com os dois métodos. A aparência e os cenários também são APIs headless; este painel não é a UI final de criação do jogo. Concluir leituras em sete dias lógicos distintos pode atribuir `curious`; repetir várias vezes no mesmo dia continua a treinar estudo, mas conta uma única vez para personalidade. A inspeção mostra personalidade, competências, reputação local, antecedentes e marcos. As regras e APIs estão em [docs/DEVELOPMENT_ENGINE.md](docs/DEVELOPMENT_ENGINE.md).
 
+## Fase 04
+
+Os novos mundos incluem encontros NPC–NPC, relações direcionais, informação com fontes e crenças distintas da verdade, rumores limitados e objetivos profissionais persistentes. O planeador usa prática e emprego reais. O inspector social apresenta contactos paginados, memórias, conhecimentos e planos; `?profile=1` ativa os custos medidos da sessão.
+
+A ecologia simula veados/raposas e migração entre habitats. O frete exterior reserva bens e pagamentos, mantém carga em trânsito e pode atrasar por condições ambientais. A compactação opcional conserva os recibos de desenvolvimento por codificação exata.
+
+Saves antigos mantêm o seu workload. A atualização explícita e a exportação compactada podem ser feitas em Node:
+
+```sh
+npm run headless -- --load artifacts/antigo.save.json --workload phase04 --minutes 0 --save artifacts/atualizado.save.json
+npm run headless -- --population 300 --minutes 1440 --profile --compact --save artifacts/cidade.save.json
+```
+
+Contratos, APIs, estados reais e limites estão em [docs/PHASE04.md](docs/PHASE04.md). A carga `phase03` continua disponível para comparação equivalente; os custos da carga expandida são medidos separadamente.
+
 ## Limitações
 
-As rotinas dos NPCs representam deslocações e atividades em tempo lógico, sem navegação física completa, inclusive no nível cognitivo individual. Não há envelhecimento contínuo, natalidade, sistema médico completo, simulação macroeconómica, justiça, veículos, construção livre, organizações autónomas ou magia funcional. A morte e o arquivo existem como operação do núcleo; não há ainda um modelo epidemiológico ou de mortalidade natural. A ecologia é agregada: não há animais individuais, dois cérebros animais por distância, ignição ou propagação de fogo entre regiões.
+As rotinas dos NPCs representam deslocações e atividades em tempo lógico, sem navegação física completa, inclusive no nível cognitivo individual. Não há envelhecimento contínuo, natalidade, sistema médico completo, simulação macroeconómica, justiça, veículos, construção livre, organizações autónomas ou magia funcional. A morte e o arquivo existem como operação do núcleo; não há ainda um modelo epidemiológico ou de mortalidade natural. A ecologia tem duas espécies contadas e tiers por distância que partilham equações; não há animais individuais nem dois cérebros animais completos, ignição ou propagação de fogo entre regiões.
 
-O mapa visual é uma área costeira pequena; as outras regiões existem no estado lógico e nos painéis de observação. O emprego e as relações demonstram integrações limitadas, não motores sociais completos. A narrativa demonstrativa não contém conteúdo sexual explícito. Idioma e categorias permitidas/ocultas são opções da API narrativa, sem menu de preferências ou persistência dessas opções no save. As verificações de idade incidem sobre os personagens simulados.
+O mapa visual é uma área costeira pequena; as outras regiões existem no estado lógico e nos painéis de observação. O emprego, objetivos e relações têm integrações funcionais e limitadas; não constituem uma sociedade ou carreira completas. A narrativa demonstrativa não contém conteúdo sexual explícito. Idioma e categorias permitidas/ocultas são opções da API narrativa, sem menu de preferências ou persistência dessas opções no save. As verificações de idade incidem sobre os personagens simulados.
 
 O código foi preparado para browser e ferramentas Node, com persistência offline. O empacotamento Capacitor/Android, instalação PWA, cache de assets e perfil de desempenho em dispositivos reais ficam para expansão. A primeira instalação de dependências precisa de rede; o jogo em execução não usa APIs nem modelos generativos.
 
-Os efeitos sociais e profissionais são demonstrativos: oito personalidades, três competências e duas reputações locais, sem um modelo completo de carreira ou de julgamento social individual. O histórico de evidências processadas ainda cresce para preservar a deduplicação; a compactação segura de sessões muito longas é trabalho futuro.
+Os efeitos sociais e profissionais são demonstrativos: oito personalidades, três competências e duas reputações locais, sem um modelo completo de carreira ou de julgamento social individual. Recibos processados podem ser compactados sem apagar IDs. Histórico financeiro, factos e biografias ainda exigem uma política de longo prazo; não são descartados automaticamente.
 
 ## Estrutura
 

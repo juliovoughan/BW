@@ -1,0 +1,36 @@
+import { createHash } from 'node:crypto';
+import { archivedReceiptIds, type SaveSnapshot } from '@blackwater/core';
+
+/** Exact JSON-equivalent digest without a second world clone or a full save-sized string. */
+export function normalizedSaveDigest(save: SaveSnapshot): { sha256: string; bytes: number } {
+  const hash = createHash('sha256'); let buffer = '', bytes = 0;
+  const write = (text: string) => { bytes += Buffer.byteLength(text); buffer += text; if (buffer.length >= 65536) { hash.update(buffer); buffer = ''; } };
+  const record = (value: object, special?: (key: string, value: unknown) => boolean, omit?: string) => {
+    write('{'); let first = true;
+    for (const [key, field] of Object.entries(value)) {
+      if (field === undefined || key === omit) continue;
+      if (!first) write(','); first = false; write(`${JSON.stringify(key)}:`);
+      if (!special?.(key, field)) write(JSON.stringify(field));
+    }
+    write('}');
+  };
+  write(`{"formatVersion":${save.formatVersion},"world":`);
+  record(save.world, (key, field) => {
+    if (key !== 'life' || !save.world.life?.development) return false;
+    record(field as object, (lifeKey, lifeField) => {
+      if (lifeKey !== 'development') return false;
+      const development = save.world.life!.development!;
+      record(lifeField as object, (developmentKey) => {
+        if (developmentKey === 'version') { write('1'); return true; }
+        if (developmentKey !== 'receipts') return false;
+        const ids = [...archivedReceiptIds(development.receiptArchive), ...Object.keys(development.receipts)].sort();
+        write('{'); let first = true;
+        for (const id of ids) { if (!first) write(','); first = false; write(`${JSON.stringify(id)}:true`); }
+        write('}'); return true;
+      }, 'receiptArchive'); return true;
+    }); return true;
+  });
+  write(`,"rng":${JSON.stringify(save.rng)},"scheduler":${JSON.stringify(save.scheduler)}}`);
+  if (buffer) hash.update(buffer);
+  return { sha256: hash.digest('hex'), bytes };
+}

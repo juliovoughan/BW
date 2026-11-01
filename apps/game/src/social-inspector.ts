@@ -60,7 +60,7 @@ export function renderSocialInspector(simulation: Simulation, actorId: string, r
       <p class="fine-print">${social.knowledge.filter(fact => fact.source.kind === 'person').length} rumores recebidos · ${social.knowledge.length} informações · ${social.beliefs.length} crenças. Mostradas até oito de cada.</p>
     </details>
     <details data-inspector-section="memories"><summary class="detail-note">Memórias estruturadas (${social.memories.length})</summary>
-      ${social.memories.slice(-8).reverse().map(memory => `<p class="memory"><small>${when(memory.at)} · importância ${Math.round(memory.importance * 100)}%${memory.protected ? ' · preservada' : ''}</small>${escape(memory.kind)} · ${memory.actorIds.map(id => escape(name(id))).join(', ')}${memory.factId ? `<br /><small>${escape(memory.factId)}</small>` : ''}</p>`).join('') || '<p class="muted">Sem experiências sociais estruturadas.</p>'}
+      ${social.memories.slice(0, 8).map(memory => `<p class="memory"><small>${when(memory.at)} · importância ${Math.round(memory.importance * 100)}%${memory.protected ? ' · preservada' : ''}</small>${escape(memory.kind)} · ${memory.actorIds.map(id => escape(name(id))).join(', ')}${memory.factId ? `<br /><small>${escape(memory.factId)}</small>` : ''}</p>`).join('') || '<p class="muted">Sem experiências sociais estruturadas.</p>'}
     </details>
     <details data-inspector-section="performance"><summary class="detail-note">Desempenho e atualizações</summary>
       <p class="detail-note">Atualizações sociais ${social.updates}${autonomy ? `<br />Atualizações de objetivos ${autonomy.updates} · acontecimentos ${autonomy.events} · mudanças de cérebro ${autonomy.brainTransitions}` : ''}</p>

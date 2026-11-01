@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
+import { resolve, join, relative } from 'node:path';
 import { archiveManifest, phaseName, verifyManifest, writeConsolidated } from './library';
 import { bootstrapHistory, commitMetadata, git } from './history';
 
@@ -34,7 +34,16 @@ if (args.has('--phase')) {
     }
     if (!recordedAt || !Number.isFinite(Date.parse(recordedAt))) throw new Error('Supply --recorded-at ISO timestamp, or commands.json recordedAt/final endedAt.');
     const last = await verifyManifest(join(archives, phaseName(phase - 1)));
-    const summary = git(repository, ['log', '--reverse', '--format=%h %s', `${last.evidenceCommit ?? last.implementationCommit}..${source.hash}`]).trim().split('\n').filter(Boolean);
+    let comparisonBase = last.evidenceCommit ?? last.implementationCommit;
+    if (!last.evidenceCommit) {
+      // The previous evidence commit cannot contain its own SHA; resolve its first manifest registration from Git.
+      const previousManifest = relative(repository, join(archives, phaseName(phase - 1), 'manifest.json'));
+      if (!previousManifest.startsWith('..')) {
+        const registered = git(repository, ['log', '-1', '--diff-filter=A', '--format=%H', source.hash, '--', previousManifest]).trim();
+        if (/^[a-f0-9]{40}$/.test(registered)) comparisonBase = registered;
+      }
+    }
+    const summary = git(repository, ['log', '--reverse', '--format=%h %s', `${comparisonBase}..${source.hash}`]).trim().split('\n').filter(Boolean);
     await archiveManifest(directory, {
       phase, title: args.get('--title') ?? `Desenvolvimento fase ${phase}`, kind: 'current', implementationCommit: source.hash, implementationAt: source.at,
       recordedAt, changelog: summary,

@@ -92,7 +92,7 @@ export class SocialEngine {
     return structuredClone({ actorId, contacts: contacts.slice(offset, offset + limit), totalContacts: contacts.length, offset, limit,
       knowledge: Object.values(actor.knowledge).sort((a, b) => b.learnedAt - a.learnedAt || (a.factId < b.factId ? -1 : a.factId > b.factId ? 1 : 0)),
       beliefs: Object.values(actor.beliefs).sort((a, b) => b.updatedAt - a.updatedAt || (a.factId < b.factId ? -1 : a.factId > b.factId ? 1 : 0)),
-      memories: actor.memories.slice(-20).reverse(), bonds: Object.values(world.society!.bonds).filter(bond => bond.a === actorId || bond.b === actorId),
+      memories: [...actor.memories].sort((a, b) => Number(b.protected) - Number(a.protected) || b.importance - a.importance || b.at - a.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, 20), bonds: Object.values(world.society!.bonds).filter(bond => bond.a === actorId || bond.b === actorId),
       lastDecision: actor.lastDecision, updates: actor.updates, nextUpdateAt: scheduler.getTask(taskId(position.regionId))?.dueAt,
     });
   }

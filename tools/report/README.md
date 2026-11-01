@@ -24,6 +24,8 @@ O script npm deve apontar para `tsx tools/report/run.ts`. Em alternativa, execut
 
 O commit de implementação deve existir antes do registo; o commit de evidências é feito depois. Assim o relatório não precisa de conter o hash do próprio commit que o adiciona. O changelog da nova fase deriva dos commits entre a implementação anterior e a atual.
 
+Quando a fase anterior não contém o hash do próprio commit de evidências, a ferramenta encontra no Git o primeiro commit que registou o seu manifest. Isso evita atribuir novamente o arquivo da fase anterior ao changelog da seguinte, sem alterar os manifests históricos.
+
 Cada `manifest.json` guarda SHA256/bytes dos ficheiros e totais de testes. Depois do registo, os relatórios são imutáveis: alteração, omissão, ficheiro extra ou mistura entre o total de `checks.log` e os casos de `vitest.json` produz erro. Só registar quando todas as capturas estiverem finalizadas. Os testes devem terminar antes de gerar o relatório; o próprio teste do gerador usa ficheiros temporários e não modifica os arquivos do projeto.
 
 `--archives`, `--output` e `--repository` permitem caminhos alternativos explícitos. As fases devem ser consecutivas desde 01; não é permitido saltar ou trocar números/commits de fases existentes.

@@ -73,7 +73,7 @@ O validador cobre referências, escolhas sem efeito, localização, variáveis e
 
 Um save inclui `formatVersion`, mundo, estados das streams de RNG e tarefas pendentes/completadas. Snapshot é uma cópia destacada; JSON e IndexedDB usam o mesmo formato. Cargas validam integridade, relógios, RNG e fila antes de retomar. O formato exterior continua na versão 1; a extensão `life` migra de 1 para 2, mantendo tempo, RNG, património e ações. IDs antigos desconhecidos são preservados sem efeitos em campos legados. Saves sem vida recebem bootstrap explícito no runtime. Versões desconhecidas ou uma extensão 2 incompleta são rejeitadas.
 
-Evidências pendentes, recibos e cursores fazem parte do save. Reabrir um mundo retoma processamento e desuso sem recriar personagens ou conceder de novo consequências já recebidas. A fila de desenvolvimento não depende da retenção do log de apresentação. Não há ainda compactação de recibos para sessões de meses ou anos simulados.
+Evidências pendentes, recibos e cursores fazem parte do save. Reabrir um mundo retoma processamento e desuso sem recriar personagens ou conceder de novo consequências já recebidas. A fila de desenvolvimento não depende da retenção do log de apresentação. A compactação opcional da Fase 04 codifica os mesmos recibos de forma exata; histórico financeiro e narrativo continuam sem compactação geral.
 
 Mesmo seed, save e sequência de comandos produzem o mesmo estado neste runtime. Custo de parede, frames, GPU e duração real das animações ficam fora da lógica. Algumas ordenações auxiliares da população/ambiente usam `localeCompare`; equivalência bit a bit entre runtimes com dados de internacionalização diferentes não foi certificada. Os testes comparam o save completo após replay e após retomada intermediária.
 
@@ -82,3 +82,33 @@ Mesmo seed, save e sequência de comandos produzem o mesmo estado neste runtime.
 PixiJS mantém apenas a cena visual próxima. Sprites procedurais, pontos de ancoragem e projeção isométrica podem ser substituídos por arte definitiva. A ordenação gráfica é independente do nível cognitivo: NPCs distantes podem continuar a pensar sem sprite. Navegação do jogador valida colisões e usa busca em grelha quando necessário; NPCs distantes usam deslocações abstratas.
 
 Os domínios ainda não implementados e os contratos propostos estão em [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). Web Workers, Capacitor e renderização de interiores são etapas posteriores, preservando a fronteira serializável.
+
+## Extensões operacionais da Fase 04
+
+O runtime compõe quatro extensões versionadas, descritas em [docs/PHASE04.md](docs/PHASE04.md): `SocialEngine`, `AutonomyEngine`, `EcologicalEngine` e `TransportEngine`. Cada uma reutiliza o mesmo `EngineContext`. `ExtensionDraft` cria os seus adaptadores transacionais apenas quando uma proposta os utiliza. Todas as validações e preparações terminam antes do commit; pagamentos, carga, contactos, conhecimento e planos podem participar na mesma proposta atómica.
+
+```mermaid
+flowchart LR
+  Scheduler --> Population
+  Scheduler --> Society
+  Scheduler --> Autonomy
+  Scheduler --> Ecology
+  Scheduler --> Freight
+  Society -->|fontes e contactos| Autonomy
+  Autonomy -->|ações reais| ObjectsEmployment
+  ObjectsEmployment -->|evidências| Development
+  Freight -->|stock entregue| Economy
+  Population & Society & Autonomy & Ecology & Freight & Development & Economy --> Resolver
+  Resolver --> WorldState
+  WorldState --> ReadOnlyInspector
+```
+
+A população mantém os três cérebros e coortes estáveis. O profiling é opt-in, fora do save, com custos por operação/cérebro/cidadão. Leitura interna de pequenos valores evita reconstruir cópias de reputação. No workload expandido, eventos transportam identidades/regiões afetadas para invalidar apenas coortes relevantes; o workload legado mantém o comportamento anterior para comparação de hashes.
+
+O grafo social canónico é direcional. As relações antigas simétricas permanecem como compatibilidade, e as suas consequências alimentam também o grafo. Factos objetivos, informação recebida e crenças ocupam registos separados. Fontes, saltos e limites de transmissão fazem parte do estado persistente; índices espaciais e métricas de parede são derivados.
+
+Objetivos conservam ações, cursor, pré-requisitos, utilidade, motivos e estado de suspensão. O planeador usa objetos/emprego/comércio existentes. Não há um objeto de IA por cérebro e cidadão, nem timers por plano. Ações em curso continuam sob o motor que as iniciou.
+
+No workload expandido, veados/raposas têm contagens inteiras canónicas, e `Region.wildlife` projeta os seus totais. O modelo fracionário anterior continua disponível no workload da Fase 03; aves continuam agregadas no ambiente. Frete usa stock finito exterior, conta própria, carga persistente e tarefas de chegada/atraso. O abastecimento instantâneo anterior fica desativado nesse workload.
+
+Novos mundos ativam a Fase 04. Cargas de saves antigos preservam o seu workload; `Simulation.fromSave(save, { workload: 'phase04' })` efetua a atualização explícita numa cópia. A configuração declarada não pode perder silenciosamente uma extensão. `snapshot({compact:true})` transforma apenas a representação dos recibos, mantendo os IDs exatos e tarefas pendentes.

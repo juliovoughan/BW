@@ -1,37 +1,47 @@
-# Benchmarks medidos
+# Benchmarks da Fase 04
 
-Execução: 2026-11-01T11:13:19.538Z. Node v24.19.0, linux/x64; CPU AMD EPYC 9V45 96-Core Processor, 3 CPUs lógicas visíveis, 9.73 GiB RAM visível. O container pode ter quotas inferiores.
+Medição: 2026-11-01T16:42:51.979Z. Node v24.19.0, linux/x64, CPU AMD EPYC 9V45 96-Core Processor. Três CPUs e 9,73 GiB visíveis ao sistema; o cgroup observado limita a execução a duas CPUs e 8 GiB de RAM. Metadados completos em [environment-quota.json](artifacts/phases/phase-04/environment-quota.json).
 
-Comando: `npm run benchmark -- --minutes 1440 --step 60 --populations 100,300,1000,3000,10000`. Seed: `blackwater-benchmark-v1`. Cada passo representa 60 minutos lógicos; cada cenário avança 1440 minutos.
+Cada cenário simula 1.440 minutos, em 24 avanços de 60 minutos, seed blackwater-benchmark-v1. São cinco processos de medição independentes por população/versão, mais uma amostra de aquecimento separada conservada no relatório. Cada processo também aquece o motor com outro mundo de 100 cidadãos por 240 minutos lógicos. Sem GC forçado. A ordem é alternada entre original, otimizado e expandido a cada repetição; não foram removidas amostras desfavoráveis.
 
-| NPCs | Criação ms | Simulação ms | Média/passo ms | p95 ms | Máximo ms | Save JSON ms | Carregar/validar ms | Save MiB | Heap processo MiB |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 12.25 | 395.10 | 16.46 | 24.56 | 47.14 | 4.38 | 5.96 | 0.47 | 21.71 |
-| 300 | 10.94 | 844.83 | 35.20 | 51.47 | 62.01 | 11.08 | 26.09 | 1.31 | 49.45 |
-| 1000 | 30.52 | 2423.70 | 100.98 | 133.94 | 163.00 | 29.78 | 65.76 | 4.24 | 69.95 |
-| 3000 | 70.41 | 7969.91 | 332.08 | 468.59 | 541.95 | 92.99 | 161.26 | 12.54 | 309.87 |
-| 10000 | 269.53 | 31822.72 | 1325.94 | 1664.36 | 2394.99 | 417.23 | 670.49 | 41.32 | 572.36 |
+Tempo de simulação exclui arranque, aquecimento, criação, snapshot, serialização e parse; todos estes custos estão registados separadamente. p95 e máximo abaixo referem-se aos passos lógicos das cinco medições. Memória é o máximo RSS do processo, incluindo aquecimento e validação; não é memória isolada do mundo. Dispersão é o intervalo observado e o intervalo interquartil, sem inferir um intervalo de confiança.
 
-Todos os cenários passaram validação de integridade e conservação de dinheiro. Dados completos, custos por motor, cérebros, decisões e transições estão em [artifacts/benchmarks.json](artifacts/benchmarks.json).
+## Comparação equivalente da otimização
 
-Uma execução por cenário, no mesmo processo, sem GC forçado ou aquecimento estatístico. O p95 usa amostras de passos lógicos. O heap inclui alocações pendentes de coleta de cenários anteriores; não representa consumo isolado de um mundo. Tempo de snapshot é separado no JSON; Save JSON inclui validação e serialização. Custos do scheduler são medições de parede e não entram no save determinístico.
+Referência congelada: commit 284c567. Motor otimizado: commit 0ea1832. O workload phase03 mantém os sistemas e regras existentes. Todas as amostras, incluindo aquecimentos, produziram os mesmos hashes iniciais e finais nas duas versões, os mesmos contadores e os mesmos tamanhos de save.
 
-Estes números são headless neste container; não medem PixiJS, GPU, IndexedDB, Android nem latência interativa. A geração usa moradias compartilhadas e fauna agregada. Não estabelecem capacidade em tempo real no telemóvel. Repetir com perfis reais em dispositivos Android é trabalho futuro.
+| NPCs | Original mediana ms | Otimizado mediana ms | Redução | Otimizado min–máx ms | Otimizado Q1–Q3 ms | p95 / máximo do passo ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 323.79 | 239.00 | 26.19% | 216.14–243.77 | 237.34–240.63 | 16.98 / 23.67 |
+| 300 | 843.23 | 563.34 | 33.19% | 537.00–594.98 | 551.15–565.86 | 43.80 / 49.01 |
+| 1000 | 2563.80 | 1679.98 | 34.47% | 1603.89–1749.37 | 1678.51–1745.24 | 132.43 / 146.70 |
+| 3000 | 8042.31 | 5599.73 | 30.37% | 5540.56–5671.14 | 5545.67–5601.53 | 377.75 / 442.31 |
+| 10000 | 30700.64 | 22895.21 | 25.42% | 22478.75–23127.40 | 22751.22–23066.54 | 1441.67 / 1659.23 |
 
-## Desenvolvimento das personagens e custo observado
+O diagnóstico identificou clonagens de reputação para ler booleanos no contexto populacional. A consulta interna passou a ler o estado canónico sem criar essas cópias; seletores públicos mantêm retorno destacado. O perfil detalhado, com categorias por cérebro, está em [profiling.json](artifacts/phases/phase-04/profiling.json). Tempos instrumentados incluem overhead e categorias sobrepostas, por isso não substituem esta série de comparação.
 
-A carga desta fase inclui personalidade, competências, reputação coletiva, produção e processamento de evidências. O cenário de 10.000 cidadãos processou 150.381 evidências e terminou sem fila pendente; o save ocupa 41,32 MiB. O heap medido de 572,36 MiB inclui o processo e cenários anteriores, sem GC forçado.
+## Workload expandido
 
-A consulta por ID do scheduler substituiu a cópia/ordenação da fila completa nos caminhos frequentes de desenvolvimento. A captura imediatamente anterior à otimização está integralmente em `artifacts/phases/phase-03/attempt-02`; a [comparação](artifacts/phases/phase-03/optimization-comparison.json) conserva ambas as medições:
+Esta série inclui encontros sociais, conhecimento/rumores, objetivos, ecologia e frete. O seu estado e trabalho por cidadão são diferentes dos da Fase 03; os valores não são usados como uma comparação de otimização equivalente.
 
-| NPCs | Antes ms | Depois ms | Redução observada |
-| ---: | ---: | ---: | ---: |
-| 100 | 387,48 | 395,10 | −1,97% |
-| 300 | 891,53 | 844,83 | 5,24% |
-| 1.000 | 3.169,66 | 2.423,70 | 23,53% |
-| 3.000 | 13.373,76 | 7.969,91 | 40,41% |
-| 10.000 | 85.486,32 | 31.822,72 | 62,77% |
+| NPCs | Mediana ms | Min–máx ms | Q1–Q3 ms | p95 / máximo do passo ms | Save MiB | Máximo RSS MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 290.98 | 286.12–308.71 | 289.63–307.60 | 24.84 / 34.26 | 0.74 | 128.31 |
+| 300 | 773.43 | 749.59–776.61 | 761.02–774.83 | 57.02 / 90.86 | 2.17 | 180.90 |
+| 1000 | 2378.42 | 2334.77–2529.63 | 2366.58–2383.13 | 195.69 / 282.33 | 7.08 | 346.32 |
+| 3000 | 7880.95 | 7746.05–8049.93 | 7866.54–7945.22 | 626.75 / 888.38 | 21.35 | 706.23 |
+| 10000 | 32218.73 | 31701.05–32520.52 | 32045.66–32287.63 | 2379.80 / 3240.24 | 70.16 | 1499.60 |
 
-É uma medição por versão, não uma estimativa estatística. Contadores da população, desenvolvimento, cérebros, tamanhos dos saves e contagens de tarefas executadas permaneceram iguais nos cinco cenários. O ensaio de oito dias com 300 cidadãos produziu o mesmo SHA256 antes/depois e entre execução contínua e save/load: `22a90666e172479fb110eeebb8d51756fcb4fce92cc511e5ce1e0953ba2b85a1`.
+As 90 execuções completaram auditoria de integridade e conservação de dinheiro, equivalentes pão/farinha/carga e água, sem erros do event bus. Custos por motor, cérebros, decisões, recibos, tamanhos, CPU e RSS de cada processo estão em [benchmarks.json](artifacts/phases/phase-04/benchmarks.json); hashes e comparações em [optimization-comparison.json](artifacts/phases/phase-04/optimization-comparison.json).
 
-O maior passo de uma hora lógica ainda custou 541,95 ms com 3.000 cidadãos e 2.394,99 ms com 10.000. Isso justifica perfilar no navegador e considerar execução em worker antes de prometer fluidez em telemóveis. O crescimento persistente de recibos/transações também precisa de compactação segura para sessões longas; nenhuma dessas limitações foi escondida por apagar histórico.
+## Compactação de recibos
+
+Cenário: 300 cidadãos, oito dias na carga expandida, cinco transformações medidas do mesmo snapshot após aquecimento. 43718 IDs preservados; 7308259 → 6811908 bytes (6.79% menos no save completo). A compactação é opcional e exata; não elimina histórico financeiro ou factos sociais.
+
+Medianas: compactação completa 219.14 ms; serialização validada 56.43 → 39.19 ms; parse/validação 88.39 → 56.26 ms. As 26 tarefas pendentes foram preservadas e mais um dia produziu consequências idênticas após normalização reversível dos recibos. Amostras e extremos em [compaction.json](artifacts/phases/phase-04/compaction.json).
+
+## Limites
+
+Estas medições são headless neste container, sem PixiJS, GPU, IndexedDB ou Android real. Não estabelecem fluidez de telemóvel. O scheduler continua síncrono e os passos grandes podem bloquear a interface. JSON inclui cópia/validação; o histórico continua a crescer mesmo com recibos menores.
+
+As evidências das fases anteriores estão preservadas nos respetivos diretórios. Números históricos de uma execução fria não são apresentados como se fossem amostras desta metodologia.
