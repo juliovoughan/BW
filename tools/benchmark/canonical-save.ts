@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { archivedReceiptIds, type SaveSnapshot } from '@blackwater/core';
+import { archivedReceiptIds, jsonChunks, type SaveSnapshot } from '@blackwater/core';
 
 const arrayIndex = (id: string): number => {
   if (id.length > 10 || id.charCodeAt(0) < 48 || id.charCodeAt(0) > 57) return -1;
@@ -15,12 +15,13 @@ const propertyOrder = (a: string, b: string): number => {
 export function normalizedSaveDigest(save: SaveSnapshot): { sha256: string; bytes: number } {
   const hash = createHash('sha256'); let buffer = '', bytes = 0;
   const write = (text: string) => { bytes += Buffer.byteLength(text); buffer += text; if (buffer.length >= 65536) { hash.update(buffer); buffer = ''; } };
+  const fieldJson = (value: unknown) => { if (buffer) { hash.update(buffer); buffer=''; } for (const chunk of jsonChunks(value,{chunkBytes:65536})) { hash.update(chunk); bytes+=chunk.length; } };
   const record = (value: object, special?: (key: string, value: unknown) => boolean, omit?: string) => {
     write('{'); let first = true;
     for (const [key, field] of Object.entries(value)) {
       if (field === undefined || key === omit) continue;
       if (!first) write(','); first = false; write(`${JSON.stringify(key)}:`);
-      if (!special?.(key, field)) write(JSON.stringify(field));
+      if (!special?.(key, field)) fieldJson(field);
     }
     write('}');
   };
@@ -41,7 +42,7 @@ export function normalizedSaveDigest(save: SaveSnapshot): { sha256: string; byte
       }, 'receiptArchive'); return true;
     }); return true;
   });
-  write(`,"rng":${JSON.stringify(save.rng)},"scheduler":${JSON.stringify(save.scheduler)}}`);
+  write(',"rng":'); fieldJson(save.rng); write(',"scheduler":'); fieldJson(save.scheduler); write('}');
   if (buffer) hash.update(buffer);
   return { sha256: hash.digest('hex'), bytes };
 }
