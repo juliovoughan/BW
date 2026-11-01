@@ -1,10 +1,12 @@
-import { getEffectivePersonality, getSkillLevel, getReputation, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
+import { getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
-import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext } from './brains';
+import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
 import { planMeal, planWorkPayment } from '../economy';
+import { PopulationProfiler } from './profiling';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
+export interface PopulationOptions { brainDistances?: BrainDistances }
 const COHORT_SIZE = 128;
 const TASK_KIND = 'population.cohort';
 const round = (value: number) => Math.round(Math.max(0, Math.min(100, value)) * 1000) / 1000;
@@ -12,6 +14,7 @@ const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Three light shared decision engines, one persisted state per citizen, one central temporal queue. */
 export class PopulationEngine {
+  readonly profiling = new PopulationProfiler();
   private readonly individual = new IndividualBrain();
   private readonly collective = new CollectiveFullBrain();
   private readonly simple = new CollectiveSimpleBrain();
@@ -20,11 +23,19 @@ export class PopulationEngine {
   private readonly ids: string[];
   private readonly regionIds = new Map<string, string[]>();
   private readonly marketIdsByRegion = new Map<string, string[]>();
+  private readonly cohortByActor = new Map<string, string>();
+  private readonly actorRegions = new Map<string, string>();
+  private readonly regionCohorts = new Map<string, Map<string, number>>();
+  private readonly brainDistances: Readonly<BrainDistances>;
 
-  constructor(private readonly ctx: PopulationContext) {
+  constructor(private readonly ctx: PopulationContext, options: PopulationOptions = {}) {
+    this.brainDistances = Object.freeze({ ...(options.brainDistances ?? BRAIN_DISTANCE) });
+    validateBrainDistances(this.brainDistances);
     this.ids = Object.keys(ctx.world.citizens).sort();
-    for (const id of this.ids) {
+    for (const [index, id] of this.ids.entries()) {
       const citizen = ctx.world.citizens[id]!;
+      this.cohortByActor.set(id, `population:${String(Math.floor(index / COHORT_SIZE)).padStart(5, '0')}`);
+      if (citizen.alive) this.setActorRegion(id, citizen.position.regionId);
       const ids = this.regionIds.get(citizen.position.regionId) ?? [];
       ids.push(id); this.regionIds.set(citizen.position.regionId, ids);
     }
@@ -52,12 +63,22 @@ export class PopulationEngine {
     }
     this.unsubscribers.push(bus.on('entity.moved', event => {
       if (event.actorId === world.player.id) scheduler.wake(TASK_KIND, world.time);
+      else if (world.society) { this.setActorRegion(event.actorId, event.to.regionId); this.wakeActors([event.actorId]); }
     }));
-    this.unsubscribers.push(bus.on('weather.changed', () => scheduler.wake(TASK_KIND, world.time)));
-    this.unsubscribers.push(bus.on('citizen.died', () => scheduler.wake(TASK_KIND, world.time)));
+    this.unsubscribers.push(bus.on('weather.changed', event => {
+      if (world.society) this.wakeCohorts(this.regionCohorts.get(event.regionId)?.keys() ?? []);
+      else scheduler.wake(TASK_KIND, world.time);
+    }));
+    this.unsubscribers.push(bus.on('citizen.died', event => {
+      if (world.society) { this.setActorRegion(event.citizenId, undefined); this.wakeActors([event.citizenId]); }
+      else scheduler.wake(TASK_KIND, world.time);
+    }));
     this.unsubscribers.push(bus.on('world.changed', event => {
       // Narrative promotions or external need changes must not wait for a distant routine interval.
-      if (event.source !== 'population' && event.commands.some(command => command === 'citizen.update' || command === 'action.finish' || command === 'job.assign')) scheduler.wake(TASK_KIND, world.time);
+      if (event.source !== 'population' && event.commands.some(command => command === 'citizen.update' || command === 'action.finish' || command === 'job.assign')) {
+        if (world.society && event.actorIds) this.wakeActors(event.actorIds);
+        else scheduler.wake(TASK_KIND, world.time);
+      }
     }));
   }
 
@@ -72,6 +93,28 @@ export class PopulationEngine {
     return result;
   }
 
+  private setActorRegion(actorId: string, regionId: string | undefined): void {
+    const cohort = this.cohortByActor.get(actorId); if (!cohort) return;
+    const old = this.actorRegions.get(actorId);
+    if (old === regionId) return;
+    if (old !== undefined) {
+      const counts = this.regionCohorts.get(old), count = (counts?.get(cohort) ?? 0) - 1;
+      if (count <= 0) counts?.delete(cohort); else counts?.set(cohort, count);
+      this.actorRegions.delete(actorId);
+    }
+    if (regionId !== undefined) {
+      const counts = this.regionCohorts.get(regionId) ?? new Map<string, number>();
+      counts.set(cohort, (counts.get(cohort) ?? 0) + 1); this.regionCohorts.set(regionId, counts); this.actorRegions.set(actorId, regionId);
+    }
+  }
+  private wakeActors(actorIds: Iterable<string>): void {
+    this.wakeCohorts(new Set([...actorIds].map(id => this.cohortByActor.get(id)).filter((id): id is string => id !== undefined)));
+  }
+  private wakeCohorts(ids: Iterable<string>): void {
+    const { scheduler, world } = this.ctx;
+    for (const id of ids) { const task = scheduler.getTask(id); if (task && task.dueAt > world.time) scheduler.reschedule(id, world.time); }
+  }
+
   private contextFor(regionId: string): SharedContext {
     const { world } = this.ctx;
     const region = world.regions[regionId];
@@ -82,6 +125,7 @@ export class PopulationEngine {
 
   private runCohort(task: Readonly<ScheduledTask>): TaskOutcome | void {
     const { world, resolver } = this.ctx;
+    const cohortStart = this.profiling.start();
     if (!Array.isArray(task.payload) || !task.payload.every(id => typeof id === 'string') || task.payload.length > COHORT_SIZE) throw new Error('Invalid population cohort payload');
     const contexts = new Map<string, SharedContext>();
     let nextAt = Infinity;
@@ -89,24 +133,30 @@ export class PopulationEngine {
     let transitions = 0;
     let wages = 0;
     for (const id of task.payload as string[]) {
+      const eligibilityStart = this.profiling.start();
       const citizen = world.citizens[id];
-      if (!citizen?.alive) continue;
+      if (!citizen?.alive) { this.profiling.finish('eligibility', eligibilityStart); continue; }
       const externalAction = world.life?.activeActions[id];
       if (externalAction) {
         // ObjectEngine owns effects and elapsed needs until it completes/cancels.
         // Re-running the old routine here would pay wages or consume a meal twice.
         nextAt = Math.min(nextAt, Math.max(world.time + 1, externalAction.endsAt));
+        this.profiling.finish('eligibility', eligibilityStart);
         continue;
       }
+      const contextStart = this.profiling.start();
       let context = contexts.get(citizen.position.regionId);
       if (!context) { context = this.contextFor(citizen.position.regionId); contexts.set(citizen.position.regionId, context); }
-      const brain = chooseBrain(citizen, world.player.position, world.time);
+      const brain = chooseBrain(citizen, world.player.position, world.time, this.brainDistances);
+      this.profiling.finish('context', contextStart, brain);
       const emergency = context.storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
       const contract = world.life?.jobs[id];
       const jobChanged = !!world.life && (citizen.goals.some(goal => goal.kind === 'work' && goal.targetId !== contract?.workplaceId)
         || !!contract && !citizen.goals.some(goal => goal.kind === 'work'));
       const due = citizen.nextDecisionAt <= world.time || emergency || jobChanged;
+      this.profiling.finish('eligibility', eligibilityStart, brain);
       if (brain === citizen.brain && !due) { nextAt = Math.min(nextAt, citizen.nextDecisionAt); continue; }
+      const updateStart = this.profiling.start();
       const patch: CitizenPatch = {};
       const commands: WorldCommand[] = [];
       let paid = 0;
@@ -119,7 +169,10 @@ export class PopulationEngine {
         Object.assign(patch, calculated.patch); commands.push(...calculated.commands); paid = calculated.wages;
       }
       commands.push({ type: 'citizen.update', citizenId: id, patch });
+      const applyStart = this.profiling.start();
       const resolution = resolver.resolve([{ id: `${task.id}:${id}:${world.time}`, source: 'population', priority: emergency ? 70 : 30, commands }]);
+      this.profiling.finish('consequences', applyStart, brain);
+      this.profiling.actor(id, this.profiling.enabled ? performance.now() - updateStart : 0, due, patch.brain !== undefined);
       if (resolution.rejected.length) throw new Error(`Population proposal rejected: ${resolution.rejected[0]!.reason}`);
       if (patch.brain !== undefined) transitions++;
       if (due) { decisions++; wages += paid; }
@@ -133,6 +186,7 @@ export class PopulationEngine {
       ];
       resolver.resolve([{ id: `${task.id}:stats:${world.time}`, source: 'population', priority: 30, commands }]);
     }
+    this.profiling.finish('cohort', cohortStart);
     if (Number.isFinite(nextAt)) return { nextAt: Math.max(world.time + 1, Math.min(world.time + 120, nextAt)) };
   }
 
@@ -140,16 +194,22 @@ export class PopulationEngine {
     const { world } = this.ctx;
     const now = world.time;
     const elapsed = Math.max(0, now - citizen.lastUpdateAt);
+    const needsStart = this.profiling.start();
     const needs = this.evolveNeeds(citizen, elapsed, context);
+    this.profiling.finish('needs', needsStart, brain);
+    const stateStart = this.profiling.start();
     const patch: CitizenPatch = { needs, lastUpdateAt: now };
     const commands: WorldCommand[] = [];
     const development = world.life?.development?.actors[citizen.id];
     const current = { ...citizen, needs, ...(development ? { personality: getEffectivePersonality(world, citizen.id) } : {}) };
+    this.profiling.finish('state', stateStart, brain);
+    const skillsStart = this.profiling.start();
     if (development) context = {
       ...context, serviceLevel: getSkillLevel(development.skills.service, now),
       communicationLevel: getSkillLevel(development.skills.communication, now),
-      selfReliable: getReputation(world, citizen.position.regionId, citizen.id).reliable?.active ?? false,
+      selfReliable: world.life!.development!.reputations[citizen.position.regionId]?.[citizen.id]?.reliable?.active ?? false,
     };
+    this.profiling.finish('skills', skillsStart, brain);
     let wages = 0;
     const contract = world.life?.jobs[citizen.id];
     if (world.life) {
@@ -215,6 +275,7 @@ export class PopulationEngine {
         }
       }
     }
+    const socialStart = this.profiling.start();
     if (citizen.activity.kind === 'socializing') {
       const partner = citizen.activity.targetId ? world.citizens[citizen.activity.targetId] : undefined;
       if (partner?.alive) {
@@ -230,9 +291,14 @@ export class PopulationEngine {
         }
       }
     }
+    this.profiling.finish('social', socialStart, brain);
     patch.needs = current.needs;
+    const utilityStart = this.profiling.start();
     const intention = this.decide(current, brain, context);
+    this.profiling.finish('utility', utilityStart, brain);
+    const planningStart = this.profiling.start();
     const result = this.activityFor(current, intention, context);
+    this.profiling.finish('planning', planningStart, brain);
     patch.activity = result.activity;
     patch.emotion = emergency ? 'alert' : intention.kind === 'socialize' ? 'content' : intention.kind === 'rest' ? 'tired' : 'calm';
     patch.nextDecisionAt = this.nextDecision({ ...current, activity: result.activity }, brain, context, result.activity.until);
@@ -305,13 +371,16 @@ export class PopulationEngine {
   }
 
   private nextDecision(citizen: Citizen, brain: BrainTier, context: SharedContext, actionEndsAt: number): number {
+    const scheduleStart = this.profiling.start();
     const now = this.ctx.world.time;
     const precision = brain === 'individual' ? 20 : brain === 'batch' ? 50 : 120;
     const hungerThreshold = brain === 'individual' ? 56 : brain === 'batch' ? 73 : 76;
     const hungerAt = citizen.needs.hunger < hungerThreshold ? now + Math.ceil((hungerThreshold - citizen.needs.hunger) / 0.07) : now + precision;
     const energyAt = citizen.needs.energy > 25 && citizen.activity.kind !== 'sleeping' ? now + Math.ceil((citizen.needs.energy - 25) / 0.09) : now + precision;
     const hazardPrecision = context.storm ? 5 : context.region.weather.condition === 'rain' ? Math.min(precision, 25) : precision;
-    return Math.max(now + 1, Math.min(now + hazardPrecision, actionEndsAt, hungerAt, energyAt));
+    const nextAt = Math.max(now + 1, Math.min(now + hazardPrecision, actionEndsAt, hungerAt, energyAt));
+    this.profiling.finish('scheduling', scheduleStart, brain);
+    return nextAt;
   }
 
   private addMemory(memories: readonly Memory[], entry: Memory): Memory[] {

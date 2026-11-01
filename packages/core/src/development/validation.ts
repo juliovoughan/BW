@@ -3,6 +3,7 @@ import type { WorldState } from '../model';
 import { invariant, range, tick } from '../validation';
 import { integer, knownActor, lifeId } from '../life-validation';
 import { developmentCatalog, personalityDefinition, skillDefinition, socialDefinition } from './catalog';
+import { hasEvidenceReceipt, receiptCount, validateReceiptArchive } from '../compaction/receipts';
 
 const sources = ['scenario', 'creation', 'challenge', 'gameplay'];
 const kinds = ['practice', 'personality.support', 'personality.contradict', 'social.support', 'social.contradict'];
@@ -84,8 +85,9 @@ export function validateEvidence(value: DevelopmentEvidence, world: WorldState, 
 export function assertDevelopmentIntegrity(world: WorldState): void {
   const development = world.life?.development;
   if (world.life?.version !== 2) { invariant(development === undefined, 'Development requires life version 2'); return; }
-  invariant(development?.version === 1, 'Unsupported/missing development version');
+  invariant(development && (development.version === 1 || development.version === 2), 'Unsupported/missing development version');
   record(development.actors, 'development actors'); record(development.reputations, 'community reputations'); record(development.receipts, 'evidence receipts'); record(development.stats, 'development stats');
+  validateReceiptArchive(development);
   for (const [id, actor] of Object.entries(development.actors)) { invariant(id === actor.actorId, 'Development actor key mismatch'); validateActorDevelopment(actor, world); }
   invariant(Object.hasOwn(development.actors, world.player.id), 'Player development missing');
   for (const id of Object.keys(world.citizens)) invariant(Object.hasOwn(development.actors, id), `Citizen development missing ${id}`);
@@ -99,11 +101,11 @@ export function assertDevelopmentIntegrity(world: WorldState): void {
     validateEvidence(evidence, world); integer(evidence.sequence, 'evidence sequence', 1);
     invariant(evidence.sequence > previous && evidence.sequence < development.nextSequence, 'Invalid evidence ordering'); previous = evidence.sequence;
     invariant(evidence.at >= previousAt, 'Evidence timestamps cannot regress'); previousAt = evidence.at;
-    invariant(!ids.has(evidence.id) && development.receipts[evidence.id] === true, 'Duplicate/unreceipted evidence'); ids.add(evidence.id);
+    invariant(!ids.has(evidence.id) && hasEvidenceReceipt(development, evidence.id), 'Duplicate/unreceipted evidence'); ids.add(evidence.id);
   }
   for (const receipt of Object.values(development.receipts)) invariant(receipt === true, 'Invalid evidence receipt');
   for (const key of ['evidenceRecorded', 'evidenceProcessed', 'personalityChanges', 'skillChanges', 'reputationChanges'] as const) integer(development.stats[key], `development statistic ${key}`);
-  invariant(development.stats.evidenceRecorded === Object.keys(development.receipts).length && development.stats.evidenceRecorded === development.nextSequence - 1, 'Evidence receipts/count mismatch');
+  invariant(development.stats.evidenceRecorded === receiptCount(development) && development.stats.evidenceRecorded === development.nextSequence - 1, 'Evidence receipts/count mismatch');
   invariant(development.stats.evidenceProcessed + development.pending.length === development.stats.evidenceRecorded, 'Evidence processing count mismatch');
 }
 

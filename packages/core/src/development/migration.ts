@@ -10,7 +10,7 @@ export function migrateDevelopment(world: WorldState): void {
   const life = world.life;
   if (!life) return;
   if (life.version === 2) {
-    if (!life.development || life.development.version !== 1) throw new Error('Version 2 life state requires development data.');
+    if (!life.development || ![1, 2].includes(life.development.version)) throw new Error('Version 2 life state requires development data.');
     return;
   }
   if (life.version !== 1 || life.development !== undefined) throw new Error('Unsupported or inconsistent life migration.');

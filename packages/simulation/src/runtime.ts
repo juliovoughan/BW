@@ -1,6 +1,6 @@
 import {
   EventBus, RandomStreams, StateResolver, WorldScheduler, assertWorldIntegrity, createSave, validateSave,
-  migrateDevelopment,
+  migrateDevelopment, initializeSociety, compactSave,
   type AdvanceResult, type Position, type SaveSnapshot, type WorldEventMap, type WorldState, type LifeResult,
 } from '@blackwater/core';
 import { NarrativeEngine } from '@blackwater/content';
@@ -13,9 +13,18 @@ import { ObjectEngine } from './objects';
 import { ChallengeEngine, type CreationOptions } from './creation';
 import { PlayerNeedsEngine } from './player-needs';
 import { CharacterDevelopmentEngine } from './development';
+import { SocialEngine } from './society';
+import { AutonomyEngine, initializeAutonomy } from './autonomy';
+import { EcologicalEngine, initializeEcology } from './ecology';
+import { TransportEngine, initializeTransport } from './transport';
 import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_METRES_PER_MINUTE } from './navigation';
 
-export interface SimulationOptions { seed?: string; population?: number; creation?: CreationOptions }
+export type SimulationWorkload = 'phase03' | 'phase04';
+export interface SimulationOptions { seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
+function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
+  initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
+  world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
+}
 
 export class Simulation {
   readonly bus = new EventBus<WorldEventMap>();
@@ -28,16 +37,20 @@ export class Simulation {
   readonly objects: ObjectEngine;
   readonly challenges: ChallengeEngine;
   readonly development: CharacterDevelopmentEngine;
+  readonly social?: SocialEngine;
+  readonly autonomy?: AutonomyEngine;
+  readonly ecology?: EcologicalEngine;
+  readonly transport?: TransportEngine;
   private readonly playerNeeds: PlayerNeedsEngine;
   private advancing = false;
   private interruptReason: string | undefined;
   private disposed = false;
 
-  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler) {
+  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false) {
     this.resolver = new StateResolver(world, this.bus);
     const context = { world, rng, scheduler, resolver: this.resolver, bus: this.bus };
     this.environment = new EnvironmentEngine(context);
-    this.population = new PopulationEngine(context);
+    this.population = new PopulationEngine(context, { brainDistances: world.simulationConfig?.brainDistances });
     this.narrative = new NarrativeEngine(context);
     this.economy = new EconomyEngine(context);
     this.employment = new EmploymentEngine(context);
@@ -45,6 +58,10 @@ export class Simulation {
     this.challenges = new ChallengeEngine(context);
     this.development = new CharacterDevelopmentEngine(context);
     this.playerNeeds = new PlayerNeedsEngine(context);
+    if (world.society) this.social = new SocialEngine(context, { seedEmploymentKnowledge: bootstrap });
+    if (world.autonomy && this.social) this.autonomy = new AutonomyEngine(context, { society: this.social, objects: this.objects, employment: this.employment, economy: this.economy });
+    if (world.ecology) this.ecology = new EcologicalEngine(context);
+    if (world.transport) this.transport = new TransportEngine(context);
     this.bus.on('simulation.interrupt', event => { if (this.advancing) this.interruptReason = event.reason; });
     this.environment.install();
     this.population.install();
@@ -52,6 +69,7 @@ export class Simulation {
     this.economy.install(); this.employment.install(); this.playerNeeds.install();
     this.objects.install(); this.challenges.install();
     this.development.install();
+    this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install();
   }
 
   static create(options: SimulationOptions = {}): Simulation {
@@ -60,20 +78,25 @@ export class Simulation {
     const world = createWorld(seed, options.population ?? 100, rng);
     initializeLife(world, options.creation);
     migrateDevelopment(world);
+    if ((options.workload ?? 'phase04') === 'phase04') initializePhase04(world, options.brainDistances);
+    else if (options.brainDistances) throw new Error('Custom brain distances require the phase04 workload so they persist.');
     assertWorldIntegrity(world);
-    return new Simulation(world, rng, new WorldScheduler(world.time));
+    return new Simulation(world, rng, new WorldScheduler(world.time), true);
   }
 
-  static fromSave(save: SaveSnapshot): Simulation {
+  static fromSave(save: SaveSnapshot, options: { workload?: SimulationWorkload } = {}): Simulation {
     const copy = structuredClone(save);
     validateSave(copy);
+    const upgrade = options.workload === 'phase04' && !copy.world.simulationConfig;
     migrateDevelopment(copy.world);
+    if (options.workload === 'phase03' && copy.world.simulationConfig) throw new Error('Expanded saves cannot silently discard their simulation systems.');
     validateSave(copy);
     initializeLife(copy.world, undefined, true);
     migrateDevelopment(copy.world);
+    if (upgrade) initializePhase04(copy.world);
     assertWorldIntegrity(copy.world);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
-    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler));
+    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), upgrade);
   }
 
   advance(minutes: number, options: { interruptible?: boolean } = {}): AdvanceResult {
@@ -134,9 +157,10 @@ export class Simulation {
     return this.narrative.choose(occurrenceId, choiceId);
   }
 
-  snapshot(): SaveSnapshot {
+  snapshot(options: { compact?: boolean } = {}): SaveSnapshot {
     this.ensureActive();
-    return createSave(this.world, this.rng, this.scheduler);
+    const save = createSave(this.world, this.rng, this.scheduler);
+    return options.compact ? compactSave(save).save : save;
   }
 
   useObject(objectId: string, affordanceId: string): LifeResult {
@@ -164,6 +188,7 @@ export class Simulation {
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();
+    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose();
     this.disposed = true;
   }
 

@@ -2,6 +2,7 @@ import type { Account, Building, Citizen, CitizenArchive, CommandProposal, Narra
 import { EventBus } from './events';
 import { LifeDraft, lifeResources } from './life-resolver';
 import type { LifeCommand } from './life-model';
+import { ExtensionDraft, extensionResources, isExtensionCommand } from './extension-draft';
 import { finite, invariant, tick, validateCitizen, validatePosition, validateRegion } from './validation';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
@@ -25,6 +26,7 @@ class Draft {
   readonly events: PendingEvent[] = [];
   readonly stats = new Map<keyof WorldState['stats'], number>();
   private readonly lifeDraft = new LifeDraft(this);
+  private extensionDraft?: ExtensionDraft;
   nextId: number;
   player?: Player;
   constructor(readonly world: WorldState) { this.nextId = world.nextId; }
@@ -87,6 +89,7 @@ class Draft {
       case 'region.update': {
         const region = this.region(command.regionId), previous = region.weather.condition;
         invariant(command.patch && typeof command.patch === 'object', 'Region patch missing');
+        if (this.world.ecology && command.patch.wildlife) invariant(command.patch.wildlife.herbivores === region.wildlife.herbivores && command.patch.wildlife.predators === region.wildlife.predators, 'Counted animals must change through the ecology resolver');
         for (const key of Object.keys(command.patch)) invariant(allowedRegionFields.has(key), `Disallowed region field ${key}`);
         Object.assign(region, structuredClone(command.patch)); validateRegion(region, this.world);
         if (region.weather.condition !== previous) this.events.push({ type: 'weather.changed', payload: { regionId: region.id, condition: region.weather.condition, previous, at: now } });
@@ -120,6 +123,7 @@ class Draft {
         const relationship = { affinity: clamp(previous.affinity + command.affinity, -100, 100), trust: clamp(previous.trust + command.trust, -100, 100), lastInteraction: now };
         if ('relationships' in a) a.relationships[b.id] = { ...relationship };
         if ('relationships' in b) b.relationships[a.id] = { ...relationship };
+        if (this.world.society) (this.extensionDraft ??= new ExtensionDraft(this)).apply({ type: 'social.relationship', a: a.id, b: b.id, affinity: command.affinity, trust: command.trust });
         break;
       }
       case 'citizen.die': {
@@ -167,11 +171,14 @@ class Draft {
         const value = (this.stats.get(command.key) ?? this.world.stats[command.key]) + command.value;
         invariant(Number.isSafeInteger(value), 'Stat overflow'); this.stats.set(command.key, value); break;
       }
-      default: this.lifeDraft.apply(command); break;
+      default:
+        if (isExtensionCommand(command)) { (this.extensionDraft ??= new ExtensionDraft(this)).apply(command); break; }
+        this.lifeDraft.apply(command as LifeCommand); break;
     }
   }
   commit(): void {
     this.lifeDraft.prepare();
+    this.extensionDraft?.prepare();
     const world = this.world;
     for (const [id, value] of this.citizens) world.citizens[id] = value;
     for (const [id, value] of this.buildings) world.buildings[id] = value;
@@ -195,24 +202,25 @@ class Draft {
       world.log = world.log.filter(entry => entry.important || ordinaryIds.has(entry.id));
     }
     this.lifeDraft.commit();
+    this.extensionDraft?.commit();
     world.nextId = this.nextId;
     world.revision++;
   }
 }
 
-function resources(command: WorldCommand): string[] {
+function resources(command: WorldCommand, world: WorldState): string[] {
   switch (command.type) {
     case 'entity.move': return [`citizen:${command.actorId}:position`];
     case 'citizen.update': return Object.keys(command.patch).map(key => `citizen:${command.citizenId}:${key}`);
     case 'citizen.die': return [`citizen:${command.citizenId}:*`];
     case 'region.update': return Object.keys(command.patch).map(key => `region:${command.regionId}:${key}`);
     case 'item.transfer': return [`item:${command.itemId}:owner`];
-    case 'relationship.change': return [`relationship:${[command.a, command.b].sort().join('|')}`];
+    case 'relationship.change': return [`relationship:${[command.a, command.b].sort().join('|')}`, ...(world.society ? [`social:actor:${command.a}`, `social:actor:${command.b}`] : [])];
     case 'narrative.record': return [`occurrence:${command.occurrence.id}`, `cooldown:${command.occurrence.eventId}`];
     case 'narrative.resolve': return [`occurrence:${command.occurrenceId}`];
     case 'flag.set': return [`flag:${command.flag}`];
     case 'money.transfer': case 'stats.add': case 'log.add': return [];
-    default: return lifeResources(command as LifeCommand);
+    default: return extensionResources(command) ?? lifeResources(command as LifeCommand);
   }
 }
 function conflicts(key: string, claimed: Set<string>): boolean {
@@ -238,13 +246,17 @@ export class StateResolver {
         try {
           invariant(typeof proposal.id === 'string' && !!proposal.id && !ids.has(proposal.id), `Duplicate/invalid proposal ID ${proposal.id}`); ids.add(proposal.id);
           finite(proposal.priority, 'proposal.priority'); invariant(Array.isArray(proposal.commands), 'Proposal commands missing');
-          const writes = proposal.commands.flatMap(resources);
+          const writes = proposal.commands.flatMap(command => resources(command, this.world));
           const conflict = writes.find(key => conflicts(key, claimed)); invariant(!conflict, `Conflicting resource ${conflict}`);
           const draft = new Draft(this.world);
           for (const command of proposal.commands) draft.apply(command);
           draft.commit();
           for (const key of writes) claimed.add(key);
-          resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type) } });
+          const affected = this.world.society ? {
+            actorIds: [...new Set(proposal.commands.flatMap(command => 'actorId' in command ? [command.actorId] : 'citizenId' in command ? [command.citizenId] : command.type === 'development.actor' ? [command.actor.actorId] : command.type === 'social.encounter' ? [command.a, command.b] : command.type === 'development.record' ? [command.evidence.actorId] : []))].sort(),
+            regionIds: [...new Set(proposal.commands.flatMap(command => command.type === 'region.update' ? [command.regionId] : []))].sort(),
+          } : {};
+          resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected } });
         } catch (error) { resolution.rejected.push({ id: proposal.id, reason: error instanceof Error ? error.message : String(error) }); }
       }
     } finally { this.resolving = false; }

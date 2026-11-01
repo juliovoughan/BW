@@ -31,6 +31,7 @@ async function start(): Promise<void> {
   const requestedCount = Number(params.get('population') ?? 100);
   const population = Number.isSafeInteger(requestedCount) && requestedCount >= 1 && requestedCount <= 3000 ? requestedCount : 100;
   let simulation = createSimulation({ seed: params.get('seed') || 'blackwater-bay', population });
+  simulation.population.profiling.enabled = params.get('profile') === '1';
   const store = new IndexedDbSaveStore();
   let ui: BayUI;
   let controls: BayControls;
@@ -94,6 +95,7 @@ async function start(): Promise<void> {
   };
   const replaceSimulation = (save: SaveSnapshot): void => {
     const next = Simulation.fromSave(save);
+    next.population.profiling.enabled = params.get('profile') === '1';
     simulation.dispose(); simulation = next; controls.clear();
     scene.setWorld(simulation.world); scene.select(undefined); ui.reset();
   };
@@ -105,6 +107,7 @@ async function start(): Promise<void> {
   };
   const newWorld = (creation: CreationOptions): void => {
     const next = createSimulation({ seed: simulation.world.seed, population, creation });
+    next.population.profiling.enabled = params.get('profile') === '1';
     simulation.dispose(); simulation = next; controls.clear();
     scene.setWorld(simulation.world); scene.select(undefined); ui.reset();
     ui.toast('Novo mundo de teste criado. O save guardado não foi alterado.');

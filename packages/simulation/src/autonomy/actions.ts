@@ -1,0 +1,166 @@
+import { getActorSkillLevel, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
+import type { EngineContext } from '../context';
+import type { ObjectEngine } from '../objects';
+import type { EconomyEngine, EmploymentEngine } from '../economy';
+
+export interface AutonomySocialPort {
+  requestAdvice(actorId: string, sourceId: string, workplaceId?: string): LifeResult;
+  discoverJob(actorId: string, workplaceId: string): LifeResult;
+  encounter(a: string, b: string, kind?: 'conversation' | 'career' | 'help' | 'conflict'): LifeResult;
+  knowsJob(actorId: string, workplaceId: string): boolean;
+  jobKnowledge(actorId: string, workplaceId: string): { factId: string; minimumLevel: number; roleId: string; certainty: number; sourceId?: string } | undefined;
+}
+export interface AutonomyServices { society: AutonomySocialPort; objects: ObjectEngine; employment: EmploymentEngine; economy?: EconomyEngine }
+export interface ActionOutcome { nextAt: number; reason: string; outcome: string; started?: boolean; failed?: boolean }
+const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
+const DAY = 1440;
+
+/** Short action executors use the same navigation, commerce and object services as other citizens. */
+export class AutonomyActions {
+  private readonly workplaces = new Map<string, string[]>();
+  private readonly buckets = new Map<string, Set<string>>();
+  private readonly actorBucket = new Map<string, string>();
+  constructor(private readonly ctx: EngineContext, private readonly services: AutonomyServices) {
+    for (const building of Object.values(ctx.world.buildings).sort((a, b) => a.id.localeCompare(b.id))) if (building.kind !== 'home' && building.jobs > 0) {
+      const ids = this.workplaces.get(building.position.regionId) ?? []; ids.push(building.id); this.workplaces.set(building.position.regionId, ids);
+    }
+    for (const actor of Object.values(ctx.world.citizens)) this.moved(actor.id);
+  }
+  moved(id: string): void {
+    const previous = this.actorBucket.get(id); if (previous) { const members = this.buckets.get(previous); members?.delete(id); if (!members?.size) this.buckets.delete(previous); }
+    const actor = this.ctx.world.citizens[id]; if (!actor?.alive) { this.actorBucket.delete(id); return; }
+    const key = this.bucket(actor.position), ids = this.buckets.get(key) ?? new Set<string>(); ids.add(id); this.buckets.set(key, ids); this.actorBucket.set(id, key);
+  }
+  private bucket(p: Position, x = Math.floor(p.x / 140), y = Math.floor(p.y / 140)): string { return `${p.regionId}:${x}:${y}`; }
+  private mentor(actor: Citizen, workplaceId: string): Citizen | undefined {
+    const ids = new Set<string>(), p = actor.position, x = Math.floor(p.x / 140), y = Math.floor(p.y / 140);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const id of this.buckets.get(this.bucket(p, x + dx, y + dy)) ?? []) ids.add(id);
+    const { world } = this.ctx, workplace = world.buildings[workplaceId]!, contacts = world.society?.actors[actor.id]?.contacts;
+    return [...ids].sort().slice(0, 64).map(id => world.citizens[id]!).filter(other => other.id !== actor.id && other.alive && !['walking', 'sleeping', 'sheltering'].includes(other.activity.kind) && !world.life?.activeActions[other.id] && distance(actor.position, other.position) <= (world.society?.settings.interactionRadius ?? 80) && getActorSkillLevel(world, other.id, 'service') >= 2 && (this.services.society.knowsJob(other.id, workplaceId) || other.position.regionId === workplace.position.regionId && distance(other.position, workplace.position) <= 80))
+      .sort((a, b) => (contacts?.[b.id]?.trust ?? 0) - (contacts?.[a.id]?.trust ?? 0) || distance(actor.position, a.position) - distance(actor.position, b.position) || (a.id < b.id ? -1 : 1))[0];
+  }
+  private commit(commands: WorldCommand[], id: string): LifeResult {
+    const { world, resolver } = this.ctx;
+    const result = resolver.resolve([{ id: `autonomy-action:${id}:${world.time}:${world.revision}`, source: 'autonomy', priority: 55, commands }]);
+    return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
+  }
+  private travel(actor: Citizen, to: Position, targetId: string): ActionOutcome {
+    const { world } = this.ctx;
+    const hazard = world.regions[actor.position.regionId]!;
+    const speed = hazard.weather.condition === 'storm' || hazard.flood > 0.6 ? 42 : 78;
+    const duration = Math.max(1, Math.ceil(distance(actor.position, to) / speed));
+    const result = this.commit([{ type: 'citizen.update', citizenId: actor.id, patch: { activity: { kind: 'walking', startedAt: world.time, until: world.time + duration, targetId, destination: { ...to } }, nextDecisionAt: world.time + duration } }], `travel:${actor.id}`);
+    return { nextAt: world.time + (result.ok ? duration + 1 : 60), reason: result.ok ? `Travelling to ${targetId}; estimated ${duration} logical minutes.` : result.reason!, outcome: result.ok ? 'travel-started' : 'travel-blocked', started: result.ok };
+  }
+  private complete(goal: PersonalGoal, action: PlannedAction, reason: string): ActionOutcome {
+    const now = this.ctx.world.time; action.startedAt ??= now; action.status = 'completed'; action.completedAt = now;
+    goal.step++; goal.progress = goal.plan.length ? goal.step / goal.plan.length : 1;
+    if (goal.step === goal.plan.length) { goal.status = 'completed'; goal.completedAt = now; goal.progress = 1; }
+    return { nextAt: now + 1, reason, outcome: goal.status === 'completed' ? 'goal-completed' : 'step-completed' };
+  }
+  private chooseWorkplace(actor: Citizen): string | undefined {
+    const { world } = this.ctx;
+    const existing = world.life?.jobs[actor.id]?.workplaceId; if (existing && world.buildings[existing]) return existing;
+    return (this.workplaces.get(actor.position.regionId) ?? []).map(id => world.buildings[id]!).filter(building => building.employees.length + (world.life?.jobs[world.player.id]?.workplaceId === building.id ? 1 : 0) < building.jobs)
+      .sort((a, b) => distance(actor.position, a.position) - distance(actor.position, b.position) || (a.id < b.id ? -1 : 1))[0]?.id;
+  }
+  private nextShift(actor: Citizen): number {
+    const now = this.ctx.world.time, start = this.ctx.world.life?.jobs[actor.id]?.startMinute ?? 480;
+    return Math.floor(now / DAY) * DAY + start + (now % DAY >= start ? DAY : 0);
+  }
+  execute(actor: Citizen, goal: PersonalGoal): ActionOutcome {
+    const { world } = this.ctx, now = world.time, action = goal.plan[goal.step];
+    if (!action) return { nextAt: now + DAY, reason: 'No remaining action is available.', outcome: 'invalid-plan', failed: true };
+    if (goal.kind === 'career' && world.life?.jobs[actor.id]?.roleId === 'qualified-service') {
+      for (const remaining of goal.plan.slice(goal.step)) { remaining.startedAt ??= now; remaining.status = 'completed'; remaining.completedAt = now; }
+      goal.step = goal.plan.length; goal.progress = 1; goal.status = 'completed'; goal.completedAt = now;
+      return { nextAt: now + 1, reason: 'The qualified employment objective is already fulfilled.', outcome: 'goal-completed' };
+    }
+    if (goal.kind === 'career' || goal.kind === 'learn-service') {
+      goal.targetId ??= this.chooseWorkplace(actor);
+      if (!goal.targetId) return { nextAt: now + DAY, reason: 'No accessible local workplace currently has a vacancy.', outcome: 'waiting-opportunity' };
+      for (const step of goal.plan) if (step.kind !== 'meet-contact') step.targetId = goal.targetId;
+      const workplace = world.buildings[goal.targetId];
+      if (!workplace || workplace.kind === 'home') return { nextAt: now + DAY, reason: 'The target workplace no longer exists.', outcome: 'invalid-target', failed: true };
+      if (action.kind === 'visit-workplace') {
+        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 60) return this.travel(actor, workplace.position, workplace.id);
+        const found = this.services.society.discoverJob(actor.id, workplace.id);
+        if (!found.ok) return { nextAt: now + 60, reason: found.reason ?? 'No credible vacancy information was found.', outcome: 'discovery-blocked' };
+        return this.complete(goal, action, 'Read a real local vacancy and its qualification requirement.');
+      }
+      if (action.kind === 'seek-advice') {
+        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 80) return this.travel(actor, workplace.position, workplace.id);
+        const mentor = this.mentor(actor, workplace.id);
+        if (!mentor) return { nextAt: now % DAY < 480 || now % DAY >= 960 ? this.nextShift(actor) + 30 : now + 120, reason: 'Seeking a nearby available experienced citizen; no distant knowledge was assumed.', outcome: 'waiting-mentor' };
+        // The adviser may read the same posting only when genuinely present at it.
+        if (!this.services.society.knowsJob(mentor.id, workplace.id)) this.services.society.discoverJob(mentor.id, workplace.id);
+        const meeting = this.services.society.requestAdvice(actor.id, mentor.id, workplace.id);
+        if (!meeting.ok) return { nextAt: now + 60, reason: meeting.reason ?? 'The adviser is currently unavailable.', outcome: 'meeting-blocked' };
+        action.referenceId = mentor.id;
+        return { ...this.complete(goal, action, `Discussed professional preparation with ${mentor.name}.`), started: true };
+      }
+      if (!this.services.society.knowsJob(actor.id, workplace.id)) {
+        goal.step = 0; goal.progress = 0;
+        for (const step of goal.plan) { step.status = 'pending'; delete step.startedAt; delete step.completedAt; }
+        return { nextAt: now + 1, reason: 'Qualification information is missing; rechecking the public posting.', outcome: 'replanned' };
+      }
+      const knowledge = this.services.society.jobKnowledge(actor.id, workplace.id);
+      if (!knowledge || knowledge.certainty < 0.5 || knowledge.roleId !== 'qualified-service') return { nextAt: now + DAY, reason: 'Available information is uncertain or refers to another role.', outcome: 'waiting-credible-information' };
+      if (action.kind === 'practice-service') {
+        if (getActorSkillLevel(world, actor.id, 'service') >= knowledge.minimumLevel) return this.complete(goal, action, 'Actual service experience satisfies the known qualification requirement.');
+        if (!world.life?.jobs[actor.id]) {
+          const hired = this.services.employment.apply(actor.id, workplace.id, 'entry-service');
+          if (!hired.ok) return { nextAt: now + DAY, reason: hired.reason ?? 'An entry position is unavailable.', outcome: 'entry-blocked' };
+          action.startedAt ??= now; action.status = 'running';
+        }
+        const current = world.citizens[actor.id]!, contract = world.life!.jobs[actor.id]!;
+        const workstation = world.life!.objects[`object:${contract.workplaceId}:workstation`];
+        const minute = now % DAY, onShift = contract.startMinute < contract.endMinute ? minute >= contract.startMinute && minute < contract.endMinute : minute >= contract.startMinute || minute < contract.endMinute;
+        if (workstation && current.activity.kind === 'idle' && onShift && current.position.regionId === workstation.position.regionId && distance(current.position, workstation.position) <= 35) {
+          const result = this.services.objects.use(actor.id, workstation.id, 'work');
+          if (result.ok) { action.status = 'running'; action.startedAt ??= now; action.referenceId = result.actionId; return { nextAt: now + result.durationMinutes! + 1, reason: 'Practising service through a real paid workstation action.', outcome: 'practice-started', started: true }; }
+        }
+        action.status = 'running'; action.startedAt ??= now;
+        return { nextAt: onShift ? now + 60 : this.nextShift(current) + 1, reason: 'Entry employment provides real service practice through the normal work routine.', outcome: 'waiting-practice' };
+      }
+      if (action.kind === 'apply-qualified') {
+        if (getActorSkillLevel(world, actor.id, 'service') < knowledge.minimumLevel) {
+          goal.step = Math.max(0, goal.plan.findIndex(step => step.kind === 'practice-service')); goal.progress = goal.step / goal.plan.length;
+          const training = goal.plan[goal.step]!; training.status = 'pending'; delete training.completedAt;
+          return { nextAt: now + 1, reason: 'Disuse lowered the skill before hiring; resuming the existing training plan.', outcome: 'training-resumed' };
+        }
+        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 80) return this.travel(actor, workplace.position, workplace.id);
+        const employedHere = world.life?.jobs[actor.id]?.workplaceId === workplace.id;
+        const occupied = workplace.employees.length + (world.life?.jobs[world.player.id]?.workplaceId === workplace.id ? 1 : 0) - (employedHere ? 1 : 0);
+        if (occupied >= workplace.jobs) return { nextAt: now + DAY, reason: 'The qualified vacancy is no longer available; preserving the current contract.', outcome: 'waiting-vacancy' };
+        if (world.life?.jobs[actor.id]) { const quit = this.services.employment.quit(actor.id); if (!quit.ok) return { nextAt: now + 60, reason: quit.reason!, outcome: 'contract-busy' }; }
+        const result = this.services.employment.apply(actor.id, workplace.id, 'qualified-service');
+        if (!result.ok) return { nextAt: now + 60, reason: result.reason ?? 'Qualified application failed.', outcome: 'application-blocked' };
+        return { ...this.complete(goal, action, 'Obtained qualified employment after meeting actual requirements.'), started: true };
+      }
+    }
+    if (action.kind === 'meet-contact') {
+      const targetId = goal.targetId, other = targetId ? world.citizens[targetId] : undefined;
+      if (!other?.alive || !targetId || !world.society?.actors[actor.id]?.contacts[targetId]) return { nextAt: now + DAY, reason: 'No living known contact is eligible; strangers are not assumed to be known.', outcome: 'waiting-contact' };
+      if (other.position.regionId !== actor.position.regionId || distance(actor.position, other.position) > 100) return { nextAt: now + 180, reason: 'Waiting for a real local opportunity to meet the known contact.', outcome: 'contact-not-present' };
+      const met = this.services.society.encounter(actor.id, other.id, 'conversation');
+      return met.ok ? { ...this.complete(goal, action, `Maintained contact with ${other.name}.`), started: true } : { nextAt: now + 120, reason: met.reason!, outcome: 'contact-busy' };
+    }
+    if (action.kind === 'buy-food') {
+      const pantry = world.life?.inventories[actor.id]?.bread ?? 0;
+      if (pantry >= 3) return this.complete(goal, action, 'The pantry contains the required real food.');
+      if (!this.services.economy) return { nextAt: now + DAY, reason: 'Commerce integration is unavailable.', outcome: 'commerce-unavailable' };
+      const markets = Object.values(world.life?.markets ?? {}).filter(m => world.buildings[m.buildingId]?.position.regionId === actor.position.regionId).sort((a, b) => distance(actor.position, world.buildings[a.buildingId]!.position) - distance(actor.position, world.buildings[b.buildingId]!.position) || (a.buildingId < b.buildingId ? -1 : 1));
+      const market = markets[0], building = market ? world.buildings[market.buildingId] : undefined;
+      if (!market || !building) return { nextAt: now + DAY, reason: 'No local market is known.', outcome: 'market-unavailable' };
+      if (distance(actor.position, building.position) > 60) return this.travel(actor, building.position, building.id);
+      const quantity = Math.min(3 - pantry, world.life!.inventories[building.id]?.bread ?? 0, Math.floor(world.accounts[actor.accountId]!.balanceCents / (market.prices.bread ?? Infinity)));
+      if (quantity <= 0) return { nextAt: now + DAY, reason: 'The purchase requires available stock and sufficient existing funds.', outcome: 'purchase-blocked' };
+      const purchase = this.services.economy.buy(actor.id, building.id, 'bread', quantity);
+      if (!purchase.ok) return { nextAt: now + 120, reason: purchase.reason!, outcome: 'purchase-blocked' };
+      if ((world.life!.inventories[actor.id]?.bread ?? 0) >= 3) return { ...this.complete(goal, action, 'Bought finite food with existing money.'), started: true };
+      return { nextAt: now + DAY, reason: 'Part of the food requirement was purchased; waiting for the remaining stock.', outcome: 'partially-provisioned', started: true };
+    }
+    return { nextAt: now + DAY, reason: 'The plan contains an unsupported action.', outcome: 'unsupported-action', failed: true };
+  }
+}

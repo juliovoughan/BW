@@ -10,3 +10,8 @@ export * from './indexeddb';
 export * from './life-model';
 export * from './development-model';
 export * from './development';
+export * from './society';
+export * from './autonomy';
+export * from './ecology';
+export * from './transport';
+export * from './compaction';

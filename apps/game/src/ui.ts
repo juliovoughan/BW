@@ -2,6 +2,7 @@ import type { Citizen, WorldState } from '@blackwater/core';
 import { calendarAt, type Simulation } from '@blackwater/simulation';
 import { renderDevelopment } from './development-panel';
 import { renderLifePanel } from './life-panel';
+import { renderSocialInspector } from './social-inspector';
 
 export interface UIActions {
   advance(minutes: number): void; interact(citizenId?: string): void; approach(citizenId: string): void;
@@ -20,6 +21,7 @@ const timeString = (time: number): string => { const c = calendarAt(time); retur
 export class BayUI {
   private selectedCitizen?: string;
   private selectedBuilding?: string;
+  private socialOffset = 0;
   private tab: 'citizen' | 'world' | 'scheduler' | 'life' = 'world';
   private showInspector = !window.matchMedia('(max-width: 760px)').matches;
   private lastRevision = -1;
@@ -70,6 +72,7 @@ export class BayUI {
     else if (action === 'interact') this.actions.interact(this.selectedCitizen);
     else if (action === 'approach' && this.selectedCitizen) this.actions.approach(this.selectedCitizen);
     else if (action === 'select-citizen' && button.dataset.id) this.actions.selectCitizen(button.dataset.id);
+    else if (action === 'social-page') { this.socialOffset = Math.max(0, Number(button.dataset.offset) || 0); this.update(true); }
     else if (action === 'inspector') this.toggleInspector();
     else if (action.startsWith('tab-')) { this.tab = action.substring(4) as typeof this.tab; this.update(true); }
     else if (action === 'zoom-in') this.actions.zoom(0.12);
@@ -79,8 +82,8 @@ export class BayUI {
     else if (action === 'dismiss-narrative') { if (this.activeOccurrence) this.dismissed.add(this.activeOccurrence); this.activeOccurrence = undefined; this.host.querySelector<HTMLElement>('#narrative-modal')!.hidden = true; }
   }
 
-  selectCitizen(id: string): void { this.selectedCitizen = id; this.selectedBuilding = undefined; this.tab = 'citizen'; this.showInspector = true; this.update(true); }
-  selectBuilding(id: string): void { this.selectedBuilding = id; this.selectedCitizen = undefined; this.tab = 'citizen'; this.showInspector = true; this.update(true); }
+  selectCitizen(id: string): void { this.socialOffset = 0; this.selectedCitizen = id; this.selectedBuilding = undefined; this.tab = 'citizen'; this.showInspector = true; this.update(true); }
+  selectBuilding(id: string): void { this.socialOffset = 0; this.selectedBuilding = id; this.selectedCitizen = undefined; this.tab = 'citizen'; this.showInspector = true; this.update(true); }
   showLife(): void { this.tab = 'life'; this.showInspector = true; this.update(true); }
   toggleInspector(): void { this.showInspector = !this.showInspector; this.update(true); }
   get hasModal(): boolean { return !this.host.querySelector<HTMLElement>('#narrative-modal')!.hidden; }
@@ -104,7 +107,7 @@ export class BayUI {
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => element.classList.remove('visible'), 4800);
   }
-  reset(): void { this.selectedCitizen = undefined; this.selectedBuilding = undefined; this.dismissed = new Set(); this.closeNarrative(); this.update(true); }
+  reset(): void { this.socialOffset = 0; this.selectedCitizen = undefined; this.selectedBuilding = undefined; this.dismissed = new Set(); this.closeNarrative(); this.update(true); }
 
   update(force = false): void {
     const now = performance.now(); const world = this.simulation.world;
@@ -157,6 +160,7 @@ export class BayUI {
       <div class="need-bars">${bars.map(b => `<div><span>${b.label}</span><strong>${Math.round(b.value)}</strong><i><em style="width:${Math.max(0, Math.min(100, b.value))}%;${b.value < 30 ? 'background:#ba8568' : ''}"></em></i></div>`).join('')}</div>
       <div class="profile-actions"><button data-action="interact" class="primary-action">Conversar ◇</button><button data-action="approach">Aproximar</button></div>
       <dl><dt>Próxima decisão</dt><dd>${timeString(citizen.nextDecisionAt)}</dd><dt>Estado emocional</dt><dd>${escape(citizen.emotion)}</dd><dt>Conta</dt><dd>${money(world.accounts[citizen.accountId]?.balanceCents ?? 0)}</dd><dt>Afinidade contigo</dt><dd>${Math.round(relationship?.affinity ?? 0)}</dd><dt>Confiança</dt><dd>${Math.round(relationship?.trust ?? 0)}</dd></dl>
+      ${renderSocialInspector(this.simulation, citizen.id, this.socialOffset)}
       <div class="section-label">OBJETIVOS ATUAIS</div>${citizen.goals.length ? citizen.goals.map(g => `<p class="detail-note">◇ ${escape(({ work: 'Cumprir o turno', rest: 'Descansar', eat: 'Procurar uma refeição', socialize: 'Encontrar companhia', shelter: 'Encontrar abrigo', explore: 'Explorar a cidade' })[g.kind])}</p>`).join('') : '<p class="muted">Sem urgências.</p>'}
       <div class="section-label">MEMÓRIAS RECENTES</div>${citizen.memories.slice(-4).reverse().map(m => `<p class="memory"><small>${timeString(m.at)}</small>${escape(m.summary)}</p>`).join('') || '<p class="muted">A biografia ainda está a começar.</p>'}
       <div class="section-label">VÍNCULOS PERSISTENTES</div><p class="detail-note">${Object.keys(citizen.relationships).length} relações · ${citizen.knowledge.length} conhecimentos · ${citizen.traits.map(escape).join(', ')}</p>${renderDevelopment(world, citizen.id)}`;

@@ -1,42 +1,54 @@
-import { getReputation, type BrainTier, type Citizen, type Goal, type Position, type Region, type WorldState } from '@blackwater/core';
+import { type BrainTier, type Citizen, type Goal, type Position, type Region, type WorldState, type SocietyState } from '@blackwater/core';
 
-export const BRAIN_DISTANCE = { individual: 600, batch: 2000, hysteresis: 80 } as const;
-
-/** Hysteresis changes assignment only, never the citizen's identity, goals, memories or active action. */
-export function chooseBrain(citizen: Citizen, player: Position, now: number): BrainTier {
-  if (citizen.origin === 'manual' || citizen.promotedUntil > now) return 'individual';
-  const distance = Math.hypot(citizen.position.x - player.x, citizen.position.y - player.y);
-  if (citizen.brain === 'individual' && distance <= BRAIN_DISTANCE.individual + BRAIN_DISTANCE.hysteresis) return 'individual';
-  if (citizen.brain === 'simple' && distance >= BRAIN_DISTANCE.batch - BRAIN_DISTANCE.hysteresis) return 'simple';
-  if (citizen.brain === 'batch') {
-    if (distance < BRAIN_DISTANCE.individual - BRAIN_DISTANCE.hysteresis) return 'individual';
-    if (distance > BRAIN_DISTANCE.batch + BRAIN_DISTANCE.hysteresis) return 'simple';
-    return 'batch';
-  }
-  return distance <= BRAIN_DISTANCE.individual ? 'individual' : distance <= BRAIN_DISTANCE.batch ? 'batch' : 'simple';
+export interface BrainDistances { individual: number; batch: number; hysteresis: number }
+export const BRAIN_DISTANCE: Readonly<BrainDistances> = Object.freeze({ individual: 600, batch: 2000, hysteresis: 80 });
+export function validateBrainDistances(value: BrainDistances): void {
+  if (![value.individual, value.batch, value.hysteresis].every(Number.isFinite) || value.individual <= 0 || value.batch <= value.individual || value.hysteresis < 0 || value.hysteresis >= (value.batch - value.individual) / 2) throw new RangeError('Invalid human brain distance thresholds.');
 }
 
-export interface SharedContext { region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean }
+/** Hysteresis changes assignment only, never the citizen's identity, goals, memories or active action. */
+export function chooseBrain(citizen: Citizen, player: Position, now: number, distances: Readonly<BrainDistances> = BRAIN_DISTANCE): BrainTier {
+  if (citizen.origin === 'manual' || citizen.promotedUntil > now) return 'individual';
+  const distance = Math.hypot(citizen.position.x - player.x, citizen.position.y - player.y);
+  if (citizen.brain === 'individual' && distance <= distances.individual + distances.hysteresis) return 'individual';
+  if (citizen.brain === 'simple' && distance >= distances.batch - distances.hysteresis) return 'simple';
+  if (citizen.brain === 'batch') {
+    if (distance < distances.individual - distances.hysteresis) return 'individual';
+    if (distance > distances.batch + distances.hysteresis) return 'simple';
+    return 'batch';
+  }
+  return distance <= distances.individual ? 'individual' : distance <= distances.batch ? 'batch' : 'simple';
+}
+
+export interface SharedContext { region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean; socialActors?: SocietyState['actors']; socialCitizens?: WorldState['citizens'] }
 export interface Intention { kind: Goal['kind'] | 'idle'; targetId?: string; priority: number; reason: string }
 
 export function regionalContext(world: WorldState, region: Region, candidates: readonly Citizen[]): SharedContext {
   const minuteOfDay = (world.time % 1440 + 1440) % 1440;
   return { region, minuteOfDay, hour: minuteOfDay / 60, isWorkTime: minuteOfDay >= 480 && minuteOfDay < 960, isNight: minuteOfDay >= 1320 || minuteOfDay < 390,
     storm: region.weather.condition === 'storm' || region.flood >= 0.6 || region.fire >= 0.25,
+    ...(world.society ? { socialActors: world.society.actors, socialCitizens: world.citizens } : {}),
     socialCandidates: candidates.filter(c => c.alive && c.activity.kind !== 'walking' && c.activity.kind !== 'sleeping').slice(0, 12),
-    ...(world.life?.development ? { reliableCandidates: Object.fromEntries(candidates.map(c => [c.id, getReputation(world, region.id, c.id).reliable?.active ?? false])) } : {}),
+    ...(world.life?.development ? { reliableCandidates: Object.fromEntries(candidates.map(c => [c.id, world.life!.development!.reputations[region.id]?.[c.id]?.reliable?.active ?? false])) } : {}),
   };
 }
 
 function nearestFriend(citizen: Citizen, ctx: SharedContext): Citizen | undefined {
   let best: Citizen | undefined;
   let score = -Infinity;
-  for (const candidate of ctx.socialCandidates) {
+  const knownContacts = ctx.socialActors?.[citizen.id]?.contacts;
+  const candidates = knownContacts && ctx.socialCitizens ? [
+    ...ctx.socialCandidates,
+    ...Object.keys(knownContacts).sort().map(id => ctx.socialCitizens![id]).filter((other): other is Citizen => !!other?.alive && other.position.regionId === citizen.position.regionId && other.activity.kind !== 'walking' && other.activity.kind !== 'sleeping'),
+  ] : ctx.socialCandidates;
+  for (const candidate of candidates) {
     if (candidate.id === citizen.id) continue;
     const distance = Math.hypot(candidate.position.x - citizen.position.x, candidate.position.y - citizen.position.y);
     if (distance > 140) continue;
-    const relationship = citizen.relationships[candidate.id];
-    const candidateScore = (relationship?.affinity ?? 0) + (relationship?.trust ?? 0) * 0.3 - distance * 0.2 + (ctx.reliableCandidates?.[candidate.id] ? 5 : 0);
+    const relationship = ctx.socialActors?.[citizen.id]?.contacts[candidate.id] ?? citizen.relationships[candidate.id];
+    const contact = ctx.socialActors?.[citizen.id]?.contacts[candidate.id];
+    if (contact && contact.rivalry > 60) continue;
+    const candidateScore = (relationship?.affinity ?? 0) + (relationship?.trust ?? 0) * 0.3 - distance * 0.2 + (ctx.reliableCandidates?.[candidate.id] ? 5 : 0) + (contact ? contact.friendship * 0.1 + contact.respect * 0.05 - contact.rivalry * 0.3 : 0);
     if (candidateScore > score) { best = candidate; score = candidateScore; }
   }
   return best;

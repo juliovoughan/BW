@@ -25,12 +25,19 @@ export interface DevelopmentEvidence {
   cause?: InterruptionCause;
 }
 export interface QueuedEvidence extends DevelopmentEvidence { sequence: number }
+/** Exact IDs grouped by their final ':' separator; no hashes or probabilistic membership. */
+export interface ReceiptArchive {
+  version: 1; count: number;
+  blocks: { prefix: string; suffixes: string[] }[];
+}
 export interface DevelopmentState {
-  version: 1; actors: Record<string, ActorDevelopment>;
+  version: 1 | 2; actors: Record<string, ActorDevelopment>;
   reputations: Record<string, Record<string, Record<string, SocialState>>>;
   pending: QueuedEvidence[]; nextSequence: number; processedSequence: number;
   /** Deduplication receipts are persisted independently of the presentation log. */
   receipts: Record<string, true>;
+  /** Version 2 consolidates only processed receipts here; pending receipts remain hot. */
+  receiptArchive?: ReceiptArchive;
   stats: { evidenceRecorded: number; evidenceProcessed: number; personalityChanges: number; skillChanges: number; reputationChanges: number };
 }
 export type DevelopmentCommand =

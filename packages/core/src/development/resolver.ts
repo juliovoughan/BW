@@ -5,6 +5,7 @@ import { invariant } from '../validation';
 import { developmentCatalog, personalityDefinition } from './catalog';
 import { getSkillLevel, settleSkill } from './skills';
 import { validateActorDevelopment, validateEvidence, validateSocialState } from './validation';
+import { hasEvidenceReceipt } from '../compaction/receipts';
 
 interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen }
 export class DevelopmentDraft {
@@ -26,7 +27,7 @@ export class DevelopmentDraft {
     switch (command.type) {
       case 'development.record': {
         // Receipts survive log compaction and pending consumption.
-        if (Object.hasOwn(this.state.receipts, command.evidence.id) || this.receipts.has(command.evidence.id)) return;
+        if (hasEvidenceReceipt(this.state, command.evidence.id) || this.receipts.has(command.evidence.id)) return;
         validateEvidence(command.evidence, world, true);
         const sequence = this.state.nextSequence + this.added.length; integer(sequence, 'evidence sequence', 1);
         integer(sequence + 1, 'next evidence sequence', 1);

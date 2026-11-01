@@ -9,3 +9,7 @@ export * from './objects';
 export * from './creation';
 export * from './life';
 export * from './development';
+export * from './society';
+export * from './autonomy';
+export * from './ecology';
+export * from './transport';

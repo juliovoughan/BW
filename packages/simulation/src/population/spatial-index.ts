@@ -1,0 +1,69 @@
+import type { Position } from '@blackwater/core';
+
+interface IndexedCitizen { id: string; position: Position; alive: boolean }
+interface Entry { position: Position; bucket: string }
+function lowerBound(ids: readonly string[], id: string): number {
+  let low = 0, high = ids.length;
+  while (low < high) { const mid = (low + high) >>> 1; if (ids[mid]! < id) low = mid + 1; else high = mid; }
+  return low;
+}
+function insert(map: Map<string, string[]>, key: string, id: string): void {
+  const ids = map.get(key) ?? []; const at = lowerBound(ids, id);
+  if (ids[at] !== id) ids.splice(at, 0, id); map.set(key, ids);
+}
+function remove(map: Map<string, string[]>, key: string, id: string): void {
+  const ids = map.get(key); if (!ids) return;
+  const at = lowerBound(ids, id); if (ids[at] === id) ids.splice(at, 1);
+  if (!ids.length) map.delete(key);
+}
+
+/** Rebuildable deterministic buckets. Dense-cell sampling is bounded, not a promise of global nearest-neighbour order. */
+export class CitizenSpatialIndex {
+  private readonly entries = new Map<string, Entry>();
+  private readonly buckets = new Map<string, string[]>();
+  private readonly regions = new Map<string, string[]>();
+  lastQueryExamined = 0;
+  constructor(readonly bucketSize = 160) {
+    if (!Number.isFinite(bucketSize) || bucketSize <= 0) throw new RangeError('Spatial bucket size must be positive.');
+  }
+  upsert(citizen: IndexedCitizen): void {
+    this.remove(citizen.id);
+    if (!citizen.alive) return;
+    const position = citizen.position;
+    if (![position.x, position.y].every(Number.isFinite)) throw new RangeError('Spatial coordinates must be finite.');
+    const bucket = this.key(position.regionId, Math.floor(position.x / this.bucketSize), Math.floor(position.y / this.bucketSize));
+    this.entries.set(citizen.id, { position: { ...position }, bucket });
+    insert(this.buckets, bucket, citizen.id); insert(this.regions, position.regionId, citizen.id);
+  }
+  remove(id: string): void {
+    const old = this.entries.get(id); if (!old) return;
+    remove(this.buckets, old.bucket, id); remove(this.regions, old.position.regionId, id); this.entries.delete(id);
+  }
+  regionIds(regionId: string): string[] { return [...this.regions.get(regionId) ?? []]; }
+  get size(): number { return this.entries.size; }
+  query(position: Position, radius: number, limit = 12, excludeId?: string, maxExamined = 256): string[] {
+    if (![position.x, position.y].every(Number.isFinite) || !Number.isFinite(radius) || radius < 0 || !Number.isSafeInteger(limit) || limit < 0 || !Number.isSafeInteger(maxExamined) || maxExamined < 1) throw new RangeError('Invalid spatial query.');
+    this.lastQueryExamined = 0; if (!limit) return [];
+    const x0 = Math.floor((position.x - radius) / this.bucketSize), x1 = Math.floor((position.x + radius) / this.bucketSize);
+    const y0 = Math.floor((position.y - radius) / this.bucketSize), y1 = Math.floor((position.y + radius) / this.bucketSize);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 4096) throw new RangeError('Spatial query covers too many buckets.');
+    const cells: string[][] = [];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const ids = this.buckets.get(this.key(position.regionId, x, y)); if (ids?.length) cells.push(ids);
+    }
+    const perCell = Math.max(1, Math.floor(maxExamined / Math.max(1, cells.length)));
+    const matches: { id: string; distance: number }[] = [];
+    for (const ids of cells) {
+      const start = excludeId ? lowerBound(ids, excludeId) : 0;
+      for (let offset = 0; offset < Math.min(ids.length, perCell) && this.lastQueryExamined < maxExamined; offset++) {
+        const id = ids[(start + offset) % ids.length]!; this.lastQueryExamined++;
+        if (id === excludeId) continue;
+        const candidate = this.entries.get(id)!;
+        const distance = Math.hypot(candidate.position.x - position.x, candidate.position.y - position.y);
+        if (distance <= radius) matches.push({ id, distance });
+      }
+    }
+    return matches.sort((a, b) => a.distance - b.distance || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, limit).map(match => match.id);
+  }
+  private key(region: string, x: number, y: number): string { return JSON.stringify([region, x, y]); }
+}

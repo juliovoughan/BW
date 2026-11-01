@@ -16,7 +16,7 @@ const durationMinutes = days * 1440, splitMinutes = (days - 1) * 1440;
 const started = performance.now();
 const uninterrupted = createSimulation({ seed, population });
 const money = (s: Simulation) => Object.values(s.world.accounts).reduce((n, a) => n + a.balanceCents, 0);
-const foodEquivalent = (s: Simulation) => Object.values(s.world.life!.inventories).reduce((n, goods) => n + (goods.bread ?? 0) + 2 * (goods.flour ?? 0), 0) + s.world.life!.stats.consumed;
+const foodEquivalent = (s: Simulation) => Object.values(s.world.life!.inventories).reduce((n, goods) => n + (goods.bread ?? 0) + 2 * (goods.flour ?? 0), 0) + s.world.life!.stats.consumed + Object.values(s.world.transport?.orders ?? {}).reduce((n, o) => n + o.cargoQuantity * (o.goodId === 'flour' ? 2 : o.goodId === 'bread' ? 1 : 0), 0);
 const initialMoney = money(uninterrupted), initialFood = foodEquivalent(uninterrupted);
 uninterrupted.advance(durationMinutes, { interruptible: false });
 const directElapsedMs = performance.now() - started;

@@ -36,13 +36,21 @@ try {
   await run('build', ['run', 'build'], true);
   for (const [script, report] of [
     ['test:browser', 'browser-checks.json'], ['test:life-browser', 'life-browser-checks.json'], ['test:development-browser', 'development-browser-checks.json'],
+    ...(Number(phase) >= 4 ? [['test:social-browser', 'social-browser-checks.json']] as const : []),
   ] as const) {
     await run(script.replaceAll(':', '-'), ['run', script]);
     await copyFile(join('artifacts', report), join(directory, report));
   }
-  await run('benchmark', ['run', 'benchmark', '--', '--minutes', '1440', '--step', '60', '--populations', '100,300,1000,3000,10000']);
-  await copyFile('artifacts/benchmarks.json', join(directory, 'benchmarks.json'));
-  await run('endurance', ['run', 'test:endurance', '--', '--population', '300', '--days', '8']);
-  await copyFile('artifacts/endurance.json', join(directory, 'endurance.json'));
+  if (Number(phase) >= 4) {
+    await run('population-profile', ['run', 'profile:population', '--', '--population', '3000', '--minutes', '1440', '--output', join(directory, 'profiling.json')]);
+    await run('repeated-benchmarks', ['run', 'benchmark:phase04', '--', '--repetitions', '5', '--warmups', '1', '--output', join(directory, 'benchmarks.json'), ...(process.env.BLACKWATER_REFERENCE_ROOT ? ['--baseline-root', process.env.BLACKWATER_REFERENCE_ROOT] : [])]);
+    await run('compaction', ['run', 'benchmark:compaction', '--', '--workload', 'phase04', '--population', '300', '--minutes', '11520', '--runs', '5', '--output', join(directory, 'compaction.json')]);
+    for (const [population, days] of [[300, 90], [3000, 30], [10000, 1]]) await run(`endurance-${population}`, ['run', 'test:phase04-endurance', '--', '--population', String(population), '--days', String(days), '--output', join(directory, `endurance-${population}-${days}d.json`)]);
+  } else {
+    await run('benchmark', ['run', 'benchmark', '--', '--minutes', '1440', '--step', '60', '--populations', '100,300,1000,3000,10000']);
+    await copyFile('artifacts/benchmarks.json', join(directory, 'benchmarks.json'));
+    await run('endurance', ['run', 'test:endurance', '--', '--population', '300', '--days', '8']);
+    await copyFile('artifacts/endurance.json', join(directory, 'endurance.json'));
+  }
   console.log(`Verification completed. Reports: ${directory}. Commit the implementation before registering this phase.`);
 } finally { await new Promise<void>(resolve => checks.end(resolve)); }

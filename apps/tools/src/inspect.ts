@@ -13,7 +13,7 @@ const citizen = simulation.world.citizens[id];
 const actor = id === simulation.world.player.id ? simulation.world.player : citizen;
 if (!actor) throw new Error(`Unknown actor ${id}.`);
 console.log(JSON.stringify({
-  actor, development: simulation.development.inspect(id), archive: simulation.world.archives[id],
+  actor, development: simulation.development.inspect(id), social: simulation.social?.inspect(id, { offset: integerArgument(args, 'offset', 0), limit: 10 }), autonomy: simulation.autonomy?.inspect(id), archive: simulation.world.archives[id],
   home: simulation.world.buildings[citizen?.homeId ?? simulation.world.life?.profiles[id]?.homeId ?? ''],
   workplace: citizen?.workplaceId ? simulation.world.buildings[citizen.workplaceId] : undefined,
   account: simulation.world.accounts[actor.accountId],

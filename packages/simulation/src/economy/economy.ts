@@ -50,7 +50,7 @@ export class EconomyEngine {
     const target = Math.max(12, building.employees.length * 6);
     const commands: WorldCommand[] = [];
     let funds = world.accounts[building.accountId]!.balanceCents;
-    for (const goodId of ['flour', 'water']) {
+    for (const goodId of world.transport ? [] : ['flour', 'water']) {
       const unitPrice = life.goods[goodId]!.basePriceCents;
       const quantity = Math.min(32, Math.max(0, target - (local[goodId] ?? 0)), wholesale[goodId] ?? 0, Math.floor(funds / unitPrice));
       if (quantity < 1) continue;

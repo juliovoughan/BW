@@ -1,5 +1,9 @@
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
 import { assertLifeIntegrity } from './life-validation';
+import { assertSocietyIntegrity } from './society';
+import { assertAutonomyIntegrity } from './autonomy';
+import { assertEcologyIntegrity } from './ecology';
+import { assertTransportIntegrity } from './transport';
 
 export function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -167,4 +171,14 @@ export function assertWorldIntegrity(world: WorldState): void {
   invariant(world.stats && typeof world.stats === 'object', 'World stats missing');
   for (const key of ['brainTransitions', 'decisions', 'events', 'wagesPaidCents'] as const) invariant(Number.isSafeInteger(world.stats[key]) && world.stats[key] >= 0, 'Stats must be nonnegative integers');
   assertLifeIntegrity(world);
+  assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
+  if (world.simulationConfig) {
+    invariant(world.simulationConfig.version === 1 && world.simulationConfig.workload === 'phase04', 'Unsupported simulation configuration');
+    invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
+    const distances = world.simulationConfig.brainDistances;
+    if (distances) {
+      for (const value of Object.values(distances)) invariant(Number.isFinite(value) && value >= 0, 'Invalid brain distance');
+      invariant(distances.individual > 0 && distances.batch > distances.individual && distances.hysteresis < distances.individual, 'Invalid brain distance boundaries');
+    }
+  }
 }

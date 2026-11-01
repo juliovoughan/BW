@@ -154,7 +154,7 @@ export class EnvironmentEngine {
     const birds = Math.max(0, region.wildlife.birds + days * ((migratoryTarget - region.wildlife.birds) * 0.04 - Number(storm) * 0.2 - fire * 5));
     const updated: Region = {
       ...region, weather, flood: round(flood), soilMoisture: round(soilMoisture), fire: round(fire), vegetation: round(vegetation),
-      wildlife: { herbivores: round(herbivores), predators: round(predators), birds: round(birds) },
+      wildlife: world.ecology ? { ...region.wildlife, birds: round(birds) } : { herbivores: round(herbivores), predators: round(predators), birds: round(birds) },
       lastUpdateAt: at, revision: region.revision + 1,
     };
     updated.nextUpdateAt = predictNextUpdate(updated, at);
