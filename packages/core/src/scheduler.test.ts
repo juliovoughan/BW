@@ -2,6 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { SchedulerDependencyError, SchedulerLoopError, WorldScheduler } from './scheduler';
 
 describe('WorldScheduler', () => {
+  it('looks up task identity across replacement, execution and restoration without exposing mutable state', () => {
+    const scheduler = new WorldScheduler();
+    scheduler.schedule({ id: 'task', kind: 'test', dueAt: 5, payload: { value: 1 } });
+    expect(scheduler.hasTask('unknown')).toBe(false);
+    expect(scheduler.getTask('unknown')).toBeUndefined();
+    const detached = scheduler.getTask('task')!;
+    detached.dueAt = 99; (detached.payload as { value: number }).value = 99;
+    expect(scheduler.getTask('task')).toMatchObject({ dueAt: 5, payload: { value: 1 } });
+    scheduler.reschedule('task', 10);
+    const restored = WorldScheduler.fromSnapshot(scheduler.snapshot());
+    expect(restored.getTask('task')).toMatchObject({ dueAt: 10, payload: { value: 1 } });
+    restored.register('test', task => { expect(restored.hasTask(task.id)).toBe(false); });
+    restored.advanceTo(10);
+    expect(restored.hasTask('task')).toBe(false);
+    expect(restored.getTask('task')).toBeUndefined();
+    scheduler.cancel('task');
+    expect(scheduler.hasTask('task')).toBe(false);
+  });
+
   it('orders temporal tasks by ready priority and stable insertion sequence', () => {
     const scheduler = new WorldScheduler();
     const order: string[] = [];

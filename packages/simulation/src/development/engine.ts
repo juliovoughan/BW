@@ -85,7 +85,7 @@ export class CharacterDevelopmentEngine {
       skills: Object.fromEntries(developmentCatalog.skills.map(s => [s.id, this.skill(actorId, s.id)])),
       reputation: this.reputation(actorId, region), backgrounds: [...actor.backgrounds],
       milestones: structuredClone(actor.milestones), legacyTraits: structuredClone(actor.legacyTraits),
-      nextUpdateAt: cohort === undefined ? undefined : this.ctx.scheduler.pending.find(t => t.id === this.decayId(cohort))?.dueAt,
+      nextUpdateAt: cohort === undefined ? undefined : this.ctx.scheduler.getTask(this.decayId(cohort))?.dueAt,
     };
   }
 
@@ -99,7 +99,7 @@ export class CharacterDevelopmentEngine {
 
   private ensureProcess(): void {
     const { world, scheduler } = this.ctx;
-    if (!world.life?.development?.pending.length || scheduler.pending.some(t => t.id === PROCESS_ID)) return;
+    if (!world.life?.development?.pending.length || scheduler.hasTask(PROCESS_ID)) return;
     scheduler.schedule({ id: PROCESS_ID, kind: PROCESS_KIND, dueAt: world.time, priority: 50, maxInterval: 1, estimatedCost: 1 });
   }
 
@@ -154,7 +154,7 @@ export class CharacterDevelopmentEngine {
   private ensureDecay(index: number): void {
     const { scheduler, world } = this.ctx, id = this.decayId(index);
     const next = this.nextDecay(index);
-    const existing = scheduler.pending.find(t => t.id === id);
+    const existing = scheduler.getTask(id);
     if (next === undefined) { if (existing) scheduler.cancel(id); return; }
     if (existing) { if (existing.dueAt > next) scheduler.reschedule(id, next); return; }
     scheduler.schedule({ id, kind: DECAY_KIND, dueAt: Math.max(world.time + 1, next), priority: 50,

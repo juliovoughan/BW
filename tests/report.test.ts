@@ -3,10 +3,14 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { archiveManifest, parseLogTotals, parseVitest, renderConsolidated, verifyManifest, type PhaseManifest } from '../tools/report/library';
 import { bootstrapHistory, git } from '../tools/report/history';
 
 const temporary: string[] = [];
+const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// Source archives contain verified historical reports, but deliberately omit .git.
+const hasHistoricalGit = spawnSync('git', ['cat-file', '-e', 'b1084d6^{commit}'], { cwd: repository, stdio: 'ignore' }).status === 0;
 afterEach(async () => { await Promise.all(temporary.splice(0).map(path => rm(path, { recursive: true, force: true }))); });
 async function directory(): Promise<string> { const path = await mkdtemp(join(tmpdir(), 'blackwater-reports-')); temporary.push(path); return path; }
 const metadata = (phase: number): Omit<PhaseManifest, 'version' | 'reports' | 'tests' | 'timezone'> => ({
@@ -78,8 +82,8 @@ describe('faithful phase reporting', () => {
     await writeFile(join(another, 'commands.json'), JSON.stringify({ commands: [{ command: 'test', exitCode: 'success' }] }));
     await expect(archiveManifest(another, metadata(1))).rejects.toThrow(/exit code/);
   });
-  it('extracts both real historical phases from Git including all preserved reports', async () => {
-    const root = await directory(); const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  it.skipIf(!hasHistoricalGit)('extracts both real historical phases from Git including all preserved reports', async () => {
+    const root = await directory();
     await bootstrapHistory(repository, root);
     const a = await verifyManifest(join(root, 'phase-01')), b = await verifyManifest(join(root, 'phase-02'));
     expect(a.tests.tests).toBe(98); expect(b.tests.tests).toBe(141);

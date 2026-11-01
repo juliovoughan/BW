@@ -102,6 +102,13 @@ export class WorldScheduler {
   get pending(): ScheduledTask[] {
     return [...this.active.values()].map(entry => structuredClone(entry.task)).sort(taskOrder);
   }
+  /** O(1) pending-task membership for engine hot paths, matching the pending snapshot. */
+  hasTask(id: string): boolean { return this.active.has(id); }
+  /** Detached view of one task without cloning/sorting the entire queue. */
+  getTask(id: string): ScheduledTask | undefined {
+    const task = this.active.get(id)?.task;
+    return task ? structuredClone(task) : undefined;
+  }
 
   register(kind: string, handler: TaskHandler): void {
     nonempty(kind, 'kind');
