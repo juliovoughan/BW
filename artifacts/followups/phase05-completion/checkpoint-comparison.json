@@ -1,0 +1,1210 @@
+{
+  "status": "complete",
+  "at": "2026-11-02T16:06:54.493Z",
+  "seed": "checkpoint-completion-equivalence-v1",
+  "repetitions": 3,
+  "scenarios": [
+    {
+      "population": 300,
+      "days": 8
+    },
+    {
+      "population": 3000,
+      "days": 15
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+      "population": 300,
+      "days": 8
+    },
+    {
+      "path": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+      "population": 3000,
+      "days": 15
+    }
+  ],
+  "summaries": [
+    {
+      "population": 300,
+      "days": 8,
+      "variants": [
+        {
+          "variant": "reference",
+          "samples": 3,
+          "writeMedianMs": 4852.86659,
+          "writeMinMs": 4606.417374,
+          "writeMaxMs": 4901.109698,
+          "loadMs": [
+            116.92948799999976,
+            99.2164130000001,
+            114.56322100000034
+          ],
+          "processMaxRssBytes": 383205376
+        },
+        {
+          "variant": "optimized",
+          "samples": 3,
+          "writeMedianMs": 556.335722,
+          "writeMinMs": 546.288239,
+          "writeMaxMs": 579.150517,
+          "loadMs": [
+            133.930522,
+            118.52225500000009,
+            111.15812300000005
+          ],
+          "processMaxRssBytes": 295055360
+        }
+      ]
+    },
+    {
+      "population": 3000,
+      "days": 15,
+      "variants": [
+        {
+          "variant": "reference",
+          "samples": 3,
+          "writeMedianMs": 50176.384989,
+          "writeMinMs": 48627.270794,
+          "writeMaxMs": 51520.117517,
+          "loadMs": [
+            1117.3085859999992,
+            1374.5549350000001,
+            1194.1164299999946
+          ],
+          "processMaxRssBytes": 835264512
+        },
+        {
+          "variant": "optimized",
+          "samples": 3,
+          "writeMedianMs": 4513.245331,
+          "writeMinMs": 4143.717511,
+          "writeMaxMs": 4605.814198,
+          "loadMs": [
+            1239.900514,
+            1157.0172760000005,
+            1270.8555540000007
+          ],
+          "processMaxRssBytes": 1421119488
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "kind": "fixture",
+      "population": 300,
+      "days": 8,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "generate",
+        "--population",
+        "300",
+        "--days",
+        "8",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T15:59:45.299Z",
+      "endedAt": "2026-11-02T15:59:53.484Z",
+      "elapsedMs": 8184.498678,
+      "stdout": "{\"population\":300,\"days\":8,\"bytes\":7728482,\"chunks\":472}\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "kind": "measurement",
+      "population": 300,
+      "days": 8,
+      "variant": "reference",
+      "repeat": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.300-8.1.reference.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T15:59:53.485Z",
+      "endedAt": "2026-11-02T16:00:00.328Z",
+      "elapsedMs": 6842.601533999999,
+      "stdout": "{\"writeMs\":4852.86659,\"loadMs\":116.92948799999976,\"inputSha256\":\"13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb\",\"logicalBytes\":7728482,\"commitId\":\"d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:00:00.293Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "inputSha256": "13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb",
+        "logicalBytes": 7728482,
+        "sourceFingerprints": {
+          "stream.ts": "0f7427d27f4602b732002ebd4aca6efe25c92dcd353201f97326f162d08009e3",
+          "checkpoint.ts": "8017f2d605baecad2a59af54e7d54ba3ab6c08d7c641210f30c263f17e8cabb2"
+        },
+        "writeMs": 4852.86659,
+        "loadMs": 116.92948799999976,
+        "written": {
+          "commitId": "d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece",
+          "previousCommit": null,
+          "writtenSegments": 258,
+          "reusedSegments": 0,
+          "segmentBytes": 7728651,
+          "manifestBytes": 29551
+        },
+        "memory": {
+          "before": {
+            "rss": 150593536,
+            "heapTotal": 125296640,
+            "heapUsed": 65661808,
+            "external": 3816602,
+            "arrayBuffers": 1240563,
+            "processMaxRss": 152346624
+          },
+          "afterWrite": {
+            "rss": 275181568,
+            "heapTotal": 102481920,
+            "heapUsed": 36508552,
+            "external": 8583472,
+            "arrayBuffers": 5970944,
+            "processMaxRss": 275181568
+          },
+          "afterLoad": {
+            "rss": 297795584,
+            "heapTotal": 182710272,
+            "heapUsed": 90319504,
+            "external": 12026869,
+            "arrayBuffers": 9414341,
+            "processMaxRss": 297795584
+          },
+          "afterAudit": {
+            "rss": 352755712,
+            "heapTotal": 182738944,
+            "heapUsed": 46614024,
+            "external": 9247432,
+            "arrayBuffers": 6631886,
+            "processMaxRss": 352755712
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 300,
+      "days": 8,
+      "variant": "optimized",
+      "repeat": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.300-8.1.optimized.json"
+      ],
+      "cwd": "/workspace/blackwater-engine",
+      "startedAt": "2026-11-02T16:00:00.329Z",
+      "endedAt": "2026-11-02T16:00:01.779Z",
+      "elapsedMs": 1449.7533400000011,
+      "stdout": "{\"writeMs\":579.150517,\"loadMs\":133.930522,\"inputSha256\":\"13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb\",\"logicalBytes\":7728482,\"commitId\":\"d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:00:01.763Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "inputSha256": "13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb",
+        "logicalBytes": 7728482,
+        "sourceFingerprints": {
+          "stream.ts": "67603aa19f09883335bd8176366f98f34f03349de3e6de31f1a495ba3e602a53",
+          "checkpoint.ts": "74ad76355cc2a7f88acb61cc782a2a01f07cea1cae14e0f129ef09afdaf07fa4"
+        },
+        "writeMs": 579.150517,
+        "loadMs": 133.930522,
+        "written": {
+          "commitId": "d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece",
+          "previousCommit": null,
+          "writtenSegments": 258,
+          "reusedSegments": 0,
+          "segmentBytes": 7728651,
+          "manifestBytes": 29551
+        },
+        "memory": {
+          "before": {
+            "rss": 147382272,
+            "heapTotal": 124772352,
+            "heapUsed": 65740992,
+            "external": 3816394,
+            "arrayBuffers": 1240355,
+            "processMaxRss": 148787200
+          },
+          "afterWrite": {
+            "rss": 188162048,
+            "heapTotal": 128462848,
+            "heapUsed": 66508096,
+            "external": 4929870,
+            "arrayBuffers": 2312618,
+            "processMaxRss": 192077824
+          },
+          "afterLoad": {
+            "rss": 209022976,
+            "heapTotal": 143015936,
+            "heapUsed": 89931296,
+            "external": 7674144,
+            "arrayBuffers": 1240355,
+            "processMaxRss": 209022976
+          },
+          "afterAudit": {
+            "rss": 275836928,
+            "heapTotal": 209428480,
+            "heapUsed": 95831000,
+            "external": 4271047,
+            "arrayBuffers": 1653795,
+            "processMaxRss": 275935232
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 300,
+      "days": 8,
+      "variant": "optimized",
+      "repeat": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.300-8.2.optimized.json"
+      ],
+      "cwd": "/workspace/blackwater-engine",
+      "startedAt": "2026-11-02T16:00:01.780Z",
+      "endedAt": "2026-11-02T16:00:03.203Z",
+      "elapsedMs": 1423.2063469999994,
+      "stdout": "{\"writeMs\":556.335722,\"loadMs\":118.52225500000009,\"inputSha256\":\"13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb\",\"logicalBytes\":7728482,\"commitId\":\"d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:00:03.188Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "inputSha256": "13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb",
+        "logicalBytes": 7728482,
+        "sourceFingerprints": {
+          "stream.ts": "67603aa19f09883335bd8176366f98f34f03349de3e6de31f1a495ba3e602a53",
+          "checkpoint.ts": "74ad76355cc2a7f88acb61cc782a2a01f07cea1cae14e0f129ef09afdaf07fa4"
+        },
+        "writeMs": 556.335722,
+        "loadMs": 118.52225500000009,
+        "written": {
+          "commitId": "d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece",
+          "previousCommit": null,
+          "writtenSegments": 258,
+          "reusedSegments": 0,
+          "segmentBytes": 7728651,
+          "manifestBytes": 29551
+        },
+        "memory": {
+          "before": {
+            "rss": 149704704,
+            "heapTotal": 125296640,
+            "heapUsed": 66785112,
+            "external": 3816602,
+            "arrayBuffers": 1240563,
+            "processMaxRss": 149704704
+          },
+          "afterWrite": {
+            "rss": 190357504,
+            "heapTotal": 128462848,
+            "heapUsed": 66715664,
+            "external": 4930078,
+            "arrayBuffers": 2312826,
+            "processMaxRss": 194007040
+          },
+          "afterLoad": {
+            "rss": 207753216,
+            "heapTotal": 142491648,
+            "heapUsed": 90281472,
+            "external": 7674352,
+            "arrayBuffers": 1240563,
+            "processMaxRss": 207753216
+          },
+          "afterAudit": {
+            "rss": 277389312,
+            "heapTotal": 208904192,
+            "heapUsed": 96287384,
+            "external": 4271255,
+            "arrayBuffers": 1654003,
+            "processMaxRss": 277389312
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 300,
+      "days": 8,
+      "variant": "reference",
+      "repeat": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.300-8.2.reference.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T16:00:03.204Z",
+      "endedAt": "2026-11-02T16:00:10.186Z",
+      "elapsedMs": 6982.232524999999,
+      "stdout": "{\"writeMs\":4606.417374,\"loadMs\":99.2164130000001,\"inputSha256\":\"13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb\",\"logicalBytes\":7728482,\"commitId\":\"d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:00:10.152Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "inputSha256": "13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb",
+        "logicalBytes": 7728482,
+        "sourceFingerprints": {
+          "stream.ts": "0f7427d27f4602b732002ebd4aca6efe25c92dcd353201f97326f162d08009e3",
+          "checkpoint.ts": "8017f2d605baecad2a59af54e7d54ba3ab6c08d7c641210f30c263f17e8cabb2"
+        },
+        "writeMs": 4606.417374,
+        "loadMs": 99.2164130000001,
+        "written": {
+          "commitId": "d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece",
+          "previousCommit": null,
+          "writtenSegments": 258,
+          "reusedSegments": 0,
+          "segmentBytes": 7728651,
+          "manifestBytes": 29551
+        },
+        "memory": {
+          "before": {
+            "rss": 150814720,
+            "heapTotal": 124772352,
+            "heapUsed": 66220520,
+            "external": 3816602,
+            "arrayBuffers": 1240563,
+            "processMaxRss": 150814720
+          },
+          "afterWrite": {
+            "rss": 368787456,
+            "heapTotal": 170115072,
+            "heapUsed": 40067568,
+            "external": 6243263,
+            "arrayBuffers": 3630735,
+            "processMaxRss": 368787456
+          },
+          "afterLoad": {
+            "rss": 372506624,
+            "heapTotal": 174043136,
+            "heapUsed": 45505096,
+            "external": 14217850,
+            "arrayBuffers": 11514534,
+            "processMaxRss": 383205376
+          },
+          "afterAudit": {
+            "rss": 379330560,
+            "heapTotal": 180703232,
+            "heapUsed": 72108552,
+            "external": 6315426,
+            "arrayBuffers": 3702898,
+            "processMaxRss": 383205376
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 300,
+      "days": 8,
+      "variant": "reference",
+      "repeat": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.300-8.3.reference.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T16:00:10.188Z",
+      "endedAt": "2026-11-02T16:00:16.860Z",
+      "elapsedMs": 6672.218428,
+      "stdout": "{\"writeMs\":4901.109698,\"loadMs\":114.56322100000034,\"inputSha256\":\"13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb\",\"logicalBytes\":7728482,\"commitId\":\"d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:00:16.829Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "inputSha256": "13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb",
+        "logicalBytes": 7728482,
+        "sourceFingerprints": {
+          "stream.ts": "0f7427d27f4602b732002ebd4aca6efe25c92dcd353201f97326f162d08009e3",
+          "checkpoint.ts": "8017f2d605baecad2a59af54e7d54ba3ab6c08d7c641210f30c263f17e8cabb2"
+        },
+        "writeMs": 4901.109698,
+        "loadMs": 114.56322100000034,
+        "written": {
+          "commitId": "d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece",
+          "previousCommit": null,
+          "writtenSegments": 258,
+          "reusedSegments": 0,
+          "segmentBytes": 7728651,
+          "manifestBytes": 29551
+        },
+        "memory": {
+          "before": {
+            "rss": 150007808,
+            "heapTotal": 124772352,
+            "heapUsed": 66080152,
+            "external": 3816602,
+            "arrayBuffers": 1240563,
+            "processMaxRss": 150532096
+          },
+          "afterWrite": {
+            "rss": 286367744,
+            "heapTotal": 102113280,
+            "heapUsed": 35838568,
+            "external": 8055752,
+            "arrayBuffers": 5443224,
+            "processMaxRss": 286892032
+          },
+          "afterLoad": {
+            "rss": 300675072,
+            "heapTotal": 177094656,
+            "heapUsed": 77370304,
+            "external": 7417725,
+            "arrayBuffers": 4805197,
+            "processMaxRss": 300675072
+          },
+          "afterAudit": {
+            "rss": 355352576,
+            "heapTotal": 173191168,
+            "heapUsed": 37402440,
+            "external": 4810914,
+            "arrayBuffers": 2192542,
+            "processMaxRss": 355352576
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 300,
+      "days": 8,
+      "variant": "optimized",
+      "repeat": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.300-8.3.optimized.json"
+      ],
+      "cwd": "/workspace/blackwater-engine",
+      "startedAt": "2026-11-02T16:00:16.861Z",
+      "endedAt": "2026-11-02T16:00:18.301Z",
+      "elapsedMs": 1440.0363090000028,
+      "stdout": "{\"writeMs\":546.288239,\"loadMs\":111.15812300000005,\"inputSha256\":\"13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb\",\"logicalBytes\":7728482,\"commitId\":\"d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:00:18.283Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+        "inputSha256": "13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb",
+        "logicalBytes": 7728482,
+        "sourceFingerprints": {
+          "stream.ts": "67603aa19f09883335bd8176366f98f34f03349de3e6de31f1a495ba3e602a53",
+          "checkpoint.ts": "74ad76355cc2a7f88acb61cc782a2a01f07cea1cae14e0f129ef09afdaf07fa4"
+        },
+        "writeMs": 546.288239,
+        "loadMs": 111.15812300000005,
+        "written": {
+          "commitId": "d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece",
+          "previousCommit": null,
+          "writtenSegments": 258,
+          "reusedSegments": 0,
+          "segmentBytes": 7728651,
+          "manifestBytes": 29551
+        },
+        "memory": {
+          "before": {
+            "rss": 166768640,
+            "heapTotal": 125820928,
+            "heapUsed": 66112168,
+            "external": 3985471,
+            "arrayBuffers": 1409456,
+            "processMaxRss": 167657472
+          },
+          "afterWrite": {
+            "rss": 210788352,
+            "heapTotal": 128987136,
+            "heapUsed": 67082744,
+            "external": 4930078,
+            "arrayBuffers": 2312850,
+            "processMaxRss": 216838144
+          },
+          "afterLoad": {
+            "rss": 228110336,
+            "heapTotal": 142753792,
+            "heapUsed": 90811976,
+            "external": 7687525,
+            "arrayBuffers": 1240587,
+            "processMaxRss": 228110336
+          },
+          "afterAudit": {
+            "rss": 294952960,
+            "heapTotal": 209166336,
+            "heapUsed": 97048600,
+            "external": 4271255,
+            "arrayBuffers": 1654027,
+            "processMaxRss": 295055360
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "fixture",
+      "population": 3000,
+      "days": 15,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "generate",
+        "--population",
+        "3000",
+        "--days",
+        "15",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T16:00:18.302Z",
+      "endedAt": "2026-11-02T16:02:48.638Z",
+      "elapsedMs": 150336.15539799997,
+      "stdout": "{\"population\":3000,\"days\":15,\"bytes\":72923118,\"chunks\":4451}\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "kind": "measurement",
+      "population": 3000,
+      "days": 15,
+      "variant": "reference",
+      "repeat": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.3000-15.1.reference.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T16:02:48.639Z",
+      "endedAt": "2026-11-02T16:04:00.224Z",
+      "elapsedMs": 71584.607254,
+      "stdout": "{\"writeMs\":51520.117517,\"loadMs\":1117.3085859999992,\"inputSha256\":\"371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1\",\"logicalBytes\":72923118,\"commitId\":\"0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:04:00.153Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "inputSha256": "371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1",
+        "logicalBytes": 72923118,
+        "sourceFingerprints": {
+          "stream.ts": "0f7427d27f4602b732002ebd4aca6efe25c92dcd353201f97326f162d08009e3",
+          "checkpoint.ts": "8017f2d605baecad2a59af54e7d54ba3ab6c08d7c641210f30c263f17e8cabb2"
+        },
+        "writeMs": 51520.117517,
+        "loadMs": 1117.3085859999992,
+        "written": {
+          "commitId": "0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327",
+          "previousCommit": null,
+          "writtenSegments": 1967,
+          "reusedSegments": 0,
+          "segmentBytes": 72924937,
+          "manifestBytes": 221368
+        },
+        "memory": {
+          "before": {
+            "rss": 632897536,
+            "heapTotal": 545124352,
+            "heapUsed": 449596336,
+            "external": 4341457,
+            "arrayBuffers": 1765418,
+            "processMaxRss": 663588864
+          },
+          "afterWrite": {
+            "rss": 629624832,
+            "heapTotal": 318234624,
+            "heapUsed": 203980888,
+            "external": 75386716,
+            "arrayBuffers": 72774188,
+            "processMaxRss": 663588864
+          },
+          "afterLoad": {
+            "rss": 693493760,
+            "heapTotal": 315158528,
+            "heapUsed": 182064368,
+            "external": 3864916,
+            "arrayBuffers": 1252388,
+            "processMaxRss": 737087488
+          },
+          "afterAudit": {
+            "rss": 696991744,
+            "heapTotal": 333852672,
+            "heapUsed": 215467336,
+            "external": 4159340,
+            "arrayBuffers": 1546812,
+            "processMaxRss": 737087488
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 3000,
+      "days": 15,
+      "variant": "optimized",
+      "repeat": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.3000-15.1.optimized.json"
+      ],
+      "cwd": "/workspace/blackwater-engine",
+      "startedAt": "2026-11-02T16:04:00.225Z",
+      "endedAt": "2026-11-02T16:04:11.861Z",
+      "elapsedMs": 11636.00054399998,
+      "stdout": "{\"writeMs\":4513.245331,\"loadMs\":1239.900514,\"inputSha256\":\"371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1\",\"logicalBytes\":72923118,\"commitId\":\"0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:04:11.785Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "inputSha256": "371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1",
+        "logicalBytes": 72923118,
+        "sourceFingerprints": {
+          "stream.ts": "67603aa19f09883335bd8176366f98f34f03349de3e6de31f1a495ba3e602a53",
+          "checkpoint.ts": "74ad76355cc2a7f88acb61cc782a2a01f07cea1cae14e0f129ef09afdaf07fa4"
+        },
+        "writeMs": 4513.245331,
+        "loadMs": 1239.900514,
+        "written": {
+          "commitId": "0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327",
+          "previousCommit": null,
+          "writtenSegments": 1967,
+          "reusedSegments": 0,
+          "segmentBytes": 72924937,
+          "manifestBytes": 221368
+        },
+        "memory": {
+          "before": {
+            "rss": 558370816,
+            "heapTotal": 457162752,
+            "heapUsed": 321361288,
+            "external": 3816394,
+            "arrayBuffers": 1240491,
+            "processMaxRss": 604934144
+          },
+          "afterWrite": {
+            "rss": 1270362112,
+            "heapTotal": 722124800,
+            "heapUsed": 218272720,
+            "external": 5425892,
+            "arrayBuffers": 2808640,
+            "processMaxRss": 1421119488
+          },
+          "afterLoad": {
+            "rss": 1359925248,
+            "heapTotal": 777715712,
+            "heapUsed": 377776936,
+            "external": 3973984,
+            "arrayBuffers": 1356732,
+            "processMaxRss": 1421119488
+          },
+          "afterAudit": {
+            "rss": 1363247104,
+            "heapTotal": 781205504,
+            "heapUsed": 395322880,
+            "external": 4783340,
+            "arrayBuffers": 2166088,
+            "processMaxRss": 1421119488
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 3000,
+      "days": 15,
+      "variant": "optimized",
+      "repeat": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.3000-15.2.optimized.json"
+      ],
+      "cwd": "/workspace/blackwater-engine",
+      "startedAt": "2026-11-02T16:04:11.863Z",
+      "endedAt": "2026-11-02T16:04:23.044Z",
+      "elapsedMs": 11180.292875999992,
+      "stdout": "{\"writeMs\":4143.717511,\"loadMs\":1157.0172760000005,\"inputSha256\":\"371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1\",\"logicalBytes\":72923118,\"commitId\":\"0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:04:22.973Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "inputSha256": "371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1",
+        "logicalBytes": 72923118,
+        "sourceFingerprints": {
+          "stream.ts": "67603aa19f09883335bd8176366f98f34f03349de3e6de31f1a495ba3e602a53",
+          "checkpoint.ts": "74ad76355cc2a7f88acb61cc782a2a01f07cea1cae14e0f129ef09afdaf07fa4"
+        },
+        "writeMs": 4143.717511,
+        "loadMs": 1157.0172760000005,
+        "written": {
+          "commitId": "0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327",
+          "previousCommit": null,
+          "writtenSegments": 1967,
+          "reusedSegments": 0,
+          "segmentBytes": 72924937,
+          "manifestBytes": 221368
+        },
+        "memory": {
+          "before": {
+            "rss": 557973504,
+            "heapTotal": 452362240,
+            "heapUsed": 358271248,
+            "external": 3816394,
+            "arrayBuffers": 1240379,
+            "processMaxRss": 589291520
+          },
+          "afterWrite": {
+            "rss": 1036840960,
+            "heapTotal": 629325824,
+            "heapUsed": 258649704,
+            "external": 6062110,
+            "arrayBuffers": 3444882,
+            "processMaxRss": 1179209728
+          },
+          "afterLoad": {
+            "rss": 1124499456,
+            "heapTotal": 683778048,
+            "heapUsed": 368789600,
+            "external": 4031774,
+            "arrayBuffers": 1414546,
+            "processMaxRss": 1179209728
+          },
+          "afterAudit": {
+            "rss": 1127862272,
+            "heapTotal": 687005696,
+            "heapUsed": 386282712,
+            "external": 4218538,
+            "arrayBuffers": 1601310,
+            "processMaxRss": 1179209728
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 3000,
+      "days": 15,
+      "variant": "reference",
+      "repeat": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.3000-15.2.reference.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T16:04:23.045Z",
+      "endedAt": "2026-11-02T16:05:35.440Z",
+      "elapsedMs": 72394.878647,
+      "stdout": "{\"writeMs\":48627.270794,\"loadMs\":1374.5549350000001,\"inputSha256\":\"371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1\",\"logicalBytes\":72923118,\"commitId\":\"0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:05:35.344Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "inputSha256": "371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1",
+        "logicalBytes": 72923118,
+        "sourceFingerprints": {
+          "stream.ts": "0f7427d27f4602b732002ebd4aca6efe25c92dcd353201f97326f162d08009e3",
+          "checkpoint.ts": "8017f2d605baecad2a59af54e7d54ba3ab6c08d7c641210f30c263f17e8cabb2"
+        },
+        "writeMs": 48627.270794,
+        "loadMs": 1374.5549350000001,
+        "written": {
+          "commitId": "0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327",
+          "previousCommit": null,
+          "writtenSegments": 1967,
+          "reusedSegments": 0,
+          "segmentBytes": 72924937,
+          "manifestBytes": 221368
+        },
+        "memory": {
+          "before": {
+            "rss": 536739840,
+            "heapTotal": 456900608,
+            "heapUsed": 321128712,
+            "external": 3816394,
+            "arrayBuffers": 1240355,
+            "processMaxRss": 566984704
+          },
+          "afterWrite": {
+            "rss": 658202624,
+            "heapTotal": 326885376,
+            "heapUsed": 211013120,
+            "external": 66293818,
+            "arrayBuffers": 63681290,
+            "processMaxRss": 658202624
+          },
+          "afterLoad": {
+            "rss": 791678976,
+            "heapTotal": 456757248,
+            "heapUsed": 379624648,
+            "external": 65537309,
+            "arrayBuffers": 62924781,
+            "processMaxRss": 835264512
+          },
+          "afterAudit": {
+            "rss": 810749952,
+            "heapTotal": 474927104,
+            "heapUsed": 345812600,
+            "external": 65777235,
+            "arrayBuffers": 63164707,
+            "processMaxRss": 835264512
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 3000,
+      "days": 15,
+      "variant": "reference",
+      "repeat": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/tmp/blackwater-completion-reference/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.3000-15.3.reference.json"
+      ],
+      "cwd": "/tmp/blackwater-completion-reference",
+      "startedAt": "2026-11-02T16:05:35.442Z",
+      "endedAt": "2026-11-02T16:06:42.668Z",
+      "elapsedMs": 67226.59568600002,
+      "stdout": "{\"writeMs\":50176.384989,\"loadMs\":1194.1164299999946,\"inputSha256\":\"371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1\",\"logicalBytes\":72923118,\"commitId\":\"0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:06:42.604Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "inputSha256": "371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1",
+        "logicalBytes": 72923118,
+        "sourceFingerprints": {
+          "stream.ts": "0f7427d27f4602b732002ebd4aca6efe25c92dcd353201f97326f162d08009e3",
+          "checkpoint.ts": "8017f2d605baecad2a59af54e7d54ba3ab6c08d7c641210f30c263f17e8cabb2"
+        },
+        "writeMs": 50176.384989,
+        "loadMs": 1194.1164299999946,
+        "written": {
+          "commitId": "0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327",
+          "previousCommit": null,
+          "writtenSegments": 1967,
+          "reusedSegments": 0,
+          "segmentBytes": 72924937,
+          "manifestBytes": 221368
+        },
+        "memory": {
+          "before": {
+            "rss": 634806272,
+            "heapTotal": 545648640,
+            "heapUsed": 454995752,
+            "external": 4341457,
+            "arrayBuffers": 1765418,
+            "processMaxRss": 663519232
+          },
+          "afterWrite": {
+            "rss": 653955072,
+            "heapTotal": 310632448,
+            "heapUsed": 195880488,
+            "external": 8245185,
+            "arrayBuffers": 5632657,
+            "processMaxRss": 672817152
+          },
+          "afterLoad": {
+            "rss": 682901504,
+            "heapTotal": 315228160,
+            "heapUsed": 194089496,
+            "external": 4615098,
+            "arrayBuffers": 2002570,
+            "processMaxRss": 717590528
+          },
+          "afterAudit": {
+            "rss": 686194688,
+            "heapTotal": 333922304,
+            "heapUsed": 227367272,
+            "external": 5048198,
+            "arrayBuffers": 2435670,
+            "processMaxRss": 717590528
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    },
+    {
+      "kind": "measurement",
+      "population": 3000,
+      "days": 15,
+      "variant": "optimized",
+      "repeat": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/checkpoint-compare.ts",
+        "--mode",
+        "measure",
+        "--fixture",
+        "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/followups/phase05-completion/checkpoint-comparison.3000-15.3.optimized.json"
+      ],
+      "cwd": "/workspace/blackwater-engine",
+      "startedAt": "2026-11-02T16:06:42.670Z",
+      "endedAt": "2026-11-02T16:06:54.491Z",
+      "elapsedMs": 11821.37513999996,
+      "stdout": "{\"writeMs\":4605.814198,\"loadMs\":1270.8555540000007,\"inputSha256\":\"371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1\",\"logicalBytes\":72923118,\"commitId\":\"0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327\"}\n",
+      "stderr": "",
+      "exitCode": 0,
+      "result": {
+        "at": "2026-11-02T16:06:54.432Z",
+        "seed": "checkpoint-completion-equivalence-v1",
+        "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/3000-15.json",
+        "inputSha256": "371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1",
+        "logicalBytes": 72923118,
+        "sourceFingerprints": {
+          "stream.ts": "67603aa19f09883335bd8176366f98f34f03349de3e6de31f1a495ba3e602a53",
+          "checkpoint.ts": "74ad76355cc2a7f88acb61cc782a2a01f07cea1cae14e0f129ef09afdaf07fa4"
+        },
+        "writeMs": 4605.814198,
+        "loadMs": 1270.8555540000007,
+        "written": {
+          "commitId": "0f756c9d80f70d097c852f2b774623ff7f1b99510a65f4cadf0d78adadf57327",
+          "previousCommit": null,
+          "writtenSegments": 1967,
+          "reusedSegments": 0,
+          "segmentBytes": 72924937,
+          "manifestBytes": 221368
+        },
+        "memory": {
+          "before": {
+            "rss": 558387200,
+            "heapTotal": 455327744,
+            "heapUsed": 368916432,
+            "external": 3816394,
+            "arrayBuffers": 1240379,
+            "processMaxRss": 589836288
+          },
+          "afterWrite": {
+            "rss": 1028349952,
+            "heapTotal": 620142592,
+            "heapUsed": 257362936,
+            "external": 6492409,
+            "arrayBuffers": 3875181,
+            "processMaxRss": 1172934656
+          },
+          "afterLoad": {
+            "rss": 1114763264,
+            "heapTotal": 678596608,
+            "heapUsed": 369307744,
+            "external": 3953916,
+            "arrayBuffers": 1336688,
+            "processMaxRss": 1172934656
+          },
+          "afterAudit": {
+            "rss": 1118322688,
+            "heapTotal": 681824256,
+            "heapUsed": 386803936,
+            "external": 4255368,
+            "arrayBuffers": 1638140,
+            "processMaxRss": 1172934656
+          }
+        },
+        "limitations": [
+          "Fresh independent process and store; same generated fixture shared across variants.",
+          "One eight-citizen warmup checkpoint precedes measurement.",
+          "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+          "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+          "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "No simultaneous benchmark workers; each sample is a separate process.",
+    "Variant order alternates per repetition; no unfavorable sample removed.",
+    "Same frozen phase04 fixture used by both implementations; native full logical JSON hash and checkpoint manifest ID must match.",
+    "Warmup is a small in-process checkpoint, not an additional full scenario measurement."
+  ]
+}

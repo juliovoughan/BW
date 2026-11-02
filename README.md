@@ -90,7 +90,7 @@ Contratos, APIs, estados reais e limites estão em [docs/PHASE04.md](docs/PHASE0
 
 A Fase 05 é ativada explicitamente por `createSimulation({workload:'phase05'})` ou `--workload phase05`. O protótipo gráfico e o workload padrão `phase04` foram preservados; esta fase não acrescenta interface, animações ou controlos.
 
-A economia nova usa tempo produtivo, trabalhadores presentes, qualificações, fornos, insumos e armazenamento. Empresas observam procura física/efetiva, vendas e custos; ajustam preços, pessoal e projetos pagos com prazos, podendo encerrar e conservar dívidas. Frete possui capacidade partilhada, preços externos e stocks finitos. A migração paga e agendada liberta empregos/habitação e conserva identidade, relações e objetivos; emigrantes ficam fora das rotinas urbanas. A chegada de novas identidades adultas permanece pendente; o regresso de antigos residentes funciona.
+A economia nova usa tempo produtivo, trabalhadores presentes, qualificações, fornos, insumos e armazenamento. Empresas observam procura física/efetiva, vendas e custos; ajustam preços, pessoal e projetos pagos com prazos, podendo encerrar e conservar dívidas. Frete possui capacidade partilhada, preços externos e stocks finitos. A migração paga e agendada liberta empregos/habitação e conserva identidade, relações e objetivos; emigrantes ficam fora das rotinas urbanas. O complemento acrescenta admissão de novos adultos com vaga, habitação, viagem e capital transferido do exterior; o regresso também funciona.
 
 ```sh
 npm run headless -- --workload phase05 --population 300 --minutes 1440 --checkpoint-store artifacts/cidade05
@@ -98,9 +98,20 @@ npm run headless -- --load-checkpoint artifacts/cidade05 --minutes 1440 --checkp
 npm run headless -- --workload phase05 --population 300 --minutes 1440 --stream --save artifacts/cidade05.save.json
 ```
 
-Os checkpoints segmentados usam buffers limitados, hashes, reutilização de páginas e confirmação transacional de uma época. A simulação pausa comandos durante a gravação. Há adaptadores para ficheiros, memória e IndexedDB; o JSON antigo continua legível. O estado operacional ainda é carregado integralmente: não existe um journal de comandos nem descarregamento automático do histórico durante decisões.
+Os checkpoints segmentados usam buffers limitados, hashes, reutilização de páginas e confirmação transacional de uma época. A simulação pausa comandos durante a gravação. Há adaptadores para ficheiros, memória e IndexedDB; o JSON antigo continua legível. O complemento acrescenta journal de deltas em fronteiras duráveis e descarga do histórico financeiro. Outros dados operacionais continuam na RAM; não há paginação integral por decisão.
 
 Ver [estado real da Fase 05](docs/PHASE05.md), [persistência](docs/PERSISTENCE05.md), [memória](docs/MEMORY05.md), [logística](docs/LOGISTICS05.md) e [demografia](packages/core/src/demography/README.md). Os resultados atuais e limitações medidos ficam em [BENCHMARKS.md](BENCHMARKS.md), no [resumo da fase](artifacts/phases/phase-05/phase-summary.txt) e nas [evidências completas](artifacts/phases/phase-05).
+
+## Complemento da Fase 05
+
+Admissão autónoma de novos adultos, journal com recuperação/deduplicação e histórico financeiro em armazenamento estão operacionais. Os testes de integração incluem continuidade, falhas de gravação, consolidação, reservas e competências após carregar. Ver [APIs, comandos e limites](docs/PHASE05_COMPLETION.md) e [evidências novas](artifacts/followups/phase05-completion).
+
+```sh
+npm run headless -- --workload phase05 --population 300 --minutes 4320 --batch-minutes 720 --journal-store artifacts/city-journal --archive-history --keep-recent 64
+npm run headless -- --load-journal artifacts/city-journal --journal-store artifacts/city-journal --minutes 1440 --archive-history
+```
+
+Saves anteriores mantêm a política de imigração antiga até ativação explícita pela API. O histórico frio implementado é financeiro; relações e conhecimento continuam ativos. O journal persiste lotes confirmados, sem um WAL de cada comando interno. A escrita ficou mais rápida nos cenários medidos, mas o pico RSS grande aumentou. Detalhes em [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Limitações
 
@@ -133,9 +144,9 @@ Ver [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) e [ROADMAP.
 
 ## Verificação desta entrega
 
-A Fase 05 passou 287 testes em 39 ficheiros, TypeScript, validação de conteúdo e build. Os quatro playtests do protótipo continuam aprovados (26 verificações); sete verificações adicionais exercitam checkpoints IndexedDB num documento vazio, sem desenvolver UI. Os testes incluem saves feitos imediatamente após contratação e despedimento: a execução restaurada preserva o mesmo estado futuro. O digest de verificação lê todos os campos por blocos, sem construir uma string mundial adicional. As evidências são preservadas na pasta da fase.
+A entrega inicial da Fase 05 passou 287 testes em 39 ficheiros, TypeScript, validação de conteúdo e build. O complemento passou 326 testes em 45 ficheiros e cinco verificações adicionais de journal/histórico em Chromium com IndexedDB real. Na entrega inicial, os quatro playtests do protótipo passaram (26 verificações) e sete verificações adicionais exercitaram checkpoints IndexedDB num documento vazio. Os testes incluem saves feitos imediatamente após contratação e despedimento: a execução restaurada preserva o mesmo estado futuro. O digest de verificação lê todos os campos por blocos, sem construir uma string mundial adicional. As evidências são preservadas na pasta da fase.
 
-Os ensaios novos de 300 NPCs/90 dias, 3.000/30 dias e 10.000/um dia passaram com hashes completos equivalentes após restauração. A série final tem 90 processos de benchmark; a comparação específica de memória tem 36. O save de 3.000/30 dias chegou a 202 MiB, e o checkpoint do dia 15 levou cerca de 119 segundos: o histórico integral e a latência de gravação continuam a exigir trabalho. Resultados, tentativas e limites estão em [BENCHMARKS.md](BENCHMARKS.md).
+Na entrega inicial, os ensaios de 300 NPCs/90 dias, 3.000/30 dias e 10.000/um dia passaram com hashes completos equivalentes após restauração. A série final tem 90 processos de benchmark; a comparação específica de memória tem 36. O save de 3.000/30 dias chegou a 202 MiB, e o checkpoint do dia 15 levou cerca de 119 segundos: o histórico integral e a latência de gravação continuam a exigir trabalho. Resultados, tentativas e limites estão em [BENCHMARKS.md](BENCHMARKS.md).
 
 A verificação final da Fase 04 passou 236 testes em 30 ficheiros, TypeScript, validação de conteúdo e build. Os quatro playtests Chromium cobriram 26 verificações distintas, incluindo desktop e viewport móvel emulado. O teste dirigido do digest de saves foi repetido após acrescentar IDs numéricos à cobertura. A Fase 03 tinha 205 testes em 20 ficheiros; esse resultado histórico permanece no seu arquivo. Nos arquivos de código sem `.git`, o caso que extrai os commits históricos é explicitamente ignorado; os relatórios históricos verificados acompanham o projeto.
 

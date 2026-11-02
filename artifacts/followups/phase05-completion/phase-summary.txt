@@ -1,0 +1,86 @@
+COMPLEMENTO DA FASE 05 — IMPLEMENTAÇÃO REAL E VALIDAÇÃO
+
+Implementação: a3ae2fb7c1a33d4b7f76d07eccd68a37ec4c8b1e.
+Base anterior: 9a67ef5. As fases 01–05 e apps/game permanecem inalterados.
+Este é um complemento, não a Fase 06.
+
+IMPLEMENTADO
+1. Admissão de NOVOS adultos >=18 com identidade persistente e mesmos componentes.
+   Capital transferido de conta exterior existente, inventário vazio, tarifas,
+   habitação e emprego reservados até chegada. Sem dinheiro/bens criados.
+   Óbito cancela viagem; fecho do empregador não destrói o adulto/alojamento.
+   Coortes de população, competências e objetivos integram novas identidades.
+   Política automática limitada em mundos novos; saves anteriores têm ativação
+   explícita pela API configureImmigration, sem mutar input de migração.
+2. Journal durável por lote confirmado, deltas estruturais, sequência, hashchain,
+   IDs de transação idempotentes e CAS. Replay não executa EventBus/decisões.
+   Consolidação limita cadeia ativa e conserva recibos exatos em trie paginada.
+   CLI grava por --batch-minutes; interrupções preservam fronteira confirmada.
+3. Histórico FINANCEIRO fora do heap operacional, em páginas Node/IndexedDB.
+   Todos os registos são recuperáveis por ordinais/hash. Contas, dívidas,
+   efeitos, jogador/desafios e todos os dados sociais necessários permanecem.
+   Snapshot portátil hidrata via snapshotAsync; referências finas requerem
+   seu adaptador. Carregar valida dependências antes de ativar o runtime.
+4. Checkpoint mais rápido: medição limitada antes de JSON nativo só de subárvores
+   provadamente pequenas; UTF-8 sem buffer por token; nada de JSON mundial
+   criado previamente e depois dividido. Formato V1/manifestos preservados.
+5. Cache concorrente corrigida: misses simultâneos não contam buffer duplicado.
+   Capturas assíncronas recusadas a meio de tarefa/evento.
+6. Relatório de complementos com manifest imutável separado, incorporado no TXT
+   completo sem reescrever arquivos anteriores nem ocupar a numeraçãoFase 06.
+
+TESTADO
+- 326 testes/45 ficheiros aprovados; TypeScript, conteúdo e build aprovados.
+- 5 verificações Chromium/IndexedDB reais: journal/idempotência, descarga fria,
+ recuperação futura, consolidação/reload de documento e consulta/cache limitada.
+- CLI: quatro lotes duráveis + dois após recarga; JSON portátil reaberto com hash
+ completo idêntico ao ficheiro exportado; nenhuma referência fria perdida.
+- Admissão/rollback/fundos/menores/capacidade/reservas/morte/perda da oferta e
+ competências/objetivos após 10 dias; teste de política explícita em save antigo.
+- Journal: falhas em vários estágios, corrupção/gaps, CAS/concorrência,
+ deduplicação após consolidação, recuperação sem manifesto derivado e Node real.
+- Cold: ordem exata, equivalência futura, desafios do jogador, dependências entre
+ adaptadores, plano stale/forjado, highwater de IDs, corrupção e cache.
+- 300 cidadãos/30 dias: 35.713 registos financeiros no controle; 46 quentes e 35.667
+ externos no modo frio. Mesmo estado final canónico completo, RNG e scheduler.
+- 3.000 cidadãos/3 dias: 47.802 no controle; 34 quentes e 47.768 externos.
+ Mesma igualdade completa após journal/reload e hidratação portátil.
+ Os dois modos usam processos distintos; não se retêm dois mundos por processo.
+
+DESEMPENHO MEDIDO / LIMITES
+- Mesmos fixtures phase04, seed, bytes e IDs V1. Três processos por variante/caso.
+ Referências da primeira série reaproveitadas; série final não foi alternada.
+- 300/8 dias: checkpoint mediano 4852,87→577,04 ms; RSS máximo 383205376→293519360 bytes.
+- 3000/15 dias: 50176,38→4779,72 ms; RSS máximo 835264512→1401122816 bytes (AUMENTOU).
+- Revalidação posterior em a3ae2fb do mesmo caso grande: 4739,86 ms; hash/manifesto
+ idênticos;RSS máximo 1405943808 bytes. É amostra única, não outra mediana.
+- O fixture grande tem 72.923.118 bytes phase04; não se compara como equivalente
+ aos 119s/119MB phase05 iniciais. CPU melhorou; RAM não melhora universalmente.
+- 300/30 dias, ledger quente JSON 5.759.588→7.251 bytes; métrica é só o array ativo,
+ não tamanho de toda a memória viva/metadata. O RSS total pode subir por GC,
+ buffers, validação, reservas e hidratação completa realizada pela ferramenta.
+- As recuperações prolongadas são ensaios funcionais únicos, não benchmarks
+ estatísticos de CPU. Houve pequenos smokes concorrentes no primeiro caso.
+- Páginas antigas/orfãs ainda não têm GC automático. Recibos de journal crescem
+ de forma persistente para deduplicação exata. Não há WAL de cada comando.
+- Dados sociais/operacionais continuam na RAM. A descarga não significa que
+ toda a engine esteja paginada nem que qualquer histórico possa ser removido.
+- JSON portátil completo ainda materializa todo o histórico. IndexedDB e Node
+ têm limites da plataforma; sem promessa de perda física de energia/Android.
+
+TENTATIVAS PRESERVADAS
+- Teste integrado inicial comparou JSON compacto e não compacto literalmente;
+ foi corrigida a comparação para normalização REVERSÍVEL dos recibos, sem
+ remover revisão, contadores, RNG, scheduler ou campos de estado.
+- Typecheck capturou import não utilizado no novo runner e uma inserção duplicada
+ de ramo de recurso. Corrigidos antes da verificação final; logs preservados.
+- Primeiras variantes nativas/probes tiveram RSS desfavorável. Não foram apagadas.
+- A quota de subagentes terminou após contribuições; root integrou, corrigiu e
+ executou a verificação final. Isso não foi tratado como impedimento técnico.
+
+EXECUÇÃO
+npm ci
+npm run headless -- --workload phase05 --population 300 --minutes 4320 --batch-minutes 720 --journal-store artifacts/city-journal --archive-history --keep-recent 64
+npm run headless -- --load-journal artifacts/city-journal --journal-store artifacts/city-journal --minutes 1440 --archive-history --save artifacts/city-portable.save.json
+npm run check
+APIs/limites: docs/PHASE05_COMPLETION.md. Dados integrais preservados nesta pasta.

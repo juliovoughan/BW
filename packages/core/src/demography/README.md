@@ -26,3 +26,7 @@ O regresso de emigrantes conhecidos é a primeira entrada funcional. A imigraç�
 Os dados completos do emigrante continuam no estado persistente único. A sua simulação urbana está inativa, mas ainda não há arquivo exterior individual compactado nem modelo de rendimento, consumo ou decisões pormenorizadas fora da cidade. A avaliação de regresso é agregada. Não há venda de propriedades, sistema geral de arrendamentos, migração de menores ou fiscalidade municipal nesta extensão. Agregados podem dividir-se conforme as decisões e a capacidade financeira dos adultos; partilhar uma casa não inventa parentesco.
 
 Os testes em `tests/demography05.test.ts` exercitam continuidade, conservação, alterações de procura/emprego/habitação, crise com cidadãos sem capacidade de mudança, perda de trabalhador essencial, morte em viagem, reservas, interrupções e obrigações reais.
+
+## Complemento: novas identidades
+
+Admissão paga, reserva de habitação/emprego e viagem inbound agora funcionam pelo mesmo resolvedor. `DemographyEngine.admit` e `configureImmigration` expõem os contratos; novos mundos phase05 usam política limitada, e saves anteriores exigem ativação explícita. Componentes, coortes, óbito em trânsito e perda da oferta são testados. Ver docs/PHASE05_COMPLETION.md e artifacts/followups/phase05-completion.

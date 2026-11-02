@@ -49,13 +49,13 @@
 - Saúde: valor básico e operação de morte/arquivo; sem doenças, tratamentos e mortalidade natural.
 - Narrativa: exemplos e verificações estáticas; sem corpus grande e sem prova formal de alcançabilidade.
 - Temas adultos: elegibilidade 18+, categorias, consentimento explícito e preferências pela API; sem menu/persistência de preferências e sem conteúdo demonstrativo explícito.
-- Demografia: emigração e regresso de cidadãos existentes; novas identidades imigrantes, natalidade, envelhecimento contínuo e arquivo exterior compacto ainda não implementados.
-- Persistência: checkpoints reduzem cópias e escrita repetida, mas o estado operacional/histórico continua integralmente na RAM. Journal reexecutável, descarregamento de cold data e recolha segura de blobs antigos permanecem pendentes.
+- Demografia: emigração e regresso de cidadãos existentes; admissão de novos adultos implementada no complemento. Natalidade, envelhecimento contínuo e arquivo exterior compacto ainda não implementados.
+- Persistência: checkpoints reduzem cópias e escrita repetida, mas os dados sociais/operacionais continuam na RAM; o histórico financeiro pode ser descarregado. O complemento implementa journal de deltas confirmados e histórico financeiro frio. Paginação de outros dados operacionais e recolha segura de blobs antigos permanecem pendentes.
 - Android: interface tátil e separação offline; sem pacote APK/Capacitor nem testes em hardware Android real.
 
 ## Ainda não iniciado
 
-Veículos e transporte público; logística rodoviária geral; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento, natalidade e admissão de novos imigrantes; arte definitiva; áudio; interiores e vários pisos. A migração de vida 1 → 2 está implementada; migrações de futuras versões dependem dos formatos que vierem a existir.
+Veículos e transporte público; logística rodoviária geral; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento e natalidade; arte definitiva; áudio; interiores e vários pisos. A migração de vida 1 → 2 está implementada; migrações de futuras versões dependem dos formatos que vierem a existir.
 
 ## Próximas prioridades
 
@@ -77,3 +77,5 @@ Veículos e transporte público; logística rodoviária geral; construção e me
 - Float de necessidades/ecologia é reproduzível no runtime testado; determinismo bit a bit entre engines JavaScript diferentes não foi certificado.
 - Benchmarks neste container não estabelecem desempenho móvel. Ver [BENCHMARKS.md](BENCHMARKS.md).
 - O scheduler central continua síncrono; grandes avanços podem bloquear a UI até existir trabalho dividido ou execução em worker. Os máximos observados e custos dos dois workloads estão no relatório de benchmarks.
+
+O complemento da Fase 05 também inclui reservas de vagas para adultos em trânsito, integração dinâmica das coortes populacionais/de competências/objetivos, recuperação de journal sem reexecutar eventos, exportação portátil hidratada e CLI com lotes duráveis. Resultados e limites: docs/PHASE05_COMPLETION.md.

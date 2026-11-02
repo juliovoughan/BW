@@ -1,0 +1,276 @@
+{
+  "at": "2026-11-02T19:00:59.895Z",
+  "population": 3000,
+  "days": 3,
+  "records": [
+    {
+      "variant": "hot",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/benchmark/completion-endurance.ts",
+        "--mode",
+        "hot",
+        "--population",
+        "3000",
+        "--days",
+        "3",
+        "--output",
+        "artifacts/followups/phase05-completion/scale-continuity.hot.json"
+      ],
+      "startedAt": "2026-11-02T18:59:34.663Z",
+      "endedAt": "2026-11-02T19:00:14.074Z",
+      "exitCode": 0,
+      "report": "artifacts/followups/phase05-completion/scale-continuity.hot.json"
+    },
+    {
+      "variant": "cold",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/benchmark/completion-endurance.ts",
+        "--mode",
+        "cold",
+        "--population",
+        "3000",
+        "--days",
+        "3",
+        "--output",
+        "artifacts/followups/phase05-completion/scale-continuity.cold.json"
+      ],
+      "startedAt": "2026-11-02T19:00:14.074Z",
+      "endedAt": "2026-11-02T19:00:59.894Z",
+      "exitCode": 0,
+      "report": "artifacts/followups/phase05-completion/scale-continuity.cold.json"
+    }
+  ],
+  "canonicalSha256": "4983793f8087039e6c39bc6b7e3f353c3d17458bf562dc86e1d833e0a695c1a6",
+  "completeLogicalBytes": 38366979,
+  "hot": {
+    "at": "2026-11-02T19:00:14.021Z",
+    "source": {
+      "commit": "a3ae2fb7c1a33d4b7f76d07eccd68a37ec4c8b1e",
+      "runtimeDirty": false,
+      "runtimeSha256": "ce26f6f7ec4469673ad236ad2a527aabc8f89086163ed5a023475dbff06356b3",
+      "fingerprintFiles": 135
+    },
+    "mode": "hot",
+    "population": 3000,
+    "days": 3,
+    "directory": "/tmp/blackwater-completion-endurance-Oy9RcZ",
+    "elapsedMs": 38835.076375,
+    "durableMs": 0.0031349999972007936,
+    "advanceMs": 35366.546416,
+    "beforeHydration": {
+      "rss": 697970688,
+      "heapTotal": 627462144,
+      "heapUsed": 349266560,
+      "external": 3853830,
+      "arrayBuffers": 1192847,
+      "processMaxRssBytes": 718434304
+    },
+    "processMaxRssBytes": 777433088,
+    "canonicalSha256": "4983793f8087039e6c39bc6b7e3f353c3d17458bf562dc86e1d833e0a695c1a6",
+    "completeLogicalBytes": 38366979,
+    "final": {
+      "day": 3,
+      "advanceMs": 12125.902705,
+      "hotTransactions": 47802,
+      "archivedTransactions": 0,
+      "hotLedgerBytes": 7414332,
+      "residents": 3000,
+      "citizens": 3000,
+      "pendingTasks": 99,
+      "memory": {
+        "rss": 697970688,
+        "heapTotal": 627462144,
+        "heapUsed": 349266336,
+        "external": 3853830,
+        "arrayBuffers": 1192847
+      },
+      "cacheBytes": 0
+    },
+    "samples": [
+      {
+        "day": 1,
+        "advanceMs": 12278.319926,
+        "hotTransactions": 13196,
+        "archivedTransactions": 0,
+        "hotLedgerBytes": 1989234,
+        "residents": 3000,
+        "citizens": 3000,
+        "pendingTasks": 100,
+        "memory": {
+          "rss": 550203392,
+          "heapTotal": 495439872,
+          "heapUsed": 375005024,
+          "external": 3858514,
+          "arrayBuffers": 1192847
+        },
+        "cacheBytes": 0
+      },
+      {
+        "day": 2,
+        "advanceMs": 10962.323784999999,
+        "hotTransactions": 27500,
+        "archivedTransactions": 0,
+        "hotLedgerBytes": 4200256,
+        "residents": 3000,
+        "citizens": 3000,
+        "pendingTasks": 105,
+        "memory": {
+          "rss": 643788800,
+          "heapTotal": 547041280,
+          "heapUsed": 216197840,
+          "external": 3853830,
+          "arrayBuffers": 1192847
+        },
+        "cacheBytes": 0
+      },
+      {
+        "day": 3,
+        "advanceMs": 12125.902705,
+        "hotTransactions": 47802,
+        "archivedTransactions": 0,
+        "hotLedgerBytes": 7414332,
+        "residents": 3000,
+        "citizens": 3000,
+        "pendingTasks": 99,
+        "memory": {
+          "rss": 697970688,
+          "heapTotal": 627462144,
+          "heapUsed": 349266336,
+          "external": 3853830,
+          "arrayBuffers": 1192847
+        },
+        "cacheBytes": 0
+      }
+    ],
+    "assertions": [
+      "Money/food/water/equipment conserved daily",
+      "Daily full integrity and zero event errors",
+      "Cold mode uses real filesystem pages and recovers mid-run from journal"
+    ],
+    "limitations": [
+      "Single isolated process per variant, not repeated performance medians.",
+      "RSS includes runtime, validation, diagnostics and portable full hydration; no GC or heap increase forced.",
+      "Only financially inactive history is evicted; player challenge transactions and all operational/social state remain hot."
+    ]
+  },
+  "cold": {
+    "at": "2026-11-02T19:00:59.860Z",
+    "source": {
+      "commit": "a3ae2fb7c1a33d4b7f76d07eccd68a37ec4c8b1e",
+      "runtimeDirty": false,
+      "runtimeSha256": "ce26f6f7ec4469673ad236ad2a527aabc8f89086163ed5a023475dbff06356b3",
+      "fingerprintFiles": 135
+    },
+    "mode": "cold",
+    "population": 3000,
+    "days": 3,
+    "directory": "/tmp/blackwater-completion-endurance-hI7FVY",
+    "elapsedMs": 45292.23495,
+    "durableMs": 6707.7661530000005,
+    "advanceMs": 34470.99155,
+    "beforeHydration": {
+      "rss": 663744512,
+      "heapTotal": 533295104,
+      "heapUsed": 342067776,
+      "external": 4942827,
+      "arrayBuffers": 2279796,
+      "processMaxRssBytes": 690290688
+    },
+    "processMaxRssBytes": 749432832,
+    "canonicalSha256": "4983793f8087039e6c39bc6b7e3f353c3d17458bf562dc86e1d833e0a695c1a6",
+    "completeLogicalBytes": 38366979,
+    "final": {
+      "day": 3,
+      "advanceMs": 11464.268513000003,
+      "hotTransactions": 34,
+      "archivedTransactions": 47768,
+      "hotLedgerBytes": 5569,
+      "residents": 3000,
+      "citizens": 3000,
+      "pendingTasks": 99,
+      "memory": {
+        "rss": 663744512,
+        "heapTotal": 533295104,
+        "heapUsed": 342067552,
+        "external": 4942827,
+        "arrayBuffers": 2279796
+      },
+      "cacheBytes": 0
+    },
+    "samples": [
+      {
+        "day": 1,
+        "advanceMs": 11823.469534999998,
+        "hotTransactions": 32,
+        "archivedTransactions": 13164,
+        "hotLedgerBytes": 4844,
+        "residents": 3000,
+        "citizens": 3000,
+        "pendingTasks": 100,
+        "memory": {
+          "rss": 558198784,
+          "heapTotal": 448544768,
+          "heapUsed": 291875768,
+          "external": 5292359,
+          "arrayBuffers": 1365541
+        },
+        "cacheBytes": 0
+      },
+      {
+        "day": 2,
+        "advanceMs": 11183.253501999998,
+        "hotTransactions": 33,
+        "archivedTransactions": 27467,
+        "hotLedgerBytes": 5427,
+        "residents": 3000,
+        "citizens": 3000,
+        "pendingTasks": 105,
+        "memory": {
+          "rss": 601206784,
+          "heapTotal": 505606144,
+          "heapUsed": 254871376,
+          "external": 4701760,
+          "arrayBuffers": 2038729
+        },
+        "cacheBytes": 0
+      },
+      {
+        "day": 3,
+        "advanceMs": 11464.268513000003,
+        "hotTransactions": 34,
+        "archivedTransactions": 47768,
+        "hotLedgerBytes": 5569,
+        "residents": 3000,
+        "citizens": 3000,
+        "pendingTasks": 99,
+        "memory": {
+          "rss": 663744512,
+          "heapTotal": 533295104,
+          "heapUsed": 342067552,
+          "external": 4942827,
+          "arrayBuffers": 2279796
+        },
+        "cacheBytes": 0
+      }
+    ],
+    "assertions": [
+      "Money/food/water/equipment conserved daily",
+      "Daily full integrity and zero event errors",
+      "Cold mode uses real filesystem pages and recovers mid-run from journal"
+    ],
+    "limitations": [
+      "Single isolated process per variant, not repeated performance medians.",
+      "RSS includes runtime, validation, diagnostics and portable full hydration; no GC or heap increase forced.",
+      "Only financially inactive history is evicted; player challenge transactions and all operational/social state remain hot."
+    ]
+  },
+  "assertions": [
+    "Complete canonical future world/RNG/scheduler identical across modes and mid-run recovery"
+  ]
+}

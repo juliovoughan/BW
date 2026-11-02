@@ -7,8 +7,8 @@ O formato JSON anterior continua funcional. A nova persistência é uma alternat
 - **IMPLEMENTADO / TESTADO:** serializador JSON recursivo que entrega buffers limitados e aguarda cada escrita; escrita Node de JSON legado com substituição atómica; checkpoints segmentados, hashes, reutilização de páginas imutáveis e ativação transacional de um manifesto.
 - **IMPLEMENTADO / TESTADO:** adaptadores em memória, filesystem Node e IndexedDB; restauração integral da engine, incluindo consequências futuras, sem uma segunda clonagem completa do estado carregado.
 - **IMPLEMENTADO / TESTADO:** leitura seletiva de segmentos para inspeção, cache LRU limitada por bytes e reconstrução do estado canónico completo a partir de um único manifesto.
-- **PARCIAL:** a seleção de dados frios é uma prova funcional de inspeção. A simulação ativa continua a manter o estado operacional completo em memória; não executa decisões mediante leituras de disco.
-- **PENDENTE:** journal de transações confirmadas, checkpoints consolidados por journal e recolha automática de páginas antigas ou órfãs. Eventos do Event Bus não são tratados como um journal reproduzível.
+- **IMPLEMENTADO no complemento:** histórico financeiro de NPCs fora da RAM, com consulta/hidratação e preservação dos registos do jogador. Outros dados operacionais continuam ativos; não se faz I/O por decisão normal.
+- **IMPLEMENTADO no complemento:** journal de estado confirmado por lote, recibos exatos, consolidação e histórico financeiro frio. Eventos do Event Bus não são tratados como um journal reproduzível. A recolha automática de páginas antigas ou órfãs permanece pendente. Ver PHASE05_COMPLETION.md.
 
 ## Utilização
 
@@ -53,15 +53,15 @@ Manifestos, segmentos e conteúdo são validados no carregamento. Ausência, tam
 
 Valores predefinidos: página até 256 KiB, até 256 entradas por página, manifesto até 8 MiB e cache até 2 MiB. Os valores são configuráveis e validados. Um manifesto que exceda o orçamento falha de forma controlada antes de trocar o ponteiro. Nenhum dado persistente é apagado para caber no orçamento.
 
-`jsonChunks`, `streamJson` e `writeJsonStream` percorrem a estrutura original. `JSON.stringify` é usado somente em primitivas limitadas, nunca num mundo ou numa coleção inteira. `writeJsonStream` aguarda o sink antes de produzir o próximo buffer. Um sink lento aplica backpressure. O buffer de saída é limitado por `chunkBytes` e cada buffer entregue possui ownership independente.
+`jsonChunks`, `streamJson` e `writeJsonStream` percorrem a estrutura original. O streamer usa JSON nativo apenas em primitivas limitadas. O encoder de páginas agora permite subárvores comprovadamente limitadas por uma contagem prévia, sem criar JSON do mundo inteiro. `writeJsonStream` aguarda o sink antes de produzir o próximo buffer. Um sink lento aplica backpressure. O buffer de saída é limitado por `chunkBytes` e cada buffer entregue possui ownership independente.
 
 O checkpoint utiliza sondagens limitadas de tamanho e serializa páginas limitadas. Isso reduz o pico de strings/cópias globais; não elimina a leitura/validação do estado completo nem todo o custo de serialização. A reutilização é por conteúdo, com nova verificação de páginas; ainda não existe um mapa transacional de dirty segments que permita saltar toda a travessia.
 
-O adaptador de memória conserva os bytes de todos os blobs, sendo uma referência para testes. Não representa redução de RAM do armazenamento. Node e IndexedDB armazenam fora do heap operacional; IndexedDB ainda efetua clonagem estruturada por registo limitado, e o carregamento integral aloca o estado canónico completo. A cache guarda bytes validados e pode ser limpa sem alterar decisões ou RNG.
+A descarga fria pode evitar carregar o ledger antigo. O adaptador de memória conserva os bytes de todos os blobs, sendo uma referência para testes. Não representa redução de RAM do armazenamento. Node e IndexedDB armazenam fora do heap operacional; IndexedDB ainda efetua clonagem estruturada por registo limitado, e o carregamento integral aloca o estado canónico completo. A cache guarda bytes validados e pode ser limpa sem alterar decisões ou RNG.
 
 Os resultados medidos de CPU, RAM, snapshot e carga ficam nos relatórios da Fase 05. A existência desta API não é, por si só, uma afirmação de melhoria de desempenho.
 
-No ensaio aprovado de 3.000 habitantes/30 dias, o checkpoint do dia 15 escreveu 4.060 segmentos, com 119.429.008 bytes de páginas e 455.790 de manifesto, em 119.423,17 ms. A restauração desse checkpoint levou 3.610,14 ms. São observações únicas deste cenário, não medianas nem uma comparação direta com JSON de outro tamanho. A gravação ainda percorre muitos objetos e confirma milhares de páginas; a exclusão de comandos dura toda a operação. Esta implementação prioriza consistência e limites de buffers, mas ainda não oferece gravação de baixa latência para uma sessão grande. O estado final do dia 30 tem 211.876.292 bytes lógicos e o maior RSS dos três processos foi 1.934.753.792 bytes. Históricos completos continuam a pesar na RAM e no armazenamento.
+Na entrega inicial da Fase 05, no ensaio aprovado de 3.000 habitantes/30 dias, o checkpoint do dia 15 escreveu 4.060 segmentos, com 119.429.008 bytes de páginas e 455.790 de manifesto, em 119.423,17 ms. A restauração desse checkpoint levou 3.610,14 ms. São observações únicas deste cenário, não medianas nem uma comparação direta com JSON de outro tamanho. A gravação ainda percorre muitos objetos e confirma milhares de páginas; a exclusão de comandos dura toda a operação. Esta implementação prioriza consistência e limites de buffers, mas ainda não oferece gravação de baixa latência para uma sessão grande. O estado final do dia 30 tem 211.876.292 bytes lógicos e o maior RSS dos três processos foi 1.934.753.792 bytes. Históricos completos continuam a pesar na RAM e no armazenamento.
 
 ## Atomicidade e limites por plataforma
 

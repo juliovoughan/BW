@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-02T16:00:18.283Z",
+  "seed": "checkpoint-completion-equivalence-v1",
+  "fixture": "/tmp/blackwater-checkpoint-fixtures-EhU8Dq/300-8.json",
+  "inputSha256": "13c8518548410ebc58d136df994d090810e6da6c11a14f1b3630e309155528fb",
+  "logicalBytes": 7728482,
+  "sourceFingerprints": {
+    "stream.ts": "67603aa19f09883335bd8176366f98f34f03349de3e6de31f1a495ba3e602a53",
+    "checkpoint.ts": "74ad76355cc2a7f88acb61cc782a2a01f07cea1cae14e0f129ef09afdaf07fa4"
+  },
+  "writeMs": 546.288239,
+  "loadMs": 111.15812300000005,
+  "written": {
+    "commitId": "d5800273be2208512ae58b6f259cd9f21670aab7729a3e9f186ad97ba6a5cece",
+    "previousCommit": null,
+    "writtenSegments": 258,
+    "reusedSegments": 0,
+    "segmentBytes": 7728651,
+    "manifestBytes": 29551
+  },
+  "memory": {
+    "before": {
+      "rss": 166768640,
+      "heapTotal": 125820928,
+      "heapUsed": 66112168,
+      "external": 3985471,
+      "arrayBuffers": 1409456,
+      "processMaxRss": 167657472
+    },
+    "afterWrite": {
+      "rss": 210788352,
+      "heapTotal": 128987136,
+      "heapUsed": 67082744,
+      "external": 4930078,
+      "arrayBuffers": 2312850,
+      "processMaxRss": 216838144
+    },
+    "afterLoad": {
+      "rss": 228110336,
+      "heapTotal": 142753792,
+      "heapUsed": 90811976,
+      "external": 7687525,
+      "arrayBuffers": 1240587,
+      "processMaxRss": 228110336
+    },
+    "afterAudit": {
+      "rss": 294952960,
+      "heapTotal": 209166336,
+      "heapUsed": 97048600,
+      "external": 4271255,
+      "arrayBuffers": 1654027,
+      "processMaxRss": 295055360
+    }
+  },
+  "limitations": [
+    "Fresh independent process and store; same generated fixture shared across variants.",
+    "One eight-citizen warmup checkpoint precedes measurement.",
+    "Input document released before save; input world reference released before load; no forced GC or heap increase.",
+    "OS maximum includes warmup, parse, load and bounded hash audit; endpoints can miss synchronous peaks.",
+    "Only checkpoint write/load APIs timed; original fixture generation and post-load verification are separate."
+  ]
+}

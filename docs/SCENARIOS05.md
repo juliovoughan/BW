@@ -1,5 +1,7 @@
 # Cenários económicos e medições da Fase 05
 
+Os números desta página pertencem à entrega inicial da Fase 05. O complemento tem resultados próprios em BENCHMARKS.md e docs/PHASE05_COMPLETION.md; as evidências originais não foram alteradas.
+
 As ferramentas desta fase executam o runtime real, com workload explícito. Nenhum resultado favorável é presumido a partir do nome de um cenário. Os relatórios separam invariantes comprovados de observações económicas; recuperação, investimento, inflação, falência ou migração são contadores e curvas efetivamente produzidos.
 
 ```sh

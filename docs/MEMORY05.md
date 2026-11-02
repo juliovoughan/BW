@@ -1,5 +1,7 @@
 # Memória e persistência — Fase 05
 
+Os números desta página pertencem à entrega inicial da Fase 05. O complemento tem resultados próprios em BENCHMARKS.md e docs/PHASE05_COMPLETION.md; as evidências originais não foram alteradas.
+
 O profiling distingue dados canónicos, cópias transitórias de persistência e custo da própria ferramenta. O objetivo é conservar as mesmas decisões e consequências com menos cópias, sem eliminar histórico ou reduzir a frequência dos cérebros.
 
 ## Ferramentas executáveis

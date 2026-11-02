@@ -1,4 +1,37 @@
-# Benchmarks — Fase 05
+# Complemento da Fase 05 — medições
+
+Referência congelada `9a67ef5`; comparação usa os mesmos ficheiros completos `phase04`, gerados uma vez, mesma seed e dependências, com três processos por variante/cenário. A primeira série alternou versões; as três referências foram reutilizadas na série otimizada final, executada depois. Não se afirma ordem alternada nessa série final. Todos os JSON e IDs de manifesto V1 coincidiram. Sem GC forçado nem aumento do heap.
+
+| NPCs × dias | Save MiB | Referência mediana ms | Otimizado mediana ms | Otimizado min–máx ms | RSS máximo antes → depois MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 300 × 8 | 7.37 | 4852.87 | 577.04 | 566.42–599.40 | 365.45 → 279.92 |
+| 3000 × 15 | 69.54 | 50176.38 | 4779.72 | 4712.70–4837.39 | 796.57 → 1336.21 |
+
+A melhoria de escrita ficou perto de 8–10 vezes nestes casos. O cenário grande teve aumento de RSS, apesar de os buffers individuais serem limitados: não é redução universal de RAM. Os máximos incluem parse, escrita, carga, auditoria e runtime. Picos/endpoints não identificam sozinhos leak ou quantidade de memória viva. Primeira versão otimizada e probes descartados também estão preservados.
+
+Após integrar a correção de cache concorrente, uma revalidação no código `a3ae2fb` do mesmo save grande (72.923.118 bytes) escreveu em 4739.86 ms, carregou em 1202.13 ms e teve máximo RSS 1340.81 MiB. O hash e o ID do manifesto continuam iguais. Essa revalidação é uma amostra, não outra mediana. O encoder é o mesmo da série final; a correção de cache posterior afeta leituras concorrentes e foi testada separadamente.
+
+O caso grande usa o workload `phase04` e 72.923.118 bytes. Não se apresenta a diferença entre estas medições e os 119 segundos/119MB da entrega inicial como uma comparação equivalente: eram estados e workloads diferentes.
+
+## Descarga financeira e recuperação
+
+Dois ensaios funcionais executaram um mundo quente e outro com arquivo financeiro por lote, journal real em filesystem e recuperação a meio. São processos independentes, uma execução por modo, sem alegação de medianas de performance. Os hashes incluem todo o mundo canónico hidratado, RNG e scheduler, normalizando apenas a codificação reversível dos recibos.
+
+| NPCs × dias | Ledger quente: registos / JSON bytes | Modo frio: registos ativos / JSON bytes | Registos externos | Hash futuro igual | RSS máximo quente → frio MiB |
+| ---: | ---: | ---: | ---: | --- | ---: |
+| 300 × 30 | 35713 / 5759588 | 46 / 7251 | 35667 | Sim | 387.93 → 392.75 |
+| 3000 × 3 | 47802 / 7414332 | 34 / 5569 | 47768 | Sim | 741.42 → 714.71 |
+
+JSON bytes refere-se apenas ao array financeiro ativo, não ao tamanho de todos os dados vivos ou da metadata de arquivo. A cache é limitada; páginas completas são recuperáveis. O pico inclui hidratação portátil final e verificações, que voltam a materializar o histórico. Em 300/30 dias o heap usado no endpoint foi 224.840.056→137.947.848 bytes, mas o máximo RSS  subiu ligeiramente; isso não certifica uma redução geral do processo. Houve pequenos smoke tests independentes durante parte do primeiro ensaio; os tempos destes ensaios são validação funcional, não comparações rigorosas de CPU.
+
+Resultado: 326 testes/45 ficheiros aprovados, TypeScript/conteúdo/build aprovados e cinco verificações Chromium de journal/histórico em IndexedDB real. Cenários incluem admissão atómica, reservas, óbito/perda da oferta, continuidade cognitiva, deduplicação/consolidação, falhas e corrupção. CLI em seis lotes duráveis e exportação portátil foram exercitadas.
+
+Dados integrais: [checkpoint-final-comparison.json](artifacts/followups/phase05-completion/checkpoint-final-comparison.json), [revalidação atual](artifacts/followups/phase05-completion/checkpoint-current-revalidation.json), [300/30dias](artifacts/followups/phase05-completion/long-continuity.json), [3.000/3dias](artifacts/followups/phase05-completion/scale-continuity.json). APIs e limites em [PHASE05_COMPLETION.md](docs/PHASE05_COMPLETION.md).
+
+---
+
+# Entrega inicial da Fase 05 — resultados históricos
+
 
 A série final pertence ao commit operacional `00e0d66`, com referência rastreada `3358beb`. Node 24.19.0 em Linux/x64, AMD EPYC 9V45; três CPUs/9,73 GiB visíveis, cgroup limitado a duas CPUs/8 GiB. Não se aumentou o heap Node. O relatório identifica SHA256 dos ficheiros da simulação, de apps/tools e das configurações; a auditoria adicional inclui os adaptadores Node e o harness de medição. A referência contém helpers diagnósticos não rastreados (`runtimeDirty:true`); os ficheiros rastreados da engine antiga permaneceram intactos.
 
