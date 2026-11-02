@@ -28,10 +28,17 @@
 - Veados/raposas contados, reprodução, mortalidade, migração e integração ambiental.
 - Importação/exportação com contraparte finita, reservas, pagamentos, carga, tempo de viagem e atrasos persistentes.
 
+- Workload económico explícito com produção por tempo, trabalho presente, qualificações, equipamento, insumos e armazenamento; refeições de pessoal transferem alimento efetivamente produzido.
+- Preços amortecidos, procura física/efetiva, custos, expectativas, decisões de pessoal, projetos com pagamento e prazos, abertura em instalações existentes desocupadas, sem proprietário atribuído e com caixa/stocks vazios, e encerramento com dívidas conservadas.
+- Migração adulta paga, viagens persistentes, libertação/reserva de habitação, suspensão da participação urbana e regresso sem recriar identidade.
+- Projeções incrementais reconstruíveis de cidade, região e agregado familiar, sem dupla contagem de cidadãos.
+- Escrita JSON por blocos, checkpoints segmentados com hashes, compare-and-swap e adaptadores Node/IndexedDB; reutilização de páginas e inspeção seletiva limitada.
+- Profiling de heap/RSS/GC por operação e redução de validações/cópias redundantes, com comparação de estados completos.
+
 ## Parcial e limites
 
 - Emprego: vagas de entrada e uma função qualificada por serviço nível 2, candidaturas, contratos e salários; sem progressão profissional completa, promoções ou escola técnica. O nível não provoca despedimento automático e o salário demonstrativo é igual nas duas funções.
-- Economia: três bens, uma receita e mercados regionais; com frete externo abstrato; sem impostos, logística rodoviária geral, falências ou macroeconomia. Fornecedores têm reservas iniciais finitas e empregadores ainda podem esgotar fundos.
+- Economia: a carga legada mantém três bens/uma receita. A Fase 05 acrescenta um alimento alternativo, bens de capital, produção temporal, empresas e insolvência no setor alimentar. Outros empregadores de serviços ainda usam o modelo anterior; impostos, crédito bancário, liquidação geral de ativos, múltiplos setores, construção de novas instalações e compra/arrendamento imobiliário completo permanecem pendentes. A concorrência é aproximada pela divisão da procura entre empresas locais; não há elasticidades por categoria nem concorrência completa por preços. Preferências dietéticas e escolha ótima entre alimentos estão parciais. Turnos curtos de abastecimento próprio e refeições de pessoal permitiram retomar a produção nos cenários verificados, dependendo de trabalho, energia, segurança e insumos disponíveis. Recuperação e equilíbrio não são garantidos.
 - Objetos: fixtures nas entradas dos edifícios para testar a engine; interiores e mobiliário editável não existem ainda. NPCs usam alimentação/economia autonomamente; uso geral de mobiliário é uma API, sem planeador autónomo completo.
 - Desenvolvimento: oito personalidades, três competências, duas reputações e poucos produtores demonstrativos de evidência. Nem todos os traços do catálogo têm comportamentos autónomos de aquisição no cenário; oposição/substituição e catálogo completo de talentos ficam pendentes.
 - Relações/conhecimento: grafo direcional, fontes, crenças e rumores; sem revisão geral de crenças, genealogias, namoro autónomo ou observação com oclusão. Capacidade de conhecimento é limitada e não é reciclada automaticamente.
@@ -42,26 +49,28 @@
 - Saúde: valor básico e operação de morte/arquivo; sem doenças, tratamentos e mortalidade natural.
 - Narrativa: exemplos e verificações estáticas; sem corpus grande e sem prova formal de alcançabilidade.
 - Temas adultos: elegibilidade 18+, categorias, consentimento explícito e preferências pela API; sem menu/persistência de preferências e sem conteúdo demonstrativo explícito.
+- Demografia: emigração e regresso de cidadãos existentes; novas identidades imigrantes, natalidade, envelhecimento contínuo e arquivo exterior compacto ainda não implementados.
+- Persistência: checkpoints reduzem cópias e escrita repetida, mas o estado operacional/histórico continua integralmente na RAM. Journal reexecutável, descarregamento de cold data e recolha segura de blobs antigos permanecem pendentes.
 - Android: interface tátil e separação offline; sem pacote APK/Capacitor nem testes em hardware Android real.
 
 ## Ainda não iniciado
 
-Veículos e transporte público; logística rodoviária geral; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento e evolução demográfica; arte definitiva; áudio; interiores e vários pisos. A migração de vida 1 → 2 está implementada; migrações de futuras versões dependem dos formatos que vierem a existir.
+Veículos e transporte público; logística rodoviária geral; construção e mercado imobiliário; medicina/epidemiologia; crime, investigação e justiça; organizações com decisões próprias; magia, instituições ocultas e ilha amaldiçoada; envelhecimento, natalidade e admissão de novos imigrantes; arte definitiva; áudio; interiores e vários pisos. A migração de vida 1 → 2 está implementada; migrações de futuras versões dependem dos formatos que vierem a existir.
 
 ## Próximas prioridades
 
 1. Perfilar no navegador e em Android real; separar lotes em worker se o custo medido justificar.
 2. Reforçar rotas e reserva de espaço: entradas de edifícios, interiores, ocupação e horários de serviços.
-3. Corrigir o dimensionamento da produção regional identificado no ensaio de 3.000 habitantes: os cinco mercados esgotam pão mesmo com farinha e fundos. Medir procura por hora e planos alimentares; expandir produtividade, insolvência, fornecedores e progressão dos contratos qualificados sem criar dinheiro ou bens arbitrários.
+3. Expandir a resposta económica já funcional para outros setores, qualificar previsões de procura e custos contra o livro financeiro real, verificar necessidade alimentar durante todo o dia e acrescentar crédito/liquidação com contrapartes reais. Não confundir fome antes da refeição com escassez persistente; medir ambas.
 4. Acrescentar produtores reais de evidência para mais personalidades e reputações, formação e consequências profissionais; validar semanas e meses de autonomia.
-5. Expandir a compactação para histórico financeiro e biografias preservando auditoria, proveniência e obrigações; os recibos já possuem codificação exata opcional.
+5. Expandir a compactação para histórico financeiro e biografias preservando auditoria, proveniência e obrigações; os recibos já possuem codificação exata opcional. Reduzir também a latência de travessia/gravação segmentada e medir external/ArrayBuffers; reutilização de páginas ainda não elimina esse custo.
 6. Criar editor de conteúdo/mapa e melhorar a cobertura narrativa com o autor.
 7. Adicionar cache offline e empacotamento Capacitor, testando persistência em suspensões e atualizações.
 
 ## Riscos técnicos conhecidos
 
 - Histórico de transações, memórias importantes e ocorrências cresce em sessões longas. A compactação dos recibos reduz a representação sem reduzir a quantidade de IDs; não existe descarte geral de histórico. Os recibos não podem ser apagados junto com o log sem um protocolo que impeça repetição de consequências.
-- Saves JSON fazem cópia e validação síncrona. Isso pode causar pausa em dispositivos lentos; medir e usar worker/incremental quando necessário.
+- A API JSON compatível ainda faz snapshot/parse completos. Checkpoints segmentados evitam outra cópia mundial e a string integral, mas a validação e a reconstrução continuam a ter custo proporcional ao estado; páginas antigas ainda ocupam disco. Medir em dispositivos reais antes de prometer custos móveis.
 - Decisões coletivas são simplificações. É necessário validar consistência de resultados entre níveis cognitivos conforme os comportamentos cresçam.
 - Histerese evita oscilação por distância, mas mudanças externas frequentes podem aumentar despertares de coortes.
 - O terreno lógico e visual precisam de convergir para um único formato de mapas antes de expandir interiores e obstáculos complexos.

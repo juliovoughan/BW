@@ -1,0 +1,4340 @@
+{
+  "profilerVersion": 2,
+  "at": "2026-11-01T22:27:51.049Z",
+  "command": "tsx tools/memory/worker.ts --population 300 --days 8 --operation compaction --workload phase04 --mode legacy --warmup --output /workspace/blackwater-engine/artifacts/phases/phase-05/memory-comparison-final.samples/300-8d-compaction-reference-5.json",
+  "commit": "3358beb81a89689a9736a7b4cebfa5e1d3bde888",
+  "seed": "phase05-memory-v1",
+  "population": 300,
+  "days": 8,
+  "workload": "phase04",
+  "operation": "compaction",
+  "mode": "legacy",
+  "node": "v24.19.0",
+  "versions": {
+    "node": "24.19.0",
+    "acorn": "8.17.0",
+    "ada": "3.4.4",
+    "amaro": "1.1.10",
+    "ares": "1.34.6",
+    "brotli": "1.2.0",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "llhttp": "9.4.3",
+    "merve": "1.2.2",
+    "modules": "137",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.69.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "openssl": "3.5.7",
+    "simdjson": "4.6.4",
+    "simdutf": "6.4.0",
+    "sqlite": "3.53.3",
+    "tz": "2026b",
+    "undici": "7.29.0",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "13.6.233.17-node.51",
+    "zlib": "1.3.2.1-motley-3246f1b",
+    "zstd": "1.5.7"
+  },
+  "dependencyVersions": {
+    "vite": "7.3.7",
+    "vitest": "3.2.7",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15"
+  },
+  "execArgv": [
+    "--import",
+    "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs"
+  ],
+  "forceGc": false,
+  "warmedSeparateWorld": true,
+  "saveBytes": 7592550,
+  "saveSha256": "b41d9854c36e7c100f28e75dc5844d58ed71a80ca123441ae5ad17479b2b0729",
+  "compaction": {
+    "version": 1,
+    "applied": true,
+    "candidateBytes": 7592550,
+    "receipts": 48697,
+    "hotReceipts": 0,
+    "archivedReceipts": 48697,
+    "beforeBytes": 8165869,
+    "afterBytes": 7592550,
+    "savedBytes": 573319,
+    "compactionMs": 210.2255750000004,
+    "beforeSerializationMs": 33.36290800000006,
+    "afterSerializationMs": 21.840931000000637
+  },
+  "subsystemBytes": {
+    "version": 1,
+    "seed": 19,
+    "time": 5,
+    "revision": 6,
+    "nextId": 5,
+    "player": 195,
+    "citizens": 440656,
+    "archives": 2,
+    "buildings": 28407,
+    "regions": 2253,
+    "items": 2,
+    "accounts": 36903,
+    "transactions": 2668280,
+    "log": 1401,
+    "narrative": 743,
+    "stats": 78,
+    "life": 2769727,
+    "society": 2177462,
+    "autonomy": 9143,
+    "ecology": 1931,
+    "transport": 16181,
+    "simulationConfig": 34,
+    "life.version": 1,
+    "life.profiles": 78206,
+    "life.goods": 232,
+    "life.inventories": 13560,
+    "life.markets": 637,
+    "life.objectDefinitions": 1272,
+    "life.objects": 79222,
+    "life.activeActions": 2,
+    "life.jobs": 29424,
+    "life.expenses": 170,
+    "life.lastNeedsAt": 5,
+    "life.stats": 109,
+    "life.development": 2566720,
+    "development.version": 1,
+    "development.actors": 184232,
+    "development.reputations": 30483,
+    "development.pending": 2,
+    "development.nextSequence": 5,
+    "development.processedSequence": 5,
+    "development.receipts": 2351762,
+    "development.stats": 124
+  },
+  "intervalMs": 20,
+  "samples": [
+    {
+      "stage": "before-world",
+      "atMs": 168.279474,
+      "rss": 99471360,
+      "heapTotal": 58855424,
+      "heapUsed": 24687936,
+      "external": 3775247,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 100020224,
+      "v8UsedHeap": 24692544,
+      "v8TotalHeap": 58855424,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:world-and-engine-initialization",
+      "atMs": 168.371193,
+      "rss": 99471360,
+      "heapTotal": 58855424,
+      "heapUsed": 24738568,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 100020224,
+      "v8UsedHeap": 24738792,
+      "v8TotalHeap": 58855424,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:world-and-engine-initialization",
+      "atMs": 189.764658,
+      "rss": 100515840,
+      "heapTotal": 59904000,
+      "heapUsed": 31225400,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 103112704,
+      "v8UsedHeap": 31225624,
+      "v8TotalHeap": 59904000,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 190.02957000000004,
+      "rss": 100515840,
+      "heapTotal": 59904000,
+      "heapUsed": 31239088,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 103112704,
+      "v8UsedHeap": 31239312,
+      "v8TotalHeap": 59904000,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-1",
+      "atMs": 190.12093900000002,
+      "rss": 100515840,
+      "heapTotal": 59904000,
+      "heapUsed": 31253064,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 103112704,
+      "v8UsedHeap": 31253288,
+      "v8TotalHeap": 59904000,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:1",
+      "atMs": 287.024333,
+      "rss": 106184704,
+      "heapTotal": 63311872,
+      "heapUsed": 45124400,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 109744128,
+      "v8UsedHeap": 45124624,
+      "v8TotalHeap": 63311872,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:2",
+      "atMs": 313.595951,
+      "rss": 106840064,
+      "heapTotal": 63574016,
+      "heapUsed": 39334184,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 109744128,
+      "v8UsedHeap": 39334408,
+      "v8TotalHeap": 63574016,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:3",
+      "atMs": 373.05632,
+      "rss": 122081280,
+      "heapTotal": 98963456,
+      "heapUsed": 60615672,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 122081280,
+      "v8UsedHeap": 60615896,
+      "v8TotalHeap": 98963456,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:4",
+      "atMs": 429.197634,
+      "rss": 144117760,
+      "heapTotal": 100274176,
+      "heapUsed": 34709448,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 148008960,
+      "v8UsedHeap": 34709904,
+      "v8TotalHeap": 100274176,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:5",
+      "atMs": 463.71997,
+      "rss": 144510976,
+      "heapTotal": 100536320,
+      "heapUsed": 66025184,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 148008960,
+      "v8UsedHeap": 66025328,
+      "v8TotalHeap": 100536320,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:6",
+      "atMs": 522.25845,
+      "rss": 146685952,
+      "heapTotal": 102047744,
+      "heapUsed": 51639416,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 150028288,
+      "v8UsedHeap": 51639848,
+      "v8TotalHeap": 102047744,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:7",
+      "atMs": 558.557852,
+      "rss": 147558400,
+      "heapTotal": 103358464,
+      "heapUsed": 55593120,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 150028288,
+      "v8UsedHeap": 55593360,
+      "v8TotalHeap": 103358464,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:8",
+      "atMs": 591.829823,
+      "rss": 148451328,
+      "heapTotal": 104144896,
+      "heapUsed": 55832280,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 152932352,
+      "v8UsedHeap": 55832520,
+      "v8TotalHeap": 104144896,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:9",
+      "atMs": 639.768137,
+      "rss": 149577728,
+      "heapTotal": 105590784,
+      "heapUsed": 70625256,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 153280512,
+      "v8UsedHeap": 70630976,
+      "v8TotalHeap": 105590784,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:10",
+      "atMs": 668.49892,
+      "rss": 150233088,
+      "heapTotal": 105852928,
+      "heapUsed": 66126840,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 153280512,
+      "v8UsedHeap": 66127080,
+      "v8TotalHeap": 105852928,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:11",
+      "atMs": 698.448091,
+      "rss": 153600000,
+      "heapTotal": 106901504,
+      "heapUsed": 64443416,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 154476544,
+      "v8UsedHeap": 64443656,
+      "v8TotalHeap": 106901504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:12",
+      "atMs": 725.69938,
+      "rss": 151998464,
+      "heapTotal": 107425792,
+      "heapUsed": 59891792,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 155435008,
+      "v8UsedHeap": 59892032,
+      "v8TotalHeap": 107425792,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:13",
+      "atMs": 752.999685,
+      "rss": 160333824,
+      "heapTotal": 107950080,
+      "heapUsed": 52704632,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160333824,
+      "v8UsedHeap": 52704872,
+      "v8TotalHeap": 107950080,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:14",
+      "atMs": 782.1030930000001,
+      "rss": 154824704,
+      "heapTotal": 110309376,
+      "heapUsed": 49417648,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 49417888,
+      "v8TotalHeap": 110309376,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:15",
+      "atMs": 811.423691,
+      "rss": 155742208,
+      "heapTotal": 110833664,
+      "heapUsed": 47442680,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 47442920,
+      "v8TotalHeap": 110833664,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:16",
+      "atMs": 824.008106,
+      "rss": 155742208,
+      "heapTotal": 110833664,
+      "heapUsed": 59904936,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 59905176,
+      "v8TotalHeap": 110833664,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:17",
+      "atMs": 836.04367,
+      "rss": 155742208,
+      "heapTotal": 110833664,
+      "heapUsed": 72856288,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 73228048,
+      "v8TotalHeap": 110833664,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:18",
+      "atMs": 848.3824730000001,
+      "rss": 156659712,
+      "heapTotal": 111620096,
+      "heapUsed": 53380424,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 53380664,
+      "v8TotalHeap": 111620096,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:19",
+      "atMs": 862.465291,
+      "rss": 156659712,
+      "heapTotal": 111620096,
+      "heapUsed": 67784248,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 67784488,
+      "v8TotalHeap": 111620096,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:20",
+      "atMs": 879.3683659999999,
+      "rss": 157577216,
+      "heapTotal": 112406528,
+      "heapUsed": 53052072,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 53052312,
+      "v8TotalHeap": 112406528,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:21",
+      "atMs": 895.80231,
+      "rss": 157626368,
+      "heapTotal": 112406528,
+      "heapUsed": 69795720,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160595968,
+      "v8UsedHeap": 69795960,
+      "v8TotalHeap": 112406528,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:22",
+      "atMs": 917.0217010000001,
+      "rss": 160641024,
+      "heapTotal": 180563968,
+      "heapUsed": 57338360,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160641024,
+      "v8UsedHeap": 57338600,
+      "v8TotalHeap": 180563968,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:23",
+      "atMs": 937.573781,
+      "rss": 160772096,
+      "heapTotal": 180563968,
+      "heapUsed": 78028056,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160772096,
+      "v8UsedHeap": 78028296,
+      "v8TotalHeap": 180563968,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:24",
+      "atMs": 995.025733,
+      "rss": 197029888,
+      "heapTotal": 181612544,
+      "heapUsed": 59747400,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 197029888,
+      "v8UsedHeap": 59747640,
+      "v8TotalHeap": 181612544,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-1",
+      "atMs": 995.0490380000001,
+      "rss": 197029888,
+      "heapTotal": 181612544,
+      "heapUsed": 59750280,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 197029888,
+      "v8UsedHeap": 59750520,
+      "v8TotalHeap": 181612544,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 995.133306,
+      "rss": 197029888,
+      "heapTotal": 181612544,
+      "heapUsed": 59754848,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 197029888,
+      "v8UsedHeap": 59755088,
+      "v8TotalHeap": 181612544,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-2",
+      "atMs": 996.122226,
+      "rss": 197029888,
+      "heapTotal": 181612544,
+      "heapUsed": 60038144,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 197029888,
+      "v8UsedHeap": 60038384,
+      "v8TotalHeap": 181612544,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:1",
+      "atMs": 1032.315136,
+      "rss": 196198400,
+      "heapTotal": 179838976,
+      "heapUsed": 47307400,
+      "external": 3775287,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 200073216,
+      "v8UsedHeap": 47307640,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:2",
+      "atMs": 1055.834436,
+      "rss": 196198400,
+      "heapTotal": 179838976,
+      "heapUsed": 70808464,
+      "external": 3775287,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 200073216,
+      "v8UsedHeap": 70808704,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:3",
+      "atMs": 1122.370144,
+      "rss": 196657152,
+      "heapTotal": 179838976,
+      "heapUsed": 59244896,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 200073216,
+      "v8UsedHeap": 59245136,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:4",
+      "atMs": 1175.642928,
+      "rss": 229687296,
+      "heapTotal": 179838976,
+      "heapUsed": 36843576,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 229687296,
+      "v8UsedHeap": 36843816,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:5",
+      "atMs": 1220.352966,
+      "rss": 229711872,
+      "heapTotal": 179838976,
+      "heapUsed": 72587776,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 72588016,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:6",
+      "atMs": 1280.36468,
+      "rss": 229724160,
+      "heapTotal": 179838976,
+      "heapUsed": 60465008,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 60465248,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:7",
+      "atMs": 1323.187646,
+      "rss": 229724160,
+      "heapTotal": 179838976,
+      "heapUsed": 96605248,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 96605488,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:8",
+      "atMs": 1360.309354,
+      "rss": 229224448,
+      "heapTotal": 179838976,
+      "heapUsed": 66439248,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 66439488,
+      "v8TotalHeap": 179838976,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:9",
+      "atMs": 1415.15223,
+      "rss": 230100992,
+      "heapTotal": 180629504,
+      "heapUsed": 51954600,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 51954840,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:10",
+      "atMs": 1441.624377,
+      "rss": 230232064,
+      "heapTotal": 180629504,
+      "heapUsed": 77037976,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 77038216,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:11",
+      "atMs": 1469.97867,
+      "rss": 230141952,
+      "heapTotal": 180629504,
+      "heapUsed": 104797392,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 104797632,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:12",
+      "atMs": 1502.850824,
+      "rss": 230080512,
+      "heapTotal": 180629504,
+      "heapUsed": 67819968,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 67820208,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:13",
+      "atMs": 1528.459202,
+      "rss": 230080512,
+      "heapTotal": 180629504,
+      "heapUsed": 92176176,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 92176416,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:14",
+      "atMs": 1557.358441,
+      "rss": 230080512,
+      "heapTotal": 180629504,
+      "heapUsed": 55836008,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 55836248,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:15",
+      "atMs": 1584.993853,
+      "rss": 230080512,
+      "heapTotal": 180629504,
+      "heapUsed": 83687664,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 83687904,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:16",
+      "atMs": 1603.134045,
+      "rss": 230211584,
+      "heapTotal": 180629504,
+      "heapUsed": 98653992,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 98654232,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:17",
+      "atMs": 1617.383176,
+      "rss": 230211584,
+      "heapTotal": 180629504,
+      "heapUsed": 47885360,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 47885600,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:18",
+      "atMs": 1631.249241,
+      "rss": 230211584,
+      "heapTotal": 180629504,
+      "heapUsed": 62510952,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 62511192,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:19",
+      "atMs": 1644.225486,
+      "rss": 230211584,
+      "heapTotal": 180629504,
+      "heapUsed": 75441272,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 75441512,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:20",
+      "atMs": 1660.200189,
+      "rss": 230211584,
+      "heapTotal": 180629504,
+      "heapUsed": 92491144,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 92491384,
+      "v8TotalHeap": 180629504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:21",
+      "atMs": 1679.2893550000001,
+      "rss": 230211584,
+      "heapTotal": 181415936,
+      "heapUsed": 48229560,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 48229800,
+      "v8TotalHeap": 181415936,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:22",
+      "atMs": 1696.067288,
+      "rss": 230211584,
+      "heapTotal": 181415936,
+      "heapUsed": 65701792,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 65702032,
+      "v8TotalHeap": 181415936,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:23",
+      "atMs": 1712.9143060000001,
+      "rss": 230211584,
+      "heapTotal": 181415936,
+      "heapUsed": 83108608,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 83108848,
+      "v8TotalHeap": 181415936,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:2:24",
+      "atMs": 1766.346264,
+      "rss": 232943616,
+      "heapTotal": 183775232,
+      "heapUsed": 65355704,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 65355944,
+      "v8TotalHeap": 183775232,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-2",
+      "atMs": 1766.56212,
+      "rss": 231243776,
+      "heapTotal": 183775232,
+      "heapUsed": 65142832,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 65143072,
+      "v8TotalHeap": 183775232,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 1766.766968,
+      "rss": 231243776,
+      "heapTotal": 183775232,
+      "heapUsed": 65163992,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 65164232,
+      "v8TotalHeap": 183775232,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-3",
+      "atMs": 1767.004667,
+      "rss": 231243776,
+      "heapTotal": 183775232,
+      "heapUsed": 65284152,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 65284392,
+      "v8TotalHeap": 183775232,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:1",
+      "atMs": 1792.878998,
+      "rss": 231243776,
+      "heapTotal": 183775232,
+      "heapUsed": 92558784,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 92559024,
+      "v8TotalHeap": 183775232,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:2",
+      "atMs": 1817.555894,
+      "rss": 233734144,
+      "heapTotal": 186396672,
+      "heapUsed": 52646688,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 52646928,
+      "v8TotalHeap": 186396672,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:3",
+      "atMs": 1876.449033,
+      "rss": 234287104,
+      "heapTotal": 186396672,
+      "heapUsed": 103157256,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 235958272,
+      "v8UsedHeap": 103157496,
+      "v8TotalHeap": 186396672,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:4",
+      "atMs": 1918.3679129999998,
+      "rss": 235687936,
+      "heapTotal": 187969536,
+      "heapUsed": 78676960,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 239120384,
+      "v8UsedHeap": 78677200,
+      "v8TotalHeap": 187969536,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:5",
+      "atMs": 1950.286343,
+      "rss": 236212224,
+      "heapTotal": 187969536,
+      "heapUsed": 110705872,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 239120384,
+      "v8UsedHeap": 110707248,
+      "v8TotalHeap": 187969536,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:6",
+      "atMs": 2004.680685,
+      "rss": 238571520,
+      "heapTotal": 190328832,
+      "heapUsed": 96148960,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 239120384,
+      "v8UsedHeap": 96149200,
+      "v8TotalHeap": 190328832,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:7",
+      "atMs": 2042.3888800000002,
+      "rss": 239882240,
+      "heapTotal": 191901696,
+      "heapUsed": 68434472,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 239882240,
+      "v8UsedHeap": 68434712,
+      "v8TotalHeap": 191901696,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:8",
+      "atMs": 2074.4690440000004,
+      "rss": 240013312,
+      "heapTotal": 191901696,
+      "heapUsed": 101639016,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 240013312,
+      "v8UsedHeap": 101639256,
+      "v8TotalHeap": 191901696,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:9",
+      "atMs": 2131.463484,
+      "rss": 242503680,
+      "heapTotal": 194260992,
+      "heapUsed": 86203544,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 242503680,
+      "v8UsedHeap": 86203784,
+      "v8TotalHeap": 194260992,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:10",
+      "atMs": 2163.82344,
+      "rss": 242618368,
+      "heapTotal": 194260992,
+      "heapUsed": 113726784,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 243159040,
+      "v8UsedHeap": 113727024,
+      "v8TotalHeap": 194260992,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:11",
+      "atMs": 2195.168866,
+      "rss": 243666944,
+      "heapTotal": 195309568,
+      "heapUsed": 77780096,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 243666944,
+      "v8UsedHeap": 77780336,
+      "v8TotalHeap": 195309568,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:12",
+      "atMs": 2222.4391720000003,
+      "rss": 243798016,
+      "heapTotal": 195309568,
+      "heapUsed": 104925624,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 243798016,
+      "v8UsedHeap": 104925864,
+      "v8TotalHeap": 195309568,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:13",
+      "atMs": 2251.18357,
+      "rss": 245370880,
+      "heapTotal": 197931008,
+      "heapUsed": 67903176,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 245370880,
+      "v8UsedHeap": 67903416,
+      "v8TotalHeap": 197931008,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:14",
+      "atMs": 2278.3930840000003,
+      "rss": 245501952,
+      "heapTotal": 197931008,
+      "heapUsed": 94900880,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 245501952,
+      "v8UsedHeap": 94901120,
+      "v8TotalHeap": 197931008,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:15",
+      "atMs": 2302.153991,
+      "rss": 245501952,
+      "heapTotal": 197931008,
+      "heapUsed": 120468816,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 245501952,
+      "v8UsedHeap": 120469056,
+      "v8TotalHeap": 197931008,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:16",
+      "atMs": 2319.2884430000004,
+      "rss": 246943744,
+      "heapTotal": 198979584,
+      "heapUsed": 72960120,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 246943744,
+      "v8UsedHeap": 72960360,
+      "v8TotalHeap": 198979584,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:17",
+      "atMs": 2330.1389740000004,
+      "rss": 247074816,
+      "heapTotal": 198979584,
+      "heapUsed": 84433784,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 247074816,
+      "v8UsedHeap": 84434024,
+      "v8TotalHeap": 198979584,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:18",
+      "atMs": 2347.606927,
+      "rss": 247074816,
+      "heapTotal": 198979584,
+      "heapUsed": 103609912,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 247074816,
+      "v8UsedHeap": 103610152,
+      "v8TotalHeap": 198979584,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:19",
+      "atMs": 2366.0119139999997,
+      "rss": 247074816,
+      "heapTotal": 198979584,
+      "heapUsed": 123177888,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 247074816,
+      "v8UsedHeap": 123178128,
+      "v8TotalHeap": 198979584,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:20",
+      "atMs": 2391.8921250000003,
+      "rss": 248778752,
+      "heapTotal": 200814592,
+      "heapUsed": 85232728,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 248778752,
+      "v8UsedHeap": 85232968,
+      "v8TotalHeap": 200814592,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:21",
+      "atMs": 2412.1039840000003,
+      "rss": 248778752,
+      "heapTotal": 200814592,
+      "heapUsed": 106431896,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 248778752,
+      "v8UsedHeap": 106432136,
+      "v8TotalHeap": 200814592,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:22",
+      "atMs": 2433.1941269999998,
+      "rss": 248778752,
+      "heapTotal": 200814592,
+      "heapUsed": 128806088,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 248778752,
+      "v8UsedHeap": 128806328,
+      "v8TotalHeap": 200814592,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:23",
+      "atMs": 2456.895824,
+      "rss": 250482688,
+      "heapTotal": 202387456,
+      "heapUsed": 88654200,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 250482688,
+      "v8UsedHeap": 88654440,
+      "v8TotalHeap": 202387456,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:3:24",
+      "atMs": 2514.4023349999998,
+      "rss": 252764160,
+      "heapTotal": 204484608,
+      "heapUsed": 75453744,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 252764160,
+      "v8UsedHeap": 75453984,
+      "v8TotalHeap": 204484608,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-3",
+      "atMs": 2514.428645,
+      "rss": 252764160,
+      "heapTotal": 204484608,
+      "heapUsed": 75457760,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 252764160,
+      "v8UsedHeap": 75458000,
+      "v8TotalHeap": 204484608,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 2514.5601130000005,
+      "rss": 252764160,
+      "heapTotal": 204484608,
+      "heapUsed": 75470888,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 252764160,
+      "v8UsedHeap": 75471128,
+      "v8TotalHeap": 204484608,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-4",
+      "atMs": 2514.813625,
+      "rss": 252764160,
+      "heapTotal": 204484608,
+      "heapUsed": 75590696,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 252764160,
+      "v8UsedHeap": 75590936,
+      "v8TotalHeap": 204484608,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:1",
+      "atMs": 2557.121292,
+      "rss": 256610304,
+      "heapTotal": 204484608,
+      "heapUsed": 106421136,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 257720320,
+      "v8UsedHeap": 106421376,
+      "v8TotalHeap": 204484608,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:2",
+      "atMs": 2587.4796720000004,
+      "rss": 256544768,
+      "heapTotal": 204484608,
+      "heapUsed": 134276392,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 258183168,
+      "v8UsedHeap": 134276632,
+      "v8TotalHeap": 204484608,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:3",
+      "atMs": 2653.288423,
+      "rss": 259428352,
+      "heapTotal": 207630336,
+      "heapUsed": 129646624,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 259428352,
+      "v8UsedHeap": 129646864,
+      "v8TotalHeap": 207630336,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:4",
+      "atMs": 2703.8597680000003,
+      "rss": 260694016,
+      "heapTotal": 208941056,
+      "heapUsed": 109112048,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 261132288,
+      "v8UsedHeap": 109112288,
+      "v8TotalHeap": 208941056,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:5",
+      "atMs": 2748.40028,
+      "rss": 262942720,
+      "heapTotal": 211300352,
+      "heapUsed": 80115752,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 263839744,
+      "v8UsedHeap": 80115992,
+      "v8TotalHeap": 211300352,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:6",
+      "atMs": 2802.21033,
+      "rss": 263204864,
+      "heapTotal": 211300352,
+      "heapUsed": 130215088,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 263839744,
+      "v8UsedHeap": 130215328,
+      "v8TotalHeap": 211300352,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:7",
+      "atMs": 2847.9564090000003,
+      "rss": 266625024,
+      "heapTotal": 214712320,
+      "heapUsed": 106014016,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 267530240,
+      "v8UsedHeap": 106014256,
+      "v8TotalHeap": 214712320,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:8",
+      "atMs": 2885.1639400000004,
+      "rss": 266485760,
+      "heapTotal": 214712320,
+      "heapUsed": 143212840,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 268853248,
+      "v8UsedHeap": 143213080,
+      "v8TotalHeap": 214712320,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:9",
+      "atMs": 2938.560197,
+      "rss": 269238272,
+      "heapTotal": 217071616,
+      "heapUsed": 131378704,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 269238272,
+      "v8UsedHeap": 131378944,
+      "v8TotalHeap": 217071616,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:10",
+      "atMs": 2970.050633,
+      "rss": 270680064,
+      "heapTotal": 218382336,
+      "heapUsed": 96539240,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 270680064,
+      "v8UsedHeap": 96539480,
+      "v8TotalHeap": 218382336,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:11",
+      "atMs": 2998.916553,
+      "rss": 270811136,
+      "heapTotal": 218382336,
+      "heapUsed": 124225288,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 270811136,
+      "v8UsedHeap": 124225528,
+      "v8TotalHeap": 218382336,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:12",
+      "atMs": 3026.497717,
+      "rss": 272252928,
+      "heapTotal": 220479488,
+      "heapUsed": 87551920,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 272252928,
+      "v8UsedHeap": 87552160,
+      "v8TotalHeap": 220479488,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:13",
+      "atMs": 3050.458786,
+      "rss": 272252928,
+      "heapTotal": 220479488,
+      "heapUsed": 111836184,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 272252928,
+      "v8UsedHeap": 111836424,
+      "v8TotalHeap": 220479488,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:14",
+      "atMs": 3075.9109820000003,
+      "rss": 272384000,
+      "heapTotal": 220479488,
+      "heapUsed": 137796184,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 272384000,
+      "v8UsedHeap": 137796424,
+      "v8TotalHeap": 220479488,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:15",
+      "atMs": 3102.2025729999996,
+      "rss": 273956864,
+      "heapTotal": 222052352,
+      "heapUsed": 100819952,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 273956864,
+      "v8UsedHeap": 100820192,
+      "v8TotalHeap": 222052352,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:16",
+      "atMs": 3117.059733,
+      "rss": 274087936,
+      "heapTotal": 222052352,
+      "heapUsed": 115983768,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 274087936,
+      "v8UsedHeap": 115984008,
+      "v8TotalHeap": 222052352,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:17",
+      "atMs": 3130.0139040000004,
+      "rss": 274087936,
+      "heapTotal": 222052352,
+      "heapUsed": 129608184,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 274087936,
+      "v8UsedHeap": 129608424,
+      "v8TotalHeap": 222052352,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:18",
+      "atMs": 3150.1105500000003,
+      "rss": 274087936,
+      "heapTotal": 222052352,
+      "heapUsed": 151009712,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 274087936,
+      "v8UsedHeap": 151009952,
+      "v8TotalHeap": 222052352,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:19",
+      "atMs": 3170.7767329999997,
+      "rss": 275791872,
+      "heapTotal": 223625216,
+      "heapUsed": 107134848,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 275791872,
+      "v8UsedHeap": 107135088,
+      "v8TotalHeap": 223625216,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:20",
+      "atMs": 3191.2126799999996,
+      "rss": 275791872,
+      "heapTotal": 223625216,
+      "heapUsed": 128936480,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 275791872,
+      "v8UsedHeap": 128936720,
+      "v8TotalHeap": 223625216,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:21",
+      "atMs": 3210.555238,
+      "rss": 275922944,
+      "heapTotal": 223625216,
+      "heapUsed": 149050504,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 275922944,
+      "v8UsedHeap": 149050744,
+      "v8TotalHeap": 223625216,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:22",
+      "atMs": 3234.3982889999997,
+      "rss": 277757952,
+      "heapTotal": 225460224,
+      "heapUsed": 109587216,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 277757952,
+      "v8UsedHeap": 109587456,
+      "v8TotalHeap": 225460224,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:23",
+      "atMs": 3254.342074,
+      "rss": 277757952,
+      "heapTotal": 225460224,
+      "heapUsed": 130837808,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 277757952,
+      "v8UsedHeap": 130838048,
+      "v8TotalHeap": 225460224,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:4:24",
+      "atMs": 3309.6676289999996,
+      "rss": 279986176,
+      "heapTotal": 227819520,
+      "heapUsed": 115782368,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 279986176,
+      "v8UsedHeap": 115782608,
+      "v8TotalHeap": 227819520,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-4",
+      "atMs": 3309.691304,
+      "rss": 279986176,
+      "heapTotal": 227819520,
+      "heapUsed": 115785248,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 279986176,
+      "v8UsedHeap": 115785488,
+      "v8TotalHeap": 227819520,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 3309.8017710000004,
+      "rss": 279986176,
+      "heapTotal": 227819520,
+      "heapUsed": 115797784,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 279986176,
+      "v8UsedHeap": 115798024,
+      "v8TotalHeap": 227819520,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-5",
+      "atMs": 3309.999108,
+      "rss": 279986176,
+      "heapTotal": 227819520,
+      "heapUsed": 115919208,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 279986176,
+      "v8UsedHeap": 115919448,
+      "v8TotalHeap": 227819520,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:1",
+      "atMs": 3339.267705,
+      "rss": 280117248,
+      "heapTotal": 227819520,
+      "heapUsed": 146096360,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 280117248,
+      "v8UsedHeap": 146096600,
+      "v8TotalHeap": 227819520,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:2",
+      "atMs": 3370.7146949999997,
+      "rss": 283041792,
+      "heapTotal": 230440960,
+      "heapUsed": 112816176,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 285306880,
+      "v8UsedHeap": 112816416,
+      "v8TotalHeap": 230440960,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:3",
+      "atMs": 3438.425093,
+      "rss": 287260672,
+      "heapTotal": 232275968,
+      "heapUsed": 106441240,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 289202176,
+      "v8UsedHeap": 106441480,
+      "v8TotalHeap": 232275968,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:4",
+      "atMs": 3474.791617,
+      "rss": 287391744,
+      "heapTotal": 232275968,
+      "heapUsed": 144282904,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 289202176,
+      "v8UsedHeap": 144283144,
+      "v8TotalHeap": 232275968,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:5",
+      "atMs": 3510.7885340000003,
+      "rss": 290717696,
+      "heapTotal": 235159552,
+      "heapUsed": 116795792,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 292634624,
+      "v8UsedHeap": 116796032,
+      "v8TotalHeap": 235159552,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:6",
+      "atMs": 3568.504701,
+      "rss": 291897344,
+      "heapTotal": 236470272,
+      "heapUsed": 105465448,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 292634624,
+      "v8UsedHeap": 105465688,
+      "v8TotalHeap": 236470272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:7",
+      "atMs": 3608.2638370000004,
+      "rss": 292028416,
+      "heapTotal": 236470272,
+      "heapUsed": 146687144,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 292634624,
+      "v8UsedHeap": 146687384,
+      "v8TotalHeap": 236470272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:8",
+      "atMs": 3651.7100200000004,
+      "rss": 294703104,
+      "heapTotal": 239353856,
+      "heapUsed": 126095680,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 295567360,
+      "v8UsedHeap": 126095920,
+      "v8TotalHeap": 239353856,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:9",
+      "atMs": 3709.0241210000004,
+      "rss": 295882752,
+      "heapTotal": 240926720,
+      "heapUsed": 114490096,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 295882752,
+      "v8UsedHeap": 114490336,
+      "v8TotalHeap": 240926720,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:10",
+      "atMs": 3738.123272,
+      "rss": 296013824,
+      "heapTotal": 240926720,
+      "heapUsed": 142810568,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 296013824,
+      "v8UsedHeap": 142810808,
+      "v8TotalHeap": 240926720,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:11",
+      "atMs": 3766.2698090000004,
+      "rss": 296013824,
+      "heapTotal": 240926720,
+      "heapUsed": 171253480,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 296013824,
+      "v8UsedHeap": 171253720,
+      "v8TotalHeap": 240926720,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:12",
+      "atMs": 3795.020576,
+      "rss": 297275392,
+      "heapTotal": 242237440,
+      "heapUsed": 134598832,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 298635264,
+      "v8UsedHeap": 134599072,
+      "v8TotalHeap": 242237440,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:13",
+      "atMs": 3818.5328689999997,
+      "rss": 297275392,
+      "heapTotal": 242237440,
+      "heapUsed": 158315768,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 298635264,
+      "v8UsedHeap": 158316008,
+      "v8TotalHeap": 242237440,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:14",
+      "atMs": 3847.512119,
+      "rss": 299372544,
+      "heapTotal": 244596736,
+      "heapUsed": 122374344,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 299372544,
+      "v8UsedHeap": 122374584,
+      "v8TotalHeap": 244596736,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:15",
+      "atMs": 3874.714933,
+      "rss": 299372544,
+      "heapTotal": 244596736,
+      "heapUsed": 150788096,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 299372544,
+      "v8UsedHeap": 150788336,
+      "v8TotalHeap": 244596736,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:16",
+      "atMs": 3896.165349,
+      "rss": 299503616,
+      "heapTotal": 244596736,
+      "heapUsed": 172003312,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 299503616,
+      "v8UsedHeap": 172003552,
+      "v8TotalHeap": 244596736,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:17",
+      "atMs": 3918.9133899999997,
+      "rss": 300945408,
+      "heapTotal": 246169600,
+      "heapUsed": 129445928,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 300945408,
+      "v8UsedHeap": 129446168,
+      "v8TotalHeap": 246169600,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:18",
+      "atMs": 3939.1386189999994,
+      "rss": 301076480,
+      "heapTotal": 246169600,
+      "heapUsed": 150730952,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 301076480,
+      "v8UsedHeap": 150731192,
+      "v8TotalHeap": 246169600,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:19",
+      "atMs": 3958.061194,
+      "rss": 301076480,
+      "heapTotal": 246169600,
+      "heapUsed": 169842792,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 301076480,
+      "v8UsedHeap": 169843032,
+      "v8TotalHeap": 246169600,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:20",
+      "atMs": 3980.938921,
+      "rss": 302780416,
+      "heapTotal": 247480320,
+      "heapUsed": 129566952,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 302780416,
+      "v8UsedHeap": 129567192,
+      "v8TotalHeap": 247480320,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:21",
+      "atMs": 4000.530525,
+      "rss": 302911488,
+      "heapTotal": 247480320,
+      "heapUsed": 149442712,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 302911488,
+      "v8UsedHeap": 149442952,
+      "v8TotalHeap": 247480320,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:22",
+      "atMs": 4020.3811299999998,
+      "rss": 302911488,
+      "heapTotal": 247480320,
+      "heapUsed": 170689600,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 302911488,
+      "v8UsedHeap": 170689840,
+      "v8TotalHeap": 247480320,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:23",
+      "atMs": 4044.1525229999997,
+      "rss": 304877568,
+      "heapTotal": 249839616,
+      "heapUsed": 131034408,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 304877568,
+      "v8UsedHeap": 131034648,
+      "v8TotalHeap": 249839616,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:5:24",
+      "atMs": 4099.064944,
+      "rss": 305139712,
+      "heapTotal": 249839616,
+      "heapUsed": 178310144,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 305139712,
+      "v8UsedHeap": 178310384,
+      "v8TotalHeap": 249839616,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-5",
+      "atMs": 4099.093578,
+      "rss": 305139712,
+      "heapTotal": 249839616,
+      "heapUsed": 178313024,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 305139712,
+      "v8UsedHeap": 178313264,
+      "v8TotalHeap": 249839616,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 4099.193789,
+      "rss": 305139712,
+      "heapTotal": 249839616,
+      "heapUsed": 178324656,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 305139712,
+      "v8UsedHeap": 178324896,
+      "v8TotalHeap": 249839616,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-6",
+      "atMs": 4103.99915,
+      "rss": 307105792,
+      "heapTotal": 252198912,
+      "heapUsed": 120681664,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 120681904,
+      "v8TotalHeap": 252198912,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:1",
+      "atMs": 4157.482328,
+      "rss": 301527040,
+      "heapTotal": 236593152,
+      "heapUsed": 56635728,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 56635968,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:2",
+      "atMs": 4188.486651,
+      "rss": 301527040,
+      "heapTotal": 236593152,
+      "heapUsed": 84098216,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 84098456,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:3",
+      "atMs": 4274.0933939999995,
+      "rss": 302575616,
+      "heapTotal": 236593152,
+      "heapUsed": 73665240,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 73665480,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:4",
+      "atMs": 4322.573432,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 48709288,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 48709528,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:5",
+      "atMs": 4360.1867139999995,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 82743256,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 82743496,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:6",
+      "atMs": 4436.061005,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 73863104,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 73863344,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:7",
+      "atMs": 4481.231036,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 54435440,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 54435680,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:8",
+      "atMs": 4521.59271,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 96575752,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 96575992,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:9",
+      "atMs": 4576.605831,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 88670056,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 88670296,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:10",
+      "atMs": 4607.316441,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 53921384,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 53921624,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:11",
+      "atMs": 4633.1929279999995,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 81125632,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 81125872,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:12",
+      "atMs": 4656.083909999999,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 105309256,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 105309496,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:13",
+      "atMs": 4682.130885,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 67347040,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 67347280,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:14",
+      "atMs": 4704.804959,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 91837072,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 91837312,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:15",
+      "atMs": 4728.50651,
+      "rss": 302960640,
+      "heapTotal": 236593152,
+      "heapUsed": 117780144,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 117780384,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:16",
+      "atMs": 4748.8745499999995,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 74569520,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 74569760,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:17",
+      "atMs": 4764.619906,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 91301096,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 91301336,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:18",
+      "atMs": 4782.335047,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 109687536,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 109687776,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:19",
+      "atMs": 4800.7386209999995,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 65018624,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 65018864,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:20",
+      "atMs": 4818.980199,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 84095824,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 84096064,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:21",
+      "atMs": 4836.271017,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 101989512,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 101989752,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:22",
+      "atMs": 4855.008396,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 121749960,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 121750200,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:23",
+      "atMs": 4875.350808,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 79415488,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 79415728,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:6:24",
+      "atMs": 4932.72029,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 66311152,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 66311392,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-6",
+      "atMs": 4932.742574,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 66314032,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 66314272,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 4932.846962,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 66326664,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 66326904,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-7",
+      "atMs": 4933.053996,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 66456624,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 66456864,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:1",
+      "atMs": 4959.491231,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 94473736,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 94473976,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:2",
+      "atMs": 4983.997501,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 120133304,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 120133544,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:3",
+      "atMs": 5044.435593,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 112543304,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 112543544,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:4",
+      "atMs": 5079.554132,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 85306984,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 85307224,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:5",
+      "atMs": 5110.644017,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 118443368,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 118443608,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:6",
+      "atMs": 5175.091993999999,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 112743032,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 112743272,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:7",
+      "atMs": 5219.366305,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 93343792,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 93344032,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:8",
+      "atMs": 5259.116822,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 135219368,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 135219608,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:9",
+      "atMs": 5317.794266,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 131121096,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 131121336,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:10",
+      "atMs": 5351.217497,
+      "rss": 303747072,
+      "heapTotal": 236593152,
+      "heapUsed": 98999104,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 98999344,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:11",
+      "atMs": 5375.753011,
+      "rss": 302997504,
+      "heapTotal": 236593152,
+      "heapUsed": 123811432,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 123811672,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:12",
+      "atMs": 5401.976753,
+      "rss": 302997504,
+      "heapTotal": 236593152,
+      "heapUsed": 85524744,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 85524984,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:13",
+      "atMs": 5425.126507999999,
+      "rss": 303783936,
+      "heapTotal": 236593152,
+      "heapUsed": 109247896,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 109248136,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:14",
+      "atMs": 5449.598856,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 134191584,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 134191824,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:15",
+      "atMs": 5477.762066,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 98615096,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 98615336,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:16",
+      "atMs": 5499.800026,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 119591584,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 119591824,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:17",
+      "atMs": 5517.772406,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 137698152,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 137698392,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:18",
+      "atMs": 5536.735477,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 93119664,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 93119904,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:19",
+      "atMs": 5554.751964,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 110869816,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 110870056,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:20",
+      "atMs": 5576.537702,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 131909184,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 131909424,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:21",
+      "atMs": 5599.601616,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 90830072,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 90830312,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:22",
+      "atMs": 5619.980473,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 111543496,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 111543736,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:23",
+      "atMs": 5639.396288999999,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 131046504,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 131046744,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:7:24",
+      "atMs": 5700.755305,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 116281544,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 116281784,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-7",
+      "atMs": 5700.780373,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 116284424,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 116284664,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 5700.893975,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 116298624,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 116298864,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-8",
+      "atMs": 5701.158726,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 116431672,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 116431912,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:1",
+      "atMs": 5727.373124,
+      "rss": 302108672,
+      "heapTotal": 236593152,
+      "heapUsed": 143109736,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 143109976,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:2",
+      "atMs": 5750.930005,
+      "rss": 301883392,
+      "heapTotal": 236593152,
+      "heapUsed": 104280992,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 104281232,
+      "v8TotalHeap": 236593152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:3",
+      "atMs": 5811.910516999999,
+      "rss": 303177728,
+      "heapTotal": 236777472,
+      "heapUsed": 93171000,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 93171240,
+      "v8TotalHeap": 236777472,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:4",
+      "atMs": 5845.60609,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 127262992,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 127263232,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:5",
+      "atMs": 5879.157254,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 98499784,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 98500024,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:6",
+      "atMs": 5945.036583,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 157286128,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 157286368,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:7",
+      "atMs": 5986.151016,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 133518880,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 133519120,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:8",
+      "atMs": 6023.879978999999,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 109245536,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 109246624,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:9",
+      "atMs": 6075.747204,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 160200600,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 160200840,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:10",
+      "atMs": 6102.749956,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 121584584,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 121584824,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:11",
+      "atMs": 6124.395401,
+      "rss": 306323456,
+      "heapTotal": 239927296,
+      "heapUsed": 145375752,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 145375992,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:12",
+      "atMs": 6148.813297,
+      "rss": 306585600,
+      "heapTotal": 239927296,
+      "heapUsed": 106763336,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 106763576,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:13",
+      "atMs": 6173.135588,
+      "rss": 306585600,
+      "heapTotal": 239927296,
+      "heapUsed": 131485264,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 131485504,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:14",
+      "atMs": 6198.986285,
+      "rss": 306585600,
+      "heapTotal": 239927296,
+      "heapUsed": 157826128,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 157826368,
+      "v8TotalHeap": 239927296,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:15",
+      "atMs": 6228.2601779999995,
+      "rss": 306585600,
+      "heapTotal": 241500160,
+      "heapUsed": 123279632,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 123279872,
+      "v8TotalHeap": 241500160,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:16",
+      "atMs": 6249.963100999999,
+      "rss": 306585600,
+      "heapTotal": 241500160,
+      "heapUsed": 145203608,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 145203848,
+      "v8TotalHeap": 241500160,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:17",
+      "atMs": 6265.855509,
+      "rss": 306585600,
+      "heapTotal": 241500160,
+      "heapUsed": 162055376,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 162055616,
+      "v8TotalHeap": 241500160,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:18",
+      "atMs": 6286.002294,
+      "rss": 306585600,
+      "heapTotal": 243073024,
+      "heapUsed": 118222344,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 118222584,
+      "v8TotalHeap": 243073024,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:19",
+      "atMs": 6303.794970999999,
+      "rss": 306585600,
+      "heapTotal": 243073024,
+      "heapUsed": 136201432,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307105792,
+      "v8UsedHeap": 136201672,
+      "v8TotalHeap": 243073024,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:20",
+      "atMs": 6322.661556,
+      "rss": 306819072,
+      "heapTotal": 243335168,
+      "heapUsed": 155603184,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 307634176,
+      "v8UsedHeap": 155603424,
+      "v8TotalHeap": 243335168,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:21",
+      "atMs": 6338.531221,
+      "rss": 306823168,
+      "heapTotal": 243335168,
+      "heapUsed": 172220608,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 308654080,
+      "v8UsedHeap": 172220848,
+      "v8TotalHeap": 243335168,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:22",
+      "atMs": 6355.788938,
+      "rss": 306823168,
+      "heapTotal": 245694464,
+      "heapUsed": 126273208,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 308654080,
+      "v8UsedHeap": 126273448,
+      "v8TotalHeap": 245694464,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:23",
+      "atMs": 6368.887494,
+      "rss": 306823168,
+      "heapTotal": 245694464,
+      "heapUsed": 140364728,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 308654080,
+      "v8UsedHeap": 140364968,
+      "v8TotalHeap": 245694464,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:8:24",
+      "atMs": 6433.05868,
+      "rss": 307040256,
+      "heapTotal": 248053760,
+      "heapUsed": 133218184,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 310448128,
+      "v8UsedHeap": 133218424,
+      "v8TotalHeap": 248053760,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-8",
+      "atMs": 6433.081985,
+      "rss": 307040256,
+      "heapTotal": 248053760,
+      "heapUsed": 133221064,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 310448128,
+      "v8UsedHeap": 133221304,
+      "v8TotalHeap": 248053760,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 6433.1835089999995,
+      "rss": 307040256,
+      "heapTotal": 248053760,
+      "heapUsed": 133232776,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 310448128,
+      "v8UsedHeap": 133233016,
+      "v8TotalHeap": 248053760,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:world-integrity-validation",
+      "atMs": 6433.391254,
+      "rss": 307040256,
+      "heapTotal": 248053760,
+      "heapUsed": 133352472,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 310448128,
+      "v8UsedHeap": 133352712,
+      "v8TotalHeap": 248053760,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:world-integrity-validation",
+      "atMs": 6472.389440999999,
+      "rss": 314081280,
+      "heapTotal": 254046208,
+      "heapUsed": 158847472,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 315011072,
+      "v8UsedHeap": 158847712,
+      "v8TotalHeap": 254046208,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 6472.504575,
+      "rss": 314081280,
+      "heapTotal": 254046208,
+      "heapUsed": 158858840,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 315011072,
+      "v8UsedHeap": 158859080,
+      "v8TotalHeap": 254046208,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:detached-snapshot-and-migration-validation",
+      "atMs": 6472.537114,
+      "rss": 314081280,
+      "heapTotal": 254046208,
+      "heapUsed": 158861872,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 315011072,
+      "v8UsedHeap": 158862112,
+      "v8TotalHeap": 254046208,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:detached-snapshot-and-migration-validation",
+      "atMs": 6624.206389999999,
+      "rss": 337207296,
+      "heapTotal": 269189120,
+      "heapUsed": 183537672,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 337207296,
+      "v8UsedHeap": 183539616,
+      "v8TotalHeap": 269189120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 6624.262575,
+      "rss": 337207296,
+      "heapTotal": 269189120,
+      "heapUsed": 183542528,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 337207296,
+      "v8UsedHeap": 183542768,
+      "v8TotalHeap": 269189120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:tool-only-subsystem-byte-audit",
+      "atMs": 6624.379812,
+      "rss": 337207296,
+      "heapTotal": 269189120,
+      "heapUsed": 183556392,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 337207296,
+      "v8UsedHeap": 183556632,
+      "v8TotalHeap": 269189120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:tool-only-subsystem-byte-audit",
+      "atMs": 6675.718667,
+      "rss": 339697664,
+      "heapTotal": 271548416,
+      "heapUsed": 189736648,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 339697664,
+      "v8UsedHeap": 189736888,
+      "v8TotalHeap": 271548416,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 6675.820321,
+      "rss": 339697664,
+      "heapTotal": 271548416,
+      "heapUsed": 189744056,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 339697664,
+      "v8UsedHeap": 189744296,
+      "v8TotalHeap": 271548416,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:compaction",
+      "atMs": 6681.13328,
+      "rss": 335699968,
+      "heapTotal": 268849152,
+      "heapUsed": 132731576,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 348872704,
+      "v8UsedHeap": 132731816,
+      "v8TotalHeap": 268849152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:compaction",
+      "atMs": 6963.192760999999,
+      "rss": 421908480,
+      "heapTotal": 311857152,
+      "heapUsed": 184649736,
+      "external": 19533498,
+      "arrayBuffers": 16951058,
+      "processMaxRss": 421908480,
+      "v8UsedHeap": 184649976,
+      "v8TotalHeap": 311857152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 6963.314596,
+      "rss": 421908480,
+      "heapTotal": 311857152,
+      "heapUsed": 184654264,
+      "external": 19533498,
+      "arrayBuffers": 16951058,
+      "processMaxRss": 421908480,
+      "v8UsedHeap": 184654504,
+      "v8TotalHeap": 311857152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:serialization-and-validation",
+      "atMs": 6964.140757,
+      "rss": 421908480,
+      "heapTotal": 311857152,
+      "heapUsed": 184689104,
+      "external": 19533498,
+      "arrayBuffers": 16951058,
+      "processMaxRss": 421908480,
+      "v8UsedHeap": 184689344,
+      "v8TotalHeap": 311857152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:serialization-and-validation",
+      "atMs": 7031.077254,
+      "rss": 399843328,
+      "heapTotal": 282992640,
+      "heapUsed": 80357728,
+      "external": 19533498,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 80357968,
+      "v8TotalHeap": 282992640,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 7031.221982999999,
+      "rss": 399843328,
+      "heapTotal": 282992640,
+      "heapUsed": 80364416,
+      "external": 19533498,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 80364656,
+      "v8TotalHeap": 282992640,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:file-write",
+      "atMs": 7042.514842,
+      "rss": 399843328,
+      "heapTotal": 282992640,
+      "heapUsed": 80386760,
+      "external": 19533498,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 80387000,
+      "v8TotalHeap": 282992640,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 7051.123686,
+      "rss": 399974400,
+      "heapTotal": 282992640,
+      "heapUsed": 80409312,
+      "external": 11368045,
+      "arrayBuffers": 8785605,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 80409552,
+      "v8TotalHeap": 282992640,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:file-write",
+      "atMs": 7052.537308,
+      "rss": 399974400,
+      "heapTotal": 282992640,
+      "heapUsed": 80454440,
+      "external": 11370957,
+      "arrayBuffers": 8788517,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 80454680,
+      "v8TotalHeap": 282992640,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-save-temporary-reference-release",
+      "atMs": 7052.82954,
+      "rss": 399974400,
+      "heapTotal": 282992640,
+      "heapUsed": 80501816,
+      "external": 11370957,
+      "arrayBuffers": 8788517,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 80502056,
+      "v8TotalHeap": 282992640,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:file-read",
+      "atMs": 7052.836641,
+      "rss": 399974400,
+      "heapTotal": 282992640,
+      "heapUsed": 80504296,
+      "external": 11370957,
+      "arrayBuffers": 8788517,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 80504536,
+      "v8TotalHeap": 282992640,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:file-read",
+      "atMs": 7059.318282,
+      "rss": 411246592,
+      "heapTotal": 294240256,
+      "heapUsed": 91746400,
+      "external": 11898788,
+      "arrayBuffers": 9316348,
+      "processMaxRss": 422957056,
+      "v8UsedHeap": 91746640,
+      "v8TotalHeap": 294240256,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:json-parse-migration-validation",
+      "atMs": 7070.859187999999,
+      "rss": 426450944,
+      "heapTotal": 309362688,
+      "heapUsed": 106872168,
+      "external": 11898788,
+      "arrayBuffers": 9316348,
+      "processMaxRss": 426450944,
+      "v8UsedHeap": 106872408,
+      "v8TotalHeap": 309362688,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:json-parse-migration-validation",
+      "atMs": 7155.23089,
+      "rss": 416378880,
+      "heapTotal": 299085824,
+      "heapUsed": 109293480,
+      "external": 11898788,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 109293720,
+      "v8TotalHeap": 299085824,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 7155.283539,
+      "rss": 416378880,
+      "heapTotal": 299085824,
+      "heapUsed": 109296632,
+      "external": 11898788,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 109296872,
+      "v8TotalHeap": 299085824,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-read-string-release",
+      "atMs": 7155.397352,
+      "rss": 416378880,
+      "heapTotal": 299085824,
+      "heapUsed": 109310232,
+      "external": 11898788,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 109310472,
+      "v8TotalHeap": 299085824,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:runtime-restore-clone-migration-validation",
+      "atMs": 7155.404082,
+      "rss": 416378880,
+      "heapTotal": 299085824,
+      "heapUsed": 109312712,
+      "external": 11898788,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 109312952,
+      "v8TotalHeap": 299085824,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:runtime-restore-clone-migration-validation",
+      "atMs": 7290.823537,
+      "rss": 420220928,
+      "heapTotal": 301715456,
+      "heapUsed": 166771504,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 166771744,
+      "v8TotalHeap": 301715456,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 7290.908877,
+      "rss": 420220928,
+      "heapTotal": 301715456,
+      "heapUsed": 166776032,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 166776272,
+      "v8TotalHeap": 301715456,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-load-input-reference-release",
+      "atMs": 7295.176613,
+      "rss": 417992704,
+      "heapTotal": 299397120,
+      "heapUsed": 114256408,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 114256648,
+      "v8TotalHeap": 299397120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:tool-only-restored-hash-verification",
+      "atMs": 7295.189052,
+      "rss": 417992704,
+      "heapTotal": 299397120,
+      "heapUsed": 114258888,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 114259128,
+      "v8TotalHeap": 299397120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:tool-only-restored-hash-verification",
+      "atMs": 9506.13129,
+      "rss": 417992704,
+      "heapTotal": 299397120,
+      "heapUsed": 122482720,
+      "external": 4639051,
+      "arrayBuffers": 1598203,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 122482960,
+      "v8TotalHeap": 299397120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 9506.2434,
+      "rss": 417992704,
+      "heapTotal": 299397120,
+      "heapUsed": 122488632,
+      "external": 4639051,
+      "arrayBuffers": 1596704,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 122488872,
+      "v8TotalHeap": 299397120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-final-reference-release",
+      "atMs": 9509.423147,
+      "rss": 417992704,
+      "heapTotal": 299397120,
+      "heapUsed": 122734928,
+      "external": 4639051,
+      "arrayBuffers": 1533206,
+      "processMaxRss": 429203456,
+      "v8UsedHeap": 122735168,
+      "v8TotalHeap": 299397120,
+      "v8HeapLimit": 2348810240
+    }
+  ],
+  "stages": [
+    {
+      "name": "world-and-engine-initialization",
+      "startedAtMs": 168.37701200000004,
+      "endedAtMs": 189.70606000000004,
+      "durationMs": 21.329048
+    },
+    {
+      "name": "simulate-day-1",
+      "startedAtMs": 190.125836,
+      "endedAtMs": 995.0403650000001,
+      "durationMs": 804.9145290000001
+    },
+    {
+      "name": "simulate-day-2",
+      "startedAtMs": 996.1278649999999,
+      "endedAtMs": 1766.54259,
+      "durationMs": 770.4147250000001
+    },
+    {
+      "name": "simulate-day-3",
+      "startedAtMs": 1767.009374,
+      "endedAtMs": 2514.418269,
+      "durationMs": 747.4088949999998
+    },
+    {
+      "name": "simulate-day-4",
+      "startedAtMs": 2514.8163590000004,
+      "endedAtMs": 3309.682251,
+      "durationMs": 794.8658919999998
+    },
+    {
+      "name": "simulate-day-5",
+      "startedAtMs": 3310.0014419999998,
+      "endedAtMs": 4099.084062999999,
+      "durationMs": 789.0826209999996
+    },
+    {
+      "name": "simulate-day-6",
+      "startedAtMs": 4104.010187,
+      "endedAtMs": 4932.734381,
+      "durationMs": 828.7241940000004
+    },
+    {
+      "name": "simulate-day-7",
+      "startedAtMs": 4933.056028999999,
+      "endedAtMs": 5700.77183,
+      "durationMs": 767.7158010000003
+    },
+    {
+      "name": "simulate-day-8",
+      "startedAtMs": 5701.162802,
+      "endedAtMs": 6433.073452,
+      "durationMs": 731.9106499999998
+    },
+    {
+      "name": "world-integrity-validation",
+      "startedAtMs": 6433.3957709999995,
+      "endedAtMs": 6472.308989,
+      "durationMs": 38.9132180000006
+    },
+    {
+      "name": "detached-snapshot-and-migration-validation",
+      "startedAtMs": 6472.538336,
+      "endedAtMs": 6624.106358,
+      "durationMs": 151.56802200000038
+    },
+    {
+      "name": "tool-only-subsystem-byte-audit",
+      "startedAtMs": 6624.381956,
+      "endedAtMs": 6675.663393,
+      "durationMs": 51.28143699999964
+    },
+    {
+      "name": "compaction",
+      "startedAtMs": 6681.139199,
+      "endedAtMs": 6963.109936,
+      "durationMs": 281.97073699999964
+    },
+    {
+      "name": "serialization-and-validation",
+      "startedAtMs": 6964.147878,
+      "endedAtMs": 7030.994027,
+      "durationMs": 66.84614899999997
+    },
+    {
+      "name": "file-write",
+      "startedAtMs": 7042.523195,
+      "endedAtMs": 7052.509485,
+      "durationMs": 9.986289999999826
+    },
+    {
+      "name": "file-read",
+      "startedAtMs": 7052.837773,
+      "endedAtMs": 7059.298922,
+      "durationMs": 6.46114899999975
+    },
+    {
+      "name": "json-parse-migration-validation",
+      "startedAtMs": 7070.866709,
+      "endedAtMs": 7155.163688,
+      "durationMs": 84.29697899999974
+    },
+    {
+      "name": "runtime-restore-clone-migration-validation",
+      "startedAtMs": 7155.405143999999,
+      "endedAtMs": 7290.773772,
+      "durationMs": 135.36862800000017
+    },
+    {
+      "name": "tool-only-restored-hash-verification",
+      "startedAtMs": 7295.190474,
+      "endedAtMs": 9506.061835,
+      "durationMs": 2210.8713610000004
+    }
+  ],
+  "garbageCollections": [
+    {
+      "atMs": 49.791864000000004,
+      "durationMs": 5.638422004878521,
+      "kind": 4
+    },
+    {
+      "atMs": 91.921448,
+      "durationMs": 0.7153550013899803,
+      "kind": 1
+    },
+    {
+      "atMs": 118.79544600000003,
+      "durationMs": 0.7135620042681694,
+      "kind": 1
+    },
+    {
+      "atMs": 143.199497,
+      "durationMs": 0.7839790061116219,
+      "kind": 1
+    },
+    {
+      "atMs": 166.945761,
+      "durationMs": 0.6100049987435341,
+      "kind": 1
+    },
+    {
+      "atMs": 183.27572700000002,
+      "durationMs": 2.7870469987392426,
+      "kind": 1
+    },
+    {
+      "atMs": 208.192746,
+      "durationMs": 1.8454690054059029,
+      "kind": 1
+    },
+    {
+      "atMs": 232.320088,
+      "durationMs": 1.203074000775814,
+      "kind": 1
+    },
+    {
+      "atMs": 252.75215500000002,
+      "durationMs": 0.9594050049781799,
+      "kind": 1
+    },
+    {
+      "atMs": 269.52908,
+      "durationMs": 0.7160160019993782,
+      "kind": 1
+    },
+    {
+      "atMs": 287.586435,
+      "durationMs": 0.7701079994440079,
+      "kind": 1
+    },
+    {
+      "atMs": 304.69496300000003,
+      "durationMs": 0.6682530045509338,
+      "kind": 1
+    },
+    {
+      "atMs": 321.259434,
+      "durationMs": 0.7824769988656044,
+      "kind": 1
+    },
+    {
+      "atMs": 337.49904300000003,
+      "durationMs": 1.6424710005521774,
+      "kind": 1
+    },
+    {
+      "atMs": 377.415611,
+      "durationMs": 1.669052004814148,
+      "kind": 1
+    },
+    {
+      "atMs": 425.43422599999997,
+      "durationMs": 1.9970990046858788,
+      "kind": 1
+    },
+    {
+      "atMs": 464.02074700000003,
+      "durationMs": 1.2446270063519478,
+      "kind": 1
+    },
+    {
+      "atMs": 503.58813499999997,
+      "durationMs": 1.422446995973587,
+      "kind": 1
+    },
+    {
+      "atMs": 538.896414,
+      "durationMs": 1.237966999411583,
+      "kind": 1
+    },
+    {
+      "atMs": 571.522285,
+      "durationMs": 1.9861920028924942,
+      "kind": 1
+    },
+    {
+      "atMs": 605.322947,
+      "durationMs": 0.95295500010252,
+      "kind": 1
+    },
+    {
+      "atMs": 640.091838,
+      "durationMs": 1.7251759991049767,
+      "kind": 1
+    },
+    {
+      "atMs": 673.514627,
+      "durationMs": 1.037883996963501,
+      "kind": 1
+    },
+    {
+      "atMs": 706.045473,
+      "durationMs": 0.9509920030832291,
+      "kind": 1
+    },
+    {
+      "atMs": 739.048586,
+      "durationMs": 2.08873800188303,
+      "kind": 1
+    },
+    {
+      "atMs": 774.613124,
+      "durationMs": 0.9937169998884201,
+      "kind": 1
+    },
+    {
+      "atMs": 807.027413,
+      "durationMs": 0.9129749983549118,
+      "kind": 1
+    },
+    {
+      "atMs": 838.971039,
+      "durationMs": 0.8337239995598793,
+      "kind": 1
+    },
+    {
+      "atMs": 871.3333299999999,
+      "durationMs": 0.8978919982910156,
+      "kind": 1
+    },
+    {
+      "atMs": 903.264678,
+      "durationMs": 2.499040000140667,
+      "kind": 1
+    },
+    {
+      "atMs": 981.142147,
+      "durationMs": 1.757524996995926,
+      "kind": 1
+    },
+    {
+      "atMs": 995.187428,
+      "durationMs": 0.2593639940023422,
+      "kind": 8
+    },
+    {
+      "atMs": 1010.08395,
+      "durationMs": 4.8520789965987206,
+      "kind": 4
+    },
+    {
+      "atMs": 1085.110776,
+      "durationMs": 1.3739040046930313,
+      "kind": 1
+    },
+    {
+      "atMs": 1170.212042,
+      "durationMs": 3.0416829958558083,
+      "kind": 1
+    },
+    {
+      "atMs": 1249.556666,
+      "durationMs": 2.448242999613285,
+      "kind": 1
+    },
+    {
+      "atMs": 1328.568556,
+      "durationMs": 2.6380509957671165,
+      "kind": 1
+    },
+    {
+      "atMs": 1396.3671610000001,
+      "durationMs": 2.0249800011515617,
+      "kind": 1
+    },
+    {
+      "atMs": 1470.791173,
+      "durationMs": 1.7009989991784096,
+      "kind": 1
+    },
+    {
+      "atMs": 1543.200249,
+      "durationMs": 1.7021709978580475,
+      "kind": 1
+    },
+    {
+      "atMs": 1612.82663,
+      "durationMs": 1.8070029988884926,
+      "kind": 1
+    },
+    {
+      "atMs": 1676.886634,
+      "durationMs": 1.5708980038762093,
+      "kind": 1
+    },
+    {
+      "atMs": 1746.925729,
+      "durationMs": 2.3466159999370575,
+      "kind": 1
+    },
+    {
+      "atMs": 1814.4146210000001,
+      "durationMs": 2.615200996398926,
+      "kind": 1
+    },
+    {
+      "atMs": 1890.396641,
+      "durationMs": 2.5798880010843277,
+      "kind": 1
+    },
+    {
+      "atMs": 1958.6313699999998,
+      "durationMs": 2.3099500015378,
+      "kind": 1
+    },
+    {
+      "atMs": 2029.3025989999999,
+      "durationMs": 2.7757439985871315,
+      "kind": 1
+    },
+    {
+      "atMs": 2099.025941,
+      "durationMs": 2.2470460012555122,
+      "kind": 1
+    },
+    {
+      "atMs": 2175.8472789999996,
+      "durationMs": 1.904050000011921,
+      "kind": 1
+    },
+    {
+      "atMs": 2243.856839,
+      "durationMs": 2.6175540015101433,
+      "kind": 1
+    },
+    {
+      "atMs": 2309.238458,
+      "durationMs": 1.7640779986977577,
+      "kind": 1
+    },
+    {
+      "atMs": 2372.112177,
+      "durationMs": 1.7982899993658066,
+      "kind": 1
+    },
+    {
+      "atMs": 2435.7807439999997,
+      "durationMs": 1.8347849994897842,
+      "kind": 1
+    },
+    {
+      "atMs": 2507.4292269999996,
+      "durationMs": 2.9084630012512207,
+      "kind": 1
+    },
+    {
+      "atMs": 2588.9833479999998,
+      "durationMs": 2.9944420009851456,
+      "kind": 1
+    },
+    {
+      "atMs": 2662.132812,
+      "durationMs": 2.9107870012521744,
+      "kind": 1
+    },
+    {
+      "atMs": 2742.7225040000003,
+      "durationMs": 2.4819699972867966,
+      "kind": 1
+    },
+    {
+      "atMs": 2816.275417,
+      "durationMs": 4.853923998773098,
+      "kind": 1
+    },
+    {
+      "atMs": 2887.7902080000003,
+      "durationMs": 2.459385998547077,
+      "kind": 1
+    },
+    {
+      "atMs": 2956.434824,
+      "durationMs": 2.241877995431423,
+      "kind": 1
+    },
+    {
+      "atMs": 3023.516565,
+      "durationMs": 2.268077000975609,
+      "kind": 1
+    },
+    {
+      "atMs": 3089.2301429999998,
+      "durationMs": 1.5220439955592155,
+      "kind": 1
+    },
+    {
+      "atMs": 3152.520872,
+      "durationMs": 1.8506289944052696,
+      "kind": 1
+    },
+    {
+      "atMs": 3216.3832599999996,
+      "durationMs": 1.7897579967975616,
+      "kind": 1
+    },
+    {
+      "atMs": 3282.4738479999996,
+      "durationMs": 2.2852940037846565,
+      "kind": 1
+    },
+    {
+      "atMs": 3351.9315699999997,
+      "durationMs": 3.1110080033540726,
+      "kind": 1
+    },
+    {
+      "atMs": 3428.9601300000004,
+      "durationMs": 2.804556004703045,
+      "kind": 1
+    },
+    {
+      "atMs": 3493.563045,
+      "durationMs": 2.232785001397133,
+      "kind": 1
+    },
+    {
+      "atMs": 3564.2943560000003,
+      "durationMs": 2.7350820004940033,
+      "kind": 1
+    },
+    {
+      "atMs": 3629.13541,
+      "durationMs": 2.2966910004615784,
+      "kind": 1
+    },
+    {
+      "atMs": 3698.8934040000004,
+      "durationMs": 1.8081340044736862,
+      "kind": 1
+    },
+    {
+      "atMs": 3767.4635879999996,
+      "durationMs": 2.1578720062971115,
+      "kind": 1
+    },
+    {
+      "atMs": 3833.6525629999996,
+      "durationMs": 2.2754790037870407,
+      "kind": 1
+    },
+    {
+      "atMs": 3900.98366,
+      "durationMs": 1.812781997025013,
+      "kind": 1
+    },
+    {
+      "atMs": 3965.182957,
+      "durationMs": 1.6568970009684563,
+      "kind": 1
+    },
+    {
+      "atMs": 4028.4879359999995,
+      "durationMs": 1.8349549993872643,
+      "kind": 1
+    },
+    {
+      "atMs": 4099.25433,
+      "durationMs": 3.7721939980983734,
+      "kind": 1
+    },
+    {
+      "atMs": 4103.064480999999,
+      "durationMs": 0.30632199347019196,
+      "kind": 8
+    },
+    {
+      "atMs": 4129.190092,
+      "durationMs": 6.117678999900818,
+      "kind": 4
+    },
+    {
+      "atMs": 4219.046845,
+      "durationMs": 1.8224759995937347,
+      "kind": 1
+    },
+    {
+      "atMs": 4314.464672,
+      "durationMs": 2.978369005024433,
+      "kind": 1
+    },
+    {
+      "atMs": 4390.5408179999995,
+      "durationMs": 2.1287980005145073,
+      "kind": 1
+    },
+    {
+      "atMs": 4473.222076999999,
+      "durationMs": 2.175297997891903,
+      "kind": 1
+    },
+    {
+      "atMs": 4536.203387,
+      "durationMs": 1.7662319988012314,
+      "kind": 1
+    },
+    {
+      "atMs": 4604.304298,
+      "durationMs": 1.3816830068826675,
+      "kind": 1
+    },
+    {
+      "atMs": 4667.01983,
+      "durationMs": 1.391807995736599,
+      "kind": 1
+    },
+    {
+      "atMs": 4729.394636,
+      "durationMs": 1.1415689960122108,
+      "kind": 1
+    },
+    {
+      "atMs": 4792.564005,
+      "durationMs": 1.1007480025291443,
+      "kind": 1
+    },
+    {
+      "atMs": 4855.312938,
+      "durationMs": 1.1580139994621277,
+      "kind": 1
+    },
+    {
+      "atMs": 4927.3561629999995,
+      "durationMs": 2.2303190007805824,
+      "kind": 1
+    },
+    {
+      "atMs": 4990.549838999999,
+      "durationMs": 2.0161249935626984,
+      "kind": 1
+    },
+    {
+      "atMs": 5061.292734,
+      "durationMs": 2.1066709980368614,
+      "kind": 1
+    },
+    {
+      "atMs": 5123.256566999999,
+      "durationMs": 1.5421160012483597,
+      "kind": 1
+    },
+    {
+      "atMs": 5197.365822,
+      "durationMs": 2.2893079966306686,
+      "kind": 1
+    },
+    {
+      "atMs": 5260.498396,
+      "durationMs": 1.70779699832201,
+      "kind": 1
+    },
+    {
+      "atMs": 5326.318702,
+      "durationMs": 1.148219995200634,
+      "kind": 1
+    },
+    {
+      "atMs": 5394.130666,
+      "durationMs": 1.3832449987530708,
+      "kind": 1
+    },
+    {
+      "atMs": 5458.434233,
+      "durationMs": 1.1015279963612556,
+      "kind": 1
+    },
+    {
+      "atMs": 5524.667853999999,
+      "durationMs": 1.1584649980068207,
+      "kind": 1
+    },
+    {
+      "atMs": 5591.035798,
+      "durationMs": 1.51944200694561,
+      "kind": 1
+    },
+    {
+      "atMs": 5657.978344,
+      "durationMs": 1.1752000004053116,
+      "kind": 1
+    },
+    {
+      "atMs": 5735.313494,
+      "durationMs": 2.4656459987163544,
+      "kind": 1
+    },
+    {
+      "atMs": 5808.26253,
+      "durationMs": 2.1641490012407303,
+      "kind": 1
+    },
+    {
+      "atMs": 5875.1900829999995,
+      "durationMs": 1.8264669999480247,
+      "kind": 1
+    },
+    {
+      "atMs": 5949.881644,
+      "durationMs": 3.9214719980955124,
+      "kind": 1
+    },
+    {
+      "atMs": 6013.589639,
+      "durationMs": 2.561631001532078,
+      "kind": 1
+    },
+    {
+      "atMs": 6082.326583,
+      "durationMs": 1.9231039956212044,
+      "kind": 1
+    },
+    {
+      "atMs": 6145.534909999999,
+      "durationMs": 1.8345900028944016,
+      "kind": 1
+    },
+    {
+      "atMs": 6210.4218009999995,
+      "durationMs": 2.483463004231453,
+      "kind": 1
+    },
+    {
+      "atMs": 6274.864479,
+      "durationMs": 2.3387729972600937,
+      "kind": 1
+    },
+    {
+      "atMs": 6339.96296,
+      "durationMs": 1.5950169935822487,
+      "kind": 1
+    },
+    {
+      "atMs": 6408.694896,
+      "durationMs": 3.328933998942375,
+      "kind": 1
+    },
+    {
+      "atMs": 6544.276067,
+      "durationMs": 7.806977994740009,
+      "kind": 1
+    },
+    {
+      "atMs": 6675.838729,
+      "durationMs": 5.05409699678421,
+      "kind": 1
+    },
+    {
+      "atMs": 6856.855128,
+      "durationMs": 5.9062079936265945,
+      "kind": 1
+    },
+    {
+      "atMs": 6914.301023999999,
+      "durationMs": 7.568607993423939,
+      "kind": 1
+    },
+    {
+      "atMs": 6963.347355,
+      "durationMs": 0.47914600372314453,
+      "kind": 8
+    },
+    {
+      "atMs": 6993.700764,
+      "durationMs": 5.394333004951477,
+      "kind": 4
+    },
+    {
+      "atMs": 7143.362548,
+      "durationMs": 6.586208999156952,
+      "kind": 1
+    },
+    {
+      "atMs": 7224.600182,
+      "durationMs": 11.885116994380951,
+      "kind": 1
+    },
+    {
+      "atMs": 7290.927213999999,
+      "durationMs": 4.0455200001597404,
+      "kind": 1
+    },
+    {
+      "atMs": 7358.9871729999995,
+      "durationMs": 0.4527460038661957,
+      "kind": 1
+    },
+    {
+      "atMs": 7449.45429,
+      "durationMs": 0.45766399800777435,
+      "kind": 1
+    },
+    {
+      "atMs": 7552.135624,
+      "durationMs": 0.28560200333595276,
+      "kind": 1
+    },
+    {
+      "atMs": 7647.125524,
+      "durationMs": 0.32513200491666794,
+      "kind": 1
+    },
+    {
+      "atMs": 7718.471431,
+      "durationMs": 0.30846700072288513,
+      "kind": 1
+    },
+    {
+      "atMs": 7790.117252,
+      "durationMs": 0.2972100004553795,
+      "kind": 1
+    },
+    {
+      "atMs": 7882.70993,
+      "durationMs": 0.2662929967045784,
+      "kind": 1
+    },
+    {
+      "atMs": 7993.961859,
+      "durationMs": 0.32181699573993683,
+      "kind": 1
+    },
+    {
+      "atMs": 8124.841385,
+      "durationMs": 0.37294500321149826,
+      "kind": 1
+    },
+    {
+      "atMs": 8267.959024,
+      "durationMs": 0.3466449975967407,
+      "kind": 1
+    },
+    {
+      "atMs": 8410.668254,
+      "durationMs": 0.32290999591350555,
+      "kind": 1
+    },
+    {
+      "atMs": 8559.77701,
+      "durationMs": 0.35565900057554245,
+      "kind": 1
+    },
+    {
+      "atMs": 8702.864814,
+      "durationMs": 0.36064600199460983,
+      "kind": 1
+    },
+    {
+      "atMs": 8852.60764,
+      "durationMs": 0.3762899935245514,
+      "kind": 1
+    },
+    {
+      "atMs": 9000.477349,
+      "durationMs": 0.3983139991760254,
+      "kind": 1
+    },
+    {
+      "atMs": 9152.253917,
+      "durationMs": 0.3183630034327507,
+      "kind": 1
+    },
+    {
+      "atMs": 9303.561956,
+      "durationMs": 0.38657499849796295,
+      "kind": 1
+    },
+    {
+      "atMs": 9457.084178,
+      "durationMs": 0.32384099811315536,
+      "kind": 1
+    }
+  ],
+  "observedPeak": {
+    "heapUsed": 189744056,
+    "heapTotal": 311857152,
+    "rss": 426450944,
+    "external": 19533498,
+    "arrayBuffers": 16951058,
+    "processMaxRss": 429203456
+  },
+  "garbageCollectionDurationMs": 281.61532197892666,
+  "v8HeapSpacesAtEnd": [
+    {
+      "space_name": "read_only_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "new_space",
+      "space_size": 134217728,
+      "space_used_size": 8278736,
+      "space_available_size": 58826032,
+      "physical_space_size": 134217728
+    },
+    {
+      "space_name": "old_space",
+      "space_size": 116797440,
+      "space_used_size": 68992160,
+      "space_available_size": 47612656,
+      "physical_space_size": 116916224
+    },
+    {
+      "space_name": "code_space",
+      "space_size": 6029312,
+      "space_used_size": 4261504,
+      "space_available_size": 1767072,
+      "physical_space_size": 6029312
+    },
+    {
+      "space_name": "shared_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "trusted_space",
+      "space_size": 5353472,
+      "space_used_size": 4355680,
+      "space_available_size": 997344,
+      "physical_space_size": 5505024
+    },
+    {
+      "space_name": "shared_trusted_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "new_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 67108864,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "large_object_space",
+      "space_size": 36999168,
+      "space_used_size": 36953592,
+      "space_available_size": 0,
+      "physical_space_size": 36999168
+    },
+    {
+      "space_name": "code_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "shared_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "shared_trusted_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "trusted_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    }
+  ],
+  "limitations": [
+    "Timer sampling cannot observe intermediate heap values inside a synchronous operation.",
+    "Explicit before/after samples and OS process high-water RSS complement timer samples; sampled heap peaks are lower bounds.",
+    "RSS includes live data, V8 reserved pages, native allocations and fragmentation; growth alone is not proof of a leak.",
+    "GC durations are runtime observations, not allocation counts. Modules are imported before the first sample."
+  ],
+  "retention": [
+    "Snapshot operation intentionally retains the live world plus its detached snapshot, matching normal save behavior.",
+    "The previous simulation is released before file read/load; no previous world is retained during replay.",
+    "The loaded input and runtime clone coexist during restore; explicit release follows the operation."
+  ],
+  "assertions": [
+    "Existing runtime and scheduler used without reducing precision or disabling engines.",
+    "World integrity and event-bus errors checked.",
+    "Entire serialized, parsed and restored save hashes match exactly."
+  ]
+}

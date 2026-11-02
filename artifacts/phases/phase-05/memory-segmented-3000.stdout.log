@@ -1,0 +1,76 @@
+
+> blackwater-engine@0.1.0 profile:memory
+> tsx tools/memory/worker.ts --population 3000 --days 1 --workload phase04 --mode segmented --warmup true --output artifacts/phases/phase-05/memory-segmented-3000.json
+
+{
+  "output": "artifacts/phases/phase-05/memory-segmented-3000.json",
+  "operation": "full",
+  "population": 3000,
+  "days": 1,
+  "saveBytes": 22132083,
+  "saveSha256": "4d629ec2d6b0a3851cef4f27fa2c36cab23eb72da2a20f07bc81ae3f235b60c9",
+  "observedPeak": {
+    "heapUsed": 342805984,
+    "heapTotal": 413163520,
+    "rss": 622571520,
+    "external": 158701480,
+    "arrayBuffers": 119584807,
+    "processMaxRss": 622702592
+  },
+  "stages": [
+    {
+      "name": "world-and-engine-initialization",
+      "startedAtMs": 151.649289,
+      "endedAtMs": 339.771198,
+      "durationMs": 188.12190900000002
+    },
+    {
+      "name": "simulate-day-1",
+      "startedAtMs": 340.464701,
+      "endedAtMs": 8591.108358,
+      "durationMs": 8250.643656999999
+    },
+    {
+      "name": "world-integrity-validation",
+      "startedAtMs": 8592.354297,
+      "endedAtMs": 8691.362222,
+      "durationMs": 99.00792499999989
+    },
+    {
+      "name": "tool-only-subsystem-byte-audit",
+      "startedAtMs": 8692.437516,
+      "endedAtMs": 8839.329703,
+      "durationMs": 146.89218699999947
+    },
+    {
+      "name": "tool-only-save-hash",
+      "startedAtMs": 8936.864954,
+      "endedAtMs": 15659.380492,
+      "durationMs": 6722.515538
+    },
+    {
+      "name": "segmented-checkpoint-no-world-clone",
+      "startedAtMs": 15665.127829,
+      "endedAtMs": 30223.218394000003,
+      "durationMs": 14558.090565000004
+    },
+    {
+      "name": "unchanged-checkpoint-segment-reuse",
+      "startedAtMs": 30223.308971000002,
+      "endedAtMs": 45547.504938,
+      "durationMs": 15324.195966999996
+    },
+    {
+      "name": "segmented-load-owned-runtime-no-world-clone",
+      "startedAtMs": 45548.361119,
+      "endedAtMs": 46027.90318,
+      "durationMs": 479.5420610000001
+    },
+    {
+      "name": "tool-only-restored-hash-verification",
+      "startedAtMs": 46028.340295,
+      "endedAtMs": 53461.587351,
+      "durationMs": 7433.247056
+    }
+  ]
+}

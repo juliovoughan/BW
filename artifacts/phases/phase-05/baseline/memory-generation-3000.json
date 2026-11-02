@@ -1,0 +1,266 @@
+{
+  "at": "2026-11-01T20:42:14.022Z",
+  "command": "tsx tools/memory/worker.ts --population 3000 --days 0 --operation generation --workload phase04 --output /workspace/blackwater-engine/artifacts/phases/phase-05/baseline/memory-generation-3000.json",
+  "commit": "3358beb81a89689a9736a7b4cebfa5e1d3bde888",
+  "seed": "phase05-memory-v1",
+  "population": 3000,
+  "days": 0,
+  "workload": "phase04",
+  "operation": "generation",
+  "mode": "legacy",
+  "node": "v24.19.0",
+  "versions": {
+    "node": "24.19.0",
+    "acorn": "8.17.0",
+    "ada": "3.4.4",
+    "amaro": "1.1.10",
+    "ares": "1.34.6",
+    "brotli": "1.2.0",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "llhttp": "9.4.3",
+    "merve": "1.2.2",
+    "modules": "137",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.69.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "openssl": "3.5.7",
+    "simdjson": "4.6.4",
+    "simdutf": "6.4.0",
+    "sqlite": "3.53.3",
+    "tz": "2026b",
+    "undici": "7.29.0",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "13.6.233.17-node.51",
+    "zlib": "1.3.2.1-motley-3246f1b",
+    "zstd": "1.5.7"
+  },
+  "execArgv": [
+    "--import",
+    "/tmp/blackwater-phase05-reference/node_modules/tsx/dist/loader.mjs"
+  ],
+  "forceGc": false,
+  "subsystemBytes": {
+    "version": 1,
+    "seed": 19,
+    "time": 3,
+    "revision": 1,
+    "nextId": 1,
+    "player": 195,
+    "citizens": 4227854,
+    "archives": 2,
+    "buildings": 271343,
+    "regions": 2074,
+    "items": 2,
+    "accounts": 361415,
+    "transactions": 2,
+    "log": 2,
+    "narrative": 44,
+    "stats": 66
+  },
+  "intervalMs": 20,
+  "samples": [
+    {
+      "stage": "before-world",
+      "atMs": 0.45376599999997325,
+      "rss": 97202176,
+      "heapTotal": 34738176,
+      "heapUsed": 18145648,
+      "external": 6091683,
+      "arrayBuffers": 3575419,
+      "processMaxRss": 97202176,
+      "v8UsedHeap": 18150256,
+      "v8TotalHeap": 34738176,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:population-generation-only",
+      "atMs": 0.5389030000000048,
+      "rss": 97202176,
+      "heapTotal": 34738176,
+      "heapUsed": 18195944,
+      "external": 6091723,
+      "arrayBuffers": 3575419,
+      "processMaxRss": 97202176,
+      "v8UsedHeap": 18196168,
+      "v8TotalHeap": 34738176,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:population-generation-only",
+      "atMs": 30.842315999999983,
+      "rss": 107171840,
+      "heapTotal": 54276096,
+      "heapUsed": 31937424,
+      "external": 6091723,
+      "arrayBuffers": 3554827,
+      "processMaxRss": 110596096,
+      "v8UsedHeap": 31937648,
+      "v8TotalHeap": 54276096,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-generation-reference-release",
+      "atMs": 59.90485899999999,
+      "rss": 114511872,
+      "heapTotal": 57421824,
+      "heapUsed": 27238936,
+      "external": 6136675,
+      "arrayBuffers": 3554627,
+      "processMaxRss": 114511872,
+      "v8UsedHeap": 27239160,
+      "v8TotalHeap": 57421824,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-final-reference-release",
+      "atMs": 59.92798299999998,
+      "rss": 114511872,
+      "heapTotal": 57421824,
+      "heapUsed": 27241032,
+      "external": 6136675,
+      "arrayBuffers": 3554627,
+      "processMaxRss": 114511872,
+      "v8UsedHeap": 27241256,
+      "v8TotalHeap": 57421824,
+      "v8HeapLimit": 2348810240
+    }
+  ],
+  "stages": [
+    {
+      "name": "population-generation-only",
+      "startedAtMs": 0.5446319999999787,
+      "endedAtMs": 30.783949000000007,
+      "durationMs": 30.239317000000028
+    }
+  ],
+  "garbageCollections": [
+    {
+      "atMs": 10.018698000000029,
+      "durationMs": 5.804779000580311,
+      "kind": 1
+    }
+  ],
+  "observedPeak": {
+    "heapUsed": 31937424,
+    "heapTotal": 57421824,
+    "rss": 114511872,
+    "external": 6136675,
+    "arrayBuffers": 3575419,
+    "processMaxRss": 114511872
+  },
+  "garbageCollectionDurationMs": 5.804779000580311,
+  "v8HeapSpacesAtEnd": [
+    {
+      "space_name": "read_only_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "new_space",
+      "space_size": 33554432,
+      "space_used_size": 4803688,
+      "space_available_size": 11972504,
+      "physical_space_size": 25296896
+    },
+    {
+      "space_name": "old_space",
+      "space_size": 18493440,
+      "space_used_size": 17968080,
+      "space_available_size": 496304,
+      "physical_space_size": 18612224
+    },
+    {
+      "space_name": "code_space",
+      "space_size": 1835008,
+      "space_used_size": 1314688,
+      "space_available_size": 520096,
+      "physical_space_size": 1835008
+    },
+    {
+      "space_name": "shared_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "trusted_space",
+      "space_size": 2732032,
+      "space_used_size": 2382264,
+      "space_available_size": 349472,
+      "physical_space_size": 2883584
+    },
+    {
+      "space_name": "shared_trusted_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "new_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 16777216,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "large_object_space",
+      "space_size": 1069056,
+      "space_used_size": 1053944,
+      "space_available_size": 0,
+      "physical_space_size": 1069056
+    },
+    {
+      "space_name": "code_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "shared_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "shared_trusted_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "trusted_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    }
+  ],
+  "limitations": [
+    "Timer sampling cannot observe intermediate heap values inside a synchronous operation.",
+    "Explicit before/after samples and OS process high-water RSS complement timer samples; sampled heap peaks are lower bounds.",
+    "RSS includes live data, V8 reserved pages, native allocations and fragmentation; growth alone is not proof of a leak.",
+    "GC durations are runtime observations, not allocation counts. Modules are imported before the first sample."
+  ],
+  "retention": [
+    "Snapshot operation intentionally retains the live world plus its detached snapshot, matching normal save behavior.",
+    "The simulation and detached snapshot are released before file read/load; no previous world is retained during replay.",
+    "The loaded input and runtime clone coexist during restore; explicit release follows the operation."
+  ],
+  "assertions": [
+    "Existing runtime and scheduler used without reducing precision or disabling engines.",
+    "World integrity and event-bus errors checked."
+  ]
+}

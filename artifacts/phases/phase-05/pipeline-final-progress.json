@@ -1,0 +1,229 @@
+{
+  "status": "complete",
+  "results": [
+    {
+      "label": "repeated-benchmarks-final",
+      "command": [
+        "npm",
+        "run",
+        "benchmark:phase05",
+        "--",
+        "--baseline-root",
+        "/tmp/blackwater-phase05-reference",
+        "--repetitions",
+        "5",
+        "--warmups",
+        "1",
+        "--output",
+        "artifacts/phases/phase-05/benchmarks-final.json"
+      ],
+      "startedAt": "2026-11-01T23:14:37.241Z",
+      "endedAt": "2026-11-01T23:32:58.526Z",
+      "exitCode": 0
+    },
+    {
+      "label": "endurance-final-3000",
+      "command": [
+        "npm",
+        "run",
+        "test:phase05-endurance",
+        "--",
+        "--population",
+        "3000",
+        "--days",
+        "30",
+        "--output",
+        "artifacts/phases/phase-05/endurance-final-3000-30d.json"
+      ],
+      "startedAt": "2026-11-01T23:32:58.527Z",
+      "endedAt": "2026-11-01T23:49:01.733Z",
+      "exitCode": 0
+    },
+    {
+      "label": "endurance-final-300",
+      "command": [
+        "npm",
+        "run",
+        "test:phase05-endurance",
+        "--",
+        "--population",
+        "300",
+        "--days",
+        "90",
+        "--output",
+        "artifacts/phases/phase-05/endurance-final-300-90d.json"
+      ],
+      "startedAt": "2026-11-01T23:49:01.733Z",
+      "endedAt": "2026-11-01T23:51:58.393Z",
+      "exitCode": 0
+    },
+    {
+      "label": "endurance-final-10000",
+      "command": [
+        "npm",
+        "run",
+        "test:phase05-endurance",
+        "--",
+        "--population",
+        "10000",
+        "--days",
+        "1",
+        "--output",
+        "artifacts/phases/phase-05/endurance-final-10000-1d.json"
+      ],
+      "startedAt": "2026-11-01T23:51:58.393Z",
+      "endedAt": "2026-11-01T23:55:35.062Z",
+      "exitCode": 0
+    },
+    {
+      "label": "economic-scenarios",
+      "command": [
+        "npm",
+        "run",
+        "test:phase05-scenarios",
+        "--",
+        "--output",
+        "artifacts/phases/phase-05/economic-scenarios.json"
+      ],
+      "startedAt": "2026-11-01T23:55:35.062Z",
+      "endedAt": "2026-11-01T23:56:38.216Z",
+      "exitCode": 0
+    },
+    {
+      "label": "recovery-hourly",
+      "command": [
+        "npx",
+        "tsx",
+        "tools/benchmark/economy-diagnostics.ts",
+        "--population",
+        "3000",
+        "--days",
+        "10",
+        "--followup-hours",
+        "24",
+        "--workload",
+        "phase05",
+        "--output",
+        "artifacts/phases/phase-05/economic-hourly-3000.json"
+      ],
+      "startedAt": "2026-11-01T23:56:38.216Z",
+      "endedAt": "2026-11-01T23:58:52.904Z",
+      "exitCode": 0
+    },
+    {
+      "label": "transport-copy-comparison",
+      "command": [
+        "npx",
+        "tsx",
+        "tools/memory/transport-cow.ts",
+        "--history",
+        "1000",
+        "--iterations",
+        "300",
+        "--repetitions",
+        "5",
+        "--output",
+        "artifacts/phases/phase-05/transport-copy-comparison.json"
+      ],
+      "startedAt": "2026-11-01T23:58:52.905Z",
+      "endedAt": "2026-11-01T23:59:02.197Z",
+      "exitCode": 0
+    },
+    {
+      "label": "memory-stream-300",
+      "command": [
+        "npm",
+        "run",
+        "profile:memory",
+        "--",
+        "--population",
+        "300",
+        "--days",
+        "8",
+        "--workload",
+        "phase04",
+        "--mode",
+        "stream",
+        "--warmup",
+        "true",
+        "--output",
+        "artifacts/phases/phase-05/memory-stream-300.json"
+      ],
+      "startedAt": "2026-11-01T23:59:02.198Z",
+      "endedAt": "2026-11-01T23:59:13.828Z",
+      "exitCode": 0
+    },
+    {
+      "label": "memory-segmented-300",
+      "command": [
+        "npm",
+        "run",
+        "profile:memory",
+        "--",
+        "--population",
+        "300",
+        "--days",
+        "8",
+        "--workload",
+        "phase04",
+        "--mode",
+        "segmented",
+        "--warmup",
+        "true",
+        "--output",
+        "artifacts/phases/phase-05/memory-segmented-300.json"
+      ],
+      "startedAt": "2026-11-01T23:59:13.828Z",
+      "endedAt": "2026-11-01T23:59:32.441Z",
+      "exitCode": 0
+    },
+    {
+      "label": "memory-stream-3000",
+      "command": [
+        "npm",
+        "run",
+        "profile:memory",
+        "--",
+        "--population",
+        "3000",
+        "--days",
+        "1",
+        "--workload",
+        "phase04",
+        "--mode",
+        "stream",
+        "--warmup",
+        "true",
+        "--output",
+        "artifacts/phases/phase-05/memory-stream-3000.json"
+      ],
+      "startedAt": "2026-11-01T23:59:32.441Z",
+      "endedAt": "2026-11-01T23:59:56.320Z",
+      "exitCode": 0
+    },
+    {
+      "label": "memory-segmented-3000",
+      "command": [
+        "npm",
+        "run",
+        "profile:memory",
+        "--",
+        "--population",
+        "3000",
+        "--days",
+        "1",
+        "--workload",
+        "phase04",
+        "--mode",
+        "segmented",
+        "--warmup",
+        "true",
+        "--output",
+        "artifacts/phases/phase-05/memory-segmented-3000.json"
+      ],
+      "startedAt": "2026-11-01T23:59:56.320Z",
+      "endedAt": "2026-11-02T00:00:50.200Z",
+      "exitCode": 0
+    }
+  ]
+}

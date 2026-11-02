@@ -1,0 +1,118 @@
+
+> blackwater-engine@0.1.0 profile:memory
+> tsx tools/memory/worker.ts --population 300 --days 8 --workload phase04 --mode segmented --warmup true --output artifacts/phases/phase-05/memory-segmented-300.json
+
+{
+  "output": "artifacts/phases/phase-05/memory-segmented-300.json",
+  "operation": "full",
+  "population": 300,
+  "days": 8,
+  "saveBytes": 8165869,
+  "saveSha256": "e4e9bc885a4c6303922dc7659f1b366075174b6a3648dfb45e5fcd5ae54037bb",
+  "observedPeak": {
+    "heapUsed": 131955072,
+    "heapTotal": 212230144,
+    "rss": 420868096,
+    "external": 164628470,
+    "arrayBuffers": 136474294,
+    "processMaxRss": 421261312
+  },
+  "stages": [
+    {
+      "name": "world-and-engine-initialization",
+      "startedAtMs": 129.32296200000002,
+      "endedAtMs": 146.31059299999998,
+      "durationMs": 16.987630999999965
+    },
+    {
+      "name": "simulate-day-1",
+      "startedAtMs": 148.40144300000003,
+      "endedAtMs": 905.7217230000001,
+      "durationMs": 757.3202800000001
+    },
+    {
+      "name": "simulate-day-2",
+      "startedAtMs": 906.370095,
+      "endedAtMs": 1672.508017,
+      "durationMs": 766.1379220000001
+    },
+    {
+      "name": "simulate-day-3",
+      "startedAtMs": 1673.928447,
+      "endedAtMs": 2437.81762,
+      "durationMs": 763.8891729999998
+    },
+    {
+      "name": "simulate-day-4",
+      "startedAtMs": 2438.1918180000002,
+      "endedAtMs": 3199.7479789999998,
+      "durationMs": 761.5561609999995
+    },
+    {
+      "name": "simulate-day-5",
+      "startedAtMs": 3200.4653,
+      "endedAtMs": 4006.7466640000002,
+      "durationMs": 806.2813640000004
+    },
+    {
+      "name": "simulate-day-6",
+      "startedAtMs": 4007.0749380000007,
+      "endedAtMs": 4771.223638,
+      "durationMs": 764.1486999999997
+    },
+    {
+      "name": "simulate-day-7",
+      "startedAtMs": 4772.182241,
+      "endedAtMs": 5570.642372,
+      "durationMs": 798.4601309999998
+    },
+    {
+      "name": "simulate-day-8",
+      "startedAtMs": 5571.036225,
+      "endedAtMs": 6306.676404,
+      "durationMs": 735.640179
+    },
+    {
+      "name": "world-integrity-validation",
+      "startedAtMs": 6307.010527,
+      "endedAtMs": 6350.491295,
+      "durationMs": 43.48076799999944
+    },
+    {
+      "name": "tool-only-subsystem-byte-audit",
+      "startedAtMs": 6351.740395,
+      "endedAtMs": 6488.610372,
+      "durationMs": 136.8699770000003
+    },
+    {
+      "name": "tool-only-save-hash",
+      "startedAtMs": 6561.6244240000005,
+      "endedAtMs": 7913.942099,
+      "durationMs": 1352.3176749999993
+    },
+    {
+      "name": "segmented-checkpoint-no-world-clone",
+      "startedAtMs": 7914.449653000001,
+      "endedAtMs": 12466.207368,
+      "durationMs": 4551.757714999999
+    },
+    {
+      "name": "unchanged-checkpoint-segment-reuse",
+      "startedAtMs": 12466.271263999999,
+      "endedAtMs": 16745.099297,
+      "durationMs": 4278.828033000002
+    },
+    {
+      "name": "segmented-load-owned-runtime-no-world-clone",
+      "startedAtMs": 16745.588014999998,
+      "endedAtMs": 16903.985306,
+      "durationMs": 158.39729100000113
+    },
+    {
+      "name": "tool-only-restored-hash-verification",
+      "startedAtMs": 16907.634239,
+      "endedAtMs": 18236.172359,
+      "durationMs": 1328.538120000001
+    }
+  ]
+}

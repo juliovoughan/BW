@@ -61,6 +61,8 @@ O adaptador de memória conserva os bytes de todos os blobs, sendo uma referênc
 
 Os resultados medidos de CPU, RAM, snapshot e carga ficam nos relatórios da Fase 05. A existência desta API não é, por si só, uma afirmação de melhoria de desempenho.
 
+No ensaio aprovado de 3.000 habitantes/30 dias, o checkpoint do dia 15 escreveu 4.060 segmentos, com 119.429.008 bytes de páginas e 455.790 de manifesto, em 119.423,17 ms. A restauração desse checkpoint levou 3.610,14 ms. São observações únicas deste cenário, não medianas nem uma comparação direta com JSON de outro tamanho. A gravação ainda percorre muitos objetos e confirma milhares de páginas; a exclusão de comandos dura toda a operação. Esta implementação prioriza consistência e limites de buffers, mas ainda não oferece gravação de baixa latência para uma sessão grande. O estado final do dia 30 tem 211.876.292 bytes lógicos e o maior RSS dos três processos foi 1.934.753.792 bytes. Históricos completos continuam a pesar na RAM e no armazenamento.
+
 ## Atomicidade e limites por plataforma
 
 Node escreve blobs imutáveis em ficheiros temporários sincronizados, publica por hard link sem sobrescrever conteúdo e ativa o ponteiro por rename. Um lock por slot impede commits concorrentes. Recuperadores de lock de processo morto também são serializados, evitando apagar o lock de um novo escritor. Um lock de recuperação interrompido pode exigir manutenção explícita sob acesso exclusivo; a leitura do último checkpoint válido continua disponível.
@@ -75,6 +77,8 @@ Páginas incompletas ou não referidas podem permanecer no armazenamento depois 
 
 `tests/storage05.test.ts` verifica engine real e continuidade; Unicode e surrogates; backpressure e ausência de leitura antecipada; ownership dos buffers; reutilização de páginas; cinco pontos de falha; CAS desatualizado/concorrente; deriva de época; corrupção; cache limitada; strings grandes; orçamento de manifesto; Node com escrita abortada; recuperação concorrente de lock de processo morto; workloads legados das Fases 03/04 e atualização explícita numa cópia. Os totais e durações efetivamente executados estão no relatório JSON da Fase 05.
 
-O ensaio Chromium `npx tsx tests/storage05-browser.ts` passou seis verificações, num documento vazio, sem carregar a UI do jogo: round-trip e evolução futura de uma engine real; CAS desatualizado; aborto real de transação IndexedDB; corrupção detetada por hash; inspeção limitada sem alterar a simulação; restauração após recarregar o documento. O primeiro ensaio falhou por um helper `__name` emitido no código de teste pelo TSX; o harness foi corrigido para travessia iterativa e os logs da falha foram preservados. A falha não foi classificada como uma validação aprovada.
+O ensaio Chromium `npx tsx tests/storage05-browser.ts` passou sete verificações, num documento vazio, sem carregar a UI do jogo: round-trip e evolução futura de uma engine real; CAS desatualizado; competição entre duas conexões; aborto real de transação IndexedDB; corrupção detetada por hash; inspeção limitada sem alterar a simulação; restauração após recarregar o documento. O primeiro ensaio falhou por um helper `__name` emitido no código de teste pelo TSX; o harness foi corrigido para travessia iterativa e os logs da falha foram preservados. A falha não foi classificada como uma validação aprovada.
 
 Esses testes não substituem ensaios em Android físico nem medição de suspensões do processo no sistema operativo móvel.
+
+O adaptador de navegador usa WebCrypto para os hashes: requer um contexto seguro, como HTTPS ou localhost. A execução Android futura deve fornecer essa origem através do empacotamento ou alojamento adequado. Os testes de Chromium foram locais; não certificam desempenho em hardware Android.

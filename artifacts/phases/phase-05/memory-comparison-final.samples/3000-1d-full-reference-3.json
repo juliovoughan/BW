@@ -1,0 +1,2025 @@
+{
+  "profilerVersion": 2,
+  "at": "2026-11-01T22:24:49.542Z",
+  "command": "tsx tools/memory/worker.ts --population 3000 --days 1 --operation full --workload phase04 --mode legacy --warmup --output /workspace/blackwater-engine/artifacts/phases/phase-05/memory-comparison-final.samples/3000-1d-full-reference-3.json",
+  "commit": "3358beb81a89689a9736a7b4cebfa5e1d3bde888",
+  "seed": "phase05-memory-v1",
+  "population": 3000,
+  "days": 1,
+  "workload": "phase04",
+  "operation": "full",
+  "mode": "legacy",
+  "node": "v24.19.0",
+  "versions": {
+    "node": "24.19.0",
+    "acorn": "8.17.0",
+    "ada": "3.4.4",
+    "amaro": "1.1.10",
+    "ares": "1.34.6",
+    "brotli": "1.2.0",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "llhttp": "9.4.3",
+    "merve": "1.2.2",
+    "modules": "137",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.69.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "openssl": "3.5.7",
+    "simdjson": "4.6.4",
+    "simdutf": "6.4.0",
+    "sqlite": "3.53.3",
+    "tz": "2026b",
+    "undici": "7.29.0",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "13.6.233.17-node.51",
+    "zlib": "1.3.2.1-motley-3246f1b",
+    "zstd": "1.5.7"
+  },
+  "dependencyVersions": {
+    "vite": "7.3.7",
+    "vitest": "3.2.7",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15"
+  },
+  "execArgv": [
+    "--import",
+    "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs"
+  ],
+  "forceGc": false,
+  "warmedSeparateWorld": true,
+  "saveBytes": 22132083,
+  "saveSha256": "4d629ec2d6b0a3851cef4f27fa2c36cab23eb72da2a20f07bc81ae3f235b60c9",
+  "subsystemBytes": {
+    "version": 1,
+    "seed": 19,
+    "time": 4,
+    "revision": 6,
+    "nextId": 5,
+    "player": 200,
+    "citizens": 4265433,
+    "archives": 2,
+    "buildings": 271764,
+    "regions": 2257,
+    "items": 2,
+    "accounts": 361741,
+    "transactions": 2235234,
+    "log": 3252,
+    "narrative": 394,
+    "stats": 78,
+    "life": 6546262,
+    "society": 8290238,
+    "autonomy": 94940,
+    "ecology": 1929,
+    "transport": 1171,
+    "simulationConfig": 34,
+    "life.version": 1,
+    "life.profiles": 641384,
+    "life.goods": 232,
+    "life.inventories": 132365,
+    "life.markets": 637,
+    "life.objectDefinitions": 1272,
+    "life.objects": 764939,
+    "life.activeActions": 2,
+    "life.jobs": 263132,
+    "life.expenses": 169,
+    "life.lastNeedsAt": 4,
+    "life.stats": 103,
+    "life.development": 4741855,
+    "development.version": 1,
+    "development.actors": 1748728,
+    "development.reputations": 241204,
+    "development.pending": 2,
+    "development.nextSequence": 5,
+    "development.processedSequence": 5,
+    "development.receipts": 2751680,
+    "development.stats": 124
+  },
+  "intervalMs": 20,
+  "samples": [
+    {
+      "stage": "before-world",
+      "atMs": 164.385695,
+      "rss": 100593664,
+      "heapTotal": 59117568,
+      "heapUsed": 24975496,
+      "external": 3775247,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 102146048,
+      "v8UsedHeap": 24980104,
+      "v8TotalHeap": 59117568,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:world-and-engine-initialization",
+      "atMs": 164.478337,
+      "rss": 100593664,
+      "heapTotal": 59117568,
+      "heapUsed": 25026128,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 102146048,
+      "v8UsedHeap": 25026352,
+      "v8TotalHeap": 59117568,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:world-and-engine-initialization",
+      "atMs": 350.601379,
+      "rss": 156905472,
+      "heapTotal": 112689152,
+      "heapUsed": 71233728,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160006144,
+      "v8UsedHeap": 71233952,
+      "v8TotalHeap": 112689152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 350.964064,
+      "rss": 156905472,
+      "heapTotal": 112689152,
+      "heapUsed": 71247368,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160006144,
+      "v8UsedHeap": 71247592,
+      "v8TotalHeap": 112689152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:simulate-day-1",
+      "atMs": 351.172769,
+      "rss": 156905472,
+      "heapTotal": 112689152,
+      "heapUsed": 71356272,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 160006144,
+      "v8UsedHeap": 71427448,
+      "v8TotalHeap": 112689152,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:1",
+      "atMs": 1203.184842,
+      "rss": 284106752,
+      "heapTotal": 233738240,
+      "heapUsed": 115109080,
+      "external": 3775287,
+      "arrayBuffers": 1192847,
+      "processMaxRss": 286347264,
+      "v8UsedHeap": 115109304,
+      "v8TotalHeap": 233738240,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:2",
+      "atMs": 1456.5882589999999,
+      "rss": 289464320,
+      "heapTotal": 224796672,
+      "heapUsed": 115036496,
+      "external": 3775287,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 290422784,
+      "v8UsedHeap": 115039640,
+      "v8TotalHeap": 224796672,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:3",
+      "atMs": 2052.3543360000003,
+      "rss": 291430400,
+      "heapTotal": 228605952,
+      "heapUsed": 154874968,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 295452672,
+      "v8UsedHeap": 154875192,
+      "v8TotalHeap": 228605952,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:4",
+      "atMs": 2440.6802540000003,
+      "rss": 307752960,
+      "heapTotal": 255082496,
+      "heapUsed": 147479592,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 309026816,
+      "v8UsedHeap": 147480048,
+      "v8TotalHeap": 255082496,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:5",
+      "atMs": 2783.323656,
+      "rss": 327618560,
+      "heapTotal": 275009536,
+      "heapUsed": 154794240,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 327618560,
+      "v8UsedHeap": 154794384,
+      "v8TotalHeap": 275009536,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:6",
+      "atMs": 3503.9199470000003,
+      "rss": 361353216,
+      "heapTotal": 309350400,
+      "heapUsed": 235490592,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 361353216,
+      "v8UsedHeap": 235491024,
+      "v8TotalHeap": 309350400,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:7",
+      "atMs": 4189.259357,
+      "rss": 391393280,
+      "heapTotal": 338186240,
+      "heapUsed": 233030632,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 393011200,
+      "v8UsedHeap": 233030872,
+      "v8TotalHeap": 338186240,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:8",
+      "atMs": 4683.064953,
+      "rss": 412995584,
+      "heapTotal": 359686144,
+      "heapUsed": 246283392,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 412995584,
+      "v8UsedHeap": 246283632,
+      "v8TotalHeap": 359686144,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:9",
+      "atMs": 5546.4302689999995,
+      "rss": 441790464,
+      "heapTotal": 386949120,
+      "heapUsed": 269999384,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 442884096,
+      "v8UsedHeap": 269999624,
+      "v8TotalHeap": 386949120,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:10",
+      "atMs": 5984.409901999999,
+      "rss": 455565312,
+      "heapTotal": 400842752,
+      "heapUsed": 293362024,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 455565312,
+      "v8UsedHeap": 293362264,
+      "v8TotalHeap": 400842752,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:11",
+      "atMs": 6482.706015,
+      "rss": 469475328,
+      "heapTotal": 414474240,
+      "heapUsed": 344892256,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 470814720,
+      "v8UsedHeap": 344892496,
+      "v8TotalHeap": 414474240,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:12",
+      "atMs": 7041.569637,
+      "rss": 470425600,
+      "heapTotal": 355672064,
+      "heapUsed": 102168168,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 102168408,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:13",
+      "atMs": 7337.961585999999,
+      "rss": 470556672,
+      "heapTotal": 355672064,
+      "heapUsed": 135309832,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 135310072,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:14",
+      "atMs": 7655.273638,
+      "rss": 470405120,
+      "heapTotal": 355672064,
+      "heapUsed": 148699960,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 148700200,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:15",
+      "atMs": 7978.877308,
+      "rss": 470798336,
+      "heapTotal": 355672064,
+      "heapUsed": 174246160,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 174246400,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:16",
+      "atMs": 8124.834363999999,
+      "rss": 470798336,
+      "heapTotal": 355672064,
+      "heapUsed": 164236896,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 164237136,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:17",
+      "atMs": 8272.922334,
+      "rss": 470798336,
+      "heapTotal": 355672064,
+      "heapUsed": 157167328,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 157180200,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:18",
+      "atMs": 8411.383554,
+      "rss": 470798336,
+      "heapTotal": 355672064,
+      "heapUsed": 203142816,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 203143056,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:19",
+      "atMs": 8571.035331000001,
+      "rss": 470798336,
+      "heapTotal": 355672064,
+      "heapUsed": 205465160,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 205465400,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:20",
+      "atMs": 8783.263829000001,
+      "rss": 470798336,
+      "heapTotal": 355672064,
+      "heapUsed": 180288232,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 473751552,
+      "v8UsedHeap": 180288472,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:21",
+      "atMs": 9003.095336,
+      "rss": 471580672,
+      "heapTotal": 355672064,
+      "heapUsed": 216651360,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 478552064,
+      "v8UsedHeap": 216651600,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:22",
+      "atMs": 9230.17079,
+      "rss": 471580672,
+      "heapTotal": 355672064,
+      "heapUsed": 210465320,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 478552064,
+      "v8UsedHeap": 210465560,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:23",
+      "atMs": 9482.783145000001,
+      "rss": 471592960,
+      "heapTotal": 355672064,
+      "heapUsed": 226259232,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 478552064,
+      "v8UsedHeap": 226259472,
+      "v8TotalHeap": 355672064,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "simulation:1:24",
+      "atMs": 10087.653003000001,
+      "rss": 473055232,
+      "heapTotal": 391061504,
+      "heapUsed": 272477344,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 478552064,
+      "v8UsedHeap": 272477584,
+      "v8TotalHeap": 391061504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:simulate-day-1",
+      "atMs": 10087.753114000001,
+      "rss": 473055232,
+      "heapTotal": 391061504,
+      "heapUsed": 272480224,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 478552064,
+      "v8UsedHeap": 272480464,
+      "v8TotalHeap": 391061504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 10087.923651000001,
+      "rss": 473055232,
+      "heapTotal": 391061504,
+      "heapUsed": 272489240,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 478552064,
+      "v8UsedHeap": 272489480,
+      "v8TotalHeap": 391061504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:world-integrity-validation",
+      "atMs": 10089.294156,
+      "rss": 473055232,
+      "heapTotal": 391061504,
+      "heapUsed": 273550136,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 478552064,
+      "v8UsedHeap": 273550376,
+      "v8TotalHeap": 391061504,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:world-integrity-validation",
+      "atMs": 10214.729291000001,
+      "rss": 478986240,
+      "heapTotal": 400748544,
+      "heapUsed": 299915240,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 484982784,
+      "v8UsedHeap": 299915480,
+      "v8TotalHeap": 400748544,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 10214.977866000001,
+      "rss": 478986240,
+      "heapTotal": 400748544,
+      "heapUsed": 299981592,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 484982784,
+      "v8UsedHeap": 299981832,
+      "v8TotalHeap": 400748544,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:detached-snapshot-and-migration-validation",
+      "atMs": 10215.092138,
+      "rss": 478986240,
+      "heapTotal": 400748544,
+      "heapUsed": 299996448,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 484982784,
+      "v8UsedHeap": 299996688,
+      "v8TotalHeap": 400748544,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:detached-snapshot-and-migration-validation",
+      "atMs": 10749.643263,
+      "rss": 561209344,
+      "heapTotal": 460333056,
+      "heapUsed": 172995712,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 571199488,
+      "v8UsedHeap": 172995952,
+      "v8TotalHeap": 460333056,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 10749.780861000001,
+      "rss": 561209344,
+      "heapTotal": 460333056,
+      "heapUsed": 173001496,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 571199488,
+      "v8UsedHeap": 173001736,
+      "v8TotalHeap": 460333056,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:tool-only-subsystem-byte-audit",
+      "atMs": 10749.980031000001,
+      "rss": 561209344,
+      "heapTotal": 460333056,
+      "heapUsed": 173090888,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 571199488,
+      "v8UsedHeap": 173091128,
+      "v8TotalHeap": 460333056,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:tool-only-subsystem-byte-audit",
+      "atMs": 10880.155326,
+      "rss": 557858816,
+      "heapTotal": 456908800,
+      "heapUsed": 123750824,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 571199488,
+      "v8UsedHeap": 123751064,
+      "v8TotalHeap": 456908800,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 10880.299554000001,
+      "rss": 557858816,
+      "heapTotal": 456908800,
+      "heapUsed": 123760600,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 571199488,
+      "v8UsedHeap": 123760840,
+      "v8TotalHeap": 456908800,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:serialization-and-validation",
+      "atMs": 10880.410331000001,
+      "rss": 557858816,
+      "heapTotal": 456908800,
+      "heapUsed": 123775088,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 571199488,
+      "v8UsedHeap": 123775328,
+      "v8TotalHeap": 456908800,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:serialization-and-validation",
+      "atMs": 11053.643886,
+      "rss": 612392960,
+      "heapTotal": 500662272,
+      "heapUsed": 177932848,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 656502784,
+      "v8UsedHeap": 177933088,
+      "v8TotalHeap": 500662272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 11053.791308,
+      "rss": 612392960,
+      "heapTotal": 500662272,
+      "heapUsed": 177937392,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 656502784,
+      "v8UsedHeap": 177937632,
+      "v8TotalHeap": 500662272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:file-write",
+      "atMs": 11090.663549,
+      "rss": 612339712,
+      "heapTotal": 500662272,
+      "heapUsed": 177952968,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 656502784,
+      "v8UsedHeap": 177953208,
+      "v8TotalHeap": 500662272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 11117.831513000001,
+      "rss": 634359808,
+      "heapTotal": 500662272,
+      "heapUsed": 177964880,
+      "external": 25907370,
+      "arrayBuffers": 23324930,
+      "processMaxRss": 656502784,
+      "v8UsedHeap": 177977688,
+      "v8TotalHeap": 500662272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:file-write",
+      "atMs": 11123.249484,
+      "rss": 634359808,
+      "heapTotal": 500662272,
+      "heapUsed": 178086048,
+      "external": 25916314,
+      "arrayBuffers": 23333874,
+      "processMaxRss": 656502784,
+      "v8UsedHeap": 178086288,
+      "v8TotalHeap": 500662272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-save-temporary-reference-release",
+      "atMs": 11124.001978,
+      "rss": 634359808,
+      "heapTotal": 500662272,
+      "heapUsed": 178333136,
+      "external": 25916314,
+      "arrayBuffers": 23333874,
+      "processMaxRss": 656502784,
+      "v8UsedHeap": 178333376,
+      "v8TotalHeap": 500662272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:file-read",
+      "atMs": 11124.012624,
+      "rss": 634359808,
+      "heapTotal": 500662272,
+      "heapUsed": 178335616,
+      "external": 25916314,
+      "arrayBuffers": 23333874,
+      "processMaxRss": 656502784,
+      "v8UsedHeap": 178335856,
+      "v8TotalHeap": 500662272,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 11137.665419,
+      "rss": 656510976,
+      "heapTotal": 522711040,
+      "heapUsed": 200342280,
+      "external": 26448929,
+      "arrayBuffers": 23866489,
+      "processMaxRss": 656510976,
+      "v8UsedHeap": 200342520,
+      "v8TotalHeap": 522711040,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:file-read",
+      "atMs": 11141.117269,
+      "rss": 591941632,
+      "heapTotal": 480223232,
+      "heapUsed": 145270312,
+      "external": 4300766,
+      "arrayBuffers": 1718326,
+      "processMaxRss": 656510976,
+      "v8UsedHeap": 145270552,
+      "v8TotalHeap": 480223232,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:json-parse-migration-validation",
+      "atMs": 11182.670421,
+      "rss": 636141568,
+      "heapTotal": 524402688,
+      "heapUsed": 189451336,
+      "external": 4300766,
+      "arrayBuffers": 1718326,
+      "processMaxRss": 658264064,
+      "v8UsedHeap": 189451576,
+      "v8TotalHeap": 524402688,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:json-parse-migration-validation",
+      "atMs": 11504.139036,
+      "rss": 651972608,
+      "heapTotal": 533876736,
+      "heapUsed": 279239576,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 658264064,
+      "v8UsedHeap": 279239816,
+      "v8TotalHeap": 533876736,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 11504.211355000001,
+      "rss": 651972608,
+      "heapTotal": 533876736,
+      "heapUsed": 279242936,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 658264064,
+      "v8UsedHeap": 279243176,
+      "v8TotalHeap": 533876736,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-read-string-release",
+      "atMs": 11504.350775,
+      "rss": 651972608,
+      "heapTotal": 533876736,
+      "heapUsed": 279278336,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 658264064,
+      "v8UsedHeap": 279278576,
+      "v8TotalHeap": 533876736,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:runtime-restore-clone-migration-validation",
+      "atMs": 11504.359478,
+      "rss": 651972608,
+      "heapTotal": 533876736,
+      "heapUsed": 279280848,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 658264064,
+      "v8UsedHeap": 279281088,
+      "v8TotalHeap": 533876736,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:runtime-restore-clone-migration-validation",
+      "atMs": 12058.577489000001,
+      "rss": 675635200,
+      "heapTotal": 540930048,
+      "heapUsed": 379543480,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 695820288,
+      "v8UsedHeap": 379543720,
+      "v8TotalHeap": 540930048,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 12058.674415000001,
+      "rss": 675635200,
+      "heapTotal": 540930048,
+      "heapUsed": 379550360,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 695820288,
+      "v8UsedHeap": 379550600,
+      "v8TotalHeap": 540930048,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-load-input-reference-release",
+      "atMs": 12058.893405,
+      "rss": 675635200,
+      "heapTotal": 540930048,
+      "heapUsed": 379652392,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 695820288,
+      "v8UsedHeap": 379652632,
+      "v8TotalHeap": 540930048,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "before:tool-only-restored-hash-verification",
+      "atMs": 12058.900816000001,
+      "rss": 675635200,
+      "heapTotal": 540930048,
+      "heapUsed": 379654872,
+      "external": 3775079,
+      "arrayBuffers": 1192639,
+      "processMaxRss": 695820288,
+      "v8UsedHeap": 379655112,
+      "v8TotalHeap": 540930048,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after:tool-only-restored-hash-verification",
+      "atMs": 18880.300165999997,
+      "rss": 684634112,
+      "heapTotal": 540454912,
+      "heapUsed": 374941336,
+      "external": 4712833,
+      "arrayBuffers": 1874924,
+      "processMaxRss": 695820288,
+      "v8UsedHeap": 374941576,
+      "v8TotalHeap": 540454912,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "timer",
+      "atMs": 18880.433590999997,
+      "rss": 684634112,
+      "heapTotal": 540454912,
+      "heapUsed": 374950816,
+      "external": 4712833,
+      "arrayBuffers": 1873832,
+      "processMaxRss": 695820288,
+      "v8UsedHeap": 374951056,
+      "v8TotalHeap": 540454912,
+      "v8HeapLimit": 2348810240
+    },
+    {
+      "stage": "after-final-reference-release",
+      "atMs": 18885.128113,
+      "rss": 684634112,
+      "heapTotal": 540454912,
+      "heapUsed": 375749360,
+      "external": 4712833,
+      "arrayBuffers": 1842595,
+      "processMaxRss": 695820288,
+      "v8UsedHeap": 375749600,
+      "v8TotalHeap": 540454912,
+      "v8HeapLimit": 2348810240
+    }
+  ],
+  "stages": [
+    {
+      "name": "world-and-engine-initialization",
+      "startedAtMs": 164.48422700000003,
+      "endedAtMs": 350.516972,
+      "durationMs": 186.03274499999998
+    },
+    {
+      "name": "simulate-day-1",
+      "startedAtMs": 351.181614,
+      "endedAtMs": 10087.699333,
+      "durationMs": 9736.517719000001
+    },
+    {
+      "name": "world-integrity-validation",
+      "startedAtMs": 10089.298402,
+      "endedAtMs": 10214.644594000001,
+      "durationMs": 125.34619200000088
+    },
+    {
+      "name": "detached-snapshot-and-migration-validation",
+      "startedAtMs": 10215.094251,
+      "endedAtMs": 10749.562402000001,
+      "durationMs": 534.468151000001
+    },
+    {
+      "name": "tool-only-subsystem-byte-audit",
+      "startedAtMs": 10749.982214000001,
+      "endedAtMs": 10880.067074,
+      "durationMs": 130.08485999999903
+    },
+    {
+      "name": "serialization-and-validation",
+      "startedAtMs": 10880.412223000001,
+      "endedAtMs": 11053.522203,
+      "durationMs": 173.10997999999927
+    },
+    {
+      "name": "file-write",
+      "startedAtMs": 11090.682328,
+      "endedAtMs": 11123.180791,
+      "durationMs": 32.4984629999999
+    },
+    {
+      "name": "file-read",
+      "startedAtMs": 11124.014176,
+      "endedAtMs": 11141.079933,
+      "durationMs": 17.065757000000303
+    },
+    {
+      "name": "json-parse-migration-validation",
+      "startedAtMs": 11182.691914,
+      "endedAtMs": 11504.059156000001,
+      "durationMs": 321.36724200000026
+    },
+    {
+      "name": "runtime-restore-clone-migration-validation",
+      "startedAtMs": 11504.362162000001,
+      "endedAtMs": 12058.506502,
+      "durationMs": 554.1443399999989
+    },
+    {
+      "name": "tool-only-restored-hash-verification",
+      "startedAtMs": 12058.901987000001,
+      "endedAtMs": 18880.223889999997,
+      "durationMs": 6821.321902999996
+    }
+  ],
+  "garbageCollections": [
+    {
+      "atMs": 49.842647,
+      "durationMs": 7.113167993724346,
+      "kind": 4
+    },
+    {
+      "atMs": 90.252171,
+      "durationMs": 0.6454490050673485,
+      "kind": 1
+    },
+    {
+      "atMs": 121.29585500000002,
+      "durationMs": 1.0167779996991158,
+      "kind": 1
+    },
+    {
+      "atMs": 145.517874,
+      "durationMs": 0.8482140004634857,
+      "kind": 1
+    },
+    {
+      "atMs": 163.11762600000003,
+      "durationMs": 0.5942900031805038,
+      "kind": 1
+    },
+    {
+      "atMs": 187.41223200000002,
+      "durationMs": 5.6182000041008,
+      "kind": 1
+    },
+    {
+      "atMs": 203.14701200000002,
+      "durationMs": 5.437793999910355,
+      "kind": 1
+    },
+    {
+      "atMs": 237.17086,
+      "durationMs": 3.5028689950704575,
+      "kind": 1
+    },
+    {
+      "atMs": 263.448276,
+      "durationMs": 2.4760319963097572,
+      "kind": 1
+    },
+    {
+      "atMs": 278.794756,
+      "durationMs": 0.3893510028719902,
+      "kind": 1
+    },
+    {
+      "atMs": 315.568816,
+      "durationMs": 2.7113939970731735,
+      "kind": 1
+    },
+    {
+      "atMs": 362.55768800000004,
+      "durationMs": 3.8021320030093193,
+      "kind": 1
+    },
+    {
+      "atMs": 401.34028300000006,
+      "durationMs": 4.641870997846127,
+      "kind": 1
+    },
+    {
+      "atMs": 495.053193,
+      "durationMs": 4.676573000848293,
+      "kind": 1
+    },
+    {
+      "atMs": 583.3646140000001,
+      "durationMs": 6.065222002565861,
+      "kind": 1
+    },
+    {
+      "atMs": 664.315476,
+      "durationMs": 4.599748000502586,
+      "kind": 1
+    },
+    {
+      "atMs": 760.2124080000001,
+      "durationMs": 4.1598479971289635,
+      "kind": 1
+    },
+    {
+      "atMs": 850.6514070000001,
+      "durationMs": 2.581086002290249,
+      "kind": 1
+    },
+    {
+      "atMs": 939.439611,
+      "durationMs": 2.9317100048065186,
+      "kind": 1
+    },
+    {
+      "atMs": 1022.372241,
+      "durationMs": 3.1366380006074905,
+      "kind": 1
+    },
+    {
+      "atMs": 1104.674628,
+      "durationMs": 5.512304000556469,
+      "kind": 1
+    },
+    {
+      "atMs": 1180.889424,
+      "durationMs": 5.133862003684044,
+      "kind": 1
+    },
+    {
+      "atMs": 1271.742201,
+      "durationMs": 3.4550349935889244,
+      "kind": 1
+    },
+    {
+      "atMs": 1331.850617,
+      "durationMs": 0.32354599982500076,
+      "kind": 8
+    },
+    {
+      "atMs": 1361.28177,
+      "durationMs": 9.96901199966669,
+      "kind": 4
+    },
+    {
+      "atMs": 1465.558814,
+      "durationMs": 3.2419320046901703,
+      "kind": 1
+    },
+    {
+      "atMs": 1549.085773,
+      "durationMs": 5.150260999798775,
+      "kind": 1
+    },
+    {
+      "atMs": 1635.6828639999999,
+      "durationMs": 4.513176001608372,
+      "kind": 1
+    },
+    {
+      "atMs": 1718.306423,
+      "durationMs": 4.058159999549389,
+      "kind": 1
+    },
+    {
+      "atMs": 1804.269224,
+      "durationMs": 3.9902819991111755,
+      "kind": 1
+    },
+    {
+      "atMs": 1887.1436119999998,
+      "durationMs": 6.556161001324654,
+      "kind": 1
+    },
+    {
+      "atMs": 1970.2212349999998,
+      "durationMs": 6.868808001279831,
+      "kind": 1
+    },
+    {
+      "atMs": 2058.882528,
+      "durationMs": 5.976525999605656,
+      "kind": 1
+    },
+    {
+      "atMs": 2148.268809,
+      "durationMs": 6.3699949979782104,
+      "kind": 1
+    },
+    {
+      "atMs": 2238.837057,
+      "durationMs": 4.372811004519463,
+      "kind": 1
+    },
+    {
+      "atMs": 2321.6908190000004,
+      "durationMs": 3.8238800019025803,
+      "kind": 1
+    },
+    {
+      "atMs": 2406.3840090000003,
+      "durationMs": 4.740294001996517,
+      "kind": 1
+    },
+    {
+      "atMs": 2491.454219,
+      "durationMs": 3.9684130027890205,
+      "kind": 1
+    },
+    {
+      "atMs": 2589.497796,
+      "durationMs": 5.130045995116234,
+      "kind": 1
+    },
+    {
+      "atMs": 2681.8620180000003,
+      "durationMs": 3.75483900308609,
+      "kind": 1
+    },
+    {
+      "atMs": 2760.775896,
+      "durationMs": 4.096377000212669,
+      "kind": 1
+    },
+    {
+      "atMs": 2850.9967370000004,
+      "durationMs": 5.336998000741005,
+      "kind": 1
+    },
+    {
+      "atMs": 2941.847831,
+      "durationMs": 4.91499900072813,
+      "kind": 1
+    },
+    {
+      "atMs": 3027.4938580000003,
+      "durationMs": 3.6324450001120567,
+      "kind": 1
+    },
+    {
+      "atMs": 3113.40031,
+      "durationMs": 9.738678999245167,
+      "kind": 1
+    },
+    {
+      "atMs": 3236.248857,
+      "durationMs": 11.732787996530533,
+      "kind": 1
+    },
+    {
+      "atMs": 3380.1092160000003,
+      "durationMs": 15.833201996982098,
+      "kind": 1
+    },
+    {
+      "atMs": 3511.509015,
+      "durationMs": 18.022040992975235,
+      "kind": 1
+    },
+    {
+      "atMs": 3643.1323540000003,
+      "durationMs": 32.19055099785328,
+      "kind": 1
+    },
+    {
+      "atMs": 3797.183403,
+      "durationMs": 10.57787699997425,
+      "kind": 1
+    },
+    {
+      "atMs": 3986.804976,
+      "durationMs": 17.432700999081135,
+      "kind": 1
+    },
+    {
+      "atMs": 4112.742192,
+      "durationMs": 8.90209499746561,
+      "kind": 1
+    },
+    {
+      "atMs": 4240.953742,
+      "durationMs": 28.287070997059345,
+      "kind": 1
+    },
+    {
+      "atMs": 4402.194821,
+      "durationMs": 9.772557996213436,
+      "kind": 1
+    },
+    {
+      "atMs": 4520.928057,
+      "durationMs": 6.514137998223305,
+      "kind": 1
+    },
+    {
+      "atMs": 4631.194990999999,
+      "durationMs": 6.564725995063782,
+      "kind": 1
+    },
+    {
+      "atMs": 4751.149404,
+      "durationMs": 19.42356400191784,
+      "kind": 1
+    },
+    {
+      "atMs": 4885.847933999999,
+      "durationMs": 5.974041998386383,
+      "kind": 1
+    },
+    {
+      "atMs": 5002.606906999999,
+      "durationMs": 12.457014001905918,
+      "kind": 1
+    },
+    {
+      "atMs": 5220.179152,
+      "durationMs": 7.647354997694492,
+      "kind": 1
+    },
+    {
+      "atMs": 5393.16816,
+      "durationMs": 8.223577998578548,
+      "kind": 1
+    },
+    {
+      "atMs": 5509.30804,
+      "durationMs": 10.625038996338844,
+      "kind": 1
+    },
+    {
+      "atMs": 5668.306705,
+      "durationMs": 8.223768003284931,
+      "kind": 1
+    },
+    {
+      "atMs": 5808.502412,
+      "durationMs": 6.150831997394562,
+      "kind": 1
+    },
+    {
+      "atMs": 5921.301947,
+      "durationMs": 7.141796000301838,
+      "kind": 1
+    },
+    {
+      "atMs": 6029.828206,
+      "durationMs": 37.39365400373936,
+      "kind": 1
+    },
+    {
+      "atMs": 6167.443448999999,
+      "durationMs": 8.358323000371456,
+      "kind": 1
+    },
+    {
+      "atMs": 6314.329672,
+      "durationMs": 9.392893999814987,
+      "kind": 1
+    },
+    {
+      "atMs": 6484.121521,
+      "durationMs": 4.8569480031728745,
+      "kind": 1
+    },
+    {
+      "atMs": 6488.984219,
+      "durationMs": 2.6125009953975677,
+      "kind": 8
+    },
+    {
+      "atMs": 6570.3360729999995,
+      "durationMs": 10.71781200170517,
+      "kind": 4
+    },
+    {
+      "atMs": 6775.646605999999,
+      "durationMs": 6.143528997898102,
+      "kind": 1
+    },
+    {
+      "atMs": 6889.787968,
+      "durationMs": 8.693060003221035,
+      "kind": 1
+    },
+    {
+      "atMs": 7011.7363399999995,
+      "durationMs": 7.65328099578619,
+      "kind": 1
+    },
+    {
+      "atMs": 7114.3218449999995,
+      "durationMs": 5.090646006166935,
+      "kind": 1
+    },
+    {
+      "atMs": 7199.182656999999,
+      "durationMs": 4.949088998138905,
+      "kind": 1
+    },
+    {
+      "atMs": 7279.407459,
+      "durationMs": 4.749540001153946,
+      "kind": 1
+    },
+    {
+      "atMs": 7365.528558,
+      "durationMs": 4.447641000151634,
+      "kind": 1
+    },
+    {
+      "atMs": 7448.827238,
+      "durationMs": 4.775714993476868,
+      "kind": 1
+    },
+    {
+      "atMs": 7530.363324,
+      "durationMs": 4.326720006763935,
+      "kind": 1
+    },
+    {
+      "atMs": 7608.563733999999,
+      "durationMs": 4.483625002205372,
+      "kind": 1
+    },
+    {
+      "atMs": 7691.666932,
+      "durationMs": 4.30799700319767,
+      "kind": 1
+    },
+    {
+      "atMs": 7777.107339,
+      "durationMs": 4.187816999852657,
+      "kind": 1
+    },
+    {
+      "atMs": 7854.407144,
+      "durationMs": 5.264971002936363,
+      "kind": 1
+    },
+    {
+      "atMs": 7931.637897,
+      "durationMs": 4.576127000153065,
+      "kind": 1
+    },
+    {
+      "atMs": 8012.000008999999,
+      "durationMs": 4.990521997213364,
+      "kind": 1
+    },
+    {
+      "atMs": 8090.135074999999,
+      "durationMs": 4.823140002787113,
+      "kind": 1
+    },
+    {
+      "atMs": 8182.133015,
+      "durationMs": 3.0493719950318336,
+      "kind": 1
+    },
+    {
+      "atMs": 8258.746862,
+      "durationMs": 4.587736003100872,
+      "kind": 1
+    },
+    {
+      "atMs": 8344.78211,
+      "durationMs": 4.0819419994950294,
+      "kind": 1
+    },
+    {
+      "atMs": 8432.322964,
+      "durationMs": 3.5448210015892982,
+      "kind": 1
+    },
+    {
+      "atMs": 8520.240703000001,
+      "durationMs": 3.574432000517845,
+      "kind": 1
+    },
+    {
+      "atMs": 8601.975956,
+      "durationMs": 4.740980997681618,
+      "kind": 1
+    },
+    {
+      "atMs": 8696.224445,
+      "durationMs": 4.836886994540691,
+      "kind": 1
+    },
+    {
+      "atMs": 8774.593671,
+      "durationMs": 3.797873005270958,
+      "kind": 1
+    },
+    {
+      "atMs": 8875.615616000001,
+      "durationMs": 5.131243996322155,
+      "kind": 1
+    },
+    {
+      "atMs": 8960.857639,
+      "durationMs": 4.215820997953415,
+      "kind": 1
+    },
+    {
+      "atMs": 9041.839722,
+      "durationMs": 4.777425996959209,
+      "kind": 1
+    },
+    {
+      "atMs": 9128.195022,
+      "durationMs": 4.3375630006194115,
+      "kind": 1
+    },
+    {
+      "atMs": 9210.184684,
+      "durationMs": 3.9712619930505753,
+      "kind": 1
+    },
+    {
+      "atMs": 9290.325823000001,
+      "durationMs": 3.5122200027108192,
+      "kind": 1
+    },
+    {
+      "atMs": 9372.245029000002,
+      "durationMs": 3.8702300041913986,
+      "kind": 1
+    },
+    {
+      "atMs": 9460.046887,
+      "durationMs": 4.605236999690533,
+      "kind": 1
+    },
+    {
+      "atMs": 9538.632452,
+      "durationMs": 4.3047439977526665,
+      "kind": 1
+    },
+    {
+      "atMs": 9612.337255,
+      "durationMs": 4.000946998596191,
+      "kind": 1
+    },
+    {
+      "atMs": 9680.306248,
+      "durationMs": 5.65828300267458,
+      "kind": 1
+    },
+    {
+      "atMs": 9776.433376,
+      "durationMs": 8.602017998695374,
+      "kind": 1
+    },
+    {
+      "atMs": 9874.746948,
+      "durationMs": 9.993243001401424,
+      "kind": 1
+    },
+    {
+      "atMs": 9972.132843000001,
+      "durationMs": 8.492913000285625,
+      "kind": 1
+    },
+    {
+      "atMs": 10053.683785000001,
+      "durationMs": 6.281571999192238,
+      "kind": 1
+    },
+    {
+      "atMs": 10149.503881,
+      "durationMs": 3.5098470002412796,
+      "kind": 1
+    },
+    {
+      "atMs": 10326.970072,
+      "durationMs": 7.374467998743057,
+      "kind": 1
+    },
+    {
+      "atMs": 10361.615499000001,
+      "durationMs": 10.611114002764225,
+      "kind": 1
+    },
+    {
+      "atMs": 10388.9807,
+      "durationMs": 12.971398994326591,
+      "kind": 1
+    },
+    {
+      "atMs": 10450.913631000001,
+      "durationMs": 11.529235996305943,
+      "kind": 1
+    },
+    {
+      "atMs": 10462.450279,
+      "durationMs": 0.5694269984960556,
+      "kind": 8
+    },
+    {
+      "atMs": 10525.64479,
+      "durationMs": 10.103248000144958,
+      "kind": 4
+    },
+    {
+      "atMs": 10650.48559,
+      "durationMs": 0.9063649997115135,
+      "kind": 1
+    },
+    {
+      "atMs": 10691.889508,
+      "durationMs": 0.7925440073013306,
+      "kind": 1
+    },
+    {
+      "atMs": 10846.708986000001,
+      "durationMs": 1.114337995648384,
+      "kind": 1
+    },
+    {
+      "atMs": 10951.075826,
+      "durationMs": 1.0815990045666695,
+      "kind": 1
+    },
+    {
+      "atMs": 11137.73892,
+      "durationMs": 1.6103660017251968,
+      "kind": 1
+    },
+    {
+      "atMs": 11296.873077,
+      "durationMs": 24.723320998251438,
+      "kind": 1
+    },
+    {
+      "atMs": 11375.486474000001,
+      "durationMs": 13.708248995244503,
+      "kind": 1
+    },
+    {
+      "atMs": 11440.993579,
+      "durationMs": 0.6440299972891808,
+      "kind": 1
+    },
+    {
+      "atMs": 11607.180069,
+      "durationMs": 5.501056998968124,
+      "kind": 1
+    },
+    {
+      "atMs": 11644.917654,
+      "durationMs": 10.972457997500896,
+      "kind": 1
+    },
+    {
+      "atMs": 11670.703386000001,
+      "durationMs": 9.99261199682951,
+      "kind": 1
+    },
+    {
+      "atMs": 11731.180724,
+      "durationMs": 10.580237001180649,
+      "kind": 1
+    },
+    {
+      "atMs": 11780.039501000001,
+      "durationMs": 12.023410998284817,
+      "kind": 1
+    },
+    {
+      "atMs": 11836.64697,
+      "durationMs": 8.074082002043724,
+      "kind": 1
+    },
+    {
+      "atMs": 11932.270900000001,
+      "durationMs": 1.0203270018100739,
+      "kind": 1
+    },
+    {
+      "atMs": 12020.890941000001,
+      "durationMs": 0.9720640033483505,
+      "kind": 1
+    },
+    {
+      "atMs": 12103.652356,
+      "durationMs": 1.3534189984202385,
+      "kind": 1
+    },
+    {
+      "atMs": 12179.836464,
+      "durationMs": 1.0909930020570755,
+      "kind": 1
+    },
+    {
+      "atMs": 12290.437064,
+      "durationMs": 0.5124719962477684,
+      "kind": 1
+    },
+    {
+      "atMs": 12423.039055000001,
+      "durationMs": 0.5009739995002747,
+      "kind": 1
+    },
+    {
+      "atMs": 12561.649577,
+      "durationMs": 0.51596699655056,
+      "kind": 1
+    },
+    {
+      "atMs": 12700.292167000001,
+      "durationMs": 0.5121619999408722,
+      "kind": 1
+    },
+    {
+      "atMs": 12844.497867,
+      "durationMs": 0.4701180011034012,
+      "kind": 1
+    },
+    {
+      "atMs": 12990.319101000001,
+      "durationMs": 0.5054709985852242,
+      "kind": 1
+    },
+    {
+      "atMs": 13141.277913,
+      "durationMs": 0.5085259974002838,
+      "kind": 1
+    },
+    {
+      "atMs": 13288.656963000001,
+      "durationMs": 0.48167599737644196,
+      "kind": 1
+    },
+    {
+      "atMs": 13434.615103,
+      "durationMs": 0.4672739952802658,
+      "kind": 1
+    },
+    {
+      "atMs": 13585.430600000002,
+      "durationMs": 0.4909290000796318,
+      "kind": 1
+    },
+    {
+      "atMs": 13735.174212,
+      "durationMs": 0.5427469983696938,
+      "kind": 1
+    },
+    {
+      "atMs": 13882.185879,
+      "durationMs": 0.5283949971199036,
+      "kind": 1
+    },
+    {
+      "atMs": 14014.108276,
+      "durationMs": 0.4927920028567314,
+      "kind": 1
+    },
+    {
+      "atMs": 14118.116936,
+      "durationMs": 0.4730430021882057,
+      "kind": 1
+    },
+    {
+      "atMs": 14215.916804,
+      "durationMs": 0.4531729966402054,
+      "kind": 1
+    },
+    {
+      "atMs": 14311.004447000001,
+      "durationMs": 0.4607739970088005,
+      "kind": 1
+    },
+    {
+      "atMs": 14409.697771000001,
+      "durationMs": 0.4743039980530739,
+      "kind": 1
+    },
+    {
+      "atMs": 14520.294926,
+      "durationMs": 0.5003330036997795,
+      "kind": 1
+    },
+    {
+      "atMs": 14652.686670000001,
+      "durationMs": 0.5206039994955063,
+      "kind": 1
+    },
+    {
+      "atMs": 14791.45486,
+      "durationMs": 0.5395820066332817,
+      "kind": 1
+    },
+    {
+      "atMs": 14942.302985,
+      "durationMs": 0.5285359993577003,
+      "kind": 1
+    },
+    {
+      "atMs": 15098.156992,
+      "durationMs": 0.5608839988708496,
+      "kind": 1
+    },
+    {
+      "atMs": 15201.850217000001,
+      "durationMs": 0.5448909997940063,
+      "kind": 1
+    },
+    {
+      "atMs": 15362.844386,
+      "durationMs": 0.49792999774217606,
+      "kind": 1
+    },
+    {
+      "atMs": 15517.691495000001,
+      "durationMs": 0.48253699392080307,
+      "kind": 1
+    },
+    {
+      "atMs": 15675.480035,
+      "durationMs": 0.5087369978427887,
+      "kind": 1
+    },
+    {
+      "atMs": 15832.474139,
+      "durationMs": 0.7249419987201691,
+      "kind": 1
+    },
+    {
+      "atMs": 15922.943976,
+      "durationMs": 0.5116100013256073,
+      "kind": 1
+    },
+    {
+      "atMs": 16017.187467,
+      "durationMs": 0.5373189970850945,
+      "kind": 1
+    },
+    {
+      "atMs": 16172.099011,
+      "durationMs": 0.5427049994468689,
+      "kind": 1
+    },
+    {
+      "atMs": 16324.806895,
+      "durationMs": 0.48075100034475327,
+      "kind": 1
+    },
+    {
+      "atMs": 16479.142002,
+      "durationMs": 0.5272890031337738,
+      "kind": 1
+    },
+    {
+      "atMs": 16633.215257,
+      "durationMs": 0.5031789988279343,
+      "kind": 1
+    },
+    {
+      "atMs": 16729.88592,
+      "durationMs": 0.47899699956178665,
+      "kind": 1
+    },
+    {
+      "atMs": 16825.335936,
+      "durationMs": 0.4800800010561943,
+      "kind": 1
+    },
+    {
+      "atMs": 16921.321064,
+      "durationMs": 0.5011439993977547,
+      "kind": 1
+    },
+    {
+      "atMs": 17018.521148,
+      "durationMs": 0.46085700392723083,
+      "kind": 1
+    },
+    {
+      "atMs": 17118.711145999998,
+      "durationMs": 0.5177420005202293,
+      "kind": 1
+    },
+    {
+      "atMs": 17215.930948999998,
+      "durationMs": 0.4873250052332878,
+      "kind": 1
+    },
+    {
+      "atMs": 17313.150661,
+      "durationMs": 0.5071159973740578,
+      "kind": 1
+    },
+    {
+      "atMs": 17410.262859,
+      "durationMs": 0.48837700486183167,
+      "kind": 1
+    },
+    {
+      "atMs": 17511.180709,
+      "durationMs": 0.5057739987969398,
+      "kind": 1
+    },
+    {
+      "atMs": 17615.304733999998,
+      "durationMs": 0.5101509988307953,
+      "kind": 1
+    },
+    {
+      "atMs": 17718.595344999998,
+      "durationMs": 0.520456001162529,
+      "kind": 1
+    },
+    {
+      "atMs": 17836.13136,
+      "durationMs": 0.5945600047707558,
+      "kind": 1
+    },
+    {
+      "atMs": 18007.03156,
+      "durationMs": 0.4850829988718033,
+      "kind": 1
+    },
+    {
+      "atMs": 18173.011343,
+      "durationMs": 0.5002250000834465,
+      "kind": 1
+    },
+    {
+      "atMs": 18391.378956999997,
+      "durationMs": 0.5437910035252571,
+      "kind": 1
+    },
+    {
+      "atMs": 18629.739088,
+      "durationMs": 0.528779000043869,
+      "kind": 1
+    },
+    {
+      "atMs": 18823.20322,
+      "durationMs": 0.5150879994034767,
+      "kind": 1
+    }
+  ],
+  "observedPeak": {
+    "heapUsed": 379654872,
+    "heapTotal": 540930048,
+    "rss": 684634112,
+    "external": 26448929,
+    "arrayBuffers": 23866489,
+    "processMaxRss": 695820288
+  },
+  "garbageCollectionDurationMs": 902.3966449648142,
+  "v8HeapSpacesAtEnd": [
+    {
+      "space_name": "read_only_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "new_space",
+      "space_size": 134217728,
+      "space_used_size": 13593376,
+      "space_available_size": 53511392,
+      "physical_space_size": 134217728
+    },
+    {
+      "space_name": "old_space",
+      "space_size": 298725376,
+      "space_used_size": 256186912,
+      "space_available_size": 41741792,
+      "physical_space_size": 298844160
+    },
+    {
+      "space_name": "code_space",
+      "space_size": 6815744,
+      "space_used_size": 6085824,
+      "space_available_size": 729088,
+      "physical_space_size": 6815744
+    },
+    {
+      "space_name": "shared_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "trusted_space",
+      "space_size": 6402048,
+      "space_used_size": 5937800,
+      "space_available_size": 463768,
+      "physical_space_size": 6553600
+    },
+    {
+      "space_name": "shared_trusted_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "new_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 67108864,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "large_object_space",
+      "space_size": 94294016,
+      "space_used_size": 94020784,
+      "space_available_size": 0,
+      "physical_space_size": 94294016
+    },
+    {
+      "space_name": "code_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "shared_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "shared_trusted_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    },
+    {
+      "space_name": "trusted_large_object_space",
+      "space_size": 0,
+      "space_used_size": 0,
+      "space_available_size": 0,
+      "physical_space_size": 0
+    }
+  ],
+  "limitations": [
+    "Timer sampling cannot observe intermediate heap values inside a synchronous operation.",
+    "Explicit before/after samples and OS process high-water RSS complement timer samples; sampled heap peaks are lower bounds.",
+    "RSS includes live data, V8 reserved pages, native allocations and fragmentation; growth alone is not proof of a leak.",
+    "GC durations are runtime observations, not allocation counts. Modules are imported before the first sample."
+  ],
+  "retention": [
+    "Snapshot operation intentionally retains the live world plus its detached snapshot, matching normal save behavior.",
+    "The previous simulation is released before file read/load; no previous world is retained during replay.",
+    "The loaded input and runtime clone coexist during restore; explicit release follows the operation."
+  ],
+  "assertions": [
+    "Existing runtime and scheduler used without reducing precision or disabling engines.",
+    "World integrity and event-bus errors checked.",
+    "Entire serialized, parsed and restored save hashes match exactly."
+  ]
+}

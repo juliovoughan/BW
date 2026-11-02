@@ -1,4 +1,107 @@
-# Benchmarks da Fase 04
+# Benchmarks — Fase 05
+
+A série final pertence ao commit operacional `00e0d66`, com referência rastreada `3358beb`. Node 24.19.0 em Linux/x64, AMD EPYC 9V45; três CPUs/9,73 GiB visíveis, cgroup limitado a duas CPUs/8 GiB. Não se aumentou o heap Node. O relatório identifica SHA256 dos ficheiros da simulação, de apps/tools e das configurações; a auditoria adicional inclui os adaptadores Node e o harness de medição. A referência contém helpers diagnósticos não rastreados (`runtimeDirty:true`); os ficheiros rastreados da engine antiga permaneceram intactos.
+
+Cada caso simula 1.440 minutos em 24 avanços de 60, seed `blackwater-benchmark-v1`. Há cinco processos medidos e um aquecimento adicional por população/variante, mais um mundo pequeno de aquecimento dentro de cada processo. Ordem alternada, sem GC forçado nem remoção de outliers: 90 processos ao todo, 75 medidos e 15 aquecimentos.
+
+O tempo de simulação soma os avanços síncronos; criação, snapshot, serialização, parse e restauração são custos separados. p95 e máximo referem-se aos 120 passos das cinco medições de cada grupo, não ao percentil de cinco totais. RSS é o maior máximo de processo observado entre os cinco processos, incluindo aquecimento e persistência. Heap amostrado pode perder picos síncronos. Dispersão é observacional, sem intervalo de confiança. Custos por tarefa agendada incluem os eventos e consequências disparados nesse contexto: o tempo de `economy.market` não isola todo o trabalho económico provocado por decisões populacionais.
+
+## Comparação equivalente: regras da Fase 04
+
+Todos os hashes iniciais/finais, inclusive aquecimentos, coincidiram entre referência e código atual. As regras e a quantidade de trabalho são iguais. Os tempos de simulação ficaram próximos; não se declara aceleração geral de CPU.
+
+| NPCs | Referência mediana ms | Atual mediana ms | Variação | Atual min–máx ms | Atual Q1–Q3 ms | p95 / máximo do passo ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 286.61 | 294.34 | +2.70% | 283.29–324.28 | 288.75–306.09 | 26.05 / 42.98 |
+| 300 | 779.25 | 774.71 | -0.58% | 736.67–797.89 | 772.44–775.34 | 60.91 / 95.10 |
+| 1000 | 2442.49 | 2487.27 | +1.83% | 2359.95–2569.96 | 2399.87–2561.44 | 203.95 / 310.13 |
+| 3000 | 7910.24 | 7896.52 | -0.17% | 7866.68–8204.10 | 7894.94–7968.91 | 651.93 / 877.59 |
+| 10000 | 32511.42 | 32515.95 | +0.01% | 32213.90–32836.75 | 32501.38–32591.51 | 2391.18 / 3347.30 |
+
+| NPCs | Snapshot ms, antes → depois | Parse/validação ms, antes → depois | Restauração ms, antes → depois | RSS máximo MiB, antes → depois |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 13.25 → 9.64 | 11.59 → 6.53 | 15.15 → 9.28 | 141.93 → 136.05 |
+| 300 | 38.93 → 26.76 | 29.79 → 17.86 | 42.41 → 25.51 | 268.88 → 223.00 |
+| 1000 | 137.75 → 107.98 | 91.49 → 63.23 | 141.16 → 87.24 | 396.23 → 387.18 |
+| 3000 | 530.22 → 453.88 | 327.14 → 232.43 | 582.75 → 429.60 | 806.26 → 819.04 |
+| 10000 | 1768.73 → 1498.84 | 1316.81 → 905.66 | 2047.77 → 1462.12 | 1733.31 → 1727.72 |
+
+O máximo RSS de 3.000 habitantes nesta série aumentou ligeiramente. Não se generaliza a redução de RSS observada nos perfis repetidos de saves maiores a todos os processos ou seeds. Pausas GC e alocações transitórias permanecem nos dados brutos.
+
+## Workload expandido: economia e demografia
+
+Esta série acrescenta produção temporal, preços, decisões empresariais, logística e migração. O estado e as regras diferem da comparação equivalente.
+
+| NPCs | Mediana ms | Min–máx ms | Q1–Q3 ms | p95 / máximo do passo ms | Save MiB | Máximo RSS MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 337.16 | 318.86–356.97 | 334.68–338.23 | 25.42 / 41.90 | 0.65 | 136.50 |
+| 300 | 892.50 | 841.84–951.93 | 868.05–920.46 | 70.47 / 133.73 | 2.00 | 220.37 |
+| 1000 | 2793.56 | 2690.79–2872.48 | 2692.61–2821.85 | 220.21 / 364.20 | 7.03 | 388.29 |
+| 3000 | 8939.80 | 8855.88–9187.62 | 8911.70–8974.88 | 691.48 / 1061.58 | 21.55 | 729.28 |
+| 10000 | 36295.08 | 35641.82–36596.26 | 36041.51–36313.61 | 2678.50 / 3650.21 | 71.37 | 1520.60 |
+
+As 90 execuções concluíram conservação monetária/alimentar/água/carga, integridade e restauração exata do save, sem erros do bus. A carga expandida também audita fornos e materiais. Dados integrais: [benchmarks-final.json](artifacts/phases/phase-05/benchmarks-final.json); pares e hashes: [optimization-comparison.json](artifacts/phases/phase-05/optimization-comparison.json). A primeira série de 90 processos foi conservada como `benchmarks-before-cache-fix.json`; não foi misturada com estas medianas.
+
+## Perfis repetidos de memória
+
+A comparação específica de persistência tem 36 processos isolados (30 medidos/6 aquecimentos), mesmo workload `phase04`, save completo e candidato congelado identificado pelos fingerprints. Medianas do máximo RSS: 300/8 dias 436.002.816→378.359.808 bytes (-13,22%); 3.000/1 dia 728.387.584→676.569.088 (-7,11%); compactação 300/8 dias 452.284.416→367.284.224 (-18,79%). O heap e o tempo GC do caso 3.000 aumentaram: heap mediano 380.032.816→392.748.424 bytes; GC 653,55→713,16 ms. Não são promessas de redução universal.
+
+O hash completo/tamanho lógico coincidiu em todas as amostras. [MEMORY05.md](docs/MEMORY05.md) apresenta etapas, tabelas, limites e técnicas não adotadas; [memory-comparison-final.json](artifacts/phases/phase-05/memory-comparison-final.json) conserva outliers e todas as amostras.
+
+Estes resultados são headless neste servidor. Não medem GPU nem hardware Android, não certificam ausência de leaks e não tornam o scheduler síncrono apropriado a avanços longos na UI. Históricos ainda crescem e o mundo operacional permanece na RAM.
+
+## Resistência e continuidade — Fase 05
+
+Os três casos usam `phase05-endurance-v1` e processos separados para percurso contínuo, prefixo e continuação restaurada. Todos completaram conservação diária de dinheiro, equivalentes alimentares/água/carga/fornos/materiais, integridade a cada dez dias e no final, sem erros do bus nem evidência de desenvolvimento pendente. O hash completo normalizado de mundo, RNG e scheduler coincidiu nos três pares. Só se normaliza a representação exata dos recibos.
+
+| NPCs × dias | Avanço contínuo s | Verificação total s | Save final MiB | Máximo RSS MiB | Fila pendente min–máx | Checkpoint s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 300 × 90 | 72.09 | 176.38 | 28.78 | 614.59 | 38–43 | 10.64 |
+| 3000 × 30 | 363.90 | 962.89 | 202.06 | 1845.12 | 99–115 | 119.42 |
+| 10000 × 1 | 44.65 | 216.45 | 71.24 | 1237.01 | 217–217 | 58.62 |
+
+São execuções únicas prolongadas, não cinco repetições. A verificação total inclui os três processos, auditorias, gravação, carregamento e digest. O checkpoint ocorre nos dias 45/90, 15/30 e 1/1; o stress de um dia testa restauração ao final, enquanto os outros dois testam consequências futuras. Não se tentou o caso opcional 3.000/90 dias, preservando o orçamento e registando o crescimento observado.
+
+No fim dos 30 dias, às 07:00, havia 3000 residentes, 95 com fome ≥90 e 8200 pães no retalho. O percurso produziu 178786 unidades, concluiu 18 projetos e registou 15 contratações, 32 partidas e 32 regressos. Preços finais de pão: 112–124cêntimos. As curvas incluem escassez e fome anteriores; este instantâneo não prova equilíbrio universal nem duração diária da fome. A seed e as regras diferem do ensaio histórico da Fase 04; não se apresenta a diferença de cidadãos famintos como uma comparação causal equivalente.
+
+O save de 3.000/30 dias tem 211.876.292 bytes e o maior RSS foi 1.934.753.792 bytes. Buffers limitados não eliminam o estado/histórico vivo. O checkpoint do dia 15 levou 119,42 s e a carga 3,61 s: consistência aprovada, mas a latência de escrita exige otimização. O crescimento do save não foi ocultado como se as melhorias de cópias reduzissem todos os custos.
+
+Dados completos, checkpoints, fases de memória/GC e comandos: [endurance.json](artifacts/phases/phase-05/endurance.json). A tentativa anterior interrompida pelo coordenador permanece arquivada; não é OOM nem ensaio aprovado.
+
+## Cópias de frete e caminhos de persistência
+
+O microbenchmark de frete usa 40 adultos, 1.000 encomendas geradas pelas APIs reais, 300 operações de metadados, 30 operações de aquecimento e cinco processos por estratégia. O controlo profundo executa as mesmas regras do `TransportDraft`; o resultado completo inicial/final coincide em todos os dez processos. É um ensaio de cópia de metadados com histórico, sem representar o custo completo de uma cidade.
+
+| Estratégia | Mediana ms | Min–máx ms | Maior heap amostrado MiB | Maior RSS do processo MiB |
+| --- | ---: | ---: | ---: | ---: |
+| deep | 350.18 | 334.98–369.29 | 59.54 | 143.61 |
+| cow | 49.88 | 47.18–53.03 | 43.14 | 112.44 |
+
+A redução observada resulta de copiar só os registos alterados, preservando todas as encomendas. RSS inclui a preparação/validação da fixture; heap é amostrado. Os zeros de GC são eventos observados pelo harness, não prova de ausência de GC/alocações. [transport-copy-comparison.json](artifacts/phases/phase-05/transport-copy-comparison.json) conserva todas as repetições.
+
+As alternativas de escrita têm uma amostra isolada por caminho/cenário. Os quatro hashes e tamanhos lógicos coincidem com os cenários legados da comparação repetida. A tabela apresenta máximos observados desse único processo; não mistura estas observações com medianas de cinco processos nem declara melhoria estatística.
+
+| NPCs × dias | Caminho | RSS máximo MiB | Heap amostrado MiB | External MiB | ArrayBuffers MiB | Escrita ms | Carga ms |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 300 × 8 | stream | 334.75 | 139.89 | 5.54 | 2.85 | 1612.07 | 178.16 |
+| 300 × 8 | segmented | 401.75 | 125.84 | 157.00 | 130.15 | 4551.76 | 158.40 |
+| 3000 × 1 | stream | 694.15 | 331.67 | 5.44 | 2.47 | 4543.74 | 670.76 |
+| 3000 × 1 | segmented | 593.86 | 326.93 | 151.35 | 114.04 | 14558.09 | 479.54 |
+
+Escrita é a chamada de escrita atómica em fluxo ou de checkpoint completo. Carga em fluxo soma leitura+parse/validação+restauração; carga segmentada inclui I/O, hashes, reconstrução e runtime de ownership privado. Auditorias/hashes adicionais da ferramenta estão separados nos perfis, mas entram nos picos RSS do processo. Não se mede apenas o tamanho do mundo vivo.
+
+Na segunda gravação sem alterações, 300/8 dias reutilizou 280 páginas e escreveu zero páginas novas, mas levou 4.278,83 ms; 3.000/um dia reutilizou 422 páginas e levou 15.324,20 ms. A redução de escrita física não equivale a eliminar a travessia/CPU. O caminho segmentado aumentou bastante external/ArrayBuffers neste perfil, apesar dos buffers individuais limitados. Journal, otimização do layout e latência de gravação permanecem trabalho futuro. Dados em [persistence-paths-summary.json](artifacts/phases/phase-05/persistence-paths-summary.json) e nos quatro perfis completos.
+
+## Interpretação económica
+
+Os cenários A–F passaram conservação, integridade e ausência de erros; o resultado macro não é garantido pelo código de saída. A completou dez projetos e terminou com 1.759 pães em stock, mas ainda tinha 140/600 cidadãos com fome elevada às 07:00. B encerrou cinco empresas e perdeu os 100 residentes urbanos: fome final zero nesse caso não é recuperação. C não demonstra um ciclo completo de expansão e falência; D não possui controlo causal pareado nesse harness. O teste de integração com dois NPCs cobre separadamente a perda contraproducente de trabalho essencial. O ensaio adicional E confirma entrega da encomenda original, continuação após snapshot/fromSave e rejeição de duplicação. F operou 14 dias sem encerramentos, mas os resumos financeiros registam perdas; não se declara equilíbrio financeiro permanente.
+
+O diagnóstico independente de 3.000 habitantes/10 dias seguido de 24 horas observou 798–4.827 pães agregados, fome elevada entre zero e 1.931 cidadãos e duas roturas locais. Às 07:00 dos dias 5 e 6 anteriores, todas as lojas estavam sem pão. A recuperação de disponibilidade posterior não apaga a crise nem prova alimentação concluída para todos. Seeds, condições e limites estão em [SCENARIOS05.md](docs/SCENARIOS05.md), e a interpretação com fontes verificadas em [economic-observations.json](artifacts/phases/phase-05/economic-observations.json).
+
+---
+
+# Resultados históricos — Fase 04
+
 
 Medição: 2026-11-01T16:42:51.979Z. Node v24.19.0, linux/x64, CPU AMD EPYC 9V45 96-Core Processor. Três CPUs e 9,73 GiB visíveis ao sistema; o cgroup observado limita a execução a duas CPUs e 8 GiB de RAM. Metadados completos em [environment-quota.json](artifacts/phases/phase-04/environment-quota.json).
 

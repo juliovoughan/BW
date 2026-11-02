@@ -1,0 +1,1129 @@
+{
+  "schemaVersion": 1,
+  "kind": "interpretation-of-archived-economic-evidence",
+  "language": "pt-PT",
+  "provenance": {
+    "frozenSourceCommit": "00e0d66af5b8b39b6e01dd7945b04282bd73330d",
+    "sourceCommitEvidence": "artifacts/phases/phase-05/source-audit.json",
+    "applicationVersion": "0.1.0",
+    "measurementRerun": false,
+    "method": "Leitura e agregação dos ficheiros arquivados; sem nova simulação, teste ou benchmark.",
+    "sources": [
+      {
+        "path": "artifacts/phases/phase-05/economic-scenarios.json",
+        "sha256": "c7b32e4f6fcc4c2feb407cc8a08a11545ce03a6cc77168f04a7a008d65a952a6",
+        "recordedAt": "2026-11-01T23:56:38.176Z"
+      },
+      {
+        "path": "artifacts/phases/phase-05/economic-hourly-3000.json",
+        "sha256": "e836ad8fd5f36f369555994afe5c4acad78623616e7748b85568bba87c6c842b",
+        "recordedAt": "2026-11-01T23:58:52.827Z"
+      },
+      {
+        "path": "artifacts/phases/phase-05/logistics-scenario-E.json",
+        "sha256": "febd33ab37fe93df112b5af54ed022cc1cc7732bc997a14130c1c71c6ee6ba61",
+        "recordedAt": "2026-11-02T00:02:02.210Z"
+      },
+      {
+        "path": "artifacts/phases/phase-05/source-audit.json",
+        "sha256": "df3e19101ce270557dc3128fe6c265f2c5983d2da92fa9d4b76d79062e9fae20",
+        "recordedAt": "2026-11-01T23:50:34.705673+00:00"
+      },
+      {
+        "path": "artifacts/phases/phase-05/vitest.json",
+        "sha256": "dfc712ff4e03e11a5dee6dedfced23dbdc523c0fbcd5b6b904b0c8ad793dc392"
+      },
+      {
+        "path": "artifacts/phases/phase-05/logistics-smoke-source.txt",
+        "sha256": "1eaf2b89fe6f8bc3414d24a61b4442360d49bd89aa76755992462601e7d2de9e"
+      }
+    ]
+  },
+  "definitions": {
+    "reportedObservations": "Valores copiados dos contadores e resumos da execução arquivada; resultados macroeconómicos observados não são automaticamente assertions.",
+    "hungerAtLeast90": "Contagem de residentes urbanos vivos com needs.hunger >=90 no instante da amostra.",
+    "retailBread": "Soma de bread nos inventários dos mercados locais; exclui farinha, carga, exterior e inventários domésticos.",
+    "sampledPeaks": "Mínimos e máximos das amostras disponíveis; não limitam picos entre amostras.",
+    "canBuyAtSample": "Existe plano válido para comprar um pão local naquele instante; não garante compra/refeição já concluída.",
+    "potentialFoodPerDay": "Estimativa de capacidade potencial registada pelo motor; não equivale a produção realizada nem garante operação de negócios encerrados.",
+    "moneyConservation": "Conservação global não prova solvência, rentabilidade ou acesso local."
+  },
+  "scenarioHarness": {
+    "source": "artifacts/phases/phase-05/economic-scenarios.json",
+    "artifactVersion": null,
+    "seedFormat": "phase05-scenario-{A..F}-v1",
+    "workload": "phase05",
+    "dailySampleClock": "07:00",
+    "includesDayZero": true,
+    "assertionsStatus": "passed-for-all-six-archived-runs",
+    "assertions": [
+      "Global money, nutrition-equivalent stock/cargo/consumption, water, ovens and construction materials conserved",
+      "Full world integrity at every daily observation",
+      "No event-bus errors"
+    ],
+    "assertionScope": "Invariantes globais, integridade em cada observação diária e ausência de erros do bus no intervalo executado.",
+    "macroOutcomeAssertionsProvided": false,
+    "limits": [
+      "Uma execução e uma seed por cenário; sem repetição estatística dos resultados económicos.",
+      "Recuperação plena em A, ciclo completo em C, causalidade macroeconómica em D e equilíbrio permanente em F não são critérios do código de saída."
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "A",
+      "seed": "phase05-scenario-A-v1",
+      "workload": "phase05",
+      "configuredPopulation": 600,
+      "days": 14,
+      "dailySampleCount": 15,
+      "logicalWindow": {
+        "start": 420,
+        "end": 20580,
+        "sampleClock": "07:00"
+      },
+      "setup": [],
+      "archivedInvariantAssertionsStatus": "passed",
+      "initialAndFinalConservedTotalsEqual": true,
+      "reportedObservations": {
+        "projectsStarted": 10,
+        "projectsCompleted": 10,
+        "hires": 1,
+        "dismissals": 111,
+        "closures": 0,
+        "openings": 0,
+        "departures": 0,
+        "returns": 0,
+        "deliveries": 98,
+        "imports": 7750,
+        "exports": 0,
+        "delays": 16,
+        "minBreadPriceCents": 110,
+        "maxBreadPriceCents": 919,
+        "peakHungry": 255,
+        "finalHungry": 140,
+        "totalOvens": 15,
+        "businessesWithLossInRetainedHistory": 5,
+        "peakDesiredFoodPerDay": 1563.63225,
+        "finalDesiredFoodPerDay": 1427.4061249999997,
+        "peakPotentialFoodPerDay": 1920,
+        "finalPotentialFoodPerDay": 1920,
+        "finalResidents": 600
+      },
+      "derivedFromDailySamples": {
+        "initialResidents": 600,
+        "finalResidents": 600,
+        "initialJobs": 372,
+        "finalJobs": 268,
+        "initialRetailBread": 720,
+        "finalRetailBread": 1759,
+        "sampledRetailBreadRange": {
+          "min": 720,
+          "max": 1861
+        },
+        "finalProduced": 15094,
+        "finalSales": 13974,
+        "finalBusinessStatuses": {
+          "operating": 5
+        },
+        "finalBlockedDeparturesForFunds": 0
+      },
+      "observedConclusion": "Há investimento produtivo: 10 projetos concluídos, capacidade potencial registada de 640 no dia 1 para 1920 no final e uma contratação. Aos 14 dias permanecem 600 residentes e 1759 pães no retalho; a amostra final ainda contém 140 residentes com fome >=90 e o período inclui 111 dispensas.",
+      "notEstablished": [
+        "Recuperação plena da disponibilidade alimentar ou eliminação de fome.",
+        "Estabilidade económica para além dos 14 dias e desta seed."
+      ]
+    },
+    {
+      "id": "B",
+      "seed": "phase05-scenario-B-v1",
+      "workload": "phase05",
+      "configuredPopulation": 100,
+      "days": 18,
+      "dailySampleCount": 19,
+      "logicalWindow": {
+        "start": 420,
+        "end": 26340,
+        "sampleClock": "07:00"
+      },
+      "setup": [
+        "Initial business cash and retail food reallocated to the explicit exterior; global resources unchanged.",
+        "Initial routes blocked until 43620; no orders are deleted."
+      ],
+      "archivedInvariantAssertionsStatus": "passed",
+      "initialAndFinalConservedTotalsEqual": true,
+      "reportedObservations": {
+        "projectsStarted": 0,
+        "projectsCompleted": 0,
+        "hires": 0,
+        "dismissals": 57,
+        "closures": 5,
+        "openings": 0,
+        "departures": 100,
+        "returns": 0,
+        "deliveries": 0,
+        "imports": 0,
+        "exports": 0,
+        "delays": 0,
+        "minBreadPriceCents": 187,
+        "maxBreadPriceCents": 660,
+        "peakHungry": 100,
+        "finalHungry": 0,
+        "totalOvens": 5,
+        "businessesWithLossInRetainedHistory": 5,
+        "peakDesiredFoodPerDay": 224.87949999999998,
+        "finalDesiredFoodPerDay": 224.87949999999998,
+        "peakPotentialFoodPerDay": 1920,
+        "finalPotentialFoodPerDay": 1920,
+        "finalResidents": 0
+      },
+      "derivedFromDailySamples": {
+        "initialResidents": 100,
+        "finalResidents": 0,
+        "initialJobs": 57,
+        "finalJobs": 0,
+        "initialRetailBread": 0,
+        "finalRetailBread": 0,
+        "sampledRetailBreadRange": {
+          "min": 0,
+          "max": 0
+        },
+        "finalProduced": 0,
+        "finalSales": 0,
+        "finalBusinessStatuses": {
+          "closed": 5
+        },
+        "finalBlockedDeparturesForFunds": 0,
+        "firstDayWithZeroResidents": 13
+      },
+      "observedConclusion": "Ocorrem cinco encerramentos, 57 dispensas e 100 partidas. A população residente chega a zero na amostra do dia 13; produção e vendas permanecem zero. A fome final zero descreve uma cidade sem residentes e não uma recuperação.",
+      "notEstablished": [
+        "Recuperação económica ou alimentar.",
+        "Um valor positivo de capacidade potencial registada em empresas encerradas não demonstra produção efetiva.",
+        "Bloqueio de partida por falta de fundos neste cenário: o contador observado é zero; esse mecanismo tem cobertura focada separada."
+      ]
+    },
+    {
+      "id": "C",
+      "seed": "phase05-scenario-C-v1",
+      "workload": "phase05",
+      "configuredPopulation": 600,
+      "days": 14,
+      "dailySampleCount": 15,
+      "logicalWindow": {
+        "start": 420,
+        "end": 20580,
+        "sampleClock": "07:00"
+      },
+      "setup": [
+        "Initial adult population has hunger 95; preferences, inventories, cash and identities unchanged."
+      ],
+      "archivedInvariantAssertionsStatus": "passed",
+      "initialAndFinalConservedTotalsEqual": true,
+      "reportedObservations": {
+        "projectsStarted": 10,
+        "projectsCompleted": 10,
+        "hires": 1,
+        "dismissals": 111,
+        "closures": 0,
+        "openings": 0,
+        "departures": 0,
+        "returns": 0,
+        "deliveries": 109,
+        "imports": 8885,
+        "exports": 0,
+        "delays": 0,
+        "minBreadPriceCents": 111,
+        "maxBreadPriceCents": 919,
+        "peakHungry": 600,
+        "finalHungry": 409,
+        "totalOvens": 15,
+        "businessesWithLossInRetainedHistory": 5,
+        "peakDesiredFoodPerDay": 1713.12075,
+        "finalDesiredFoodPerDay": 1585.7751249999988,
+        "peakPotentialFoodPerDay": 1920,
+        "finalPotentialFoodPerDay": 1920,
+        "finalResidents": 600
+      },
+      "derivedFromDailySamples": {
+        "initialResidents": 600,
+        "finalResidents": 600,
+        "initialJobs": 367,
+        "finalJobs": 262,
+        "initialRetailBread": 720,
+        "finalRetailBread": 2179,
+        "sampledRetailBreadRange": {
+          "min": 720,
+          "max": 2179
+        },
+        "finalProduced": 17250,
+        "finalSales": 15677,
+        "finalBusinessStatuses": {
+          "operating": 5
+        },
+        "finalBlockedDeparturesForFunds": 0
+      },
+      "observedConclusion": "A exposição inicial a fome 95 gera variação de procura/preços e 10 expansões concluídas, com zero encerramentos. Permanecem 600 residentes e 409 com fome >=90 na amostra final.",
+      "notEstablished": [
+        "Ciclo empresarial completo de expansão excessiva, contração e falência.",
+        "Uma quebra externa posterior de procura: o harness aplica necessidade elevada apenas na preparação."
+      ]
+    },
+    {
+      "id": "D",
+      "seed": "phase05-scenario-D-v1",
+      "workload": "phase05",
+      "configuredPopulation": 300,
+      "days": 7,
+      "dailySampleCount": 8,
+      "logicalWindow": {
+        "start": 420,
+        "end": 10500,
+        "sampleClock": "07:00"
+      },
+      "setup": [
+        "23 existing consenting workers pay their real relocation fares; no new people are generated."
+      ],
+      "archivedInvariantAssertionsStatus": "passed",
+      "initialAndFinalConservedTotalsEqual": true,
+      "reportedObservations": {
+        "projectsStarted": 0,
+        "projectsCompleted": 0,
+        "hires": 0,
+        "dismissals": 90,
+        "closures": 0,
+        "openings": 0,
+        "departures": 23,
+        "returns": 0,
+        "deliveries": 20,
+        "imports": 1239,
+        "exports": 0,
+        "delays": 0,
+        "minBreadPriceCents": 80,
+        "maxBreadPriceCents": 371,
+        "peakHungry": 85,
+        "finalHungry": 85,
+        "totalOvens": 5,
+        "businessesWithLossInRetainedHistory": 5,
+        "peakDesiredFoodPerDay": 695.8960000000002,
+        "finalDesiredFoodPerDay": 695.8960000000002,
+        "peakPotentialFoodPerDay": 1860,
+        "finalPotentialFoodPerDay": 1668,
+        "finalResidents": 277
+      },
+      "derivedFromDailySamples": {
+        "initialResidents": 277,
+        "finalResidents": 277,
+        "initialJobs": 175,
+        "finalJobs": 89,
+        "initialRetailBread": 708,
+        "finalRetailBread": 938,
+        "sampledRetailBreadRange": {
+          "min": 708,
+          "max": 938
+        },
+        "finalProduced": 3038,
+        "finalSales": 2786,
+        "finalBusinessStatuses": {
+          "operating": 5
+        },
+        "finalBlockedDeparturesForFunds": 0
+      },
+      "observedConclusion": "A preparação usa a API real para a partida consentida e paga de 23 trabalhadores. A primeira amostra já contém 277 residentes, mantidos até ao dia 7; são produzidos 3038 alimentos e a fome final >=90 afeta 85 residentes.",
+      "notEstablished": [
+        "Que os 23 trabalhadores decidiram autonomamente partir.",
+        "Causalidade entre as partidas e uma piora macroeconómica nesta execução: falta um controlo pareado."
+      ],
+      "focusedCausalCoverage": {
+        "source": "tests/demography05.test.ts",
+        "archivedResult": "artifacts/phases/phase-05/vitest.json",
+        "testTitle": "can lose essential productive labor and worsen food availability despite fewer consumers",
+        "seed": "essential-worker-departure",
+        "population": 2,
+        "days": 4,
+        "status": "passed",
+        "comparison": "Dois mundos partem do mesmo snapshot; um mantém o trabalhador essencial e o outro executa a sua partida.",
+        "assertionsInTest": [
+          "Menos residentes após a partida.",
+          "Menor produção no estabelecimento afetado.",
+          "Maior fome no cidadão restante do que no controlo.",
+          "Dinheiro conservado e integridade dos dois mundos."
+        ],
+        "scope": "Prova focada do mecanismo contraproducente em dois NPC; não atribui causalidade ao cenário D de 300 cidadãos."
+      }
+    },
+    {
+      "id": "E",
+      "seed": "phase05-scenario-E-v1",
+      "workload": "phase05",
+      "configuredPopulation": 100,
+      "days": 7,
+      "dailySampleCount": 8,
+      "logicalWindow": {
+        "start": 420,
+        "end": 10500,
+        "sampleClock": "07:00"
+      },
+      "setup": [
+        "An actual paid, reserved flour order precedes the storm and route closure.",
+        "Initial routes blocked until 3300; no orders are deleted."
+      ],
+      "archivedInvariantAssertionsStatus": "passed",
+      "initialAndFinalConservedTotalsEqual": true,
+      "reportedObservations": {
+        "projectsStarted": 0,
+        "projectsCompleted": 0,
+        "hires": 0,
+        "dismissals": 61,
+        "closures": 0,
+        "openings": 0,
+        "departures": 0,
+        "returns": 0,
+        "deliveries": 11,
+        "imports": 238,
+        "exports": 0,
+        "delays": 1,
+        "minBreadPriceCents": 81,
+        "maxBreadPriceCents": 371,
+        "peakHungry": 23,
+        "finalHungry": 23,
+        "totalOvens": 5,
+        "businessesWithLossInRetainedHistory": 5,
+        "peakDesiredFoodPerDay": 241.5935,
+        "finalDesiredFoodPerDay": 241.5935,
+        "peakPotentialFoodPerDay": 1920,
+        "finalPotentialFoodPerDay": 1596,
+        "finalResidents": 100
+      },
+      "derivedFromDailySamples": {
+        "initialResidents": 100,
+        "finalResidents": 100,
+        "initialJobs": 67,
+        "finalJobs": 8,
+        "initialRetailBread": 396,
+        "finalRetailBread": 319,
+        "sampledRetailBreadRange": {
+          "min": 288,
+          "max": 404
+        },
+        "finalProduced": 948,
+        "finalSales": 1011,
+        "finalBusinessStatuses": {
+          "operating": 5
+        },
+        "finalBlockedDeparturesForFunds": 0
+      },
+      "observedConclusion": "O A–F regista uma interrupção, 11 entregas e 238 unidades importadas em sete dias, com 100 residentes no final. O ensaio adicional segue especificamente freight:1 e fecha a lacuna de identificação da encomenda original.",
+      "notEstablished": [
+        "O número agregado de entregas do harness A–F, por si só, não exige a entrega da encomenda inicial.",
+        "O ensaio adicional restaura um snapshot em memória; não mede escrita/leitura em disco nem o caminho segmentado."
+      ]
+    },
+    {
+      "id": "F",
+      "seed": "phase05-scenario-F-v1",
+      "workload": "phase05",
+      "configuredPopulation": 100,
+      "days": 14,
+      "dailySampleCount": 15,
+      "logicalWindow": {
+        "start": 420,
+        "end": 20580,
+        "sampleClock": "07:00"
+      },
+      "setup": [],
+      "archivedInvariantAssertionsStatus": "passed",
+      "initialAndFinalConservedTotalsEqual": true,
+      "reportedObservations": {
+        "projectsStarted": 0,
+        "projectsCompleted": 0,
+        "hires": 0,
+        "dismissals": 60,
+        "closures": 0,
+        "openings": 0,
+        "departures": 0,
+        "returns": 0,
+        "deliveries": 45,
+        "imports": 936,
+        "exports": 0,
+        "delays": 0,
+        "minBreadPriceCents": 76,
+        "maxBreadPriceCents": 371,
+        "peakHungry": 32,
+        "finalHungry": 19,
+        "totalOvens": 5,
+        "businessesWithLossInRetainedHistory": 5,
+        "peakDesiredFoodPerDay": 242.5765,
+        "finalDesiredFoodPerDay": 238.366375,
+        "peakPotentialFoodPerDay": 1920,
+        "finalPotentialFoodPerDay": 1764,
+        "finalResidents": 100
+      },
+      "derivedFromDailySamples": {
+        "initialResidents": 100,
+        "finalResidents": 100,
+        "initialJobs": 66,
+        "finalJobs": 6,
+        "initialRetailBread": 390,
+        "finalRetailBread": 307,
+        "sampledRetailBreadRange": {
+          "min": 279,
+          "max": 404
+        },
+        "finalProduced": 2352,
+        "finalSales": 2401,
+        "finalBusinessStatuses": {
+          "operating": 5
+        },
+        "finalBlockedDeparturesForFunds": 0
+      },
+      "observedConclusion": "Durante 14 dias não há encerramentos nem partidas e permanecem 100 residentes. Contudo, há 60 dispensas, seis empregos no final, 19 residentes com fome >=90 e os cinco negócios têm pelo menos um prejuízo no histórico retido.",
+      "notEstablished": [
+        "Equilíbrio permanente, solvência sustentada ou ausência de fome.",
+        "Que a ausência de encerramentos no intervalo implica rentabilidade: os resumos financeiros incluem perdas."
+      ],
+      "financialEvidence": {
+        "businessesWithLossInRetainedHistory": 5,
+        "meaning": "Número de negócios com pelo menos um profitCents negativo no histórico retido, não perdas permanentes em todos os períodos.",
+        "finalCounters": {
+          "totalRevenueCents": 241165,
+          "totalInputCostCents": 58800,
+          "totalWageCostCents": 1222175
+        },
+        "fixedCostsCents": 97505,
+        "focalBusiness": {
+          "id": "work-coast-0001",
+          "retainedHistoryCount": 14,
+          "minPeriodProfitCents": -143975,
+          "maxPeriodProfitCents": 2190,
+          "lastRetainedPeriod": {
+            "at": 19141,
+            "profitCents": -9420
+          }
+        }
+      }
+    }
+  ],
+  "originalOrderSupplement": {
+    "source": "artifacts/phases/phase-05/logistics-scenario-E.json",
+    "scenario": "E-real-delayed-order-continuity-v1",
+    "seed": "phase05-scenario-E-v1",
+    "population": 100,
+    "days": 7,
+    "orderId": "freight:1",
+    "routeClosedUntil": 3300,
+    "initial": {
+      "id": "freight:1",
+      "sequence": 1,
+      "direction": "import",
+      "marketId": "work-coast-0001",
+      "goodId": "flour",
+      "quantity": 16,
+      "unitPriceCents": 50,
+      "transportFeeCents": 177,
+      "placedAt": 420,
+      "eta": 520,
+      "routeId": "route:outside:coast",
+      "status": "in-transit",
+      "cargoQuantity": 16,
+      "delayMinutes": 0
+    },
+    "delayed": {
+      "id": "freight:1",
+      "sequence": 1,
+      "direction": "import",
+      "marketId": "work-coast-0001",
+      "goodId": "flour",
+      "quantity": 16,
+      "unitPriceCents": 50,
+      "transportFeeCents": 177,
+      "placedAt": 420,
+      "eta": 3300,
+      "routeId": "route:outside:coast",
+      "status": "in-transit",
+      "cargoQuantity": 16,
+      "delayMinutes": 2780
+    },
+    "delivered": {
+      "id": "freight:1",
+      "sequence": 1,
+      "direction": "import",
+      "marketId": "work-coast-0001",
+      "goodId": "flour",
+      "quantity": 16,
+      "unitPriceCents": 50,
+      "transportFeeCents": 177,
+      "placedAt": 420,
+      "eta": 3300,
+      "routeId": "route:outside:coast",
+      "status": "delivered",
+      "cargoQuantity": 0,
+      "delayMinutes": 2780,
+      "deliveredAt": 3300
+    },
+    "assertionsStatus": "passed",
+    "assertions": [
+      "The original paid flour order retains cargo, quantity and locked price/transport fee across an actual environmental route interruption",
+      "The original order arrives after the route reopens",
+      "Save/load while that order is delayed preserves complete future world/RNG/scheduler state",
+      "Duplicate delivery is rejected without state changes",
+      "Money and goods invariants remain conserved; no event-bus errors"
+    ],
+    "fullFinalSha256": "3d90dcea383f9948d567741aeb61723f380f523500383caeace6009d64468e12",
+    "restorePath": "Simulation.fromSave(simulation.snapshot()) enquanto freight:1 está atrasada; comparação posterior do estado completo serializado.",
+    "duplicateReplay": "transport.arrive da mesma encomenda rejeitado; SHA256 do estado permanece igual.",
+    "limit": "Continuidade de snapshot/fromSave e rejeição de duplicação nesta encomenda, seed e duração; sem medição de persistência em disco."
+  },
+  "hourlyDiagnostic": {
+    "source": "artifacts/phases/phase-05/economic-hourly-3000.json",
+    "diagnosticVersion": 2,
+    "seed": "phase04-endurance-v1",
+    "workload": "phase05",
+    "configuredPopulation": 3000,
+    "dailyDays": 10,
+    "dailySampleCount": 11,
+    "dailySampleClock": "07:00",
+    "followupHours": 24,
+    "hourlySampleCount": 24,
+    "logicalWindow": {
+      "start": 14880,
+      "end": 16260,
+      "intervalMinutes": 60
+    },
+    "populationAccounting": "living urban residents; away records excluded from local demand",
+    "observedSummary": {
+      "residentRange": {
+        "min": 2968,
+        "max": 2968
+      },
+      "retailBreadRange": {
+        "min": 798,
+        "max": 4827
+      },
+      "hungryRange": {
+        "min": 0,
+        "max": 1931
+      },
+      "samplesWithAllMarketsEmpty": 0,
+      "samplesWithOutOfStockReason": 2,
+      "samplesWithClosedMarketReason": 4,
+      "hungryPeakSample": {
+        "day": 11,
+        "time": 16260,
+        "logicalClock": "07:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 1931,
+        "hungryWithoutBread": 1931,
+        "canBuyAtSample": 1931,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {
+          "eating": 1931
+        }
+      },
+      "earlierDailySamplesWithAllMarketsEmpty": [
+        5,
+        6
+      ]
+    },
+    "dailyContext": [
+      {
+        "day": 0,
+        "time": 420,
+        "urbanResidents": 3000,
+        "hungerAtLeast90": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 720,
+        "emptyMarkets": 0,
+        "purchaseFailureReasons": {}
+      },
+      {
+        "day": 1,
+        "time": 1860,
+        "urbanResidents": 3000,
+        "hungerAtLeast90": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 2616,
+        "emptyMarkets": 0,
+        "purchaseFailureReasons": {}
+      },
+      {
+        "day": 2,
+        "time": 3300,
+        "urbanResidents": 3000,
+        "hungerAtLeast90": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 4452,
+        "emptyMarkets": 0,
+        "purchaseFailureReasons": {}
+      },
+      {
+        "day": 3,
+        "time": 4740,
+        "urbanResidents": 3000,
+        "hungerAtLeast90": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 2092,
+        "emptyMarkets": 0,
+        "purchaseFailureReasons": {}
+      },
+      {
+        "day": 4,
+        "time": 6180,
+        "urbanResidents": 3000,
+        "hungerAtLeast90": 782,
+        "canBuyAtSample": 605,
+        "totalRetailBread": 252,
+        "emptyMarkets": 3,
+        "purchaseFailureReasons": {
+          "Out of stock.": 177
+        }
+      },
+      {
+        "day": 5,
+        "time": 7620,
+        "urbanResidents": 3000,
+        "hungerAtLeast90": 1135,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 0,
+        "emptyMarkets": 5,
+        "purchaseFailureReasons": {
+          "Out of stock.": 1135
+        }
+      },
+      {
+        "day": 6,
+        "time": 9060,
+        "urbanResidents": 3000,
+        "hungerAtLeast90": 1291,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 0,
+        "emptyMarkets": 5,
+        "purchaseFailureReasons": {
+          "Out of stock.": 1291
+        }
+      },
+      {
+        "day": 7,
+        "time": 10500,
+        "urbanResidents": 2984,
+        "hungerAtLeast90": 505,
+        "canBuyAtSample": 447,
+        "totalRetailBread": 466,
+        "emptyMarkets": 1,
+        "purchaseFailureReasons": {
+          "Out of stock.": 58
+        }
+      },
+      {
+        "day": 8,
+        "time": 11940,
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 470,
+        "canBuyAtSample": 470,
+        "totalRetailBread": 1102,
+        "emptyMarkets": 1,
+        "purchaseFailureReasons": {}
+      },
+      {
+        "day": 9,
+        "time": 13380,
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 910,
+        "canBuyAtSample": 910,
+        "totalRetailBread": 1891,
+        "emptyMarkets": 0,
+        "purchaseFailureReasons": {}
+      },
+      {
+        "day": 10,
+        "time": 14820,
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 1639,
+        "canBuyAtSample": 1639,
+        "totalRetailBread": 2903,
+        "emptyMarkets": 0,
+        "purchaseFailureReasons": {}
+      }
+    ],
+    "hourlySamples": [
+      {
+        "day": 10.041666666666666,
+        "time": 14880,
+        "logicalClock": "08:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 407,
+        "hungryWithoutBread": 407,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 798,
+        "emptyMarkets": 2,
+        "marketCount": 5,
+        "purchaseFailureReasons": {
+          "Out of stock.": 407
+        },
+        "hungryActivities": {
+          "eating": 407
+        }
+      },
+      {
+        "day": 10.083333333333334,
+        "time": 14940,
+        "logicalClock": "09:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 280,
+        "hungryWithoutBread": 280,
+        "canBuyAtSample": 280,
+        "totalRetailBread": 1376,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {
+          "eating": 280
+        }
+      },
+      {
+        "day": 10.125,
+        "time": 15000,
+        "logicalClock": "10:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 17,
+        "hungryWithoutBread": 17,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 1742,
+        "emptyMarkets": 1,
+        "marketCount": 5,
+        "purchaseFailureReasons": {
+          "Out of stock.": 17
+        },
+        "hungryActivities": {
+          "eating": 17
+        }
+      },
+      {
+        "day": 10.166666666666666,
+        "time": 15060,
+        "logicalClock": "11:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 2476,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.208333333333334,
+        "time": 15120,
+        "logicalClock": "12:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3121,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.25,
+        "time": 15180,
+        "logicalClock": "13:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3201,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.291666666666666,
+        "time": 15240,
+        "logicalClock": "14:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3132,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.333333333333334,
+        "time": 15300,
+        "logicalClock": "15:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3839,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.375,
+        "time": 15360,
+        "logicalClock": "16:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 3,
+        "hungryWithoutBread": 3,
+        "canBuyAtSample": 3,
+        "totalRetailBread": 4827,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {
+          "walking": 3
+        }
+      },
+      {
+        "day": 10.416666666666666,
+        "time": 15420,
+        "logicalClock": "17:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 4669,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.458333333333334,
+        "time": 15480,
+        "logicalClock": "18:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 4543,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.5,
+        "time": 15540,
+        "logicalClock": "19:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 4418,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.541666666666666,
+        "time": 15600,
+        "logicalClock": "20:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 4262,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.583333333333334,
+        "time": 15660,
+        "logicalClock": "21:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.625,
+        "time": 15720,
+        "logicalClock": "22:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.666666666666666,
+        "time": 15780,
+        "logicalClock": "23:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.708333333333334,
+        "time": 15840,
+        "logicalClock": "00:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.75,
+        "time": 15900,
+        "logicalClock": "01:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.791666666666666,
+        "time": 15960,
+        "logicalClock": "02:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 0,
+        "hungryWithoutBread": 0,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {}
+      },
+      {
+        "day": 10.833333333333334,
+        "time": 16020,
+        "logicalClock": "03:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 2,
+        "hungryWithoutBread": 2,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {
+          "Market is closed.": 2
+        },
+        "hungryActivities": {
+          "sleeping": 2
+        }
+      },
+      {
+        "day": 10.875,
+        "time": 16080,
+        "logicalClock": "04:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 93,
+        "hungryWithoutBread": 93,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {
+          "Market is closed.": 93
+        },
+        "hungryActivities": {
+          "sleeping": 93
+        }
+      },
+      {
+        "day": 10.916666666666666,
+        "time": 16140,
+        "logicalClock": "05:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 444,
+        "hungryWithoutBread": 444,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {
+          "Market is closed.": 444
+        },
+        "hungryActivities": {
+          "sleeping": 444
+        }
+      },
+      {
+        "day": 10.958333333333334,
+        "time": 16200,
+        "logicalClock": "06:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 616,
+        "hungryWithoutBread": 616,
+        "canBuyAtSample": 0,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {
+          "Market is closed.": 616
+        },
+        "hungryActivities": {
+          "sleeping": 616
+        }
+      },
+      {
+        "day": 11,
+        "time": 16260,
+        "logicalClock": "07:00",
+        "urbanResidents": 2968,
+        "hungerAtLeast90": 1931,
+        "hungryWithoutBread": 1931,
+        "canBuyAtSample": 1931,
+        "totalRetailBread": 3972,
+        "emptyMarkets": 0,
+        "marketCount": 5,
+        "purchaseFailureReasons": {},
+        "hungryActivities": {
+          "eating": 1931
+        }
+      }
+    ],
+    "interpretation": "A janela horária mantém 2968 residentes e pão agregado positivo em todas as 24 amostras, mas inclui roturas locais às 08:00 e 10:00, indisponibilidade por fecho entre 03:00 e 06:00 e pico de fome >=90 de 1931 às 07:00 seguintes. Na amostra do pico todos os 1931 têm um plano válido para comprar, o que não equivale a refeição concluída. O contexto diário anterior contém todas as lojas sem pão às 07:00 dos dias 5 e 6.",
+    "limits": [
+      "Separate diagnostic scenario, not a continuation of the archived endurance world.",
+      "Daily probes and a subsequent hourly window are read-only observations, not exhaustive meal failure traces.",
+      "Failure reasons may overlap when multiple markets are unavailable.",
+      "As 24 observações horárias não são observação contínua de todas as refeições e não excluem roturas entre amostras.",
+      "As amostras diárias às 07:00 não descrevem o dia inteiro; fome zero em algumas horas não elimina o pico de 1931.",
+      "Diagnóstico independente do cenário A–F e da resistência arquivada; o nome da seed phase04-endurance-v1 não altera o workload phase05.",
+      "Não há assertion de equilíbrio permanente ou de recuperação universal."
+    ]
+  }
+}

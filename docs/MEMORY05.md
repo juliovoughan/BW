@@ -57,3 +57,26 @@ O runtime continua a manter o estado operacional completo em RAM, incluindo hist
 Workers não foram introduzidos nesta camada: isolamento pode aumentar memória por duplicação de heaps. Os processos isolados de diagnóstico terminam após cada amostra e não são um novo modelo de execução da simulação.
 
 Resultados numéricos completos e dispersão estão em `artifacts/phases/phase-05/memory-comparison-final.json`; os perfis individuais preservam as amostras e eventos GC. Os resultados do workload económico expandido devem ser lidos separadamente dos workloads legados equivalentes.
+
+## Comparação repetida executada
+
+Cada linha compara o mesmo save completo entre a referência e o candidato congelado, com cinco processos medidos por variante e um aquecimento adicional. O workload é `phase04`; estes números não atribuem à otimização o trabalho económico acrescentado em `phase05`.
+
+| Cenário | RSS máximo do processo, mediana MiB, antes → depois | Variação | Heap amostrado, mediana MiB, antes → depois |
+| --- | ---: | ---: | ---: |
+| 300 × 8 dias / full | 415.80 → 360.83 | -13.22% | 196.98 → 152.76 |
+| 3,000 × 1 dias / full | 694.64 → 645.23 | -7.11% | 362.43 → 374.55 |
+| 300 × 8 dias / compaction | 431.33 → 350.27 | -18.79% | 236.40 → 158.08 |
+
+O heap amostrado de 3.000/um dia aumentou apesar do menor máximo RSS. Não se generaliza uma melhoria a todas as métricas. O runtime, GC e as operações de verificação contribuem para as diferenças; mínimos, máximos e todas as amostras permanecem no relatório JSON. Não são intervalos de confiança.
+
+| Cenário completo | Snapshot ms, antes → depois | Parse/migração/validação ms, antes → depois | Restauração ms, antes → depois |
+| --- | ---: | ---: | ---: |
+| 300 × 8 dias | 157.04 → 109.64 | 108.26 → 67.41 | 166.84 → 95.02 |
+| 3,000 × 1 dias | 534.47 → 442.36 | 321.37 → 228.64 | 557.93 → 422.64 |
+
+As 36 execuções, incluindo aquecimentos, preservaram o hash integral e o tamanho lógico esperado. A referência mantém o código rastreado de `3358beb`; helpers de medição copiados não são alterações da engine antiga. A cópia candidata é identificada pelos fingerprints no relatório. A comparação mede esse candidato congelado, não pretende que o seu hash Git seja o do commit final da fase.
+
+## Caminhos novos executados
+
+Os quatro perfis `memory-stream-*`/`memory-segmented-*` do arquivo final passaram com os mesmos hashes e bytes dos saves completos de referência. Cada novo caminho teve uma amostra por cenário, não cinco repetições. Os checkpoints reutilizam páginas, mas a gravação ainda é substancialmente mais lenta que a serialização nativa e não oferece latência constante. O perfil segmentado de 3.000/um dia teve máximos observados de 158.701.480 bytes external e 119.584.807 de ArrayBuffers; buffer individual limitado não significa retenção externa total igual ao limite da cache. CPU, RSS, heap, external e buffers estão discriminados em BENCHMARKS.md e persistence-paths-summary.json.

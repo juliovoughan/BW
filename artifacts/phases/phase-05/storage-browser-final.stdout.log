@@ -1,0 +1,7 @@
+PASS Real Phase05 runtime preserves world, RNG, scheduler and future consequences through IndexedDB checkpoint
+PASS IndexedDB rejects stale compare-and-swap activation
+PASS Two IndexedDB connections competing for one epoch activate exactly one checkpoint
+PASS An actual aborted IndexedDB pointer transaction retains the last committed epoch
+PASS Content hashes detect corrupt IndexedDB pages rather than accepting them silently
+PASS Selective segment inspection is bounded and leaves the live simulation unchanged
+PASS A fresh document reload restores the same committed checkpoint from IndexedDB

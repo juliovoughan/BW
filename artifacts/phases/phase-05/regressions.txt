@@ -1,0 +1,63 @@
+BLACKWATER ENGINE — FASE 05 — TENTATIVAS, REGRESSÕES E LIMITES
+
+Este registo conserva falhas de desenvolvimento e interrupções. Uma tentativa
+falhada não é apresentada como teste aprovado. Os relatórios finais possuem
+nomes próprios; os dados das fases 01–04 permanecem imutáveis.
+
+1. Baseline real: commit 3358beb, npm run check, 236 testes/30 ficheiros,
+   typecheck, conteúdo e build aprovados (baseline/).
+2. Integração inicial: 239 casos, um erro STACK_TRACE_ERROR no cenário de
+   carreira durante execução concorrente de diagnóstico pesado. O relatório
+   não permite provar a causa. O caso isolado voltou a passar e os conjuntos
+   finais passam sem alterar os requisitos desse teste.
+3. Primeiros testes de refeição de pessoal e liquidação por morte tiveram
+   casos vermelhos durante desenvolvimento. Os JSON originais permanecem;
+   os contratos atuais são verificados pelos testes completos finais.
+4. O primeiro diagnóstico económico longo terminou a simulação mas a auditoria
+   confundiu emigrante vivo com cidadão morto sem arquivo. Corrigiu-se a
+   distinção entre vida e residência, com guardas transacionais e testes.
+   A tentativa falhou e não constitui ensaio de resistência aprovado.
+5. economy-recovery-v2.json revelou bloqueio entre trabalhadores famintos e
+   ausência de pão. A produção cessou apesar de insumos/equipamento. A regra
+   reutilizável de turno produtivo e refeição em espécie passou a transferir
+   produto real para empregados elegíveis; não reduz fome diretamente nem
+   concede recursos novos. Os relatórios v2/v3 não foram substituídos.
+6. A primeira comparação de memória foi interrompida por alteração concorrente
+   de catálogo/schema. Repetiu-se em cópia candidata congelada; o relatório
+   memory-comparison-final.json contém 36 execuções completas equivalentes.
+7. O primeiro teste IndexedDB em Chromium falhou por helper __name do código
+   de teste serializado para page.evaluate. A ferramenta foi corrigida e as
+   sete verificações reais de armazenamento voltaram a passar; saída anterior
+   conservada em storage-browser.*.
+8. Um teste adicional guardado exatamente após uma decisão de pessoal encontrou
+   divergência: revisão 689/676 e productionUpdates 161/148. O cache derivado
+   de trabalhadores não era sincronizado após contratação/despedimento, mas era
+   reconstruído ao carregar. A correção 00e0d66 sincroniza os índices nessas
+   fronteiras. Dois testes comparam integralmente as consequências futuras.
+9. A primeira série completa de 90 processos de benchmark, sob 95a6c65, está em
+   benchmarks-before-cache-fix.json. Não é a série final da correção. O
+   coordenador interrompeu o controlador anterior e o trabalhador de resistência
+   que ele acabara de lançar; a saída do wrapper reporta exit 1. Essa interrupção
+   intencional não é OOM nem ensaio aprovado. Detalhes em
+   pipeline-before-cache-fix.json e endurance-3000.*.
+10. O digest de verificação agora percorre todos os campos por jsonChunks;
+    normaliza apenas a codificação/ordem de recibos exatos. Não elimina revisão,
+    contadores, RNG, scheduler ou históricos para declarar equivalência.
+11. O build produz avisos de anotações Rollup em Zod e chunks >500 kB.
+    O build passou; a divisão do bundle existente não foi expandida nesta fase.
+
+LIMITES PERMANENTES DE INTERPRETAÇÃO
+- Memória amostrada em JavaScript pode perder picos síncronos. RSS inclui runtime,
+  aquecimento e verificação. RSS crescente isoladamente não prova um leak.
+- O heap Node não foi aumentado. O mundo/histórico ainda reside integralmente
+  na RAM; checkpoints segmentados não são streaming operacional da população.
+- A economia expandida não é o mesmo workload da comparação legada. Menores
+  cópias de persistência não implicam automaticamente menor CPU por dia.
+- Fome às 07:00 pode anteceder uma refeição. Diagnóstico horário de acesso a
+  alimentos complementa o instantâneo, sem remover casos desfavoráveis.
+- Infraestrutura é de servidor Linux/Node. Chromium móvel é viewport emulado,
+  sem hardware Android. Consistência lógica de armazenamento não certifica
+  perda física de alimentação de todos os dispositivos.
+- Fora da cidade os cidadãos conservam registos completos e direitos, mas não
+  executam rotinas urbanas. Nova admissão de adultos e arquivo exterior compacto
+  não estão implementados.

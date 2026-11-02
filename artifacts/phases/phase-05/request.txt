@@ -1,0 +1,1237 @@
+# BLACKWATER ENGINE — FASE 05
+## Economia Viva, Evolução Demográfica, Gestão de Memória e Persistência Escalável
+
+### 0. MISSÃO
+
+És o engenheiro principal e arquiteto da Blackwater Engine, uma engine de simulação persistente de vida, sociedade, economia e ambiente, escrita principalmente em TypeScript.
+
+Esta é a Fase 05 de um projeto que já possui quatro fases de implementação.
+
+**NÃO CRIES OUTRO PROJETO. NÃO RECONSTRUAS A ENGINE DO ZERO. TRABALHA DIRETAMENTE SOBRE O REPOSITÓRIO EXISTENTE.**
+
+O objetivo desta fase é construir sistemas económicos e demográficos capazes de reagir autonomamente a crises, ao mesmo tempo que investigamos e reduzimos o consumo de memória.
+
+Prioridades:
+
+1. Corrigir o gargalo estrutural da produção alimentar.
+2. Implementar oferta, procura e formação dinâmica de preços.
+3. Criar decisões empresariais autónomas de investimento, contratação, expansão e falência.
+4. Integrar comércio exterior e logística com a economia local.
+5. Implementar migração, emigração, imigração e consequências demográficas.
+6. Adotar uma organização macro/micro mais eficiente da simulação.
+7. Diagnosticar detalhadamente o consumo de RAM e as falhas OOM.
+8. Implementar otimizações de memória comprovadamente seguras.
+9. Investigar persistência incremental, snapshots segmentados e carregamento seletivo.
+10. Executar benchmarks e ensaios de resistência com cenários económicos diferentes.
+
+O projeto continuará focado exclusivamente na ENGINE.
+
+**NÃO DESENVOLVER GRÁFICOS, GAMEPLAY VISUAL, ANIMAÇÕES, UI DO JOGO OU NOVAS MECÂNICAS DE CONTROLO.**
+
+Ferramentas headless, relatórios JSON, APIs de inspeção e testes de integração são permitidos e incentivados.
+
+Preservar o protótipo gráfico antigo sem investir nesta fase na sua expansão visual.
+
+---
+
+# 1. ESTADO ATUAL E BASELINE
+
+Inspeciona o repositório e confirma o estado real antes de começar.
+
+Segundo a Fase 04, já existem:
+
+- Relógio determinístico.
+- Adaptive World Scheduler.
+- Event Bus.
+- World State Resolver.
+- População persistente.
+- Três níveis cognitivos para humanos.
+- Personalidade e desenvolvimento de habilidades.
+- Economia local, trabalhos e inventários.
+- Social Graph.
+- Memórias, conhecimento, crenças e rumores.
+- Planeamento autónomo baseado em Utility AI.
+- Ecossistemas agregados iniciais.
+- Frete, importações e exportações por API.
+- Saves versionados.
+- Compactação inicial de recibos.
+- Testes headless e benchmarks.
+
+A Fase 04 reportou 236 testes aprovados.
+
+Resultados de referência:
+
+- 3.000 NPCs, um dia, workload antigo otimizado: mediana aproximada de 5,60 segundos.
+- 3.000 NPCs, um dia, workload expandido: mediana aproximada de 7,88 segundos.
+- Teste de 3.000 NPCs durante 30 dias concluído.
+- Save de 3.000 NPCs/30 dias: aproximadamente 106,53 MiB.
+- Pico de RSS no processo de verificação: aproximadamente 2,12 GiB.
+
+Esses dados são históricos e não devem ser apresentados como novas medições.
+
+O teste de longa duração revelou uma crise:
+
+**2.250 dos 3.000 cidadãos terminaram com fome igual ou superior a 90/100.**
+
+O diagnóstico identificou falta de alimentos disponíveis para venda, apesar de existirem farinha, dinheiro e reservas exteriores.
+
+O principal gargalo reportado era a capacidade produtiva limitada por atualizações e concentrada em cinco mercados.
+
+A resolução da crise deverá surgir de mecanismos económicos funcionais, não de criação artificial de alimentos.
+
+---
+
+# 2. REGRAS DE INTEGRIDADE
+
+Manter:
+
+- Determinismo por seed e sequência de comandos.
+- Separação entre simulação e apresentação.
+- Uma fonte de verdade para o estado mundial.
+- Resolução transacional de alterações.
+- RNG independente por subsistema.
+- Scheduler adaptativo.
+- Compatibilidade com saves antigos.
+- Identificadores persistentes.
+- Conservação contabilística de dinheiro e mercadorias.
+- Relações, conhecimentos, memórias e objetivos.
+- Histórico de mortes e acontecimentos importantes.
+- Continuidade entre os três cérebros.
+- Personagens manuais permanentemente no cérebro individual completo.
+
+Não utilizar soluções que ignorem componentes essenciais da simulação para melhorar artificialmente benchmarks.
+
+Não aumentar o limite de heap Node.js como solução primária para OOM.
+
+Não obrigar o utilizador a possuir grandes quantidades de RAM para operações normais de save/load.
+
+Não criar uma segunda engine económica ou uma segunda fonte de verdade.
+
+Todas as alterações de estado devem passar pelos contratos transacionais existentes ou por extensões compatíveis.
+
+---
+
+# 3. ECONOMY ENGINE — OFERTA E PROCURA REAIS
+
+Implementar um sistema de mercado responsivo, onde os preços possam mudar por motivos económicos observáveis.
+
+## 3.1 Estados económicos
+
+Distinguir:
+
+- Necessidade física de consumo.
+- Procura desejada.
+- Procura economicamente efetiva.
+- Estoque disponível.
+- Oferta produtiva potencial.
+- Produção efetiva.
+- Capacidade de importação.
+- Capacidade de transporte.
+- Preço de mercado.
+- Preço esperado.
+- Custos de produção.
+- Margem de lucro.
+- Capacidade de pagamento.
+
+Uma cidade pode ter cidadãos famintos sem que todas essas pessoas disponham de dinheiro para comprar alimentos.
+
+Necessidade, procura efetiva e vendas não são equivalentes.
+
+## 3.2 Preços dinâmicos
+
+Os preços devem reagir a:
+
+- Estoque disponível.
+- Vendas recentes.
+- Procura não atendida.
+- Disponibilidade externa.
+- Custos de insumos.
+- Salários.
+- Transporte.
+- Concorrência.
+- Expectativas empresariais.
+- Elasticidade por categoria de produto.
+
+Produtos essenciais podem ter procura pouco elástica, mas preços excessivos podem reduzir vendas e aumentar fome e insatisfação.
+
+Evitar oscilações instantâneas incoerentes.
+
+Criar ajustamento temporal plausível, limites configuráveis e amortecimento quando justificado.
+
+Não fixar preços arbitrariamente para garantir estabilidade.
+
+Permitir crises inflacionárias, escassez e recuperação.
+
+## 3.3 Substituição de bens
+
+Quando um alimento falta, cidadãos podem procurar alternativas existentes, considerando preferências, necessidades, preço, disponibilidade e dinheiro.
+
+Não inventar automaticamente substitutos.
+
+Definir equivalências alimentares e propriedades nutricionais através de catálogos de dados, se necessário.
+
+Uma dieta alternativa pode diminuir fome sem ser equivalente em todos os atributos nutricionais.
+
+---
+
+# 4. PRODUCTION ENGINE — CAPACIDADE PRODUTIVA REAL
+
+Resolver o gargalo observado na Fase 04.
+
+A produção não pode depender de uma única receita executada por atualização, independentemente de quantos trabalhadores, máquinas e recursos estão disponíveis.
+
+Implementar capacidade produtiva baseada em:
+
+- Estabelecimentos existentes.
+- Máquinas e equipamentos.
+- Trabalhadores.
+- Qualificações.
+- Horário operacional.
+- Insumos disponíveis.
+- Estoque e armazenamento.
+- Energia e infraestrutura, quando modeladas.
+- Capacidade por unidade de tempo.
+- Gargalos de cada etapa produtiva.
+
+Produção deve consumir recursos reais.
+
+Produção não deve ocorrer apenas porque o estabelecimento está agendado para atualização.
+
+O scheduler deve permitir calcular a produção acumulada durante intervalos válidos, respeitando capacidades e alterações de estado ocorridas nesse período.
+
+Exemplo: uma padaria com mais trabalhadores e equipamento adequado pode produzir mais pão, se possuir farinha, energia, tempo e capacidade física.
+
+## Ajustamento da oferta
+
+Quando a procura supera a produção, empresas podem:
+
+- Aumentar turnos.
+- Oferecer horas extraordinárias.
+- Contratar.
+- Aumentar produção.
+- Comprar maquinaria.
+- Procurar fornecedores.
+- Importar.
+- Arrendar instalações.
+- Expandir capacidade.
+
+Cada decisão deve possuir custos, requisitos e consequências.
+
+---
+
+# 5. BUSINESS DECISION ENGINE
+
+Criar um sistema de decisões empresariais autónomas.
+
+Cada empresa poderá ter:
+
+- Proprietário ou organização proprietária.
+- Capital disponível.
+- Caixa.
+- Estoques.
+- Dívidas.
+- Instalações.
+- Trabalhadores.
+- Capacidade produtiva.
+- Custos fixos.
+- Custos variáveis.
+- Receita.
+- Lucro ou prejuízo.
+- Expectativas de procura.
+- Objetivos.
+- Histórico financeiro resumido.
+
+Reutilizar o sistema económico existente.
+
+## Contratação
+
+Empresas devem contratar quando houver motivo económico e condições para pagar salários.
+
+A contratação deve considerar:
+
+- Vagas reais.
+- Qualificações.
+- Capacidade produtiva.
+- Custo laboral.
+- Rentabilidade esperada.
+- Disponibilidade de trabalhadores.
+- Horários.
+
+Contratar mais trabalhadores não pode aumentar a produção se outro recurso for o verdadeiro gargalo.
+
+## Investimento e expansão
+
+Uma empresa deve poder aumentar a capacidade quando espera retornos suficientes.
+
+Requisitos:
+
+- Capital.
+- Recursos.
+- Terreno ou instalação, quando necessário.
+- Tempo de implementação.
+- Trabalhadores.
+- Equipamentos.
+- Custos operacionais esperados.
+
+Criar expansão gradual, não fábricas instantâneas.
+
+Se o sistema completo de construção ainda não existir, usar projetos empresariais abstratos, com fases, prazos e recursos reais, integrados ao estado mundial.
+
+Essa abstração deve poder ser substituída posteriormente pelo Construction Engine, sem alterar os contratos económicos.
+
+## Novas empresas
+
+Permitir entrada autónoma de empresas em mercados com oportunidades de lucro.
+
+A abertura não é garantida.
+
+É necessário encontrar:
+
+- Financiamento.
+- Investidor ou empreendedor elegível.
+- Capacidade laboral.
+- Instalações.
+- Recursos.
+- Mercado potencial.
+
+Não criar dinheiro ou proprietários do nada.
+
+## Falências
+
+Empresas podem perder dinheiro, reduzir atividade, despedir trabalhadores, vender ativos, contrair dívida quando permitido, entrar em insolvência e encerrar.
+
+Lucros extraordinários podem atrair novos produtores, aumentando oferta e concorrência.
+
+Uma expansão excessiva poderá tornar-se insustentável após redução da procura.
+
+O sistema deve permitir ciclos de crescimento e falência.
+
+Implementar regras claras para salários, dívidas, credores, estoques e bens após encerramento.
+
+---
+
+# 6. COMÉRCIO EXTERIOR E LOGÍSTICA
+
+A Fase 04 já implementou frete abstrato.
+
+Expandir essa implementação, sem a substituir por outra independente.
+
+A economia local deve trocar bens com uma economia exterior representada explicitamente.
+
+## Mercado exterior
+
+O mercado exterior poderá fornecer:
+
+- Bens.
+- Insumos.
+- Equipamentos.
+- Procura por exportações.
+- Preços externos.
+- Limites de disponibilidade.
+- Custos logísticos.
+- Tempos de entrega.
+
+A economia exterior poderá ser modelada de forma agregada para poupar memória e processamento.
+
+Não precisamos de simular individualmente milhões de habitantes de outras cidades.
+
+Entretanto, as transações devem continuar a ter origem, destino, preço, quantidade e impacto contabilístico.
+
+## Resposta a escassez
+
+Empresas podem comparar:
+
+- Produção própria.
+- Compra local.
+- Compra externa.
+- Transporte.
+- Prazo de chegada.
+- Preço esperado de venda.
+
+Importações devem competir economicamente com produção local.
+
+## Consequências ambientais
+
+Atrasos por tempestades, estradas bloqueadas ou outros eventos devem poder afetar entregas.
+
+Não apagar encomendas por indisponibilidade temporária de rotas.
+
+---
+
+# 7. DEMOGRAPHY & MIGRATION ENGINE
+
+Implementar movimentação populacional baseada em condições reais.
+
+O objetivo é permitir que cidadãos abandonem ou escolham a cidade devido às condições de vida.
+
+## 7.1 Emigração
+
+NPCs podem decidir sair considerando:
+
+- Fome.
+- Desemprego.
+- Custo de vida.
+- Habitação.
+- Segurança.
+- Saúde.
+- Salário.
+- Qualidade de vida.
+- Relações familiares.
+- Vínculos profissionais.
+- Oportunidades externas.
+- Custo da mudança.
+- Recursos disponíveis.
+
+Não basta um cidadão estar insatisfeito para conseguir emigrar.
+
+Uma pessoa sem dinheiro pode ficar presa numa situação económica difícil.
+
+A migração deve ser uma ação possível, não uma solução automática.
+
+## 7.2 Agregados familiares
+
+Membros de um agregado podem decidir mudar em conjunto, conforme vínculos, recursos e decisões individuais.
+
+Exemplo: quatro adultos que deixam a cidade provocam:
+
+- Redução de quatro consumidores.
+- Libertação de habitação, conforme propriedade/contrato.
+- Possível perda de trabalhadores.
+- Possível redução de receitas fiscais.
+- Alteração da procura local.
+- Mudanças nos relacionamentos.
+- Possíveis vagas de emprego.
+
+A engine atual utiliza personagens adultos. Não introduzir menores nesta fase sem arquitetura e requisitos específicos aprovados.
+
+## 7.3 Imigração
+
+Permitir chegada de novos cidadãos adultos quando existirem condições atrativas:
+
+- Vagas de emprego.
+- Salários competitivos.
+- Habitação.
+- Segurança.
+- Oportunidades empresariais.
+- Redes sociais.
+- Custo de vida.
+
+Novos cidadãos devem ser criados de forma coerente com a economia e a população existente.
+
+Não gerar novos NPCs sem capacidade de os integrar em empregos, habitação ou estados iniciais plausíveis.
+
+## 7.4 Migração exterior eficiente
+
+Quando um NPC deixa a cidade:
+
+- Remover da simulação urbana ativa.
+- Preservar identidade e vínculos essenciais.
+- Registar destino abstrato e causa.
+- Atualizar contratos e propriedades.
+- Manter relações e referências importantes.
+- Permitir eventual regresso.
+
+Não manter um cérebro individual completo ativo para cada emigrante.
+
+Utilizar estado exterior agregado ou arquivo individual compacto conforme a importância narrativa.
+
+## 7.5 Migração e mercado
+
+A mudança populacional deve alterar procura, trabalho, habitação, preços, arrecadação e capacidade produtiva.
+
+Uma crise pode agravar-se se trabalhadores essenciais emigraram.
+
+A migração não deve corrigir crises automaticamente.
+
+---
+
+# 8. SIMULAÇÃO HIERÁRQUICA MACRO/MICRO
+
+Inspiração conceptual: arquitetura de simulação macro/micro idealizada para a Vengine fictícia.
+
+Aplicar a ideia à Blackwater de maneira compatível com os três cérebros atuais.
+
+Criar níveis de contexto:
+
+- Mundo exterior.
+- Região.
+- Cidade.
+- Bairro.
+- Empresa/organização.
+- Agregado familiar.
+- Indivíduo.
+
+Esses níveis NÃO são mundos separados nem cópias completas do estado.
+
+Todos consultam a mesma verdade persistente.
+
+A simulação macro produz indicadores e restrições.
+
+A simulação micro produz decisões e transações individuais.
+
+As transações individuais podem alterar os indicadores agregados.
+
+Exemplo:
+
+Escassez regional → preços locais sobem → empresas investem → cidadãos procuram trabalho → aumenta produção → preços ajustam-se.
+
+Evitar recalcular todos os agregados a partir de todos os indivíduos em cada turno.
+
+Utilizar índices, atualizações incrementais e invalidação.
+
+Agregados devem poder ser verificados ou reconstruídos a partir de dados canónicos.
+
+Não permitir dupla contagem de pessoas, produtos ou dinheiro entre níveis.
+
+---
+
+# 9. MEMORY PROFILER — INVESTIGAÇÃO OBRIGATÓRIA
+
+Antes de alterar profundamente a arquitetura de persistência, medir o problema real.
+
+## Métricas Node.js
+
+Recolher, quando disponíveis:
+
+- `heapUsed`.
+- `heapTotal`.
+- `rss`.
+- `external`.
+- `arrayBuffers`.
+- Estatísticas relevantes do V8.
+- Tempo de garbage collection.
+- Pico observado de memória.
+- Tempo gasto em serialização e carregamento.
+
+Separar medições do processo principal e das ferramentas de teste.
+
+## Etapas da medição
+
+Registar memória:
+
+1. Antes de criar o mundo.
+2. Após criar a população.
+3. Após inicializar motores.
+4. Durante a simulação.
+5. Após simular um dia.
+6. Após simular vários dias.
+7. Antes de criar um snapshot.
+8. Durante o snapshot.
+9. Durante a serialização.
+10. Durante a gravação.
+11. Durante o carregamento.
+12. Durante migração/validação.
+13. Após libertar referências temporárias.
+
+Usar amostragem de pico suficientemente frequente, evitando que a própria instrumentação se torne um gargalo.
+
+Executar testes em processos isolados quando necessário.
+
+## Diagnóstico
+
+Identificar:
+
+- Cópias profundas do mundo.
+- Strings JSON gigantes.
+- Arrays temporários.
+- Objetos repetidos.
+- Históricos acumulados.
+- Maps e Sets grandes.
+- Referências retidas desnecessariamente.
+- Caches sem limite.
+- Índices duplicados.
+- Clones criados por IndexedDB.
+- Dados derivados persistidos desnecessariamente.
+- Ferramentas que mantêm múltiplos mundos completos.
+- Crescimento de memória que persiste depois das operações.
+
+Criar um relatório que mostre os principais responsáveis pelo consumo.
+
+Heap snapshots podem ser usados apenas em processos de diagnóstico isolados com memória suficiente, pois podem provocar grande consumo temporário de RAM.
+
+Não ativar snapshots pesados automaticamente durante os benchmarks.
+
+Distinguir memória viva, memória reservada pelo runtime, fragmentação e picos temporários.
+
+Não classificar qualquer crescimento de RSS isolado como leak sem evidência.
+
+---
+
+# 10. OTIMIZAÇÕES DE RAM — IMPLEMENTAÇÃO POR EVIDÊNCIA
+
+Investigar e testar as seguintes estratégias, por ordem de custo/benefício observado.
+
+Não aplicar todas cegamente.
+
+## 10.1 Reduzir cópias profundas
+
+Procurar chamadas desnecessárias a:
+
+- structuredClone.
+- JSON.stringify.
+- JSON.parse.
+- Spread profundo.
+- Mapas derivados reconstruídos.
+- Conversão repetitiva de coleções.
+
+Eliminar cópias redundantes quando for possível manter isolamento através de interfaces de leitura, ownership e transações.
+
+Não devolver referências mutáveis que permitam contornar o resolvedor.
+
+## 10.2 Estruturas compactas — SoA
+
+Investigar Structure of Arrays para dados numéricos densos de milhares de NPCs, como:
+
+- Fome.
+- Energia.
+- Idade.
+- Coordenadas.
+- Próxima atualização.
+- Flags de estado.
+- Índices de região.
+
+Usar TypedArrays onde uma comparação demonstrar vantagem.
+
+Não converter indiscriminadamente toda a entidade NPC em arrays numéricos.
+
+Preservar precisão e semântica.
+
+Não usar Float32 quando a redução de precisão puder alterar decisões ou resultados determinísticos.
+
+Dinheiro deve permanecer em representação inteira exata.
+
+IDs persistentes devem manter tradução correta entre índices e entidades.
+
+## 10.3 Strings e referências partilhadas
+
+Investigar interning de strings repetidas:
+
+- Profissões.
+- Regiões.
+- Tipos de bens.
+- Categorias.
+- IDs estáveis.
+- Nomes de tarefas.
+
+Usar catálogos e referências compactas quando apropriado.
+
+Não confundir identificadores partilhados com dados individuais mutáveis.
+
+## 10.4 Hot / Warm / Cold Data
+
+Separar dados por frequência e necessidade de acesso.
+
+HOT:
+
+Estado necessário para decisões frequentes.
+
+WARM:
+
+Dados persistentes consultados ocasionalmente, incluindo relações e informações específicas.
+
+COLD:
+
+Históricos antigos, registos arquivados e informações raramente necessárias.
+
+O objetivo é reduzir a memória ativa sem perder informação relevante.
+
+Não descarregar dados necessários à execução de tarefas pendentes.
+
+Não efetuar leituras síncronas pesadas do armazenamento a cada decisão.
+
+Preparar pré-carregamento e limites de cache quando necessário.
+
+Se a introdução de carregamento seletivo for demasiado arriscada nesta fase, implementar primeiro uma prova de conceito separada e testada.
+
+## 10.5 Caches limitados e invalidação
+
+Analisar caches existentes.
+
+Implementar limites de tamanho e políticas de descarte quando justificável.
+
+As caches devem ser reconstruíveis.
+
+Uma cache removida ou reconstruída não pode alterar o resultado determinístico de uma decisão.
+
+Evitar caches permanentes por cidadão quando um contexto regional partilhado for suficiente.
+
+## 10.6 Alocações temporárias
+
+Reduzir criação repetida de objetos em caminhos quentes.
+
+Avaliar reutilização controlada de buffers e estruturas temporárias.
+
+Evitar pools de objetos complexos sem benefícios medidos.
+
+Referências antigas nunca podem observar dados alterados de outra entidade por reutilização incorreta.
+
+Otimizar frequência de alocações e pressão de GC, não apenas o tamanho final do heap.
+
+## 10.7 Índices reconstruíveis
+
+Não persistir grandes estruturas derivadas se puderem ser reconstruídas eficientemente.
+
+Exemplos:
+
+- Índices espaciais.
+- Listas regionais derivadas.
+- Caches de preço.
+- Ordenações auxiliares.
+- Algumas projeções agregadas.
+
+O estado persistente deve conservar a informação necessária à reconstrução.
+
+A reconstrução precisa de ser determinística.
+
+---
+
+# 11. PERSISTÊNCIA ESCALÁVEL
+
+A engine não precisa de manter o ficheiro de save completo permanentemente na RAM.
+
+Precisa de um estado operacional suficiente para executar a simulação.
+
+Investigar uma arquitetura de persistência mais eficiente.
+
+## 11.1 Diagnóstico do save atual
+
+Antes de substituir o formato:
+
+- Identificar custo de snapshot.
+- Custo de serialização.
+- Custo de validação.
+- Custo de restauração.
+- Quantidade de cópias simultâneas.
+- Tamanho de cada subsistema.
+- Crescimento de históricos por dia simulado.
+
+Verificar quais alterações exigem snapshot completo e quais poderiam ser persistidas incrementalmente.
+
+## 11.2 Serialização em fluxo
+
+Investigar escrita em fluxo e processamento por blocos.
+
+Evitar construir um enorme JSON temporário quando existir alternativa segura.
+
+Usar backpressure e limites de buffer.
+
+A estratégia escolhida deve ser compatível com Node.js e, através de adaptadores, com armazenamento de navegador.
+
+Não afirmar que houve escrita em fluxo caso apenas tenha sido criado previamente um JSON completo e depois dividido em chunks.
+
+## 11.3 Snapshots segmentados
+
+Investigar dividir o estado persistente em segmentos:
+
+- Núcleo mundial.
+- Scheduler e RNG.
+- População por grupos ou regiões.
+- Relações.
+- Conhecimento e memórias.
+- Economia.
+- Empresas.
+- Inventários.
+- Ambiente.
+- Migração.
+- Históricos.
+
+Os segmentos podem ser versionados e possuir hashes de integridade.
+
+Não guardar segmentos de épocas incompatíveis sem um manifesto transacional que defina um estado consistente.
+
+## 11.4 Journal incremental
+
+Experimentar um registo de alterações confirmadas, com:
+
+- Sequência monotónica.
+- Identificador de transação.
+- Tipo de operação.
+- Versão.
+- Dados suficientes para reprodução.
+- Checksum ou mecanismo equivalente de integridade.
+- Controlo de deduplicação.
+
+O journal deve representar alterações confirmadas, não simplesmente todos os eventos publicados no Event Bus.
+
+Não assumir que eventos informativos são comandos reproduzíveis.
+
+A recuperação deve aplicar cada transação uma única vez ao estado lógico.
+
+## 11.5 Checkpoints
+
+Implementar, caso os testes justifiquem, checkpoints periódicos que consolidam journals.
+
+Evitar crescimento ilimitado do journal.
+
+Guardar um checkpoint novo sem invalidar o último checkpoint recuperável até que a operação seja confirmada.
+
+Nunca destruir o único save válido antes de confirmar a integridade do novo.
+
+## 11.6 Escrita atómica e recuperação
+
+Testar falhas simuladas em vários momentos:
+
+- Antes de escrever.
+- Durante escrita de segmentos.
+- Durante journal.
+- Durante checkpoint.
+- Antes de atualizar o manifesto ativo.
+- Após atualizar o manifesto.
+
+Uma gravação interrompida deve permitir recuperar o último estado consistente confirmado.
+
+Distinguir atomicidade lógica de garantia física de persistência após falha de energia.
+
+Não prometer durabilidade absoluta além do que a plataforma fornece.
+
+## 11.7 Adaptadores
+
+Preservar a possibilidade de utilizar:
+
+- Sistema de ficheiros em Node.js.
+- IndexedDB no navegador.
+- Armazenamento Android futuro.
+
+Não impor dependências exclusivas de Node à engine principal.
+
+IndexedDB deve utilizar transações curtas e seguras.
+
+Investigar armazenamento por registos menores, mas verificar o custo da clonagem estruturada.
+
+## 11.8 Compatibilidade
+
+Manter leitura dos saves anteriores.
+
+Se um novo formato segmentado for introduzido, oferecer migração e testes de round-trip.
+
+Preservar IDs, scheduler, streams RNG e ações pendentes.
+
+Não modificar o objeto de save original durante migração.
+
+---
+
+# 12. CONTROLO DE PRESSÃO DE MEMÓRIA
+
+Criar um Memory Budget Manager ou equivalente, se o profiling justificar.
+
+Deve permitir:
+
+- Definir limites indicativos por ambiente.
+- Observar uso atual e picos.
+- Identificar caches descartáveis.
+- Solicitar limpeza de caches.
+- Reduzir trabalhos de diagnóstico simultâneos.
+- Dividir processamento em batches menores.
+- Evitar construir várias cópias completas.
+- Suspender operações não essenciais sob pressão.
+
+Não reduzir arbitrariamente a precisão da simulação.
+
+Não eliminar dados persistentes para evitar OOM.
+
+Não modificar regras económicas ou a taxa de atualização cognitiva apenas por falta de memória.
+
+Quando uma operação não couber no orçamento, deve falhar de forma controlada ou utilizar um caminho alternativo seguro, quando possível.
+
+## Workers
+
+Avaliar Workers para isolamento de tarefas e futura responsividade.
+
+Workers não são automaticamente uma otimização de RAM.
+
+Podem duplicar dados e criar novas heaps.
+
+Se utilizados, preferir transferência de buffers quando adequada e contratos claros de ownership.
+
+Não introduzir paralelismo não determinístico no resolvedor de estado.
+
+Não fazer uma reescrita multithread completa nesta fase.
+
+---
+
+# 13. TESTES ECONÓMICOS OBRIGATÓRIOS
+
+Criar cenários headless reutilizáveis.
+
+## Cenário A — Cidade recupera
+
+Uma cidade sofre escassez alimentar, mas possui recursos, capital e capacidade de resposta.
+
+Verificar:
+
+- Preços ajustam-se.
+- Empresas reagem.
+- Oferta produtiva cresce.
+- Importações podem ocorrer.
+- Trabalhadores são contratados quando necessário.
+- A disponibilidade alimentar pode recuperar.
+- Preços podem posteriormente diminuir.
+
+O teste não deve impor o resultado via criação de recursos ou comandos administrativos que forcem a recuperação.
+
+## Cenário B — Cidade entra em declínio
+
+Uma crise ocorre com restrições severas de capital, trabalho, logística ou disponibilidade externa.
+
+Verificar:
+
+- A fome pode persistir.
+- Empresas podem falir.
+- Trabalhadores podem perder emprego.
+- Famílias podem emigrar.
+- Habitações podem ficar vagas.
+- Produção pode diminuir ainda mais.
+- A economia pode entrar em ciclo de deterioração.
+
+Não forçar recuperação.
+
+## Cenário C — Expansão excessiva
+
+Aumento temporário de preços atrai investimento.
+
+Novas empresas ou expansões entram em funcionamento.
+
+A oferta ultrapassa a procura.
+
+Preços e lucros diminuem.
+
+Alguns negócios podem reduzir produção ou falir.
+
+Verificar que a resposta resulta de decisões reais.
+
+## Cenário D — Migração contraproducente
+
+Uma região perde trabalhadores essenciais durante uma crise.
+
+O número de consumidores diminui, mas a capacidade produtiva também.
+
+A situação alimentar pode piorar apesar da redução populacional.
+
+## Cenário E — Mercado exterior interrompido
+
+Uma tempestade ou bloqueio logístico atrasa importações.
+
+Empresas e consumidores reagem.
+
+A entrega posterior deve preservar mercadorias, pagamentos e prazos.
+
+## Cenário F — Estabilidade
+
+Uma cidade com recursos suficientes e procura compatível com a capacidade produtiva deve conseguir operar sem crises artificiais provocadas por erros de atualização.
+
+Estabilidade não significa preços constantes ou ausência de falências individuais.
+
+---
+
+# 14. BENCHMARKS DE RAM E CPU
+
+Realizar medições comparáveis entre a versão original e cada otimização relevante.
+
+Populações:
+
+- 100.
+- 300.
+- 1.000.
+- 3.000.
+- 10.000.
+
+Separar:
+
+1. Workload legado da Fase 04.
+2. Workload económico expandido da Fase 05.
+3. Operações de save/load.
+4. Testes de compactação.
+5. Resistência de longa duração.
+
+## Indicadores
+
+Reportar:
+
+- Mediana do tempo de simulação.
+- p95 dos turnos.
+- Tempo máximo.
+- Pico de RSS.
+- Pico de heapUsed.
+- Memória externa.
+- ArrayBuffers.
+- Alocações relevantes, quando mensuráveis.
+- Tempo de garbage collection.
+- Tempo de snapshot.
+- Tempo de serialização.
+- Tempo de carregamento.
+- Bytes persistidos.
+- Tamanho de journal.
+- Tamanho de checkpoints.
+- Tempo de recuperação.
+- Consumo da ferramenta versus consumo da engine.
+
+Executar várias amostras independentes quando viável, com aquecimento e parâmetros consistentes.
+
+Não omitir medições desfavoráveis.
+
+Não comparar workload antigo e expandido como se fossem equivalentes.
+
+## Resistência
+
+Priorizar:
+
+- 300 NPCs por 90 dias.
+- 3.000 NPCs por 30 dias.
+- 3.000 NPCs por 90 dias, se viável.
+- 10.000 NPCs por um dia.
+
+Não consumir todo o orçamento de execução num ensaio longo que impeça validar o código.
+
+Permitir checkpoints de progresso nos testes de resistência.
+
+Executar processos isolados para não acumular múltiplos mundos completos.
+
+---
+
+# 15. TESTES DE PERSISTÊNCIA E RECUPERAÇÃO
+
+Verificar:
+
+1. Save/load preserva estado.
+2. Save/load preserva RNG.
+3. Save/load preserva scheduler.
+4. Save/load preserva economia.
+5. Save/load preserva empresas.
+6. Save/load preserva migração.
+7. Save/load preserva contratos e dívidas.
+8. Save/load preserva memória e relações.
+9. Save/load não duplica NPCs.
+10. Save/load não duplica dinheiro ou mercadorias.
+11. Gravação interrompida recupera último checkpoint consistente.
+12. Journal duplicado não reaplica efeitos.
+13. Segmento corrompido não é aceite silenciosamente.
+14. Índices reconstruídos produzem resultados equivalentes.
+15. Compactação não apaga obrigações pendentes.
+16. Dados carregados seletivamente não alteram a ordem das decisões.
+17. O mesmo mundo com e sem otimizações seguras produz resultados equivalentes no workload definido.
+18. Migrações antigas continuam válidas.
+
+Se determinada técnica alterar intencionalmente a representação interna, comparar estado canónico e consequências, em vez de exigir bytes internos idênticos.
+
+Para workloads legados sem alteração de regras, manter também comparação de hashes exatos quando aplicável.
+
+---
+
+# 16. FASE DE EXECUÇÃO E PRIORIZAÇÃO
+
+A execução tem aproximadamente cinco horas disponíveis.
+
+Não tentar implementar todos os sistemas superficialmente.
+
+## ETAPA 1 — Auditoria inicial
+
+Inspecionar a versão real.
+
+Executar testes.
+
+Capturar baseline.
+
+Medir RAM por operação.
+
+Identificar gargalos de produção e memória.
+
+## ETAPA 2 — Corrigir economia produtiva
+
+Implementar capacidade real por equipamento, trabalhador, insumo e tempo.
+
+Integrar preços reativos.
+
+Testar cenários alimentares.
+
+## ETAPA 3 — Empresas e migração
+
+Implementar decisões empresariais e expansão produtiva.
+
+Adicionar migração e consequências económicas.
+
+Integrar mercado exterior.
+
+## ETAPA 4 — Otimizações de memória
+
+Aplicar primeiro correções demonstradas de baixo risco.
+
+Experimentar estruturas compactas e redução de cópias.
+
+Medir cada alteração.
+
+## ETAPA 5 — Persistência
+
+Prototipar serialização em fluxo, snapshots segmentados ou journal incremental, começando pela alternativa mais justificada pelas medições.
+
+Não substituir toda a persistência se não houver tempo para garantir segurança.
+
+Manter o formato antigo funcional.
+
+## ETAPA 6 — Resistência e relatórios
+
+Testar integração.
+
+Executar benchmarks.
+
+Verificar continuidade.
+
+Documentar resultados.
+
+Fazer commit estável quando possível.
+
+---
+
+# 17. SUBAGENTES
+
+Se a plataforma suportar paralelismo:
+
+**Agente A — Economia**
+
+Produção, oferta/procura, preços, capacidade, empresas e falências.
+
+**Agente B — Demografia**
+
+Agregados familiares, migração, habitação e ligação com empregos.
+
+**Agente C — Memória**
+
+Profiling, análise de heap, estruturas compactas e otimização de alocações.
+
+**Agente D — Persistência**
+
+Serialização, segmentação, journal, checkpoints e recuperação.
+
+**Agente E — Integração**
+
+Comércio exterior, testes económicos e resistência.
+
+O coordenador deve definir contratos partilhados e ownership de ficheiros antes de paralelizar alterações.
+
+Não permitir que agentes alterem simultaneamente os mesmos modelos centrais sem integração coordenada.
+
+Não criar modelos económicos incompatíveis entre módulos.
+
+Se o ambiente limitar subagentes, adaptar a distribuição de trabalho.
+
+---
+
+# 18. RELATÓRIOS OBRIGATÓRIOS
+
+Preservar evidências históricas.
+
+Criar diretório da Fase 05, seguindo a infraestrutura existente.
+
+Registar:
+
+- Testes.
+- Erros.
+- Regressões corrigidas.
+- Benchmarks de CPU.
+- Benchmarks de RAM.
+- Resultados económicos.
+- Testes de migração.
+- Saves e compactação.
+- Problemas encontrados.
+- Limitações.
+- Funcionalidades pendentes.
+
+Criar relatórios comparativos claros.
+
+Para cada otimização, documentar:
+
+- Problema observado.
+- Técnica escolhida.
+- Alternativas consideradas.
+- Memória antes.
+- Memória depois.
+- CPU antes.
+- CPU depois.
+- Consequências para determinismo.
+- Resultado dos testes.
+
+Não declarar uma melhoria apenas porque o código parece mais eficiente.
+
+Não inventar medições.
+
+Não apagar falhas de execução dos históricos.
+
+---
+
+# 19. CRITÉRIOS DE ACEITAÇÃO
+
+A Fase 05 será considerada tecnicamente bem-sucedida se entregar avanços verificáveis nos seguintes objetivos:
+
+**Economia**
+
+- Produção não está artificialmente limitada a uma receita por atualização.
+- Preços respondem a oferta e procura.
+- Empresas conseguem reagir a oportunidades.
+- Expansão possui custos e prazos.
+- Falências são possíveis.
+- Migração modifica efetivamente consumo, emprego e habitação.
+- Importações e exportações respeitam recursos e contabilidade.
+
+**Simulação**
+
+- Os três cérebros permanecem funcionais.
+- NPCs continuam autónomos.
+- Decisões económicas utilizam estado real.
+- Não existe dupla contagem de recursos.
+- O scheduler permanece determinístico.
+- Crises podem ser resolvidas ou agravadas organicamente.
+
+**Memória**
+
+- Existe um perfil mensurável de RAM.
+- Os principais custos estão identificados.
+- Pelo menos uma otimização é demonstrada com resultados comparáveis, se existir uma oportunidade segura.
+- Não existem regressões conhecidas de integridade.
+- Saves antigos continuam recuperáveis.
+- Novas técnicas de persistência são comprovadas antes de substituir o formato atual.
+
+**Qualidade**
+
+- Typecheck aprovado.
+- Testes de regressão aprovados.
+- Testes económicos executados.
+- Benchmarks preservados.
+- Relatórios honestos.
+- Repositório em estado utilizável.
+
+Se determinado objetivo não for concluído, marcar como PARCIAL ou PENDENTE.
+
+Não inventar funcionalidades para satisfazer a checklist.
+
+---
+
+# 20. OBJETIVO FINAL
+
+Quero uma Blackwater Engine capaz de representar uma sociedade que reage às próprias circunstâncias.
+
+Uma cidade com escassez alimentar deve possuir mecanismos económicos, empresariais e demográficos para tentar responder.
+
+Esses mecanismos podem funcionar ou fracassar.
+
+Empresas podem lucrar, crescer, contratar, investir, competir e falir.
+
+Cidadãos podem ficar, mudar de emprego, emigrar ou chegar à cidade.
+
+As suas decisões alteram procura, oferta, habitação, salários, receitas e oportunidades.
+
+Todas as consequências devem ser persistentes.
+
+Simultaneamente, a engine deve tornar-se mais eficiente no uso de memória, evitando cópias desnecessárias e preparando uma arquitetura de armazenamento escalável.
+
+**Não reduzir a profundidade da simulação para esconder problemas de desempenho.**
+
+**Não forçar equilíbrio económico artificial.**
+
+**Não gastar recursos a desenvolver gráficos ou gameplay nesta fase.**
+
+Construir uma engine capaz de simular um mundo autónomo, complexo e consistente, com consumo de recursos tecnicamente sustentável.
+
+Começa imediatamente pela inspeção do repositório, execução do baseline e medição dos gargalos de produção e memória.
+
+Depois implementa o máximo possível, mantendo integração, testes e resultados verificáveis.
+
+**INICIA A FASE 05 DA BLACKWATER ENGINE.**

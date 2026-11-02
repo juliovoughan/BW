@@ -1,0 +1,131 @@
+BLACKWATER ENGINE — FASE 05
+Economia viva, evolução demográfica e persistência escalável
+
+FONTE E ESCOPO
+IMPLEMENTADO sobre o projeto existente, sem reconstrução de arquitetura.
+Fonte operacional medida: 00e0d66af5b8b39b6e01dd7945b04282bd73330d.
+Commits de implementação: d678dcb,95a6c65,00e0d66.
+Default/protótipo continua phase04; phase05 é ativado explicitamente.
+Nenhum código de apps/game foi alterado. Não houve nova UI/arte/controlo.
+As fases 01–04 preservam evidências e manifests originais.
+
+IMPLEMENTADO / TESTADO
+- Produção alimentar por tempo válido, trabalho presencial, qualificação,
+  equipamento, insumos e espaço; cursor e crédito inteiro de milésimos de lote.
+  Alterar a frequência de ticks não atribui produção gratuita ou retroativa.
+- Necessidade, procura desejada/financiável, vendas, stock e capacidade distintos;
+  preços amortecidos, pão e alimento alternativo com catálogo validado.
+- Contratação/despedimento com requisitos; projetos pagos e temporizados;
+  entrada em instalações existentes realmente disponíveis; insolvência e fecho
+  preservando recursos, contas e dívidas. Salários reais liquidados uma vez,
+  inclusive durante interrupção, partida e morte; espólio conserva créditos.
+- Trabalho curto durante escassez e refeições em espécie usam produto real.
+  Comer continua uma ação separada; não se reduz fome por comando administrativo.
+- Frete existente ampliado com capacidade de rota partilhada, preços externos,
+  bens de capital e reservas finitas; pagamento/carga/atrasos persistentes.
+  Cópia por registo preserva todo o histórico em vez de clonar a coleção inteira.
+- Emigração paga, consentimento de adultos do mesmo agregado, trânsito,
+  libertação/reserva de habitação, suspensão urbana e regresso com mesma
+  identidade, objetivos, relações e conhecimento. Estar fora não é morrer.
+- Índices incrementais de cidade/região/agregado reconstruíveis e verificados.
+- Profiling de RSS/heap/external/ArrayBuffers/V8/GC por operação e estágio.
+  Eliminação de validações sem migração e de strings/buffers integrais usados
+  somente para contar tamanho na compactação. Sem aumento do heap Node.
+- Escrita JSON recursiva por buffers e backpressure; checkpoints segmentados
+  versionados com hashes, páginas imutáveis, confirmação CAS e recuperação.
+  Adaptadores Node/memória/IndexedDB; cache limitada e inspeção seletiva.
+  Ownership de carga evita outro clone mundial; JSON antigo continua legível.
+- Migração explícita numa cópia, preservando saves e regras anteriores.
+
+PARCIAL / PENDENTE
+- Produção/empresas operacionais centradas no setor alimentar. Empregadores de
+  outros setores mantêm o modelo anterior; crédito bancário, liquidação geral,
+  múltiplos turnos, novas instalações, compra/arrendamento imobiliário completos
+  e macroeconomia multissetorial não estão implementados.
+- Concorrência aproxima divisão de procura; elasticidades por categoria,
+  preferências dietéticas completas e escolha ótima de substitutos pendentes.
+  A atração demográfica ainda usa pão como indicador alimentar inicial.
+- Novas identidades imigrantes, envelhecimento/natalidade e arquivo exterior
+  compacto pendentes. Emigrantes mantêm os seus registos completos.
+- Hierarquia geral de bairros/organizações parcial; nenhuma segunda verdade.
+- Journal reproduzível, dirty-segments transacionais, cold data operacional e
+  recolha segura de blobs antigos pendentes. Reutilização de páginas não é
+  journal e ainda percorre o estado. Mundo/históricos continuam na RAM.
+- SoA/Float32/interning/pools/Workers gerais não foram adotados sem benefício
+  demonstrado. Não se reduziu precisão nem simulação para passar benchmarks.
+- Checkpoint segmentado é consistente, mas a escrita ainda é lenta e external/
+  ArrayBuffers podem subir. Sem promessa de baixa latência ou RAM móvel.
+- Ciclo empresarial completo de expansão excessiva/falência não comprovado.
+  Os resultados A–F distinguem invariantes aprovados de desfechos observados.
+- Sem APK/Capacitor, Android real, journal ou durabilidade física absoluta.
+
+VALIDAÇÃO EXECUTADA
+- Baseline real 3358beb: 236 testes/30 ficheiros, tipos, conteúdo e build passados.
+- Final: 287 testes/39 ficheiros, sem falhas; TypeScript, conteúdo e build passados.
+- Chromium: 26 verificações do protótipo antigo, desktop/viewport móvel emulado;
+  sete adicionais de IndexedDB em documento vazio. Nove capturas preservadas.
+- Testes de fronteira imediatamente após contratação/despedimento preservam
+  revisão, contadores e todas as consequências futuras após carga.
+- CLI: checkpoint 120 min + retoma 120 min produz mesmo hash completo de 240 min contínuos.
+- Tempo em blocos: 40 NPCs/4 dias, avanço único igual a 96 avanços de 60 minutos,
+  com mesmo mundo/RNG/scheduler, conservação e índice urbano correto.
+- Cenário E adicional: encomenda original paga conserva carga/preço/frete durante
+  bloqueio real, chega após reabertura, preserva futuro através de snapshot/
+  fromSave e rejeita chegada duplicada sem alterar estado.
+- Exportação sem .git:CLI e worker reais funcionam e reproduzem hashes completos
+  do benchmark 100 expandido. Dependências instaladas foram reutilizadas por
+  symlink; instalação de rede nova não foi verificada.
+
+MEDIÇÕES FINAIS
+- 90 processos na série final: cinco populações, três variantes, cinco medições
+  independentes e um aquecimento por grupo. Mais 90 processos da tentativa anterior
+  preservados separadamente; não misturados nas medianas finais.
+- Workload antigo com hashes iniciais/finais exatos idênticos. Em 3.000 NPCs,
+  mediana 7.910,24→7.896,52 ms: CPU praticamente igual, sem aceleração geral alegada.
+- Workload econômico expandido: 3.000 NPCs/um dia, mediana 8.939,80 ms; 10.000,
+  36.295,08 ms. Trabalho e regras diferentes; série explicitamente separada.
+- 36 processos na comparação de memória. RSS mediano caiu 13,22% em 300/8 dias,
+  7,11% em 3.000/um dia e 18,79% na compactação 300/8 dias, com hashes equivalentes.
+  Heap e GC aumentaram no caso 3.000; não se promete melhoria universal.
+- Dez processos do microbenchmark de cópias de frete: mediana 350,18→49,88 ms;
+  mesmos hashes completos. Contexto limitado a metadados/histórico de frete.
+- Quatro perfis isolados de escrita em fluxo/segmentada preservaram hashes e
+  bytes lógicos. São amostras únicas, não medianas repetidas.
+- Resistência: 300/90 dias, 3.000/30 dias e 10.000/1 dia passaram conservação,
+  integridade e hashes completos de execução contínua versus restaurada.
+  O caso 10.000 carrega no fim do único dia; os outros avançam após carga.
+- 3.000/30 dias: 211.876.292 bytes lógicos, maior RSS 1.934.753.792 bytes;
+  fila pendente 99–115. No dia 15, checkpoint 119.423,17 ms e carga 3.610,14 ms.
+  O ensaio opcional 3.000/90 dias não foi tentado, sem classificá-lo como falha.
+- Último estado 3.000/30 dias às 07h: 95 com fome>=90, 8.200 pães no retalho,
+  18 projetos concluídos, 15 contratações, 32 partidas e 32 regressos. Seed e workload
+  diferem da resistência histórica da Fase 04; não se infere redução causal.
+- Diagnóstico horário separado 3.000/10 dias + 24h: stocks totais 798–4.827 pães;
+  nenhuma das 24 amostras tinha todas as lojas vazias; fome 0–1.931 e duas
+  roturas locais observadas. Houve crise anterior, preservada nas curvas.
+  Não se confunde disponibilidade posterior com equilíbrio universal.
+
+LIMITAÇÕES E FALHAS PRESERVADAS
+Ver regressions.txt, pipeline-before-cache-fix.json e relatórios de tentativas.
+A primeira divergência de fronteira foi corrigida sem excluir revisão/contadores.
+A interrupção do controlador anterior foi intencional, não OOM nem ensaio aprovado.
+Resultados históricos não foram atualizados para parecerem novas medições.
+Picos amostrados podem perder temporários síncronos; RSS inclui runtime/testador.
+Não há certificação de ausência de leaks, desempenho Android ou corte de energia.
+Comandos/timestamps/durações e dados brutos permanecem nos arquivos originais.
+Houve uma pausa de ambiente entre as medições e o fechamento documental;
+timestamps de testes e de empacotamento são mantidos distintos, sem inventar
+horas adicionais de execução da engine.
+
+COMO EXECUTAR
+npm ci
+npm run headless -- --workload phase05 --population 300 --minutes 1440
+npm run headless -- --workload phase05 --population 300 --minutes 1440 --checkpoint-store artifacts/cidade05
+npm run headless -- --load-checkpoint artifacts/cidade05 --minutes 1440 --checkpoint-store artifacts/cidade05
+npm test
+npm run check
+npm run dev
+
+README, ARCHITECTURE, DECISIONS, ROADMAP, BENCHMARKS e docs/PHASE05.md detalham as APIs.
+O TXT consolidado incorpora as fases 01–05 e os dados textuais disponíveis,
+sem inventar nomes ou durações ausentes nos arquivos históricos.

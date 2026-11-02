@@ -1,0 +1,136 @@
+BLACKWATER ENGINE — FASE 05 — COMANDOS FINAIS
+Log composto; metadados individuais em commands.json.
+O código operacional é 00e0d66, sem alterações posteriores.
+
+COMANDO: npm run typecheck
+INÍCIO: 2026-11-01T23:12:06.108Z
+FIM: 2026-11-01T23:12:08.814Z
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+COMANDO: npx vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-05/vitest.json
+INÍCIO: 2026-11-01T23:12:31.420Z
+FIM: 2026-11-01T23:13:01.156Z
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/autonomy.integration.test.ts (3 tests) 4871ms
+   ✓ persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save  4377ms
+   ✓ persistent utility goals and real career actions > retains suspended plans, rejects duplicate active goals, and archives goals on death without resurrecting routines  480ms
+ ✓ tests/simulation.test.ts (12 tests) 2959ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  656ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  756ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  347ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  762ms
+ ✓ tests/economic-scenarios05.test.ts (3 tests) 2294ms
+   ✓ reusable economic scenarios in the complete runtime > establishes severe constraints without deleting cash or goods and lets the real economy respond  1047ms
+   ✓ reusable economic scenarios in the complete runtime > preserves real paid cargo, market decisions and migration when an interrupted route passes through JSON save/load  970ms
+ ✓ tests/storage05.test.ts (16 tests) 1786ms
+   ✓ bounded streaming and transactional segmented checkpoints > admits only one competing activation and fails controlled when manifest budget is insufficient  306ms
+ ✓ tests/logistics05.test.ts (5 tests) 1831ms
+   ✓ phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery  1762ms
+ ✓ tests/society.integration.test.ts (8 tests) 1654ms
+   ✓ autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input  1041ms
+   ✓ autonomous society in the real runtime > preserves exact social state after chunked time and JSON restoration, with pure detached inspection  473ms
+ ✓ tests/demography05.test.ts (8 tests) 1092ms
+   ✓ real demographic transactions and inactive exterior citizens > allows a persistent resource-constrained crisis to trigger departures while an unaffordable mover remains trapped  708ms
+ ✓ tests/environment-trade.integration.test.ts (2 tests) 847ms
+   ✓ environment, persistent freight and local economy integration > automatically replenishes a depleted bakery, delays its cargo during a real storm, and resumes deliveries and production after loading  838ms
+ ✓ tests/life.test.ts (16 tests) 559ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 505ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  442ms
+ ✓ tests/protected-state05.test.ts (3 tests) 474ms
+   ✓ Phase05 transactional boundaries for inactive citizens > reconstructs social candidate membership identically after early IDs emigrate  313ms
+ ✓ tests/development.integration.test.ts (5 tests) 529ms
+ ✓ tests/canonical-save.test.ts (1 test) 305ms
+   ✓ streamed complete-save verification > matches the complete native normalized JSON for compacted and unpacked worlds without modifying either input  304ms
+ ✓ tests/decision-boundary05.test.ts (2 tests) 224ms
+ ✓ packages/core/src/compaction/compaction.test.ts (2 tests) 315ms
+ ✓ tests/economy05.test.ts (10 tests) 131ms
+ ✓ tests/memory05.test.ts (3 tests) 156ms
+ ✓ packages/simulation/src/population/profiling.test.ts (2 tests) 124ms
+ ✓ tests/urban-index05.test.ts (1 test) 89ms
+ ✓ tests/report.test.ts (9 tests) 92ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 57ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 52ms
+ ✓ packages/simulation/src/ecology/ecology.test.ts (3 tests) 37ms
+ ✓ packages/simulation/src/population/spatial-index.test.ts (3 tests) 8ms
+ ✓ packages/core/src/events.test.ts (2 tests) 33ms
+ ✓ packages/core/src/scheduler.test.ts (29 tests) 36ms
+ ✓ packages/simulation/src/transport/transport.test.ts (5 tests) 28ms
+ ✓ packages/content/src/content.test.ts (16 tests) 26ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 22ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 21ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 16ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 15ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 13ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 13ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 9ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 9ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 7ms
+ ✓ packages/core/src/compaction/receipts.test.ts (2 tests) 3ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 3ms
+
+ Test Files  39 passed (39)
+      Tests  287 passed (287)
+   Start at  23:12:31
+   Duration  29.35s (transform 635ms, setup 0ms, collect 4.06s, tests 21.24s, environment 3ms, prepare 1.17s)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-05/vitest.json
+
+COMANDO: npm run validate:content
+INÍCIO: 2026-11-02T00:01:53.529Z
+FIM: 2026-11-02T00:01:53.807Z
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Phase05 economic catalog validated: 3 extra goods and capacity/business settings.
+Ecology/freight schemas validated: 2 species; freight configuration v1.
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+COMANDO: npm run build
+INÍCIO: 2026-11-01T23:13:01.212Z
+FIM: 2026-11-01T23:13:06.833Z
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 948 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.70 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-kKkYIB8E.js                0.90 kB │ gzip:   0.47 kB
+../../dist/assets/getTexelRangeRects-5XW_HKZC.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-CLqQ6a2g.js         15.02 kB │ gzip:   4.70 kB
+../../dist/assets/CanvasRenderer-C59MEcWl.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-uxHGgtfL.js           43.93 kB │ gzip:  11.40 kB
+../../dist/assets/RenderTargetSystem-hVdnFoX_.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-DSbo3jlm.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-R-yIz2-z.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-bgxj-AGB.js               788.03 kB │ gzip: 240.91 kB
+✓ built in 2.85s
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

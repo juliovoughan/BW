@@ -1,0 +1,82 @@
+
+> blackwater-engine@0.1.0 profile:memory
+> tsx tools/memory/worker.ts --population 3000 --days 1 --workload phase04 --mode stream --warmup true --output artifacts/phases/phase-05/memory-stream-3000.json
+
+{
+  "output": "artifacts/phases/phase-05/memory-stream-3000.json",
+  "operation": "full",
+  "population": 3000,
+  "days": 1,
+  "saveBytes": 22132083,
+  "saveSha256": "4d629ec2d6b0a3851cef4f27fa2c36cab23eb72da2a20f07bc81ae3f235b60c9",
+  "observedPeak": {
+    "heapUsed": 347778664,
+    "heapTotal": 483827712,
+    "rss": 631455744,
+    "external": 5706359,
+    "arrayBuffers": 2594244,
+    "processMaxRss": 727867392
+  },
+  "stages": [
+    {
+      "name": "world-and-engine-initialization",
+      "startedAtMs": 158.84869200000003,
+      "endedAtMs": 371.19957700000003,
+      "durationMs": 212.350885
+    },
+    {
+      "name": "simulate-day-1",
+      "startedAtMs": 371.883363,
+      "endedAtMs": 8433.305262,
+      "durationMs": 8061.421899
+    },
+    {
+      "name": "world-integrity-validation",
+      "startedAtMs": 8440.342601,
+      "endedAtMs": 8540.226695,
+      "durationMs": 99.8840939999991
+    },
+    {
+      "name": "tool-only-subsystem-byte-audit",
+      "startedAtMs": 8541.356501,
+      "endedAtMs": 8689.601025,
+      "durationMs": 148.24452399999973
+    },
+    {
+      "name": "tool-only-save-hash",
+      "startedAtMs": 8692.018619,
+      "endedAtMs": 13647.495188,
+      "durationMs": 4955.476569
+    },
+    {
+      "name": "streamed-legacy-json-save-no-world-clone",
+      "startedAtMs": 13648.703874,
+      "endedAtMs": 18192.442552999997,
+      "durationMs": 4543.738678999996
+    },
+    {
+      "name": "file-read",
+      "startedAtMs": 18193.202043999998,
+      "endedAtMs": 18206.864541,
+      "durationMs": 13.662497000001167
+    },
+    {
+      "name": "json-parse-migration-validation",
+      "startedAtMs": 18244.360548999997,
+      "endedAtMs": 18446.586239,
+      "durationMs": 202.22569000000294
+    },
+    {
+      "name": "runtime-restore-clone-migration-validation",
+      "startedAtMs": 18447.436416999997,
+      "endedAtMs": 18902.313020999998,
+      "durationMs": 454.87660400000095
+    },
+    {
+      "name": "tool-only-restored-hash-verification",
+      "startedAtMs": 18902.612043999998,
+      "endedAtMs": 23457.057425,
+      "durationMs": 4554.445381000001
+    }
+  ]
+}
