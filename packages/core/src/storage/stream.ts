@@ -46,13 +46,27 @@ export function* jsonChunks(value: unknown, options: JsonStreamOptions = {}): Ge
   const size = options.chunkBytes ?? 16384, maxDepth = options.maxDepth ?? 256;
   if (!Number.isSafeInteger(size) || size < 1 || size > 16 * 1024 * 1024) throw new RangeError('Invalid JSON chunk budget');
   if (!Number.isSafeInteger(maxDepth) || maxDepth < 1) throw new RangeError('Invalid JSON depth budget');
-  const encoder = new TextEncoder(); let buffer = new Uint8Array(size), used = 0;
+  let buffer = new Uint8Array(size), used = 0;
+  // Small punctuation/key tokens dominate saves. Encoding each token through
+  // TextEncoder allocated millions of transient buffers; write UTF-8 directly.
   for (const token of tokens(value, new Set(), 0, maxDepth)) {
-    const encoded = encoder.encode(token);
-    for (let offset = 0; offset < encoded.length;) {
-      const length = Math.min(size - used, encoded.length - offset);
-      buffer.set(encoded.subarray(offset, offset + length), used); offset += length; used += length;
-      if (used === size) { yield buffer; buffer = new Uint8Array(size); used = 0; }
+    for (let at = 0; at < token.length; at++) {
+      let code = token.charCodeAt(at);
+      if (code < 0x80) {
+        buffer[used++] = code;
+        if (used === size) { yield buffer; buffer = new Uint8Array(size); used = 0; }
+        continue;
+      }
+      if (code >= 0xd800 && code <= 0xdbff) {
+        const next = token.charCodeAt(at + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) { code = 0x10000 + ((code - 0xd800) << 10) + next - 0xdc00; at++; }
+        else code = 0xfffd;
+      } else if (code >= 0xdc00 && code <= 0xdfff) code = 0xfffd;
+      const length = code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+      for (let index = 0; index < length; index++) {
+        buffer[used++] = index === 0 ? (length === 2 ? 0xc0 : length === 3 ? 0xe0 : 0xf0) | (code >> (6 * (length - 1))) : 0x80 | ((code >> (6 * (length - index - 1))) & 0x3f);
+        if (used === size) { yield buffer; buffer = new Uint8Array(size); used = 0; }
+      }
     }
   }
   if (used) yield buffer.slice(0, used);
@@ -66,8 +80,80 @@ export async function writeJsonStream(value: unknown, sink: JsonSink, options: J
   } catch (error) { await sink.abort?.(error); throw error; }
 }
 export { jsonByteLength } from '../memory/json-size';
+/** Exact, short-circuit sizing for a bounded plain-data subtree. Never serializes it. */
+export function jsonByteLengthBounded(value: unknown, maxBytes: number): number {
+  return boundedLength(value, maxBytes, false);
+}
+class NativeEncodingUnavailable extends Error {}
+function boundedLength(value: unknown, maxBytes: number, native: boolean): number {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new RangeError('Invalid JSON segment budget');
+  let bytes = 0;
+  const ancestors = new Set<object>();
+  const hasHook = (prototype: object) => { const descriptor = Object.getOwnPropertyDescriptor(prototype, 'toJSON'); return !!descriptor && (!('value' in descriptor) || typeof descriptor.value === 'function'); };
+  const objectHook = native && hasHook(Object.prototype), arrayHook = native && hasHook(Array.prototype);
+  const add = (amount: number) => { bytes += amount; if (bytes > maxBytes) throw new StorageBudgetExceeded(maxBytes); };
+  const string = (text: string) => {
+    add(2);
+    for (let at = 0; at < text.length; at++) {
+      const code = text.charCodeAt(at);
+      if (code === 34 || code === 92 || code === 8 || code === 9 || code === 10 || code === 12 || code === 13) add(2);
+      else if (code < 32) add(6);
+      else if (code < 128) add(1);
+      else if (code < 2048) add(2);
+      else if (code >= 0xd800 && code <= 0xdbff) { const next = text.charCodeAt(at + 1); if (next >= 0xdc00 && next <= 0xdfff) { add(4); at++; } else add(6); }
+      else if (code >= 0xdc00 && code <= 0xdfff) add(6);
+      else add(3);
+    }
+  };
+  function visit(field: unknown, depth: number, arrayItem = false): void {
+    if (depth > 256) throw new RangeError('JSON nesting exceeds streaming depth limit');
+    if (field === null || field === undefined && arrayItem) { add(4); return; }
+    if (typeof field === 'string') { string(field); return; }
+    if (typeof field === 'number') { if (!Number.isFinite(field)) throw new TypeError('Nonfinite numbers cannot be persisted'); add(JSON.stringify(field).length); return; }
+    if (typeof field === 'boolean') { add(field ? 4 : 5); return; }
+    if (!field || typeof field !== 'object') throw new TypeError(`Unsupported JSON value: ${typeof field}`);
+    if (ancestors.has(field)) throw new TypeError('Cyclic JSON value');
+    const array = Array.isArray(field), prototype = Object.getPrototypeOf(field);
+    if (!array && prototype !== Object.prototype && prototype !== null) throw new TypeError('Only plain JSON records can be persisted');
+    // Native JSON must never invoke a hook or getter which the streaming format
+    // does not invoke, nor observe an accessor twice while proving its budget.
+    if (native) {
+      const hook = Object.getOwnPropertyDescriptor(field, 'toJSON');
+      if (hook && (!('value' in hook) || typeof hook.value === 'function') || objectHook || array && arrayHook) throw new NativeEncodingUnavailable();
+    }
+    ancestors.add(field); add(2);
+    try {
+      if (array) {
+        for (let at = 0; at < field.length; at++) {
+          if (native) { const descriptor = Object.getOwnPropertyDescriptor(field, String(at)); if (descriptor && !('value' in descriptor)) throw new NativeEncodingUnavailable(); }
+          if (at) add(1); visit(field[at], depth + 1, true);
+        }
+      } else {
+        let entries = 0;
+        for (const key of Object.keys(field)) {
+          if (native) { const descriptor = Object.getOwnPropertyDescriptor(field, key)!; if (!('value' in descriptor)) throw new NativeEncodingUnavailable(); }
+          const entry = (field as Record<string, unknown>)[key]; if (entry === undefined) continue;
+          if (entries++) add(1); string(key); add(1); visit(entry, depth + 1);
+        }
+      }
+    } finally { ancestors.delete(field); }
+  }
+  visit(value, 0); return bytes;
+}
 export function encodeJsonBounded(value: unknown, maxBytes: number, chunkBytes = 16384): Uint8Array {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new RangeError('Invalid JSON segment budget');
+  if (!Number.isSafeInteger(chunkBytes) || chunkBytes < 1 || chunkBytes > 16 * 1024 * 1024) throw new RangeError('Invalid JSON chunk budget');
+  try {
+    // The exact scan stops at the budget, before JSON.stringify can see a world-
+    // sized value. Only a proven bounded, accessor-free subtree uses the native
+    // serializer. Its temporary string and UTF-8 output are limited by maxBytes.
+    const expected = boundedLength(value, maxBytes, true);
+    const text = JSON.stringify(value), data = new Uint8Array(expected);
+    const encoded = new TextEncoder().encodeInto(text, data);
+    if (encoded.written !== expected || encoded.read !== text.length) throw new Error('Bounded JSON changed during encoding');
+    return data;
+  } catch (error) { if (!(error instanceof NativeEncodingUnavailable)) throw error; }
+  // Accessors retain the original one-pass streaming semantics.
   const chunks: Uint8Array[] = []; let bytes = 0;
   for (const chunk of jsonChunks(value, { chunkBytes: Math.min(maxBytes, chunkBytes) })) { bytes += chunk.byteLength; if (bytes > maxBytes) throw new StorageBudgetExceeded(maxBytes); chunks.push(chunk); }
   const data = new Uint8Array(bytes); let offset = 0;

@@ -10,6 +10,7 @@ export interface SaveSnapshot { formatVersion: 1; world: WorldState; rng: Random
 
 /** Detached snapshots: later simulation changes cannot mutate a save waiting for storage. */
 export function createSave(world: WorldState, rng: RandomStreams, scheduler: WorldScheduler): SaveSnapshot {
+  invariant(!world.coldHistory, 'Cold history requires a hydrated snapshotAsync() for a portable JSON save');
   invariant(world.time === scheduler.now, 'Cannot save: world/scheduler clocks differ');
   const snapshot: SaveSnapshot = { formatVersion: SAVE_FORMAT_VERSION, world: structuredClone(world), rng: rng.snapshot(), scheduler: scheduler.snapshot() };
   // Validate legacy data before migration, then validate the canonical detached copy.
@@ -19,7 +20,7 @@ export function createSave(world: WorldState, rng: RandomStreams, scheduler: Wor
   if (migrated) validateSave(snapshot);
   return snapshot;
 }
-export function serializeSave(snapshot: SaveSnapshot): string { validateSave(snapshot); return JSON.stringify(snapshot); }
+export function serializeSave(snapshot: SaveSnapshot): string { validateSave(snapshot); invariant(!snapshot.world.coldHistory, 'Cold history requires a hydrated portable snapshot'); return JSON.stringify(snapshot); }
 export function parseSave(text: string): SaveSnapshot {
   invariant(typeof text === 'string' && text.length > 0, 'Save text is empty');
   let snapshot: unknown;

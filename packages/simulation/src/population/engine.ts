@@ -31,7 +31,7 @@ export class PopulationEngine {
   constructor(private readonly ctx: PopulationContext, options: PopulationOptions = {}) {
     this.brainDistances = Object.freeze({ ...(options.brainDistances ?? BRAIN_DISTANCE) });
     validateBrainDistances(this.brainDistances);
-    this.ids = Object.keys(ctx.world.citizens).sort();
+    this.ids = Object.keys(ctx.world.citizens).sort((a,b) => Number(!!ctx.world.demography?.admissions?.[a]) - Number(!!ctx.world.demography?.admissions?.[b]) || (a < b ? -1 : a > b ? 1 : 0));
     for (const [index, id] of this.ids.entries()) {
       const citizen = ctx.world.citizens[id]!;
       this.cohortByActor.set(id, `population:${String(Math.floor(index / COHORT_SIZE)).padStart(5, '0')}`);
@@ -107,6 +107,14 @@ export class PopulationEngine {
   private refreshResidency(id: string): void {
     const { world, scheduler } = this.ctx, citizen = world.citizens[id];
     if (!citizen) return;
+    if (!this.cohortByActor.has(id)) {
+      const index = this.ids.length;
+      this.ids.push(id);
+      const cohortId = `population:${String(Math.floor(index / COHORT_SIZE)).padStart(5, '0')}`;
+      this.cohortByActor.set(id, cohortId);
+      const task = scheduler.getTask(cohortId);
+      if (task) { const members = [...task.payload as string[], id]; scheduler.cancel(cohortId); scheduler.schedule({ ...task, payload: members, estimatedCost: members.length }); }
+    }
     const active = citizen.alive && isUrbanResident(world, id);
     this.setActorRegion(id, active ? citizen.position.regionId : undefined);
     for (const [regionId, ids] of this.regionIds) this.regionIds.set(regionId, ids.filter(actorId => actorId !== id));
@@ -114,7 +122,14 @@ export class PopulationEngine {
     const ids = this.regionIds.get(citizen.position.regionId) ?? [];
     ids.push(id); ids.sort(); this.regionIds.set(citizen.position.regionId, ids);
     const cohort = this.cohortByActor.get(id); if (!cohort) return;
-    if (scheduler.hasTask(cohort)) { this.wakeActors([id]); return; }
+    if (scheduler.hasTask(cohort)) {
+      const task = scheduler.getTask(cohort)!;
+      if (Array.isArray(task.payload) && !task.payload.includes(id)) {
+        const members = this.ids.filter(actorId => this.cohortByActor.get(actorId) === cohort);
+        scheduler.cancel(cohort); scheduler.schedule({ ...task, payload: members, estimatedCost: members.length });
+      }
+      this.wakeActors([id]); return;
+    }
     const members = this.ids.filter(actorId => this.cohortByActor.get(actorId) === cohort);
     scheduler.schedule({ id: cohort, kind: TASK_KIND, dueAt: world.time, priority: 30, payload: members, maxInterval: 120, estimatedCost: members.length });
   }

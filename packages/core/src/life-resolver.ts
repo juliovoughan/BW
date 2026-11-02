@@ -4,7 +4,7 @@ import { invariant, tick, validateNeeds } from './validation';
 import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, validateExpense } from './life-validation';
 import { DevelopmentDraft } from './development/resolver';
 import type { DevelopmentCommand } from './development-model';
-import { isUrbanResident } from './demography/selectors';
+import { isUrbanResident, reservedImmigrationJobs } from './demography/selectors';
 
 interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean }
 type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
@@ -119,7 +119,7 @@ export class LifeDraft {
           const building = this.host.building(contract.workplaceId);
           const playerContract = command.actorId === world.player.id ? contract : this.get('jobs', world.player.id);
           const extraPlayer = playerContract?.workplaceId === building.id ? 1 : 0;
-          invariant(building.employees.length + extraPlayer + (actor.id === world.player.id ? 0 : 1) <= building.jobs, 'No job vacancies');
+          invariant(building.employees.length + extraPlayer + (actor.id === world.player.id ? 0 : 1) + reservedImmigrationJobs(world, building.id, actor.id) <= building.jobs, 'No job vacancies');
           if ('occupation' in actor) { actor.workplaceId = contract.workplaceId; actor.occupation = building.kind === 'shop' ? 'comércio' : 'serviços locais'; building.employees.push(actor.id); }
           this.set('jobs', actor.id, structuredClone(contract));
         } else {

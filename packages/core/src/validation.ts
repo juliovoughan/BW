@@ -1,3 +1,4 @@
+import { assertColdHistoryIntegrity } from './storage/cold-history';
 import { assertEconomicIntegrity } from './economics';
 import { assertDemographyIntegrity, isUrbanResident } from './demography';
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
@@ -149,6 +150,7 @@ export function assertWorldIntegrity(world: WorldState): void {
     strings(archive.pendingConsequences, `Archive ${id} consequences`); strings(archive.biography, `Archive ${id} biography`);
   }
   invariant(Array.isArray(world.transactions) && Array.isArray(world.log), 'World history missing');
+  assertColdHistoryIntegrity(world);
   const transactionIds = new Set<string>();
   for (const transaction of world.transactions) {
     invariant(!transactionIds.has(transaction.id), `Duplicate transaction ${transaction.id}`); transactionIds.add(transaction.id);

@@ -8,6 +8,7 @@ export class EventBus<Events extends object = WorldEventMap> {
   private readonly queue: { type: keyof Events; payload: Events[keyof Events] }[] = [];
   private dispatching = false;
   readonly errors: Error[] = [];
+  get isDispatching(): boolean { return this.dispatching; }
   on<K extends keyof Events>(type: K, listener: (payload: Events[K]) => void): () => void {
     let set = this.listeners.get(type);
     if (!set) { set = new Set(); this.listeners.set(type, set); }

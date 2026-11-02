@@ -1,4 +1,5 @@
-import { availableHousingCapacity, initializeDemography, isUrbanResident, type DemographyCommand, type LifeResult, type MigrationAssessment } from '@blackwater/core';
+import { DEFAULT_IMMIGRATION_SETTINGS, fundedImmigrationVacancies, availableHousingCapacity, initializeDemography, isUrbanResident, type ImmigrationSettings, type DemographyCommand, type LifeResult, type MigrationAssessment } from '@blackwater/core';
+import { generateImmigrant } from './admission';
 import type { EngineContext } from '../context';
 export { initializeDemography };
 
@@ -28,11 +29,25 @@ export class DemographyEngine {
         });
       }
     }));
+    this.subscriptions.push(bus.on('citizen.died', event => {
+      const admission = world.demography?.admissions?.[event.citizenId];
+      if (admission && admission.arrivedAt === undefined && admission.cancelledAt === undefined) {
+        const tripId = world.demography!.residency[event.citizenId]?.currentTripId;
+        const result = this.commit([{ type: 'demography.cancel-admission', actorId: event.citizenId }]);
+        if (!result.ok) throw new Error(result.reason);
+        if (tripId) scheduler.cancel(`demography:arrival:${tripId}`);
+      }
+    }));
     this.scheduleTrips();
   }
   dispose(): void { for (const off of this.subscriptions.splice(0)) off(); this.installed = false; }
   inspect() { return this.ctx.world.demography ? structuredClone(this.ctx.world.demography) : undefined; }
   depart(actorIds: string[], consentIds: string[] = actorIds, cause = 'Voluntary move', destination = this.ctx.world.demography!.settings.outsideDestination): LifeResult { return this.commit([{ type: 'demography.depart', actorIds, consentIds, cause, destination }]); }
+  configureImmigration(settings: ImmigrationSettings): LifeResult { return this.commit([{type:'demography.configure-immigration',settings}]); }
+  admit(homeId: string, workplaceId: string, capitalCents = this.ctx.world.demography?.settings.immigration?.capitalCents ?? DEFAULT_IMMIGRATION_SETTINGS.capitalCents): LifeResult {
+    try { const { citizen, sequence } = generateImmigrant(this.ctx.world, homeId, workplaceId); return this.commit([{ type: 'demography.admit', actorId: citizen.id, citizen, sequence, homeId, workplaceId, capitalCents }]); }
+    catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error) }; }
+  }
   return(actorIds: string[], homeId: string, consentIds: string[] = actorIds): LifeResult { return this.commit([{ type: 'demography.return', actorIds, consentIds, homeId, cause: 'Returning to available urban housing and opportunities' }]); }
   private scheduleTrips(): void {
     const { world, scheduler } = this.ctx;
@@ -72,6 +87,22 @@ export class DemographyEngine {
       const c = world.citizens[record.actorId]; if (!c?.alive || record.status !== 'outside' || now - (record.outsideSince ?? now) < settings.minimumOutsideMinutes || world.accounts[c.accountId]!.balanceCents < settings.movingCostCents) continue;
       const home = Object.values(world.buildings).filter(b => availableHousingCapacity(world, b.id) > 0).sort((a,b) => a.id < b.id ? -1 : 1).find(b => { const r = local.get(b.position.regionId)!; const attraction = (r.vacancies > 0 ? 50 : 0) + Math.min(50, r.bread / Math.max(1, r.people) * 25); return attraction >= settings.returnAttraction; });
       if (home) this.return([c.id], home.id, [c.id]);
+    }
+    const immigration = settings.immigration;
+    if (immigration?.enabled && now - state.initializedAt >= settings.graceMinutes) {
+      let count = 0;
+      for (const home of Object.values(world.buildings).filter(b => availableHousingCapacity(world, b.id) > 0).sort((a,b) => a.id < b.id ? -1 : 1)) {
+        if (count >= immigration.maxPerReview) break;
+        const context = local.get(home.position.regionId)!;
+        const region = world.regions[home.position.regionId]!;
+        const attraction = (context.vacancies > 0 ? 40 : 0) + Math.min(40, context.bread / Math.max(1, context.people) * 25) + Math.max(0, 20 * (1 - Math.max(region.flood, region.fire)));
+        if (attraction < immigration.attraction || context.bread < Math.max(1,context.people / 4)) continue;
+        // Admit for genuine shortage, rather than importing adults while local applicants are idle.
+        const localApplicants = Object.values(world.citizens).some(c => c.alive && isUrbanResident(world,c.id) && c.position.regionId === home.position.regionId && !world.life!.jobs[c.id] && c.age < 68);
+        if (localApplicants) continue;
+        const employer = Object.values(world.buildings).filter(b => b.position.regionId === home.position.regionId && fundedImmigrationVacancies(world,b.id) > 0).sort((a,b) => a.id < b.id ? -1 : 1)[0];
+        if (employer && this.admit(home.id,employer.id,immigration.capitalCents).ok) count++;
+      }
     }
     return { nextAt };
   }

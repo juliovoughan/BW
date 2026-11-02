@@ -6,7 +6,7 @@ import { AutonomyDraft, autonomyResources, type AutonomyCommand } from './autono
 import { EcologyDraft, ecologyResources, type EcologyCommand } from './ecology';
 import { TransportDraft, transportResources, type TransportCommand } from './transport';
 
-interface Host { account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean }
+interface Host { stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean }
 export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.'); }
 /** Lazy adapters retain the existing atomic resolver and avoid allocations in legacy hot paths. */
 export class ExtensionDraft {

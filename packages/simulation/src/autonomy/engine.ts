@@ -39,6 +39,7 @@ export class AutonomyEngine {
       if (world.economics && event.commands.includes('economic.open')) this.actionExecutor.refreshWorkplaces();
       if (event.commands.some(command => command.startsWith('demography.'))) for (const id of event.actorIds ?? []) {
         this.actionExecutor.moved(id);
+        if(world.autonomy?.actors[id])this.join(id);
         if (isUrbanResident(world, id)) this.wake(id);
         this.schedule(bucketFor(id));
       }

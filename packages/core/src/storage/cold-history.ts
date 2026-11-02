@@ -1,0 +1,190 @@
+import type { Transaction, WorldState } from '../model';
+import type { SaveSnapshot } from '../persistence';
+import { encodeJsonBounded } from './stream';
+import { CheckpointConflict, CheckpointCorruption, webSha256, type CheckpointStorage, type ContentDigest, type SegmentReference } from './types';
+
+export interface ColdTransactionSegment extends SegmentReference { count: number; firstOrdinal: number; lastOrdinal: number }
+/** Ordinals preserve original ledger order while player transactions remain immediately available. */
+export interface ColdHistoryState {
+  version: 1; archivedCount: number; logicalCountAtArchive: number; nextIdFloor: number; maxPageBytes: number;
+  retainedOrdinals: number[]; segments: ColdTransactionSegment[];
+}
+export interface ColdHistoryOptions { maxPageBytes?: number; pageEntries?: number; cacheBytes?: number }
+export interface ColdArchiveOptions { keepRecent?: number; beforeAt?: number; signal?: AbortSignal }
+export interface ColdArchiveResult { archivedTransactions: number; retainedTransactions: number; totalArchivedTransactions: number; logicalTransactions: number; writtenSegments: number; segmentBytes: number }
+export interface ColdArchivePlan extends ColdArchiveResult { readonly epoch: Readonly<{ time: number; revision: number; nextId: number }> }
+export interface ColdTransactionPage { offset: number; total: number; nextOffset?: number; transactions: Transaction[] }
+type ColdWorld = WorldState & { coldHistory?: ColdHistoryState };
+interface ColdRecord { ordinal: number; transaction: Transaction }
+interface ColdPage { format: 'blackwater-cold-transactions'; version: 1; records: ColdRecord[] }
+interface Prepared { world: ColdWorld; original: Transaction[]; length: number; oldState: ColdHistoryState | undefined; transactions: Transaction[]; nextState: ColdHistoryState | undefined }
+const preparedPlans = new WeakMap<ColdArchivePlan, Prepared>();
+const hashPattern = /^[a-f0-9]{64}$/;
+const nonnegative = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+function need(value: unknown, message: string): asserts value { if (!value) throw new CheckpointCorruption(message); }
+function ordinalAt(world: ColdWorld, index: number): number {
+  const state = world.coldHistory;
+  return !state ? index : index < state.retainedOrdinals.length ? state.retainedOrdinals[index]! : state.logicalCountAtArchive + index - state.retainedOrdinals.length;
+}
+export function logicalTransactionCount(world: ColdWorld): number { return (world.coldHistory?.archivedCount ?? 0) + world.transactions.length; }
+export function assertColdHistoryIntegrity(world: ColdWorld): void {
+  const state = world.coldHistory; if (!state) return;
+  need(state.version === 1 && nonnegative(state.archivedCount) && nonnegative(state.logicalCountAtArchive), 'Invalid cold history version/count');
+  need(Number.isSafeInteger(state.maxPageBytes) && state.maxPageBytes >= 1024 && state.maxPageBytes <= 64 * 1024 * 1024, 'Invalid cold history page budget');
+  need(nonnegative(state.nextIdFloor) && world.nextId >= state.nextIdFloor, 'Cold ledger identifier high-water mark moved backwards');
+  need(Array.isArray(state.retainedOrdinals) && Array.isArray(state.segments), 'Missing cold history index');
+  need(state.logicalCountAtArchive === state.archivedCount + state.retainedOrdinals.length && world.transactions.length >= state.retainedOrdinals.length, 'Cold history logical count differs from retained ledger');
+  let previous = -1;
+  for (const ordinal of state.retainedOrdinals) { need(nonnegative(ordinal) && ordinal > previous && ordinal < state.logicalCountAtArchive, 'Invalid retained transaction ordinal'); previous = ordinal; }
+  let count = 0;
+  for (const segment of state.segments) {
+    need(segment && hashPattern.test(segment.hash) && nonnegative(segment.bytes) && segment.bytes > 0 && segment.bytes <= state.maxPageBytes && nonnegative(segment.count) && segment.count > 0
+      && nonnegative(segment.firstOrdinal) && nonnegative(segment.lastOrdinal) && segment.firstOrdinal <= segment.lastOrdinal && segment.lastOrdinal < state.logicalCountAtArchive, 'Invalid cold transaction segment');
+    count += segment.count;
+  }
+  need(count === state.archivedCount, 'Cold history segment count mismatch');
+}
+/** Only a successfully persisted plan from this module can be applied. Representation changes emit no gameplay event. */
+export function applyColdArchivePlan(world: ColdWorld, plan: ColdArchivePlan): ColdArchiveResult {
+  const prepared = preparedPlans.get(plan);
+  if (!prepared || prepared.world !== world || prepared.original !== world.transactions || prepared.length !== world.transactions.length
+    || prepared.oldState !== world.coldHistory || world.time !== plan.epoch.time || world.revision !== plan.epoch.revision || world.nextId !== plan.epoch.nextId) throw new CheckpointConflict('Cold history plan is stale, already applied, or not prepared by its store');
+  if (plan.archivedTransactions) { world.transactions = prepared.transactions; world.coldHistory = prepared.nextState; }
+  preparedPlans.delete(plan);
+  return { archivedTransactions: plan.archivedTransactions, retainedTransactions: plan.retainedTransactions, totalArchivedTransactions: plan.totalArchivedTransactions,
+    logicalTransactions: plan.logicalTransactions, writtenSegments: plan.writtenSegments, segmentBytes: plan.segmentBytes };
+}
+
+/** Immutable cold ledger pages outside the operational heap. No balances, IDs or receipts are discarded. */
+export class ColdHistoryStore {
+  readonly maxPageBytes: number; readonly pageEntries: number; readonly cacheLimitBytes: number;
+  private readonly cache = new Map<string, Uint8Array>(); private cachedBytes = 0;
+  constructor(readonly storage: CheckpointStorage, private readonly digest: ContentDigest = webSha256, options: ColdHistoryOptions = {}) {
+    this.maxPageBytes = options.maxPageBytes ?? 262144; this.pageEntries = options.pageEntries ?? 256; this.cacheLimitBytes = options.cacheBytes ?? 0;
+    if (!Number.isSafeInteger(this.maxPageBytes) || this.maxPageBytes < 1024 || this.maxPageBytes > 64 * 1024 * 1024) throw new RangeError('Invalid cold history page budget');
+    if (!Number.isSafeInteger(this.pageEntries) || this.pageEntries < 1 || this.pageEntries > 100000) throw new RangeError('Invalid cold history entry budget');
+    if (!nonnegative(this.cacheLimitBytes)) throw new RangeError('Invalid cold history cache budget');
+  }
+  get cacheBytes(): number { return this.cachedBytes; }
+  clearCache(): void { this.cache.clear(); this.cachedBytes = 0; }
+  async prepare(world: ColdWorld, options: ColdArchiveOptions = {}): Promise<ColdArchivePlan> {
+    const keepRecent = options.keepRecent ?? 512, beforeAt = options.beforeAt ?? world.time;
+    if (!nonnegative(keepRecent) || !nonnegative(beforeAt)) throw new RangeError('Invalid cold history archive cutoff');
+    await this.validate(world);
+    const original = world.transactions, length = original.length, oldState = world.coldHistory;
+    const epoch = Object.freeze({ time: world.time, revision: world.revision, nextId: world.nextId });
+    const unchanged = () => {
+      if (options.signal?.aborted) throw options.signal.reason ?? new Error('Cold archive aborted');
+      if (world.time !== epoch.time || world.revision !== epoch.revision || world.nextId !== epoch.nextId || world.transactions !== original || original.length !== length || world.coldHistory !== oldState) throw new CheckpointConflict('World changed while preparing cold history');
+    };
+    unchanged();
+    const retained: Transaction[] = [], retainedOrdinals: number[] = [], segments = [...(oldState?.segments ?? [])];
+    let page: ColdRecord[] = [], archived = 0, writtenSegments = 0, segmentBytes = 0;
+    const emptyBytes = encodeJsonBounded({ format: 'blackwater-cold-transactions', version: 1, records: [] }, this.maxPageBytes).length;
+    let bytes = emptyBytes;
+    const flush = async () => {
+      if (!page.length) return; unchanged();
+      const data = encodeJsonBounded({ format: 'blackwater-cold-transactions', version: 1, records: page }, this.maxPageBytes), hash = await this.digest(data);
+      need(hashPattern.test(hash), 'Invalid cold history digest'); unchanged();
+      if (await this.storage.put(`blobs/${hash}`, data)) writtenSegments++;
+      // Confirm the immutable payload before permitting the resolver to release operational records.
+      const stored = await this.storage.read(`blobs/${hash}`, this.maxPageBytes);
+      need(stored && stored.byteLength === data.byteLength && await this.digest(stored) === hash, 'Cold history write was not recoverable'); unchanged();
+      segments.push({ hash, bytes: data.byteLength, count: page.length, firstOrdinal: page[0]!.ordinal, lastOrdinal: page.at(-1)!.ordinal });
+      segmentBytes += data.byteLength; page = []; bytes = emptyBytes;
+    };
+    for (let index = 0; index < length; index++) {
+      const transaction = original[index]!, ordinal = ordinalAt(world, index);
+      const protectedPlayer = transaction.from === world.player.accountId || transaction.to === world.player.accountId;
+      if (index >= length - keepRecent || transaction.at > beforeAt || protectedPlayer) { retained.push(transaction); retainedOrdinals.push(ordinal); continue; }
+      const record = { ordinal, transaction }, recordBytes = encodeJsonBounded(record, this.maxPageBytes).byteLength;
+      if (page.length && (page.length >= this.pageEntries || bytes + recordBytes + 1 > this.maxPageBytes)) await flush();
+      if (bytes + recordBytes > this.maxPageBytes) throw new RangeError('Single transaction exceeds cold history page budget');
+      page.push(record); bytes += recordBytes + (page.length > 1 ? 1 : 0); archived++;
+    }
+    await flush(); unchanged();
+    const nextState: ColdHistoryState | undefined = archived ? { version: 1, archivedCount: (oldState?.archivedCount ?? 0) + archived,
+      logicalCountAtArchive: logicalTransactionCount(world), nextIdFloor: world.nextId, maxPageBytes: Math.max(oldState?.maxPageBytes ?? 0, this.maxPageBytes), retainedOrdinals, segments } : oldState;
+    const plan: ColdArchivePlan = Object.freeze({ epoch, archivedTransactions: archived, retainedTransactions: retained.length, totalArchivedTransactions: nextState?.archivedCount ?? 0,
+      logicalTransactions: logicalTransactionCount(world), writtenSegments, segmentBytes });
+    preparedPlans.set(plan, { world, original, length, oldState, transactions: retained, nextState }); return plan;
+  }
+  /** Validate all external contents once before enabling a restored runtime; pages do not stay parsed in RAM. */
+  async validate(world: ColdWorld): Promise<void> {
+    assertColdHistoryIntegrity(world);
+    const count = logicalTransactionCount(world), seenOrdinals = new Set<number>(), seenIds = new Set<string>();
+    const accept = (ordinal: number, transaction: Transaction) => {
+      need(nonnegative(ordinal) && ordinal < count && !seenOrdinals.has(ordinal), 'Duplicate/out-of-range cold transaction ordinal'); seenOrdinals.add(ordinal);
+      this.transaction(transaction, world);
+      need(!seenIds.has(transaction.id), 'Duplicate cold/hot transaction ID'); seenIds.add(transaction.id);
+    };
+    for (const segment of world.coldHistory?.segments ?? []) for (const record of await this.records(segment)) accept(record.ordinal, record.transaction);
+    for (let index = 0; index < world.transactions.length; index++) accept(ordinalAt(world, index), world.transactions[index]!);
+    need(seenOrdinals.size === count, 'Cold history has an ordinal gap');
+  }
+  /** Offset addresses the complete original ledger, not only its operational tail. */
+  async page(world: ColdWorld, options: { offset?: number; limit?: number } = {}): Promise<ColdTransactionPage> {
+    const offset = options.offset ?? 0, limit = options.limit ?? 100;
+    if (!nonnegative(offset) || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new RangeError('Invalid cold ledger page window');
+    const view: ColdWorld = { ...world, transactions: world.transactions.slice() }; assertColdHistoryIntegrity(view);
+    const total = logicalTransactionCount(view), end = Math.min(total, offset + limit), selected = new Map<number, Transaction>();
+    for (const segment of view.coldHistory?.segments ?? []) if (segment.lastOrdinal >= offset && segment.firstOrdinal < end)
+      for (const record of await this.records(segment)) if (record.ordinal >= offset && record.ordinal < end) { need(!selected.has(record.ordinal), 'Overlapping cold ledger pages'); selected.set(record.ordinal, record.transaction); }
+    for (let index = 0; index < view.transactions.length; index++) { const ordinal = ordinalAt(view, index); if (ordinal >= offset && ordinal < end) { need(!selected.has(ordinal), 'Overlapping hot/cold ledger'); selected.set(ordinal, structuredClone(view.transactions[index]!)); } }
+    const transactions: Transaction[] = [];
+    for (let at = offset; at < end; at++) { const transaction = selected.get(at); need(transaction, 'Cold ledger page has a missing ordinal'); transactions.push(transaction); }
+    return { offset, total, ...(end < total ? { nextOffset: end } : {}), transactions };
+  }
+  /** A portable detached JSON save deliberately restores all ledger data, leaving the active world cold. */
+  async hydrateSnapshot(snapshot: SaveSnapshot): Promise<SaveSnapshot> {
+    const copy = structuredClone(snapshot), world: ColdWorld = copy.world;
+    await this.validate(world);
+    if (!world.coldHistory) return copy;
+    const transactions = new Array<Transaction>(logicalTransactionCount(world));
+    for (const segment of world.coldHistory.segments) for (const record of await this.records(segment)) transactions[record.ordinal] = record.transaction;
+    for (let index = 0; index < world.transactions.length; index++) transactions[ordinalAt(world, index)] = world.transactions[index]!;
+    world.transactions = transactions; delete world.coldHistory; return copy;
+  }
+  /** A checkpoint/journal on another adapter must carry its cold dependencies too. */
+  async copyTo(world: ColdWorld, target: CheckpointStorage): Promise<void> {
+    for (const segment of world.coldHistory?.segments ?? []) {
+      const bytes = await this.bytes(segment); if (target === this.storage) continue;
+      await target.put(`blobs/${segment.hash}`, bytes.slice());
+      const written = await target.read(`blobs/${segment.hash}`, this.maxPageBytes);
+      need(written && written.byteLength === segment.bytes && await this.digest(written) === segment.hash, 'Copied cold history dependency is not recoverable');
+    }
+  }
+  private transaction(value: Transaction, world: ColdWorld): void {
+    need(value && typeof value.id === 'string' && !!value.id && nonnegative(value.at) && Object.hasOwn(world.accounts, value.from) && Object.hasOwn(world.accounts, value.to)
+      && Number.isSafeInteger(value.amountCents) && value.amountCents > 0 && typeof value.reason === 'string', 'Invalid archived financial transaction');
+    need(value.from !== world.player.accountId && value.to !== world.player.accountId || world.transactions.some(t => t.id === value.id), 'Player challenge transaction was incorrectly moved to cold storage');
+  }
+  private async records(segment: ColdTransactionSegment): Promise<ColdRecord[]> {
+    let page: ColdPage;
+    try { page = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await this.bytes(segment))) as ColdPage; }
+    catch (error) { if (error instanceof CheckpointCorruption) throw error; throw new CheckpointCorruption('Invalid cold history JSON'); }
+    need(page?.format === 'blackwater-cold-transactions' && page.version === 1 && Array.isArray(page.records) && page.records.length === segment.count, 'Cold history page schema/count mismatch');
+    let previous = -1;
+    for (const record of page.records) { need(record && nonnegative(record.ordinal) && record.ordinal > previous, 'Cold page ordinals are not strictly ordered'); previous = record.ordinal; }
+    need(page.records[0]?.ordinal === segment.firstOrdinal && page.records.at(-1)?.ordinal === segment.lastOrdinal, 'Cold history page ordinal range mismatch'); return page.records;
+  }
+  private async bytes(segment: SegmentReference): Promise<Uint8Array> {
+    need(hashPattern.test(segment.hash) && nonnegative(segment.bytes) && segment.bytes > 0 && segment.bytes <= this.maxPageBytes, 'Cold page exceeds configured read budget');
+    let bytes = this.cache.get(segment.hash);
+    if (bytes) { this.cache.delete(segment.hash); this.cache.set(segment.hash, bytes); }
+    else {
+      bytes = await this.storage.read(`blobs/${segment.hash}`, this.maxPageBytes);
+      need(bytes && bytes.byteLength === segment.bytes && await this.digest(bytes) === segment.hash, 'Missing or corrupt cold history page');
+      if (bytes.byteLength <= this.cacheLimitBytes) {
+        // Another read can populate this hash while storage/digest awaits yield.
+        const existing = this.cache.get(segment.hash);
+        if (existing) { this.cache.delete(segment.hash); this.cache.set(segment.hash, existing); bytes = existing; }
+        else {
+          while (this.cachedBytes + bytes.byteLength > this.cacheLimitBytes) { const key = this.cache.keys().next().value!; this.cachedBytes -= this.cache.get(key)!.byteLength; this.cache.delete(key); }
+          this.cache.set(segment.hash, bytes); this.cachedBytes += bytes.byteLength;
+        }
+      }
+    }
+    need(bytes.byteLength === segment.bytes, 'Cold history cached page length differs'); return bytes;
+  }
+}

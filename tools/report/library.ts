@@ -166,6 +166,22 @@ export async function renderConsolidated(archives: string): Promise<string> {
         'INÍCIO DO CONTEÚDO ORIGINAL', original.replace(/\r\n?/g, '\n'), 'FIM DO CONTEÚDO ORIGINAL', '');
     }
   }
+  // Supplements preserve the numbered phase archives rather than rewriting them.
+  const supplements = join(archives, '..', 'followups');
+  let additions: string[] = [];
+  try { additions = (await readdir(supplements, {withFileTypes:true})).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort(); }
+  catch(error) { if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error; }
+  for (const folder of additions) {
+    const root=join(supplements,folder);
+    try { await readFile(join(root,'manifest.json')); } catch(error) { if((error as NodeJS.ErrnoException).code==='ENOENT')continue;throw error; }
+    const supplement=await verifyManifest(root);
+    demand(supplement.phase<=folders.length,'Supplement refers to an unregistered phase');
+    output.push('='.repeat(80),`COMPLEMENTO DA FASE ${supplement.phase}: ${supplement.title}`,`Fonte: ${supplement.implementationCommit}`,`Registo: ${dateLabel(supplement.recordedAt)}`,`Testes: ${supplement.tests.tests}; aprovados: ${supplement.tests.passed}; falhados: ${supplement.tests.failed}`, ...supplement.changelog, ...supplement.limitations, '');
+    for(const report of supplement.reports){
+      const original=await readFile(join(root,report.path),'utf8');
+      output.push('-'.repeat(80),`RELATÓRIO INTEGRAL: followups/${folder}/${report.path}`,`Bytes: ${report.bytes}; SHA256: ${report.sha256}`,'INÍCIO DO CONTEÚDO ORIGINAL',original.replace(/\r\n?/g,'\n'),'FIM DO CONTEÚDO ORIGINAL','');
+    }
+  }
   return output.join('\n').replace(/\r\n?/g, '\n') + '\n';
 }
 

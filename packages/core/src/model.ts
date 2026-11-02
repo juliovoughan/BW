@@ -1,3 +1,4 @@
+import type { ColdHistoryState } from './storage/cold-history';
 import type { EconomicCommand, EconomicState } from './economics/model';
 import type { DemographyCommand, DemographyState } from './demography/model';
 import type { LifeCommand, LifeState } from './life-model';
@@ -36,6 +37,7 @@ export interface WorldLogEntry { id: string; at: Tick; type: string; message: st
 export interface Player { id: string; name: string; age: number; position: Position; needs: Needs; accountId: string; inventory: string[] }
 export interface NarrativeOccurrence { id: string; eventId: string; at: Tick; actorIds: string[]; textId: string; text: string; choices: string[]; resolved: boolean; choiceId?: string }
 export interface WorldState {
+  coldHistory?: ColdHistoryState;
   economics?: EconomicState; demography?: DemographyState;
   society?: SocietyState; autonomy?: AutonomyState; ecology?: EcologyState; transport?: TransportState;
   simulationConfig?: { version: 1; workload: 'phase04' | 'phase05'; brainDistances?: { individual: number; batch: number; hysteresis: number } };

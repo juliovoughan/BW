@@ -1,3 +1,4 @@
+import { applyColdArchivePlan, type ColdArchivePlan, type ColdArchiveResult } from './storage/cold-history';
 import { shiftOverlap } from './economics/production';
 import type { Account, Building, Citizen, CitizenArchive, CommandProposal, NarrativeOccurrence, Player, Region, Resolution, UniqueItem, WorldCommand, WorldEventMap, WorldLogEntry, WorldState } from './model';
 import { EventBus } from './events';
@@ -34,6 +35,12 @@ class Draft {
   constructor(readonly world: WorldState) { this.nextId = world.nextId; }
   isUrbanResident(id: string): boolean { return this.extensionDraft?.urbanResident(id) ?? isUrbanResident(this.world,id); }
   id(prefix: string): string { return `${prefix}:${this.nextId++}`; }
+  stageCitizen(citizen: Citizen, account: Account): void {
+    invariant(citizen.id !== this.world.player.id && !Object.hasOwn(this.world.citizens, citizen.id) && !Object.hasOwn(this.world.archives, citizen.id) && !this.citizens.has(citizen.id), 'Citizen identity already exists');
+    invariant(!Object.hasOwn(this.world.accounts, account.id) && !this.accounts.has(account.id) && account.ownerId === citizen.id && account.id === citizen.accountId && account.balanceCents === 0, 'New citizen account must be unique and funded by a transfer');
+    validateCitizen(citizen, { ...this.world, accounts: { ...this.world.accounts, [account.id]: account } });
+    this.citizens.set(citizen.id, structuredClone(citizen)); this.accounts.set(account.id, { ...account });
+  }
   citizen(id: string, requireAlive = true): Citizen {
     let result = this.citizens.get(id);
     if (!result) {
@@ -246,6 +253,11 @@ function conflicts(key: string, claimed: Set<string>): boolean {
 export class StateResolver {
   private resolving = false;
   constructor(readonly world: WorldState, readonly bus: EventBus<WorldEventMap>, private readonly canResolve: () => boolean = () => true) {}
+  /** Representation-only: a verified archive changes neither logical revision nor gameplay events. */
+  archiveHistory(plan: ColdArchivePlan): ColdArchiveResult {
+    invariant(this.canResolve() && !this.resolving, 'World is paused or resolving a transaction');
+    return applyColdArchivePlan(this.world, plan);
+  }
   resolve(proposals: readonly CommandProposal[]): Resolution {
     invariant(this.canResolve(), 'World is paused for checkpoint persistence');
     invariant(!this.resolving, 'StateResolver cannot resolve reentrantly');

@@ -1,13 +1,14 @@
 import type { Account, Building, Citizen, Player, WorldCommand, WorldState } from '../model';
-import { invariant } from '../validation';
+import { invariant, validateCitizen, assertWorldIntegrity } from '../validation';
+import { admissionComponents, immigrantId, nextImmigrantSequence, type AdmissionComponents } from './admission';
 import type { DemographyCommand, DemographyState, MigrationTrip, ResidencyRecord } from './model';
-import { isUrbanResident } from './selectors';
+import { fundedImmigrationVacancies, isUrbanResident } from './selectors';
 import { validateDemographyState } from './validation';
 
 interface Host {
   world: WorldState; actor(id: string, requireAlive?: boolean): Citizen | Player;
   citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building;
-  account(id: string): Account; apply(command: WorldCommand): void;
+  account(id: string): Account; apply(command: WorldCommand): void; stageCitizen(citizen: Citizen, account: Account): void;
 }
 const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
 function workedMinutes(start: number, end: number, shiftStart: number, shiftEnd: number): number {
@@ -26,6 +27,7 @@ function workedMinutes(start: number, end: number, shiftStart: number, shiftEnd:
 /** Migration is a normal atomic world proposal, including fares, wages, jobs and housing. */
 export class DemographyDraft {
   private next?: DemographyState;
+  private readonly admitted = new Map<string, { citizen: Citizen; components: AdmissionComponents }>();
   private readonly touchedHomes = new Set<string>();
   private readonly profileHomes = new Map<string, string>();
   constructor(private readonly host: Host) {}
@@ -92,6 +94,55 @@ export class DemographyDraft {
   }
   apply(command: DemographyCommand): void {
     const state = this.edit(), world = this.host.world, now = world.time;
+    if (command.type === 'demography.cancel-admission') {
+      const actor = this.host.citizen(command.actorId, false), admission = state.admissions?.[actor.id], record = state.residency[actor.id];
+      invariant(!actor.alive && admission && admission.arrivedAt === undefined && admission.cancelledAt === undefined && record?.currentTripId, 'Only a dead incoming adult has a cancellable admission');
+      const old = state.trips[record.currentTripId]!; invariant(old.direction === 'immigration' && old.status === 'travelling', 'No active incoming trip');
+      state.trips[old.id] = { ...old, status: 'cancelled', cancelledAt: now }; state.stats.cancelledAdmissions = (state.stats.cancelledAdmissions ?? 0) + 1;
+      state.admissions = { ...state.admissions, [actor.id]: { ...admission, cancelledAt: now } };
+      state.housingReservations[admission.homeId] = (state.housingReservations[admission.homeId] ?? []).filter(id => id !== actor.id); this.touchedHomes.add(admission.homeId);
+      state.residency[actor.id] = { ...record, status: 'outside' }; delete state.residency[actor.id]!.currentTripId;
+      this.host.apply({ type: 'log.add', entry: { type: 'demography.admission-cancelled', message: `${actor.name}: viagem cancelada após morte, reservas libertadas.`, entityIds: [actor.id], important: true } }); return;
+    }
+    if (command.type === 'demography.configure-immigration') {
+      invariant(command.settings && typeof command.settings.enabled === 'boolean', 'Invalid immigration policy');
+      state.settings = {...state.settings,immigration:structuredClone(command.settings)}; return;
+    }
+    if (command.type === 'demography.admit') {
+      invariant(this.admitted.size === 0, 'One adult admission is allowed per atomic proposal');
+      invariant(world.life?.version === 2 && world.life.development && world.society && world.autonomy, 'Admission requires all existing adult components');
+      const sequence = nextImmigrantSequence(world, state.nextImmigrantSequence ?? 1);
+      invariant(command.sequence === sequence && command.actorId === immigrantId(sequence) && command.citizen.id === command.actorId, 'Admission sequence/identity mismatch');
+      invariant(integer(command.capitalCents) && command.capitalCents >= state.settings.movingCostCents + 1 && command.capitalCents <= 10000000, 'Admission capital must cover the paid fare and settlement reserve');
+      const home = this.host.building(command.homeId), workplace = this.host.building(command.workplaceId);
+      const playerOccupancy = Number(world.life.profiles[world.player.id]?.homeId === home.id);
+      invariant(home.kind === 'home' && home.capacity - home.residents.length - playerOccupancy - (state.housingReservations[home.id]?.length ?? 0) > 0, 'No housing capacity for a new adult');
+      invariant(workplace.kind !== 'home' && workplace.position.regionId === home.position.regionId, 'Employment must be in the destination region');
+      const reservations = Object.values(state.admissions ?? {}).filter(a => a.workplaceId === workplace.id && a.arrivedAt === undefined && a.cancelledAt === undefined && world.citizens[a.actorId]?.alive).length;
+      const occupied = workplace.employees.length + Number(world.life.jobs[world.player.id]?.workplaceId === workplace.id);
+      invariant(workplace.jobs > occupied + reservations && fundedImmigrationVacancies(world, workplace.id) > 0, 'No funded productive unreserved job vacancy for immigration');
+      invariant(world.economics?.businesses[workplace.id]?.status !== 'closed' && this.host.account(workplace.accountId).balanceCents >= 3 * 480 * 25, 'Employer cannot fund an actual job offer');
+      const registryId = world.economics!.registryAccountId;
+      invariant(registryId !== state.outsideAccountId && this.host.account(state.outsideAccountId).balanceCents >= command.capitalCents, 'Outside counterpart cannot fund admission');
+      const citizen = structuredClone(command.citizen);
+      invariant(citizen.age >= 18 && citizen.alive && citizen.origin === 'procedural' && citizen.accountId === `citizen:${citizen.id}` && citizen.homeId === home.id && !citizen.workplaceId, 'Invalid adult admission identity');
+      invariant(citizen.inventory.length === 0 && Object.keys(citizen.relationships).length === 0 && citizen.activity.kind === 'idle' && citizen.lastUpdateAt === now && citizen.nextDecisionAt === now, 'Admission must start without invented property, relationships or active work');
+      const components = admissionComponents(world, citizen);
+      const account = { id: citizen.accountId, ownerId: citizen.id, balanceCents: 0 };
+      validateCitizen(citizen, { ...world, accounts: { ...world.accounts, [account.id]: account } });
+      this.host.stageCitizen(citizen, account); this.admitted.set(citizen.id, { citizen, components });
+      this.host.apply({ type: 'money.transfer', from: state.outsideAccountId, to: account.id, amountCents: command.capitalCents, reason: 'Explicit exterior-funded adult immigration settlement capital' });
+      if (state.settings.movingCostCents) this.host.apply({ type: 'money.transfer', from: account.id, to: registryId, amountCents: state.settings.movingCostCents, reason: 'Actual inbound immigration fare' });
+      const tripSequence = state.nextTripSequence++, tripId = `migration:${tripSequence}`;
+      state.housingReservations[home.id] = [...state.housingReservations[home.id] ?? [], citizen.id]; this.touchedHomes.add(home.id);
+      state.admissions = { ...state.admissions, [citizen.id]: { actorId: citizen.id, sequence, homeId: home.id, workplaceId: workplace.id, capitalCents: command.capitalCents, fareCents: state.settings.movingCostCents, admittedAt: now } };
+      state.nextImmigrantSequence = sequence + 1; state.stats.immigrantAdmissions = (state.stats.immigrantAdmissions ?? 0) + 1;
+      state.residency[citizen.id] = { actorId: citizen.id, status: 'travelling', lastHomeId: home.id, hardshipDays: 0, lastPressure: 0, lastAssessmentDay: -1, currentTripId: tripId, lastMoveAt: now, destination: world.regions[home.position.regionId]!.name, cause: 'Accepted funded employment and available housing' };
+      state.trips[tripId] = { id: tripId, sequence: tripSequence, direction: 'immigration', actorIds: [citizen.id], homeByActor: { [citizen.id]: home.id }, destination: world.regions[home.position.regionId]!.name, cause: 'New adult immigration with reserved employment and housing', departedAt: now, arrivesAt: now + state.settings.travelMinutes, status: 'travelling', costPerActorCents: state.settings.movingCostCents };
+      state.stats.faresCents += state.settings.movingCostCents;
+      this.host.apply({ type: 'log.add', entry: { type: 'demography.admitted', message: `${citizen.name}: chegada adulta paga e agendada.`, entityIds: [citizen.id, home.id, workplace.id], important: true } });
+      return;
+    }
     if (command.type === 'demography.assess') {
       invariant(Array.isArray(command.assessments) && new Set(command.assessments.map(a => a.actorId)).size === command.assessments.length, 'Duplicate migration assessment');
       invariant(Number.isSafeInteger(command.nextAt) && command.nextAt > now, 'Migration review must be scheduled in the future');
@@ -161,7 +212,18 @@ export class DemographyDraft {
           citizen.activity = { kind: 'idle', startedAt: now, until: now }; citizen.lastUpdateAt = now; citizen.nextDecisionAt = now;
           this.host.apply({ type: 'entity.move', actorId: id, to: { ...home.position }, reason: 'return from migration' });
           record.status = 'resident'; record.lastHomeId = homeId; record.lastMoveAt = now; record.hardshipDays = 0;
-          delete record.outsideSince; delete record.destination; trip.completedActorIds.push(id); state.stats.returns++;
+          delete record.outsideSince; delete record.destination; trip.completedActorIds.push(id);
+          if (trip.direction === 'immigration') {
+            state.stats.immigrantArrivals = (state.stats.immigrantArrivals ?? 0) + 1;
+            citizen.memories.push({ id: `${trip.id}:${id}:arrival`, at: now, kind: 'biography', importance: .9, summary: `Chegou a ${trip.destination} após uma viagem paga, com alojamento reservado.` });
+            const admission = state.admissions![id]!; state.admissions = { ...state.admissions, [id]: { ...admission, arrivedAt: now } };
+            const employer = this.host.building(admission.workplaceId);
+            const occupied = employer.employees.length + Number(world.life!.jobs[world.player.id]?.workplaceId === employer.id);
+            if (employer.jobs > occupied && world.economics?.businesses[employer.id]?.status !== 'closed' && this.host.account(employer.accountId).balanceCents >= 480 * 25) {
+              this.host.apply({ type: 'job.assign', actorId: id, contract: { actorId: id, workplaceId: employer.id, wageCentsPerMinute: 25, startMinute: 480, endMinute: 960, experience: 0, roleId: 'entry-service' } });
+              citizen.goals.push({ id: `${id}:work`, kind: 'work', targetId: employer.id, priority: 50 });
+            } else this.host.apply({ type: 'log.add', entry: { type: 'demography.offer-lost', message: `${citizen.name}: a oferta de emprego tornou-se indisponível durante a viagem.`, entityIds: [id, employer.id], important: true } });
+          } else state.stats.returns++;
         } else record.status = 'outside';
       }
     }
@@ -169,13 +231,36 @@ export class DemographyDraft {
     this.host.apply({ type: 'log.add', entry: { type: 'demography.arrived', message: `${trip.completedActorIds.length} adulto(s) chegaram a ${trip.destination}.`, entityIds: [...trip.actorIds], important: true } });
   }
   prepare(): void {
-    if (!this.next) return; validateDemographyState(this.next, this.host.world);
+    if (!this.next) return;
+    const view = this.admissionView(); validateDemographyState(this.next, view);
+    if (this.admitted.size) assertWorldIntegrity(view);
     for (const homeId of this.touchedHomes) {
       const home = this.host.building(homeId), playerOccupancy = Number(this.host.world.life?.profiles[this.host.world.player.id]?.homeId === homeId);
       invariant(home.residents.length + playerOccupancy + (this.next.housingReservations[homeId]?.length ?? 0) <= home.capacity, 'Migration exceeds housing capacity');
     }
   }
+  private admissionView(): WorldState {
+    const world = this.host.world; if (!this.admitted.size) return this.next ? { ...world, demography: this.next } : world;
+    const view = { ...world, citizens: { ...world.citizens }, accounts: { ...world.accounts }, buildings: { ...world.buildings }, demography: this.next!,
+      life: { ...world.life!, profiles: { ...world.life!.profiles }, inventories: { ...world.life!.inventories }, development: { ...world.life!.development!, actors: { ...world.life!.development!.actors }, reputations: { ...world.life!.development!.reputations } } },
+      society: { ...world.society!, actors: { ...world.society!.actors } }, autonomy: { ...world.autonomy!, actors: { ...world.autonomy!.actors } } };
+    for (const [id, entry] of this.admitted) {
+      view.citizens[id] = entry.citizen; view.accounts[entry.citizen.accountId] = this.host.account(entry.citizen.accountId);
+      view.life.profiles[id] = entry.components.profile; view.life.inventories[id] = {}; view.life.development.actors[id] = entry.components.development;
+      view.society.actors[id] = entry.components.social; view.autonomy.actors[id] = entry.components.autonomy;
+      for (const [region, actors] of Object.entries(entry.components.reputations)) view.life.development.reputations[region] = { ...view.life.development.reputations[region], ...actors };
+    }
+    for (const home of this.touchedHomes) view.buildings[home] = this.host.building(home);
+    view.accounts[this.next!.outsideAccountId] = this.host.account(this.next!.outsideAccountId);
+    view.accounts[world.economics!.registryAccountId] = this.host.account(world.economics!.registryAccountId);
+    return view;
+  }
   commit(): void {
+    for (const [id, entry] of this.admitted) {
+      const life = this.host.world.life!; life.profiles[id] = entry.components.profile; life.inventories[id] = {}; life.development!.actors[id] = entry.components.development;
+      this.host.world.society!.actors[id] = entry.components.social; this.host.world.autonomy!.actors[id] = entry.components.autonomy;
+      for (const [region, actors] of Object.entries(entry.components.reputations)) life.development!.reputations[region] = { ...life.development!.reputations[region], ...actors };
+    }
     if (this.next) this.host.world.demography = this.next;
     for (const [actorId, homeId] of this.profileHomes) {
       const profile = this.host.world.life!.profiles[actorId]!;
@@ -184,7 +269,10 @@ export class DemographyDraft {
   }
 }
 export function demographyResources(command: DemographyCommand): string[] {
+  if (command.type === 'demography.configure-immigration') return ['demography:immigration-policy'];
   if (command.type === 'demography.assess') return ['demography:review'];
+  if (command.type === 'demography.cancel-admission') return [`citizen:${command.actorId}:*`];
+  if (command.type === 'demography.admit') return ['demography:admission-sequence', 'demography:sequence', `citizen:${command.actorId}:*`, `building:${command.homeId}:housing`, `building:${command.workplaceId}:employment`];
   if (command.type === 'demography.arrive') return [`demography:trip:${command.tripId}`];
   return ['demography:sequence', ...command.actorIds.map(id => `citizen:${id}:*`), ...(command.type === 'demography.return' ? [`building:${command.homeId}:housing`] : [])];
 }

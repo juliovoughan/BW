@@ -1,4 +1,4 @@
-import { getSkillLevel, type LifeResult, type WorldCommand } from '@blackwater/core';
+import { reservedImmigrationJobs, getSkillLevel, type LifeResult, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { actorFor, planWorkPayment } from './planning';
 import { employmentRoles } from './roles';
@@ -64,7 +64,7 @@ export class EmploymentEngine {
     if (role.minimumLevel > 0 && (!skill || getSkillLevel(skill, world.time) < role.minimumLevel)) return { ok: false, reason: `This role requires ${role.skillId} level ${role.minimumLevel}.` };
     if (life.activeActions[actorId]) return { ok: false, reason: 'Finish the current object action before applying.' };
     if (life.jobs[actorId]) return { ok: false, reason: 'Quit the current contract before applying.' };
-    const occupied = building.employees.length + (life.jobs[world.player.id]?.workplaceId === workplaceId ? 1 : 0);
+    const occupied = reservedImmigrationJobs(world, building.id, actorId) + building.employees.length + (life.jobs[world.player.id]?.workplaceId === workplaceId ? 1 : 0);
     if (occupied >= building.jobs) return { ok: false, reason: 'There are no vacancies.' };
     const business = world.economics?.businesses[workplaceId];
     if (business) {

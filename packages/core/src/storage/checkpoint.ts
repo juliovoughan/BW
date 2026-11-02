@@ -1,5 +1,5 @@
 import { validateSave, type SaveSnapshot } from '../persistence';
-import { encodeJsonBounded, StorageBudgetExceeded } from './stream';
+import { encodeJsonBounded, jsonByteLengthBounded, StorageBudgetExceeded } from './stream';
 import { CheckpointConflict, CheckpointCorruption, webSha256,
   type CheckpointManifest, type CheckpointOptions, type CheckpointStorage, type CheckpointWriteOptions,
   type CheckpointWriteResult, type ContentDigest, type SegmentReference, type SegmentTree } from './types';
@@ -24,6 +24,7 @@ export class CheckpointStore {
     for (const size of [this.maxSegmentBytes, this.maxManifestBytes]) if (!Number.isSafeInteger(size) || size < 1024 || size > 64 * 1024 * 1024) throw new RangeError('Invalid segment/manifest byte budget');
     if (!Number.isSafeInteger(this.cacheLimitBytes) || this.cacheLimitBytes < 0) throw new RangeError('Invalid cache byte budget');
   }
+  get contentDigest(): ContentDigest { return this.digest; }
   get cacheBytes(): number { return this.cachedBytes; }
   clearCache(): void { this.cache.clear(); this.cachedBytes = 0; }
 
@@ -61,7 +62,7 @@ export class CheckpointStore {
         const flush = async () => { if (page.length) { parts.push({ kind: 'page', ref: await store(encodeJsonBounded(page, this.maxSegmentBytes)) }); page = []; bytes = 2; } };
         for (const item of value) {
           let length: number;
-          try { length = encodeJsonBounded(item ?? null, this.maxSegmentBytes - 2).byteLength; }
+          try { length = jsonByteLengthBounded(item ?? null, this.maxSegmentBytes - 2); }
           catch (error) {
             if (!(error instanceof StorageBudgetExceeded)) throw error;
             await flush(); parts.push({ kind: 'item', node: await pack(item, true, depth + 1) }); continue;
@@ -76,9 +77,9 @@ export class CheckpointStore {
       const flush = async () => { if (entries) { parts.push({ kind: 'page', ref: await store(encodeJsonBounded(page, this.maxSegmentBytes)) }); page = {}; entries = 0; bytes = 2; } };
       for (const key of Object.keys(value)) {
         const field = value[key]; if (field === undefined) continue;
-        const keyBytes = encodeJsonBounded(key, this.maxSegmentBytes).byteLength + 1;
+        const keyBytes = jsonByteLengthBounded(key, this.maxSegmentBytes) + 1;
         let length: number;
-        try { length = encodeJsonBounded(field, Math.max(1, this.maxSegmentBytes - keyBytes - 2)).byteLength; }
+        try { length = jsonByteLengthBounded(field, Math.max(1, this.maxSegmentBytes - keyBytes - 2)); }
         catch (error) {
           if (!(error instanceof StorageBudgetExceeded)) throw error;
           await flush(); parts.push({ kind: 'field', key, node: await pack(field, false, depth + 1) }); continue;
@@ -123,7 +124,11 @@ export class CheckpointStore {
     else {
       bytes = await this.storage.read(`blobs/${ref.hash}`, this.maxSegmentBytes);
       if (!bytes || bytes.byteLength !== ref.bytes || await this.digest(bytes) !== ref.hash) throw new CheckpointCorruption(`Missing or corrupt segment ${ref.hash}`);
-      if (bytes.byteLength <= this.cacheLimitBytes) {
+      // Another read may have populated this hash while storage/digest awaited.
+      // Count each cached buffer once, including simultaneous misses of one page.
+      const concurrent = this.cache.get(ref.hash);
+      if (concurrent) { bytes = concurrent; this.cache.delete(ref.hash); this.cache.set(ref.hash, bytes); }
+      else if (bytes.byteLength <= this.cacheLimitBytes) {
         while (this.cachedBytes + bytes.byteLength > this.cacheLimitBytes) { const key = this.cache.keys().next().value as string; this.cachedBytes -= this.cache.get(key)!.byteLength; this.cache.delete(key); }
         this.cache.set(ref.hash, bytes); this.cachedBytes += bytes.byteLength;
       }
