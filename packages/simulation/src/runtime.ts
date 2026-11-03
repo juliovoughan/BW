@@ -1,3 +1,8 @@
+import { IndustryEngine } from './industry';
+import { PropertyEngine } from './property';
+import { MobilityEngine } from './mobility';
+import { initializeIndustry, initializeProperty, initializeMobility, isInTransit, MemoryBudgetManager, WarmArchiveStore, jsonByteLength, type MemoryBudgetOptions, type WarmArchiveSelection, type JsonSink } from '@blackwater/core';
+import { writePortableSave } from '../../core/src/storage/portable';
 import { HistoryController } from './history';
 import { ColdHistoryStore, JournalStore, type ColdArchiveOptions } from '../../core/src/storage';
 import { UrbanContextIndex } from './context/urban-index';
@@ -25,8 +30,8 @@ import { EcologicalEngine, initializeEcology } from './ecology';
 import { TransportEngine, initializeTransport, initializeEconomicTransport } from './transport';
 import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_METRES_PER_MINUTE } from './navigation';
 
-export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05';
-export interface SimulationOptions { seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
+export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06';
+export interface SimulationOptions { memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
   world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
@@ -37,7 +42,20 @@ function initializePhase05(world: WorldState): void {
   world.simulationConfig = { ...world.simulationConfig!, version: 1, workload: 'phase05' };
 }
 
+function initializePhase06(world: WorldState): void {
+  initializeMobility(world); initializeIndustry(world); initializeProperty(world);
+  world.simulationConfig = { ...world.simulationConfig!, version: 1, workload: 'phase06' };
+}
+
 export class Simulation {
+  readonly memory: MemoryBudgetManager;
+  readonly industry?: IndustryEngine;
+  readonly property?: PropertyEngine;
+  readonly mobility?: MobilityEngine;
+  warmArchive?: WarmArchiveStore;
+  private readonly cacheReleases = new Map<object, () => void>();
+  private operationSequence = 0;
+  private pendingPersistence = 0;
   readonly bus = new EventBus<WorldEventMap>();
   readonly resolver: StateResolver;
   readonly population: PopulationEngine;
@@ -61,10 +79,19 @@ export class Simulation {
   private disposed = false;
   private writingCheckpoint = false;
 
-  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false) {
+  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false, memoryBudget?: MemoryBudgetOptions) {
+    this.memory = new MemoryBudgetManager(memoryBudget ?? { maxBytes: 1024 * 1024 * 1024, maxConcurrent: 1, maxQueued: 32 });
+    if (this.memory.maxConcurrent !== 1) throw new Error('A simulation serializes persistence operations; maxConcurrent must be 1');
     this.resolver = new StateResolver(world, this.bus, () => !this.writingCheckpoint);
     if (world.economics) this.urban = new UrbanContextIndex(world,this.bus);
     const context = { world, rng, scheduler, resolver: this.resolver, bus: this.bus, urban: this.urban };
+    if (world.mobility) this.mobility = new MobilityEngine(context);
+    if (world.industry) this.industry = new IndustryEngine(context);
+    if (world.property) this.property = new PropertyEngine(context, {
+      procure: (owner, good, quantity) => this.industry!.procure(owner, good, quantity),
+      release: actorId => this.employment.quit(actorId),
+      expand: (facility, project, units) => this.industry!.expand(facility, project, units),
+    });
     this.environment = new EnvironmentEngine(context);
     this.population = new PopulationEngine(context, { brainDistances: world.simulationConfig?.brainDistances });
     this.narrative = new NarrativeEngine(context);
@@ -80,13 +107,14 @@ export class Simulation {
     if (world.transport) this.transport = new TransportEngine(context);
     if (world.demography) this.demography = new DemographyEngine(context);
     this.bus.on('simulation.interrupt', event => { if (this.advancing) this.interruptReason = event.reason; });
+    this.mobility?.install();
     this.environment.install();
     this.population.install();
     this.narrative.install();
     this.economy.install(); this.employment.install(); this.playerNeeds.install();
     this.objects.install(); this.challenges.install();
     this.development.install();
-    this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install(); this.demography?.install();
+    this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install(); this.demography?.install(); this.industry?.install(); this.property?.install();
   }
 
   static create(options: SimulationOptions = {}): Simulation {
@@ -97,20 +125,21 @@ export class Simulation {
     migrateDevelopment(world);
     if ((options.workload ?? 'phase04') !== 'phase03') initializePhase04(world, options.brainDistances);
     else if (options.brainDistances) throw new Error('Custom brain distances require an expanded workload so they persist.');
-    if (options.workload === 'phase05') initializePhase05(world);
+    if (options.workload === 'phase05' || options.workload === 'phase06') initializePhase05(world);
+    if (options.workload === 'phase06') initializePhase06(world);
     assertWorldIntegrity(world);
-    return new Simulation(world, rng, new WorldScheduler(world.time), true);
+    return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget);
   }
 
-  static fromSave(save: SaveSnapshot, options: { workload?: SimulationWorkload } = {}): Simulation {
+  static fromSave(save: SaveSnapshot, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions } = {}): Simulation {
     const copy = structuredClone(save);
     return Simulation.restoreOwned(copy,options);
   }
 
-  private static restoreOwned(copy: SaveSnapshot, options: { workload?: SimulationWorkload }, allowCold = false): Simulation {
-    if (copy.world.coldHistory && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
+  private static restoreOwned(copy: SaveSnapshot, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions }, allowCold = false): Simulation {
+    if ((copy.world.coldHistory || copy.world.warmArchive) && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
     validateSave(copy);
-    const rank = { phase03: 3, phase04: 4, phase05: 5 } as const;
+    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6 } as const;
     const needsLifeMigration = copy.world.life?.version !== 2;
     const current = copy.world.simulationConfig?.workload ?? 'phase03';
     const target = options.workload ?? current;
@@ -120,66 +149,121 @@ export class Simulation {
     initializeLife(copy.world, undefined, true);
     migrateDevelopment(copy.world);
     if (rank[target] >= 4 && !copy.world.simulationConfig) initializePhase04(copy.world);
-    if (target === 'phase05' && !copy.world.economics) initializePhase05(copy.world);
+    if (rank[target] >= 5 && !copy.world.economics) initializePhase05(copy.world);
+    if (target === 'phase06' && !copy.world.industry) initializePhase06(copy.world);
     if (needsLifeMigration || target !== current) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
-    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial);
+    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial, options.memoryBudget);
   }
 
-  /** The checkpoint loader creates detached records; private ownership avoids another complete world clone. */
-  static async fromCheckpoint(store: CheckpointStore, slot: string, options: { workload?: SimulationWorkload } = {}): Promise<Simulation | undefined> {
+  /** Load into detached ownership without a second world clone. Dependencies are verified before activation. */
+  static async fromCheckpoint(store: CheckpointStore, slot: string, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions } = {}): Promise<Simulation | undefined> {
     const save = await store.load(slot); if (!save) return undefined;
-    const history = new ColdHistoryStore(store.storage, store.contentDigest,{maxPageBytes:save.world.coldHistory?.maxPageBytes??262144});
+    return Simulation.restoreStored(save, store, options);
+  }
+  private static async restoreStored(save: SaveSnapshot, store: CheckpointStore, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions }): Promise<Simulation> {
+    const history = new ColdHistoryStore(store.storage, store.contentDigest, { maxPageBytes: save.world.coldHistory?.maxPageBytes ?? 262144 });
+    const warm = new WarmArchiveStore(store.storage, store.contentDigest, { maxPageBytes: save.world.warmArchive?.maxPageBytes ?? 262144 });
     if (save.world.coldHistory) await history.validate(save.world);
-    const simulation = Simulation.restoreOwned(save,options,true);
-    simulation.history = new HistoryController(simulation, history); return simulation;
+    if (save.world.warmArchive) await warm.validate(save.world);
+    const simulation = Simulation.restoreOwned(save, options, true);
+    simulation.history = new HistoryController(simulation, history); simulation.warmArchive = warm;
+    simulation.registerMemoryCache(history, 'history'); simulation.registerMemoryCache(warm, 'warm');
+    return simulation;
   }
-
-  /** Pause command submission while bounded pages are persisted; no detached whole-world snapshot is needed. */
-  async checkpoint(store: CheckpointStore, slot: string, options: CheckpointWriteOptions & {compact?: boolean} = {}): Promise<CheckpointWriteResult> {
-    this.ensurePersistenceBoundary();
-    const source = options.compact ? (this.world.coldHistory ? compactSave(this.persistenceView()).save : this.snapshot({compact:true})) : this.persistenceView();
-    this.writingCheckpoint = true;
-    try { if (this.world.coldHistory) { if (!this.history) throw new Error('Cold history storage is not attached'); await this.history.store.copyTo(this.world,store.storage); } return await store.save(slot,source,options); }
-    finally { this.writingCheckpoint = false; }
+  private registerMemoryCache(store: { cacheBytes: number; clearCache(): void }, category: string): void {
+    if (!this.cacheReleases.has(store)) this.cacheReleases.set(store, this.memory.registerCache({
+      id: `${category}:${++this.operationSequence}`, bytes: () => store.cacheBytes, clear: () => store.clearCache(),
+    }));
   }
-
+  /** Queue persistence requests with byte admission and keep gameplay paused until all requests settle. */
+  private persistenceOperation<T>(kind: string, estimatedBytes: number, operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+    if (this.disposed || this.advancing || this.bus.isDispatching) return Promise.reject(new Error('Persistence requires an active, completed simulation/event boundary'));
+    // Pause synchronously, including the first microtask before the lease callback.
+    // Further persistence calls may queue; gameplay stays paused until the queue drains.
+    this.pendingPersistence++; this.writingCheckpoint = true;
+    return this.memory.run({ id: `${kind}:${++this.operationSequence}`, estimatedBytes, signal }, async () => {
+      if (this.disposed) throw new Error('Simulation has been disposed.');
+      return operation();
+    }).finally(() => { this.pendingPersistence--; if (!this.pendingPersistence) this.writingCheckpoint = false; });
+  }
+  private portableEstimate(): number {
+    return Math.ceil(3 * (jsonByteLength(this.world) + (this.world.coldHistory?.segments.reduce((n, p) => n + p.bytes, 0) ?? 0)
+      + (this.world.warmArchive?.entries.reduce((n, p) => n + p.bytes, 0) ?? 0)));
+  }
+  private async copyArchiveDependencies(store: CheckpointStore): Promise<void> {
+    if (this.world.coldHistory) { if (!this.history) throw new Error('Cold history storage is not attached'); await this.history.store.copyTo(this.world, store.storage); }
+    if (this.world.warmArchive) { if (!this.warmArchive) throw new Error('Warm archive storage is not attached'); await this.warmArchive.copyTo(this.world, store.storage); }
+  }
+  async checkpoint(store: CheckpointStore, slot: string, options: CheckpointWriteOptions & { compact?: boolean } = {}): Promise<CheckpointWriteResult> {
+    this.registerMemoryCache(store, 'checkpoint');
+    return this.persistenceOperation('checkpoint', options.compact ? this.portableEstimate() : store.maxSegmentBytes * 8 + store.maxManifestBytes * 2, async () => {
+      const source = options.compact ? compactSave(this.persistenceView()).save : this.persistenceView();
+      await this.copyArchiveDependencies(store); return store.save(slot, source, options);
+    }, options.signal);
+  }
   async useHistoryStore(store: ColdHistoryStore): Promise<void> {
-    this.ensurePersistenceBoundary(); this.writingCheckpoint = true;
-    try { await store.validate(this.world); this.history = new HistoryController(this,store); }
-    finally { this.writingCheckpoint = false; }
+    await this.persistenceOperation('attach-history', store.maxPageBytes * 4, async () => {
+      await store.validate(this.world);
+      if (this.history?.store !== store && this.history) { this.cacheReleases.get(this.history.store)?.(); this.cacheReleases.delete(this.history.store); }
+      this.history = new HistoryController(this, store); this.registerMemoryCache(store, 'history');
+    });
+  }
+  async useWarmArchiveStore(store: WarmArchiveStore): Promise<void> {
+    await this.persistenceOperation('attach-warm', store.maxValueBytes * 2, async () => {
+      await store.validate(this.world);
+      if (this.warmArchive !== store && this.warmArchive) { this.cacheReleases.get(this.warmArchive)?.(); this.cacheReleases.delete(this.warmArchive); }
+      this.warmArchive = store; this.registerMemoryCache(store, 'warm');
+    });
   }
   async archiveHistory(options: ColdArchiveOptions = {}) {
-    this.ensurePersistenceBoundary(); if (!this.history) throw new Error('Attach a history store before archiving');
-    this.writingCheckpoint = true;
-    let plan;
-    try { plan = await this.history.store.prepare(this.world, options); }
-    finally { this.writingCheckpoint = false; }
-    return this.resolver.archiveHistory(plan);
+    if (!this.history) throw new Error('Attach a history store before archiving');
+    const store = this.history.store;
+    // Retained references/ordinal indices and validation sets also cost memory; they are not JSON clones.
+    return this.persistenceOperation('archive-history', store.maxPageBytes * 8 + this.world.transactions.length * 256, async () => {
+      if (this.history?.store !== store) throw new Error('History store changed while the archive request was queued');
+      const plan = await store.prepare(this.world, options);
+      // The resolver authorizes representation changes only after I/O completed.
+      this.writingCheckpoint = false; try { return this.resolver.archiveHistory(plan); } finally { this.writingCheckpoint = true; }
+    }, options.signal);
   }
-  async snapshotAsync(options: {compact?: boolean} = {}): Promise<SaveSnapshot> {
-    this.ensurePersistenceBoundary(); if (!this.world.coldHistory) return this.snapshot(options);
-    if (!this.history) throw new Error('Cold history storage is not attached');
-    this.writingCheckpoint = true;
-    try { const save = await this.history.snapshot(this.persistenceView()); return options.compact ? compactSave(save).save : save; }
-    finally { this.writingCheckpoint = false; }
+  async archiveWarmData(options: WarmArchiveSelection = {}) {
+    if (!this.warmArchive) throw new Error('Attach a warm archive store before archiving');
+    const store = this.warmArchive;
+    return this.persistenceOperation('archive-warm', store.maxPageBytes * 8 + store.maxValueBytes * 2, async () => {
+      if (this.warmArchive !== store) throw new Error('Warm store changed while the archive request was queued');
+      const plan = await store.prepare(this.world, options);
+      this.writingCheckpoint = false; try { return this.resolver.archiveWarm(plan); } finally { this.writingCheckpoint = true; }
+    }, options.signal);
   }
-  private persistenceView(): SaveSnapshot { return {formatVersion:1,world:this.world,rng:this.rng.snapshot(),scheduler:this.scheduler.snapshot()}; }
+  async snapshotAsync(options: { compact?: boolean } = {}): Promise<SaveSnapshot> {
+    return this.persistenceOperation('snapshot', this.portableEstimate(), async () => {
+      let save = this.world.coldHistory ? await this.historyRequired().hydrateSnapshot(this.persistenceView()) : structuredClone(this.persistenceView());
+      if (this.world.warmArchive) { if (!this.warmArchive) throw new Error('Warm archive storage is not attached'); save = await this.warmArchive.hydrateOwnedSnapshot(save); }
+      validateSave(save); return options.compact ? compactSave(save).save : save;
+    });
+  }
+  private historyRequired(): ColdHistoryStore { if (!this.history) throw new Error('Cold history storage is not attached'); return this.history.store; }
+  /** Complete portable JSON with bounded writes; archived fields are read on demand, never fully hydrated. */
+  async exportSave(sink: JsonSink, options: { signal?: AbortSignal; chunkBytes?: number } = {}): Promise<{ bytes: number; chunks: number }> {
+    const pageBytes = Math.max(this.history?.store.maxPageBytes ?? 0, this.warmArchive?.maxPageBytes ?? 0, options.chunkBytes ?? 16384);
+    return this.persistenceOperation('portable-export', pageBytes * 8, () => writePortableSave(this.persistenceView(), sink,
+      { history: this.history?.store, warm: this.warmArchive, ...options }), options.signal);
+  }
+  private persistenceView(): SaveSnapshot { return { formatVersion: 1, world: this.world, rng: this.rng.snapshot(), scheduler: this.scheduler.snapshot() }; }
   async initializeJournal(store: JournalStore, slot: string) {
-    this.ensurePersistenceBoundary(); this.writingCheckpoint = true;
-    try { if (this.world.coldHistory) { if (!this.history) throw new Error('Cold history storage is not attached'); await this.history.store.copyTo(this.world,store.checkpoints.storage); } return await store.initialize(slot,this.persistenceView()); }
-    finally { this.writingCheckpoint = false; }
+    this.registerMemoryCache(store.checkpoints, 'journal');
+    return this.persistenceOperation('journal-initialize', store.checkpoints.maxSegmentBytes * 8 + store.checkpoints.maxManifestBytes * 2,
+      async () => { await this.copyArchiveDependencies(store.checkpoints); return store.initialize(slot, this.persistenceView()); });
   }
   async commitJournal(store: JournalStore, slot: string, transactionId: string) {
-    this.ensurePersistenceBoundary(); this.writingCheckpoint = true;
-    try { if (this.world.coldHistory) { if (!this.history) throw new Error('Cold history storage is not attached'); await this.history.store.copyTo(this.world,store.checkpoints.storage); } return await store.append(slot,transactionId,this.persistenceView()); }
-    finally { this.writingCheckpoint = false; }
+    this.registerMemoryCache(store.checkpoints, 'journal');
+    return this.persistenceOperation('journal-commit', store.checkpoints.maxSegmentBytes * 8 + store.checkpoints.maxManifestBytes * 2,
+      async () => { await this.copyArchiveDependencies(store.checkpoints); return store.append(slot, transactionId, this.persistenceView()); });
   }
-  static async fromJournal(store: JournalStore, slot: string, options: {workload?: SimulationWorkload} = {}): Promise<Simulation | undefined> {
+  static async fromJournal(store: JournalStore, slot: string, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions } = {}): Promise<Simulation | undefined> {
     const save = await store.load(slot); if (!save) return undefined;
-    const history = new ColdHistoryStore(store.checkpoints.storage,store.checkpoints.contentDigest,{maxPageBytes:save.world.coldHistory?.maxPageBytes??262144});
-    if (save.world.coldHistory) await history.validate(save.world);
-    const simulation = Simulation.restoreOwned(save,options,true); simulation.history = new HistoryController(simulation,history); return simulation;
+    return Simulation.restoreStored(save, store.checkpoints, options);
   }
 
   advance(minutes: number, options: { interruptible?: boolean } = {}): AdvanceResult {
@@ -199,6 +283,7 @@ export class Simulation {
 
   movePlayer(destination: Position): { ok: boolean; reason?: string } {
     this.ensureActive();
+    if (isInTransit(this.world, this.world.player.id)) return { ok: false, reason: 'Espera pela chegada da viagem em curso antes de caminhar.' };
     if (this.world.life?.activeActions[this.world.player.id]) return { ok: false, reason: 'Interrompe a ação em curso antes de caminhar.' };
     const to = { ...destination, regionId: nearestRegion(this.world, destination.x, destination.y) };
     const route = findWalkingRoute(this.world, this.world.player.position, to);
@@ -242,7 +327,7 @@ export class Simulation {
 
   snapshot(options: { compact?: boolean } = {}): SaveSnapshot {
     this.ensureActive();
-    if (this.world.coldHistory) throw new Error('Cold history requires await snapshotAsync() for a portable complete save');
+    if (this.world.coldHistory || this.world.warmArchive) throw new Error('Cold history requires await snapshotAsync() for a portable complete save');
     const save = createSave(this.world, this.rng, this.scheduler);
     return options.compact ? compactSave(save).save : save;
   }
@@ -272,11 +357,11 @@ export class Simulation {
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();
-    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose(); this.demography?.dispose(); this.urban?.dispose();
+    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose(); this.demography?.dispose(); this.urban?.dispose(); this.industry?.dispose(); this.property?.dispose(); this.mobility?.dispose();
+    for (const release of this.cacheReleases.values()) release(); this.cacheReleases.clear();
     this.disposed = true;
   }
 
-  private ensurePersistenceBoundary(): void { this.ensureActive(); if (this.advancing || this.bus.isDispatching) throw new Error('Persistence requires a completed simulation/event boundary'); }
   private ensureActive(): void { if (this.disposed) throw new Error('Simulation has been disposed.'); if (this.writingCheckpoint) throw new Error('Simulation is paused for checkpoint persistence'); }
 }
 

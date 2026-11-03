@@ -104,6 +104,62 @@ export class CheckpointStore {
     if (value.world.time !== manifest.epoch.time || value.world.revision !== manifest.epoch.revision) throw new CheckpointCorruption('Checkpoint epoch differs from reconstructed world');
     return value;
   }
+  /** Read one detached subtree from a single captured commit. Record/array pages
+   * are checked one at a time; unrelated child subtrees are never hydrated. This
+   * verifies selected pages, not every dependency of the entire checkpoint.
+   */
+  async readPath(slot: string, path: readonly (string | number)[], options: { commitId?: string; signal?: AbortSignal } = {}): Promise<{ commitId: string; epoch: CheckpointManifest['epoch']; value: unknown } | undefined> {
+    this.slot(slot);
+    if (!Array.isArray(path) || !path.length || path.length > 256 || path.some(key => typeof key !== 'string' && !(Number.isSafeInteger(key) && key >= 0))) throw new RangeError('Invalid selective checkpoint path');
+    const alive = () => { if (options.signal?.aborted) throw options.signal.reason ?? new Error('Selective checkpoint read aborted'); };
+    alive(); const commitId = options.commitId ?? await this.storage.active(slot); alive(); if (!commitId) return undefined;
+    const manifest = await this.manifest(commitId); alive();
+    const field = (value: unknown, from: number): unknown => {
+      for (let at = from; at < path.length; at++) {
+        if (!value || typeof value !== 'object' || !Object.hasOwn(value, path[at]!)) return undefined;
+        value = (value as Record<string | number, unknown>)[path[at]!];
+      }
+      return value;
+    };
+    const selected = async (node: SegmentTree, at: number): Promise<unknown> => {
+      alive();
+      if (at === path.length) { const value = await this.unpack(node, at); alive(); return value; }
+      if (node.kind === 'leaf') { const value = await this.readSegment(node.ref); alive(); return field(value, at); }
+      if (node.kind === 'string') return undefined;
+      const key = path[at]!;
+      if (node.kind === 'array') {
+        if (typeof key !== 'number') return undefined;
+        let offset = 0;
+        for (const part of node.parts) {
+          if (part.kind === 'item') {
+            if (offset++ === key) return selected(part.node, at + 1);
+          } else {
+            const page = await this.readSegment(part.ref); alive();
+            if (!Array.isArray(page)) throw new CheckpointCorruption('Invalid array page');
+            if (key < offset + page.length) return field(page[key - offset], at + 1);
+            offset += page.length;
+          }
+        }
+        return undefined;
+      }
+      let found = false, value: unknown, child: SegmentTree | undefined;
+      for (const part of node.parts) {
+        if (part.kind === 'field') {
+          if (part.key !== String(key)) continue;
+          if (found) throw new CheckpointCorruption('Duplicate selective checkpoint record key');
+          found = true; child = part.node;
+        } else {
+          const page = await this.readSegment(part.ref); alive();
+          if (!objectRecord(page)) throw new CheckpointCorruption('Invalid record page');
+          if (!Object.hasOwn(page, key)) continue;
+          if (found) throw new CheckpointCorruption('Duplicate selective checkpoint record key');
+          found = true; value = page[String(key)];
+        }
+      }
+      return child ? selected(child, at + 1) : field(value, at + 1);
+    };
+    const value = await selected(manifest.root, 0); alive(); return { commitId, epoch: { ...manifest.epoch }, value };
+  }
   async manifest(commitId: string): Promise<CheckpointManifest> {
     this.hash(commitId);
     const bytes = await this.storage.read(`manifests/${commitId}`, this.maxManifestBytes);

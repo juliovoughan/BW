@@ -5,7 +5,7 @@ export class StorageBudgetExceeded extends Error { constructor(readonly budgetBy
 
 function* quoted(value: string): Generator<string> {
   yield '"';
-  // JSON.stringify is restricted to bounded primitive slices, never entire records or arrays.
+  // Quoting the fallback path never builds an unbounded primitive string.
   for (let start = 0; start < value.length;) {
     let end = Math.min(value.length, start + 1024);
     const last = value.charCodeAt(end - 1), next = value.charCodeAt(end);
@@ -23,6 +23,13 @@ function* tokens(value: unknown, ancestors: Set<object>, depth: number, maxDepth
   if (!value || typeof value !== 'object') throw new TypeError(`Unsupported JSON value: ${typeof value}`);
   if (ancestors.has(value)) throw new TypeError('Cyclic JSON value');
   if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) throw new TypeError('Only plain JSON records can be persisted');
+  // Native serialization is used only after an exact, bounded proof. Large
+  // containers stop the scan at 16 KiB and recurse into independently bounded
+  // children. No whole-save or unbounded record string is ever constructed.
+  try {
+    boundedLength(value, 16384, true, maxDepth - depth, true);
+    yield JSON.stringify(value); return;
+  } catch (error) { if (!(error instanceof StorageBudgetExceeded) && !(error instanceof NativeEncodingUnavailable)) throw error; }
   ancestors.add(value);
   try {
     if (Array.isArray(value)) {
@@ -46,6 +53,13 @@ export function* jsonChunks(value: unknown, options: JsonStreamOptions = {}): Ge
   const size = options.chunkBytes ?? 16384, maxDepth = options.maxDepth ?? 256;
   if (!Number.isSafeInteger(size) || size < 1 || size > 16 * 1024 * 1024) throw new RangeError('Invalid JSON chunk budget');
   if (!Number.isSafeInteger(maxDepth) || maxDepth < 1) throw new RangeError('Invalid JSON depth budget');
+  // Ledger exports often stream one small transaction at a time. Allocate its
+  // exact byte length instead of a full 16 KiB buffer and an additional slice.
+  try {
+    const bound = boundedLength(value, Math.min(size, 16384), true, maxDepth, true), data = new TextEncoder().encode(JSON.stringify(value));
+    if (data.byteLength > bound) throw new Error('Bounded JSON changed during encoding');
+    yield data; return;
+  } catch (error) { if (!(error instanceof StorageBudgetExceeded) && !(error instanceof NativeEncodingUnavailable)) throw error; }
   let buffer = new Uint8Array(size), used = 0;
   // Small punctuation/key tokens dominate saves. Encoding each token through
   // TextEncoder allocated millions of transient buffers; write UTF-8 directly.
@@ -85,7 +99,7 @@ export function jsonByteLengthBounded(value: unknown, maxBytes: number): number 
   return boundedLength(value, maxBytes, false);
 }
 class NativeEncodingUnavailable extends Error {}
-function boundedLength(value: unknown, maxBytes: number, native: boolean): number {
+function boundedLength(value: unknown, maxBytes: number, native: boolean, maxDepth = 256, conservative = false): number {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new RangeError('Invalid JSON segment budget');
   let bytes = 0;
   const ancestors = new Set<object>();
@@ -93,6 +107,10 @@ function boundedLength(value: unknown, maxBytes: number, native: boolean): numbe
   const objectHook = native && hasHook(Object.prototype), arrayHook = native && hasHook(Array.prototype);
   const add = (amount: number) => { bytes += amount; if (bytes > maxBytes) throw new StorageBudgetExceeded(maxBytes); };
   const string = (text: string) => {
+    // Six bytes per UTF-16 code unit covers every JSON escape and UTF-8 case.
+    // Streaming only needs a safe upper bound; exact checkpoint page sizing
+    // retains the character scan below. This avoids rescanning all text.
+    if (conservative) { add(2 + text.length * 6); return; }
     add(2);
     for (let at = 0; at < text.length; at++) {
       const code = text.charCodeAt(at);
@@ -106,7 +124,7 @@ function boundedLength(value: unknown, maxBytes: number, native: boolean): numbe
     }
   };
   function visit(field: unknown, depth: number, arrayItem = false): void {
-    if (depth > 256) throw new RangeError('JSON nesting exceeds streaming depth limit');
+    if (depth > maxDepth) throw new RangeError('JSON nesting exceeds streaming depth limit');
     if (field === null || field === undefined && arrayItem) { add(4); return; }
     if (typeof field === 'string') { string(field); return; }
     if (typeof field === 'number') { if (!Number.isFinite(field)) throw new TypeError('Nonfinite numbers cannot be persisted'); add(JSON.stringify(field).length); return; }
@@ -119,13 +137,20 @@ function boundedLength(value: unknown, maxBytes: number, native: boolean): numbe
     // does not invoke, nor observe an accessor twice while proving its budget.
     if (native) {
       const hook = Object.getOwnPropertyDescriptor(field, 'toJSON');
-      if (hook && (!('value' in hook) || typeof hook.value === 'function') || objectHook || array && arrayHook) throw new NativeEncodingUnavailable();
+      if (hook && (!('value' in hook) || typeof hook.value === 'function') || objectHook || array && (arrayHook || prototype !== Array.prototype && prototype !== null)) throw new NativeEncodingUnavailable();
     }
     ancestors.add(field); add(2);
     try {
       if (array) {
         for (let at = 0; at < field.length; at++) {
-          if (native) { const descriptor = Object.getOwnPropertyDescriptor(field, String(at)); if (descriptor && !('value' in descriptor)) throw new NativeEncodingUnavailable(); }
+          if (native) {
+            let owner: object | null = field;
+            while (owner) {
+              const descriptor = Object.getOwnPropertyDescriptor(owner, String(at));
+              if (descriptor) { if (!('value' in descriptor)) throw new NativeEncodingUnavailable(); break; }
+              owner = Object.getPrototypeOf(owner) as object | null;
+            }
+          }
           if (at) add(1); visit(field[at], depth + 1, true);
         }
       } else {

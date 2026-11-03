@@ -10,7 +10,7 @@ for (let i = 2; i < process.argv.length; i += 2) {
   if (args.has(key)) throw new Error(`Duplicate option ${key}.`);
   args.set(key, value);
 }
-for (const key of args.keys()) if (!['--phase', '--source-commit', '--reports', '--title', '--recorded-at', '--output', '--archives', '--repository'].includes(key)) throw new Error(`Unknown option ${key}.`);
+for (const key of args.keys()) if (!['--phase', '--source-commit', '--reports', '--title', '--recorded-at', '--output', '--archives', '--repository', '--base-commit'].includes(key)) throw new Error(`Unknown option ${key}.`);
 const repository = resolve(args.get('--repository') ?? '.'), archives = resolve(args.get('--archives') ?? join(repository, 'artifacts/phases'));
 await bootstrapHistory(repository, archives);
 if (args.has('--phase')) {
@@ -42,6 +42,11 @@ if (args.has('--phase')) {
         const registered = git(repository, ['log', '-1', '--diff-filter=A', '--format=%H', source.hash, '--', previousManifest]).trim();
         if (/^[a-f0-9]{40}$/.test(registered)) comparisonBase = registered;
       }
+    }
+    if (args.has('--base-commit')) {
+      const explicitBase = commitMetadata(repository, args.get('--base-commit')!);
+      git(repository, ['merge-base', '--is-ancestor', explicitBase.hash, source.hash]);
+      comparisonBase = explicitBase.hash;
     }
     const summary = git(repository, ['log', '--reverse', '--format=%h %s', `${comparisonBase}..${source.hash}`]).trim().split('\n').filter(Boolean);
     await archiveManifest(directory, {

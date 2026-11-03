@@ -79,3 +79,15 @@ Veículos e transporte público; logística rodoviária geral; construção e me
 - O scheduler central continua síncrono; grandes avanços podem bloquear a UI até existir trabalho dividido ou execução em worker. Os máximos observados e custos dos dois workloads estão no relatório de benchmarks.
 
 O complemento da Fase 05 também inclui reservas de vagas para adultos em trânsito, integração dinâmica das coortes populacionais/de competências/objetivos, recuperação de journal sem reexecutar eventos, exportação portátil hidratada e CLI com lotes duráveis. Resultados e limites: docs/PHASE05_COMPLETION.md.
+
+
+## Estado da Fase 06
+
+- **IMPLEMENTADO:** workload explícito e atualização destacada; receitas industriais configuradas/validadas; reservas finitas, contratação, trabalho válido, procura/preços e expedições B2B pagas; renda, dívida, propriedade, mudança residencial de NPCs, terrenos/projetos finitos, casa nova e expansão de instalações/armazenamento.
+- **IMPLEMENTADO:** viagens pessoais temporais, frete local, capacidade, custos, bloqueios, atrasos e continuidade; orçamento de operações de memória, exportação portátil completa em fluxo, inspeção seletiva de checkpoints e arquivo seguro adicional de biografias concluídas.
+- **PROTÓTIPO / INTEGRAÇÃO REJEITADA:** SoA Float64 e cópia seletiva conservadora, disponíveis em ferramentas/testes; medições não justificaram substituir o estado canónico atual.
+- **PARCIAL:** habitação/construção é uma abstração por vagas, empreiteiro e materiais; expansão produtiva não cria máquinas, interiores ou física. Arrendamento comercial, manutenção, hipotecas e heranças não foram implementados. O contrato antigo de renda do jogador ainda limita a sua relocalização.
+- **PENDENTE:** paging de cidadãos ativos e de todas as classes de histórico, GC seguro de blobs, custos móveis reais, workers, calibração económica de longo prazo e contratos urbanos mais ricos. As integrações e medições finais da fase ficam classificadas individualmente no relatório de evidências.
+- **NÃO INICIADO nesta fase:** sistemas novos de medicina, educação, energia/rede de infraestruturas; veículos físicos/transporte público; interface de jogo nova. Os módulos ambientais, sociais e de formação simples anteriores continuam em uso.
+
+Prioridade seguinte: usar os dados medidos de resistência para corrigir gargalos e crescimento do estado antes de ampliar setores, crédito ou serviços. Não tratar um edifício construído como prova de mercado urbano equilibrado.

@@ -31,6 +31,7 @@ export class DemographyDraft {
   private readonly touchedHomes = new Set<string>();
   private readonly profileHomes = new Map<string, string>();
   constructor(private readonly host: Host) {}
+  housingReservations(id: string): readonly string[] { return (this.next ?? this.host.world.demography)?.housingReservations[id] ?? []; }
   urbanResident(id: string): boolean { return id === this.host.world.player.id || ((this.next ?? this.host.world.demography)?.residency[id]?.status ?? 'resident') === 'resident'; }
   private edit(): DemographyState {
     const state = this.host.world.demography; invariant(state, 'Demography is not initialized');

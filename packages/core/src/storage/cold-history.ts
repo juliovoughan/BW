@@ -135,6 +135,50 @@ export class ColdHistoryStore {
     for (let at = offset; at < end; at++) { const transaction = selected.get(at); need(transaction, 'Cold ledger page has a missing ordinal'); transactions.push(transaction); }
     return { offset, total, ...(end < total ? { nextOffset: end } : {}), transactions };
   }
+  /** Iterate the canonical ledger without materializing it or copying its hot tail.
+   * Only metadata is indexed. At most one decoded storage page and a bounded
+   * ordinal window are retained, including after repeated archive passes whose
+   * page ranges overlap. The caller must keep the world at an I/O boundary.
+   */
+  async *streamTransactions(world: ColdWorld, options: { signal?: AbortSignal; windowEntries?: number } = {}): AsyncGenerator<Transaction> {
+    const windowEntries = options.windowEntries ?? Math.min(this.pageEntries, 1000);
+    if (!Number.isSafeInteger(windowEntries) || windowEntries < 1 || windowEntries > 1000) throw new RangeError('Invalid cold ledger stream window');
+    assertColdHistoryIntegrity(world);
+    const original = world.transactions, length = original.length, state = world.coldHistory;
+    const epoch = { time: world.time, revision: world.revision, nextId: world.nextId };
+    const unchanged = () => {
+      if (options.signal?.aborted) throw options.signal.reason ?? new Error('Cold ledger stream aborted');
+      if (world.transactions !== original || original.length !== length || world.coldHistory !== state || world.time !== epoch.time || world.revision !== epoch.revision || world.nextId !== epoch.nextId)
+        throw new CheckpointConflict('World changed during a cold ledger stream');
+    };
+    const segments = [...(state?.segments ?? [])].sort((a, b) => a.firstOrdinal - b.firstOrdinal || a.lastOrdinal - b.lastOrdinal);
+    let nextSegment = 0, hotIndex = 0;
+    const active: ColdTransactionSegment[] = [], total = logicalTransactionCount(world);
+    unchanged();
+    for (let offset = 0; offset < total; offset += windowEntries) {
+      const end = Math.min(total, offset + windowEntries), selected = new Map<number, Transaction>();
+      for (let at = active.length - 1; at >= 0; at--) if (active[at]!.lastOrdinal < offset) active.splice(at, 1);
+      while (nextSegment < segments.length && segments[nextSegment]!.firstOrdinal < end) active.push(segments[nextSegment++]!);
+      for (const segment of active) {
+        unchanged(); const records = await this.records(segment); unchanged();
+        for (const record of records) if (record.ordinal >= offset && record.ordinal < end) {
+          need(!selected.has(record.ordinal), 'Overlapping cold ledger stream pages'); this.transaction(record.transaction, world);
+          selected.set(record.ordinal, record.transaction);
+        }
+      }
+      while (hotIndex < length && ordinalAt(world, hotIndex) < end) {
+        const ordinal = ordinalAt(world, hotIndex), transaction = original[hotIndex++]!;
+        need(ordinal >= offset && !selected.has(ordinal), 'Overlapping hot/cold ledger stream'); this.transaction(transaction, world, true);
+        selected.set(ordinal, transaction);
+      }
+      for (let ordinal = offset; ordinal < end; ordinal++) {
+        unchanged(); const transaction = selected.get(ordinal); need(transaction, 'Cold ledger stream has a missing ordinal');
+        // No caller receives a mutable reference owned by the live world.
+        yield { ...transaction };
+      }
+      unchanged();
+    }
+  }
   /** A portable detached JSON save deliberately restores all ledger data, leaving the active world cold. */
   async hydrateSnapshot(snapshot: SaveSnapshot): Promise<SaveSnapshot> {
     const copy = structuredClone(snapshot), world: ColdWorld = copy.world;
@@ -154,10 +198,10 @@ export class ColdHistoryStore {
       need(written && written.byteLength === segment.bytes && await this.digest(written) === segment.hash, 'Copied cold history dependency is not recoverable');
     }
   }
-  private transaction(value: Transaction, world: ColdWorld): void {
+  private transaction(value: Transaction, world: ColdWorld, knownHot = false): void {
     need(value && typeof value.id === 'string' && !!value.id && nonnegative(value.at) && Object.hasOwn(world.accounts, value.from) && Object.hasOwn(world.accounts, value.to)
       && Number.isSafeInteger(value.amountCents) && value.amountCents > 0 && typeof value.reason === 'string', 'Invalid archived financial transaction');
-    need(value.from !== world.player.accountId && value.to !== world.player.accountId || world.transactions.some(t => t.id === value.id), 'Player challenge transaction was incorrectly moved to cold storage');
+    need(knownHot || value.from !== world.player.accountId && value.to !== world.player.accountId || world.transactions.some(t => t.id === value.id), 'Player challenge transaction was incorrectly moved to cold storage');
   }
   private async records(segment: ColdTransactionSegment): Promise<ColdRecord[]> {
     let page: ColdPage;

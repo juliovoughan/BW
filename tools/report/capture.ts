@@ -34,6 +34,14 @@ try {
   await run('vitest', ['test', '--', '--reporter=default', '--reporter=json', `--outputFile=${join(directory, 'vitest.json')}`], true);
   await run('content', ['run', 'validate:content'], true);
   await run('build', ['run', 'build'], true);
+  if (Number(phase) >= 6) {
+    // Phase06 keeps the existing prototype; engine performance/endurance are
+    // captured separately with the dedicated reproducible harness and CPU windows.
+    await run('prototype-browser', ['run', 'test:browser']);
+    await copyFile('artifacts/browser-checks.json', join(directory, 'browser-checks.json'));
+    await run('storage-browser', ['run', 'test:storage-browser']);
+    await copyFile('artifacts/storage-browser-checks.json', join(directory, 'storage-browser.json'));
+  } else {
   for (const [script, report] of [
     ['test:browser', 'browser-checks.json'], ['test:life-browser', 'life-browser-checks.json'], ['test:development-browser', 'development-browser-checks.json'],
     ...(Number(phase) >= 4 ? [['test:social-browser', 'social-browser-checks.json']] as const : []),
@@ -59,6 +67,7 @@ try {
     await copyFile('artifacts/benchmarks.json', join(directory, 'benchmarks.json'));
     await run('endurance', ['run', 'test:endurance', '--', '--population', '300', '--days', '8']);
     await copyFile('artifacts/endurance.json', join(directory, 'endurance.json'));
+  }
   }
   console.log(`Verification completed. Reports: ${directory}. Commit the implementation before registering this phase.`);
 } finally { await new Promise<void>(resolve => checks.end(resolve)); }

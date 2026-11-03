@@ -1,3 +1,6 @@
+import { IndustryDraft, industryResources, type IndustryCommand } from './industry';
+import { PropertyDraft, propertyResources, type PropertyCommand } from './property';
+import { MobilityDraft, mobilityResources, type MobilityCommand } from './mobility';
 import { EconomicDraft, economicsResources, type EconomicCommand } from './economics';
 import { DemographyDraft, demographyResources, type DemographyCommand } from './demography';
 import type { Account, Building, Citizen, Player, WorldCommand, WorldState } from './model';
@@ -6,10 +9,13 @@ import { AutonomyDraft, autonomyResources, type AutonomyCommand } from './autono
 import { EcologyDraft, ecologyResources, type EcologyCommand } from './ecology';
 import { TransportDraft, transportResources, type TransportCommand } from './transport';
 
-interface Host { stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean }
-export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.'); }
+interface Host { inventory?(id: string): Readonly<Record<string, number>> | undefined; stageBuilding(building: Building, account: Account): void; stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean; housingReservations?(id: string): readonly string[] }
+export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('industry.') || command.type.startsWith('property.') || command.type.startsWith('mobility.') || command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.'); }
 /** Lazy adapters retain the existing atomic resolver and avoid allocations in legacy hot paths. */
 export class ExtensionDraft {
+  private industry?: IndustryDraft;
+  private property?: PropertyDraft;
+  private mobility?: MobilityDraft;
   private economics?: EconomicDraft;
   private demography?: DemographyDraft;
   private society?: SocietyDraft;
@@ -17,8 +23,14 @@ export class ExtensionDraft {
   private ecology?: EcologyDraft;
   private transport?: TransportDraft;
   constructor(private readonly host: Host) {}
+  housingReservations(id: string): readonly string[] | undefined { return this.demography?.housingReservations(id); }
+  profileHome(id: string): string | undefined { return this.property?.profileHome(id); }
   urbanResident(id: string): boolean | undefined { return this.demography?.urbanResident(id); }
+  mobilityInTransit(id: string): boolean | undefined { return this.mobility?.inTransit(id); }
   apply(command: WorldCommand): boolean {
+    if (command.type.startsWith('industry.')) { (this.industry ??= new IndustryDraft(this.host)).apply(command as IndustryCommand); return true; }
+    if (command.type.startsWith('property.')) { (this.property ??= new PropertyDraft(this.host)).apply(command as PropertyCommand); return true; }
+    if (command.type.startsWith('mobility.')) { (this.mobility ??= new MobilityDraft(this.host)).apply(command as MobilityCommand); return true; }
     if (command.type.startsWith('economic.')) { (this.economics ??= new EconomicDraft(this.host)).apply(command as EconomicCommand); return true; }
     if (command.type.startsWith('demography.')) { (this.demography ??= new DemographyDraft(this.host)).apply(command as DemographyCommand); return true; }
     if (command.type.startsWith('social.')) { (this.society ??= new SocietyDraft(this.host)).apply(command as SocietyCommand); return true; }
@@ -27,10 +39,13 @@ export class ExtensionDraft {
     if (command.type.startsWith('transport.')) { (this.transport ??= new TransportDraft(this.host)).apply(command as TransportCommand); return true; }
     return false;
   }
-  prepare(): void { this.economics?.prepare(); this.demography?.prepare(); this.society?.prepare(); this.autonomy?.prepare(); this.ecology?.prepare(); this.transport?.prepare(); }
-  commit(): void { this.economics?.commit(); this.demography?.commit(); this.society?.commit(); this.autonomy?.commit(); this.ecology?.commit(); this.transport?.commit(); }
+  prepare(): void { this.economics?.prepare(); this.demography?.prepare(); this.society?.prepare(); this.autonomy?.prepare(); this.ecology?.prepare(); this.transport?.prepare(); this.industry?.prepare(); this.property?.prepare(); this.mobility?.prepare(); }
+  commit(): void { this.economics?.commit(); this.demography?.commit(); this.society?.commit(); this.autonomy?.commit(); this.ecology?.commit(); this.transport?.commit(); this.industry?.commit(); this.property?.commit(); this.mobility?.commit(); }
 }
 export function extensionResources(command: WorldCommand): string[] | undefined {
+  if (command.type.startsWith('industry.')) return industryResources(command as IndustryCommand);
+  if (command.type.startsWith('property.')) return propertyResources(command as PropertyCommand);
+  if (command.type.startsWith('mobility.')) return mobilityResources(command as MobilityCommand);
   if (command.type.startsWith('economic.')) return economicsResources(command as EconomicCommand);
   if (command.type.startsWith('demography.')) return demographyResources(command as DemographyCommand);
   if (command.type.startsWith('social.')) return societyResources(command as SocietyCommand);

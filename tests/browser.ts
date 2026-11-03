@@ -83,6 +83,9 @@ try {
   await page.screenshot({ path: 'artifacts/browser/storm.png' });
   check('desktop: weather control changes real region, flooding and citizen shelter behavior');
 
+  // Desktop and mobile assertions are independent. Release the software WebGL
+  // renderer before opening another context on CPU-limited cloud hosts.
+  await desktop.close();
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   const touchPage = await mobile.newPage();
   touchPage.on('pageerror', error => errors.push(`mobile: ${error.message}`));
@@ -104,7 +107,7 @@ try {
   assert.deepEqual(errors, []);
   check('no uncaught browser exceptions or desktop console errors');
   await writeFile('artifacts/browser-checks.json', JSON.stringify({ at: new Date().toISOString(), chromium: await browser.version(), checks, errors, note: 'Desktop Chromium with software WebGL; mobile emulation checks layout/pointer controls, not actual Android hardware.' }, null, 2) + '\n');
-  await desktop.close(); await mobile.close();
+  await mobile.close();
 } finally {
   await browser?.close();
   server?.kill('SIGTERM');

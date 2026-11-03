@@ -109,3 +109,19 @@ export async function writeSaveFile(path: string, snapshot: SaveSnapshot, option
     await rename(temporary, destination); return result;
   } finally { if (!closed) await handle.close(); await remove(temporary); }
 }
+
+/** Write a runtime's portable stream atomically; the exporter owns its world pause/budget. */
+export async function writePortableFile(path: string, exporter: (sink: JsonSink) => Promise<{ bytes: number; chunks: number }>, options: { signal?: AbortSignal } = {}): Promise<{ bytes: number; chunks: number }> {
+  const destination = resolve(path); await mkdir(dirname(destination), { recursive: true });
+  const temporary = `${destination}.${randomUUID()}.tmp`, handle = await open(temporary, 'wx'); let closed = false;
+  try {
+    const result = await exporter({ async write(chunk) {
+      if (options.signal?.aborted) throw options.signal.reason ?? new Error('Save aborted');
+      let offset = 0;
+      while (offset < chunk.byteLength) { const written = await handle.write(chunk.subarray(offset)); if (!written.bytesWritten) throw new Error('Save write made no progress'); offset += written.bytesWritten; }
+    } });
+    await handle.sync(); await handle.close(); closed = true;
+    if (options.signal?.aborted) throw options.signal.reason ?? new Error('Save aborted');
+    await rename(temporary, destination); return result;
+  } finally { if (!closed) await handle.close(); await remove(temporary); }
+}

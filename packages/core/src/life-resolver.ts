@@ -1,3 +1,4 @@
+import { isInTransit } from './mobility';
 import type { Building, Citizen, Player, WorldState } from './model';
 import type { LifeCommand, LifeState, ObjectActionKind } from './life-model';
 import { invariant, tick, validateNeeds } from './validation';
@@ -6,7 +7,7 @@ import { DevelopmentDraft } from './development/resolver';
 import type { DevelopmentCommand } from './development-model';
 import { isUrbanResident, reservedImmigrationJobs } from './demography/selectors';
 
-interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean }
+interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean; isTravelling?(id: string): boolean }
 type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
 type Collection = keyof Collections;
 type Entry<K extends Collection> = Collections[K][string];
@@ -35,6 +36,7 @@ export class LifeDraft {
     if (changes?.has(id)) return old;
     const copy = structuredClone(old); this.set(key, id, copy); return copy;
   }
+  inventory(id: string): Readonly<Record<string, number>> | undefined { return this.get('inventories', id); }
   private actor(id: string): Player | Citizen { return this.host.actor(id); }
   apply(command: LifeCommand): void {
     const world = this.host.world, now = world.time;
@@ -53,6 +55,7 @@ export class LifeDraft {
         this.edit('markets', command.buildingId).prices[command.goodId] = command.priceCents; break;
       }
       case 'object.reserve': {
+        invariant(!(this.host.isTravelling?.(command.actorId) ?? isInTransit(world, command.actorId)), 'A travelling actor cannot reserve an object');
         invariant(this.host.isUrbanResident?.(command.actorId) ?? isUrbanResident(world,command.actorId), 'Nonresident cannot reserve an urban object');
         this.actor(command.actorId); tick(command.until, 'reservation until'); invariant(command.until > now, 'Reservation must end in the future');
         const object = this.edit('objects', command.objectId);
@@ -69,6 +72,7 @@ export class LifeDraft {
         delete object.reservedBy; delete object.reservedUntil; break;
       }
       case 'action.start': {
+        invariant(!(this.host.isTravelling?.(command.action.actorId) ?? isInTransit(world, command.action.actorId)), 'A travelling actor cannot use an object');
         invariant(this.host.isUrbanResident?.(command.action.actorId) ?? isUrbanResident(world,command.action.actorId), 'Nonresident cannot start an urban action');
         const action = command.action; lifeId(action.id, 'action'); this.actor(action.actorId);
         invariant(!this.get('activeActions', action.actorId), 'Actor already has an active action');

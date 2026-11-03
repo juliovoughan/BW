@@ -14,3 +14,6 @@ export * from './autonomy';
 export * from './ecology';
 export * from './transport';
 export * from './demography';
+export * from './industry';
+export * from './property';
+export * from './mobility';

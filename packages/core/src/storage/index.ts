@@ -6,3 +6,5 @@ export * from './indexeddb';
 
 export * from './cold-history';
 export * from './journal';
+export * from './warm-archive';
+export * from './portable';

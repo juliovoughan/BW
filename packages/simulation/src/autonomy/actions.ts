@@ -1,4 +1,4 @@
-import { isUrbanResident, getActorSkillLevel, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
+import { planJourney, isUrbanResident, getActorSkillLevel, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import type { ObjectEngine } from '../objects';
 import type { EconomyEngine, EmploymentEngine } from '../economy';
@@ -50,6 +50,14 @@ export class AutonomyActions {
   }
   private travel(actor: Citizen, to: Position, targetId: string): ActionOutcome {
     const { world } = this.ctx;
+    if (world.mobility) {
+      const plan = planJourney(world, actor.id, to, world.life?.markets[targetId] ? 'shop' : 'training', targetId);
+      if (!plan.ok) return { nextAt: world.time + 60, reason: plan.reason ?? 'No feasible regional route', outcome: 'travel-blocked' };
+      const result = this.commit(plan.commands, `travel:${actor.id}`);
+      return { nextAt: world.time + (result.ok ? plan.durationMinutes + 1 : 60),
+        reason: result.ok ? `Travelling to ${targetId}; paid route ETA ${plan.durationMinutes} logical minutes.` : result.reason!,
+        outcome: result.ok ? 'travel-started' : 'travel-blocked', started: result.ok };
+    }
     const hazard = world.regions[actor.position.regionId]!;
     const speed = hazard.weather.condition === 'storm' || hazard.flood > 0.6 ? 42 : 78;
     const duration = Math.max(1, Math.ceil(distance(actor.position, to) / speed));

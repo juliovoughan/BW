@@ -5,6 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { PerformanceObserver } from 'node:perf_hooks';
 import { getHeapStatistics } from 'node:v8';
+import { industryAccountingCorrections, regionalCargo } from '@blackwater/core';
 import type { WorldState } from '@blackwater/core';
 
 export interface MemorySample { atMs: number; heapUsed: number; heapTotal: number; rss: number; external: number; arrayBuffers: number; heapLimit: number; availableHeap: number }
@@ -32,15 +33,24 @@ export function conservedTotals(world: WorldState) {
   const orders = Object.values(world.transport?.orders ?? {});
   const economic = Reflect.get(world,'economics') as { nutritionCorrectionUnits: number; consumedGoods: Record<string,number>; businesses: Record<string,{ovens:number;project?:{status:string;ovens:number;materialQuantity:number}}> ; stats:{materialsConsumed:number} } | undefined;
   const businesses = Object.values(economic?.businesses ?? {});
+  const cargo = regionalCargo(world), corrections = industryAccountingCorrections(world);
+  const industrialFood = world.industry ? (cargo.bread ?? 0) + 2 * (cargo.flour ?? 0) + (cargo.cracker ?? 0) / 2
+    + (corrections.bread ?? 0) + 2 * (corrections.flour ?? 0) + (corrections.cracker ?? 0) / 2 : 0;
+  const industrialMaterials = world.industry ? (cargo['building-material'] ?? 0) + (corrections['building-material'] ?? 0)
+    + (world.property?.stats.materialsConsumed ?? 0) + Object.values(world.property?.projects ?? {}).reduce((n, p) => n + p.reservedMaterial, 0) : 0;
+  const industrialGoods = world.industry ? Object.fromEntries(['standing-grain','wheat','standing-timber','raw-timber','industry-machine','construction-equipment'].map(id => [id,
+    inventory.reduce((n, goods) => n + (goods[id] ?? 0), 0) + orders.reduce((n, order) => n + (order.goodId === id ? order.cargoQuantity : 0), 0)
+      + (cargo[id] ?? 0) + (corrections[id] ?? 0)])) : undefined;
   return {
     moneyCents: Object.values(world.accounts).reduce((n, a) => n + a.balanceCents, 0),
-    foodEquivalents: inventory.reduce((n, g) => n + (g.bread ?? 0) + 2 * (g.flour ?? 0) + (g.cracker ?? 0) / 2, 0) + life.stats.consumed + (economic?.nutritionCorrectionUnits ?? 0) / 40
+    foodEquivalents: industrialFood + inventory.reduce((n, g) => n + (g.bread ?? 0) + 2 * (g.flour ?? 0) + (g.cracker ?? 0) / 2, 0) + life.stats.consumed + (economic?.nutritionCorrectionUnits ?? 0) / 40
       + orders.reduce((n, o) => n + o.cargoQuantity * (o.goodId === 'bread' ? 1 : o.goodId === 'flour' ? 2 : o.goodId === 'cracker' ? .5 : 0), 0),
-    water: inventory.reduce((n, g) => n + (g.water ?? 0), 0) + orders.reduce((n, o) => n + (o.goodId === 'water' ? o.cargoQuantity : 0), 0) + (economic?.consumedGoods.water ?? 0),
+    water: (cargo.water ?? 0) + (corrections.water ?? 0) + inventory.reduce((n, g) => n + (g.water ?? 0), 0) + orders.reduce((n, o) => n + (o.goodId === 'water' ? o.cargoQuantity : 0), 0) + (economic?.consumedGoods.water ?? 0),
     ...(economic ? {
-      ovens: inventory.reduce((n,g)=>n+(g.oven??0),0)+orders.reduce((n,o)=>n+(o.goodId==='oven'?o.cargoQuantity:0),0)+businesses.reduce((n,b)=>n+b.ovens+(b.project?.status==='building'?b.project.ovens:0),0),
-      materials: inventory.reduce((n,g)=>n+(g['building-material']??0),0)+orders.reduce((n,o)=>n+(o.goodId==='building-material'?o.cargoQuantity:0),0)+economic.stats.materialsConsumed+businesses.reduce((n,b)=>n+(b.project?.status==='building'?b.project.materialQuantity:0),0),
+      ovens: (cargo.oven ?? 0) + (corrections.oven ?? 0) + inventory.reduce((n,g)=>n+(g.oven??0),0)+orders.reduce((n,o)=>n+(o.goodId==='oven'?o.cargoQuantity:0),0)+businesses.reduce((n,b)=>n+b.ovens+(b.project?.status==='building'?b.project.ovens:0),0),
+      materials: industrialMaterials + inventory.reduce((n,g)=>n+(g['building-material']??0),0)+orders.reduce((n,o)=>n+(o.goodId==='building-material'?o.cargoQuantity:0),0)+economic.stats.materialsConsumed+businesses.reduce((n,b)=>n+(b.project?.status==='building'?b.project.materialQuantity:0),0),
     } : {}),
+    ...(industrialGoods ? { industrialGoods } : {}),
   };
 }
 export function assertConserved(world: WorldState, initial: ReturnType<typeof conservedTotals>) {

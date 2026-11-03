@@ -1,3 +1,7 @@
+import type { WarmArchiveState } from './storage/warm-archive';
+import type { IndustryCommand, IndustryState } from './industry/model';
+import type { PropertyCommand, PropertyState } from './property/model';
+import type { MobilityCommand, MobilityState } from './mobility/model';
 import type { ColdHistoryState } from './storage/cold-history';
 import type { EconomicCommand, EconomicState } from './economics/model';
 import type { DemographyCommand, DemographyState } from './demography/model';
@@ -37,10 +41,11 @@ export interface WorldLogEntry { id: string; at: Tick; type: string; message: st
 export interface Player { id: string; name: string; age: number; position: Position; needs: Needs; accountId: string; inventory: string[] }
 export interface NarrativeOccurrence { id: string; eventId: string; at: Tick; actorIds: string[]; textId: string; text: string; choices: string[]; resolved: boolean; choiceId?: string }
 export interface WorldState {
-  coldHistory?: ColdHistoryState;
+  coldHistory?: ColdHistoryState; warmArchive?: WarmArchiveState;
+  industry?: IndustryState; property?: PropertyState; mobility?: MobilityState;
   economics?: EconomicState; demography?: DemographyState;
   society?: SocietyState; autonomy?: AutonomyState; ecology?: EcologyState; transport?: TransportState;
-  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05'; brainDistances?: { individual: number; batch: number; hysteresis: number } };
+  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06'; brainDistances?: { individual: number; batch: number; hysteresis: number } };
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;
   citizens: Record<EntityId, Citizen>; archives: Record<EntityId, CitizenArchive>; buildings: Record<EntityId, Building>;
@@ -51,6 +56,7 @@ export interface WorldState {
 export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills'>>;
 export type RegionPatch = Partial<Omit<Region, 'id' | 'name' | 'biome' | 'center' | 'radius'>>;
 export type WorldCommand =
+  | IndustryCommand | PropertyCommand | MobilityCommand
   | SocietyCommand | AutonomyCommand | EcologyCommand | TransportCommand | EconomicCommand | DemographyCommand
   | LifeCommand
   | { type: 'entity.move'; actorId: string; to: Position; reason: string }

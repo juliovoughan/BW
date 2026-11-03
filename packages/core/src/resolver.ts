@@ -1,3 +1,5 @@
+import { isInTransit } from './mobility';
+import { applyWarmArchivePlan, type WarmArchivePlan, type WarmArchiveResult } from './storage/warm-archive';
 import { applyColdArchivePlan, type ColdArchivePlan, type ColdArchiveResult } from './storage/cold-history';
 import { shiftOverlap } from './economics/production';
 import type { Account, Building, Citizen, CitizenArchive, CommandProposal, NarrativeOccurrence, Player, Region, Resolution, UniqueItem, WorldCommand, WorldEventMap, WorldLogEntry, WorldState } from './model';
@@ -30,10 +32,13 @@ class Draft {
   readonly stats = new Map<keyof WorldState['stats'], number>();
   private readonly lifeDraft = new LifeDraft(this);
   private extensionDraft?: ExtensionDraft;
+  private mobilityDepth = 0;
   nextId: number;
   player?: Player;
   constructor(readonly world: WorldState) { this.nextId = world.nextId; }
   isUrbanResident(id: string): boolean { return this.extensionDraft?.urbanResident(id) ?? isUrbanResident(this.world,id); }
+  inventory(id: string): Readonly<Record<string, number>> | undefined { return this.lifeDraft.inventory(id); }
+  housingReservations(id: string): readonly string[] { return this.extensionDraft?.housingReservations(id) ?? this.world.demography?.housingReservations[id] ?? []; }
   id(prefix: string): string { return `${prefix}:${this.nextId++}`; }
   stageCitizen(citizen: Citizen, account: Account): void {
     invariant(citizen.id !== this.world.player.id && !Object.hasOwn(this.world.citizens, citizen.id) && !Object.hasOwn(this.world.archives, citizen.id) && !this.citizens.has(citizen.id), 'Citizen identity already exists');
@@ -41,6 +46,14 @@ class Draft {
     validateCitizen(citizen, { ...this.world, accounts: { ...this.world.accounts, [account.id]: account } });
     this.citizens.set(citizen.id, structuredClone(citizen)); this.accounts.set(account.id, { ...account });
   }
+  stageBuilding(building: Building, account: Account): void {
+    invariant(!Object.hasOwn(this.world.buildings, building.id) && !this.buildings.has(building.id), 'Building identity already exists');
+    invariant(!Object.hasOwn(this.world.accounts, account.id) && !this.accounts.has(account.id) && account.id === building.accountId && account.ownerId === building.id && account.balanceCents === 0, 'New building account must be unique and initially empty');
+    invariant(building.residents.length === 0 && building.employees.length === 0 && Number.isSafeInteger(building.capacity) && building.capacity >= 0 && Number.isSafeInteger(building.jobs) && building.jobs >= 0, 'New building must have valid empty occupancy');
+    validatePosition(building.position, this.world);
+    this.buildings.set(building.id, structuredClone(building)); this.accounts.set(account.id, { ...account });
+  }
+  isTravelling(id: string): boolean { return this.extensionDraft?.mobilityInTransit(id) ?? isInTransit(this.world, id); }
   citizen(id: string, requireAlive = true): Citizen {
     let result = this.citizens.get(id);
     if (!result) {
@@ -78,6 +91,7 @@ class Draft {
     const now = this.world.time;
     switch (command.type) {
       case 'entity.move': {
+        invariant(this.mobilityDepth > 0 || !this.isTravelling(command.actorId), 'An active journey owns the actor position');
         const destination = { x: command.to.x, y: command.to.y, regionId: command.to.regionId };
         validatePosition(destination, this.world);
         const actor = this.actor(command.actorId);
@@ -93,6 +107,7 @@ class Draft {
         const previousBrain = citizen.brain;
         Object.assign(citizen, structuredClone(command.patch));
         invariant(this.isUrbanResident(citizen.id) || citizen.activity.kind === 'idle', 'Nonresident cannot execute an urban routine');
+        invariant(this.mobilityDepth > 0 || !this.isTravelling(citizen.id) || ['idle','walking'].includes(citizen.activity.kind), 'A travelling citizen cannot perform an activity at the destination');
         validateCitizen(citizen, this.world);
         if (citizen.brain !== previousBrain) this.events.push({ type: 'brain.changed', payload: { citizenId: citizen.id, from: previousBrain, to: citizen.brain, at: now } });
         break;
@@ -189,11 +204,23 @@ class Draft {
         invariant(Number.isSafeInteger(value), 'Stat overflow'); this.stats.set(command.key, value); break;
       }
       default:
-        if (isExtensionCommand(command)) { (this.extensionDraft ??= new ExtensionDraft(this)).apply(command); break; }
+        if (isExtensionCommand(command)) {
+          const mobility = command.type.startsWith('mobility.'); if (mobility) this.mobilityDepth++;
+          try { (this.extensionDraft ??= new ExtensionDraft(this)).apply(command); } finally { if (mobility) this.mobilityDepth--; }
+          break;
+        }
         this.lifeDraft.apply(command as LifeCommand); break;
     }
   }
   commit(): void {
+    if (this.world.property) for (const building of this.buildings.values()) {
+      if (building.kind !== 'home') continue;
+      const playerHome = this.extensionDraft?.profileHome(this.world.player.id) ?? this.world.life?.profiles[this.world.player.id]?.homeId;
+      const reserved = this.housingReservations(building.id);
+      invariant(new Set(building.residents).size === building.residents.length && new Set(reserved).size === reserved.length
+        && building.residents.every(id => !reserved.includes(id)), 'Housing occupancy/reservations must be unique');
+      invariant(building.residents.length + Number(playerHome === building.id) + reserved.length <= building.capacity, 'Staged housing capacity exceeded');
+    }
     this.lifeDraft.prepare();
     this.extensionDraft?.prepare();
     const world = this.world;
@@ -257,6 +284,10 @@ export class StateResolver {
   archiveHistory(plan: ColdArchivePlan): ColdArchiveResult {
     invariant(this.canResolve() && !this.resolving, 'World is paused or resolving a transaction');
     return applyColdArchivePlan(this.world, plan);
+  }
+  archiveWarm(plan: WarmArchivePlan): WarmArchiveResult {
+    invariant(this.canResolve() && !this.resolving, 'World is paused or resolving a transaction');
+    return applyWarmArchivePlan(this.world, plan);
   }
   resolve(proposals: readonly CommandProposal[]): Resolution {
     invariant(this.canResolve(), 'World is paused for checkpoint persistence');

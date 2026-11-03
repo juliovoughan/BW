@@ -1,3 +1,7 @@
+import { assertWarmArchiveIntegrity } from './storage/warm-archive';
+import { assertIndustryIntegrity } from './industry';
+import { assertPropertyIntegrity } from './property';
+import { assertMobilityIntegrity } from './mobility';
 import { assertColdHistoryIntegrity } from './storage/cold-history';
 import { assertEconomicIntegrity } from './economics';
 import { assertDemographyIntegrity, isUrbanResident } from './demography';
@@ -150,7 +154,7 @@ export function assertWorldIntegrity(world: WorldState): void {
     strings(archive.pendingConsequences, `Archive ${id} consequences`); strings(archive.biography, `Archive ${id} biography`);
   }
   invariant(Array.isArray(world.transactions) && Array.isArray(world.log), 'World history missing');
-  assertColdHistoryIntegrity(world);
+  assertColdHistoryIntegrity(world); assertWarmArchiveIntegrity(world);
   const transactionIds = new Set<string>();
   for (const transaction of world.transactions) {
     invariant(!transactionIds.has(transaction.id), `Duplicate transaction ${transaction.id}`); transactionIds.add(transaction.id);
@@ -177,13 +181,15 @@ export function assertWorldIntegrity(world: WorldState): void {
   for (const value of Object.values(world.narrative.flags)) invariant(typeof value === 'boolean', 'Narrative flag must be boolean');
   invariant(world.stats && typeof world.stats === 'object', 'World stats missing');
   for (const key of ['brainTransitions', 'decisions', 'events', 'wagesPaidCents'] as const) invariant(Number.isSafeInteger(world.stats[key]) && world.stats[key] >= 0, 'Stats must be nonnegative integers');
+  assertIndustryIntegrity(world); assertPropertyIntegrity(world); assertMobilityIntegrity(world);
   assertLifeIntegrity(world);
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
   if (world.simulationConfig) {
-    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
+    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
-    if (world.simulationConfig.workload === 'phase05') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
+    if (world.simulationConfig.workload !== 'phase04') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
+    if (world.simulationConfig.workload === 'phase06') invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
     const distances = world.simulationConfig.brainDistances;
     if (distances) {
       for (const value of Object.values(distances)) invariant(Number.isFinite(value) && value >= 0, 'Invalid brain distance');

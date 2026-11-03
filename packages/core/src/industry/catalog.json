@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "goods": [
+    { "id": "standing-grain", "name": "Cultura de cereal em pé", "basePriceCents": 10, "nutrition": 0 },
+    { "id": "wheat", "name": "Trigo colhido", "basePriceCents": 45, "nutrition": 0 },
+    { "id": "standing-timber", "name": "Reserva florestal explorável", "basePriceCents": 40, "nutrition": 0 },
+    { "id": "raw-timber", "name": "Madeira bruta", "basePriceCents": 210, "nutrition": 0 },
+    { "id": "industry-machine", "name": "Equipamento produtivo", "basePriceCents": 25000, "nutrition": 0 },
+    { "id": "construction-equipment", "name": "Equipamento de construção", "basePriceCents": 30000, "nutrition": 0 }
+  ],
+  "recipes": [
+    { "id": "grain-harvest", "name": "Colheita de trigo", "inputs": { "standing-grain": 1 }, "outputs": { "wheat": 1 }, "workerMinutesPerBatch": 2, "machineBatchesPerHour": 24, "equipmentGoodId": "industry-machine", "outputGoodId": "wheat", "inputReserveBatches": 240, "storageUnits": 1200 },
+    { "id": "flour-milling", "name": "Moagem de farinha", "inputs": { "wheat": 1 }, "outputs": { "flour": 1 }, "workerMinutesPerBatch": 2, "machineBatchesPerHour": 24, "equipmentGoodId": "industry-machine", "outputGoodId": "flour", "inputReserveBatches": 240, "storageUnits": 1200 },
+    { "id": "timber-harvest", "name": "Extração florestal", "inputs": { "standing-timber": 1 }, "outputs": { "raw-timber": 1 }, "workerMinutesPerBatch": 4, "machineBatchesPerHour": 12, "equipmentGoodId": "industry-machine", "outputGoodId": "raw-timber", "inputReserveBatches": 100, "storageUnits": 600 },
+    { "id": "material-processing", "name": "Preparação de materiais", "inputs": { "raw-timber": 1 }, "outputs": { "building-material": 1 }, "workerMinutesPerBatch": 4, "machineBatchesPerHour": 12, "equipmentGoodId": "industry-machine", "outputGoodId": "building-material", "inputReserveBatches": 100, "storageUnits": 600 }
+  ],
+  "settings": { "productionIntervalMinutes": 30, "reviewIntervalMinutes": 240, "demandLifetimeMinutes": 1440, "maxPriceChangeFraction": 0.12, "minimumPriceMultiplier": 0.7, "maximumPriceMultiplier": 3, "wageCentsPerMinute": 25, "staffingTarget": 2, "hiringReserveDays": 3 },
+  "facilities": [
+    { "id": "industry:farm", "name": "Blackwater Grain Cooperative", "regionId": "town", "recipeId": "grain-harvest" },
+    { "id": "industry:mill", "name": "Old Town Mill", "regionId": "town", "recipeId": "flour-milling" },
+    { "id": "industry:forestry", "name": "Pine Barrens Forestry", "regionId": "forest", "recipeId": "timber-harvest" },
+    { "id": "industry:materials", "name": "Blackwater Materials Workshop", "regionId": "town", "recipeId": "material-processing" }
+  ]
+}

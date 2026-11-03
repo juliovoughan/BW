@@ -1,4 +1,4 @@
-import { isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
+import { isInTransit, planJourney, type JourneyPurpose, isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
@@ -177,6 +177,21 @@ export class PopulationEngine {
       const eligibilityStart = this.profiling.start();
       const citizen = world.citizens[id];
       if (!citizen?.alive || !isUrbanResident(world, id)) { this.profiling.finish('eligibility', eligibilityStart); continue; }
+      if (isInTransit(world, id)) {
+        // The shared MobilityEngine owns ETA, position and elapsed travel needs.
+        // Keep the same cognitive owner but never finish the former instant walk,
+        // work at a destination not reached, or consume a second routine action.
+        const brain = chooseBrain(citizen, world.player.position, world.time, this.brainDistances);
+        if (brain !== citizen.brain) {
+          const result = resolver.resolve([{ id: `${task.id}:travel-brain:${id}:${world.time}`, source: 'population', priority: 30, commands: [
+            { type: 'citizen.update', citizenId: id, patch: { brain } },
+            { type: 'stats.add', key: 'brainTransitions', value: 1 },
+          ] }]);
+          if (result.rejected.length) throw new Error(result.rejected[0]!.reason);
+        }
+        nextAt = Math.min(nextAt, Math.max(world.time + 1, world.mobility!.journeys[id]!.eta));
+        this.profiling.finish('eligibility', eligibilityStart, brain); continue;
+      }
       const externalAction = world.life?.activeActions[id];
       if (externalAction) {
         // ObjectEngine owns effects and elapsed needs until it completes/cancels.
@@ -341,6 +356,26 @@ export class PopulationEngine {
     const planningStart = this.profiling.start();
     const result = this.activityFor(current, intention, context);
     this.profiling.finish('planning', planningStart, brain);
+    if (world.mobility && result.activity.kind === 'walking' && result.activity.destination) {
+      const purpose: JourneyPurpose = intention.kind === 'work' ? 'work' : intention.kind === 'rest' || intention.kind === 'shelter' ? 'home' : intention.kind === 'eat' ? 'shop' : intention.kind === 'socialize' ? 'social' : 'other';
+      let routingWorld = world;
+      if (current.position !== citizen.position) {
+        // Only direct actor lookups are needed for route planning. The staged
+        // arrival must not copy the full population for this one departure.
+        const routingCitizens = Object.create(world.citizens) as Record<string, Citizen>;
+        Object.defineProperty(routingCitizens, citizen.id, { value: current, enumerable: true });
+        routingWorld = { ...world, citizens: routingCitizens };
+      }
+      const plan = planJourney(routingWorld, citizen.id, result.activity.destination, purpose, result.activity.targetId);
+      if (plan.ok && plan.journey) {
+        commands.push(...plan.commands);
+        result.activity = { ...result.activity, until: plan.journey.eta };
+      } else {
+        // Inaccessible or unaffordable routes create a bounded retry, never a
+        // free teleport or an impossible work/eat action at the destination.
+        result.activity = { kind: 'idle', startedAt: now, until: now + 15 };
+      }
+    }
     patch.activity = result.activity;
     patch.emotion = emergency ? 'alert' : intention.kind === 'socialize' ? 'content' : intention.kind === 'rest' ? 'tired' : 'calm';
     patch.nextDecisionAt = this.nextDecision({ ...current, activity: result.activity }, brain, context, result.activity.until);

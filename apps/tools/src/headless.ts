@@ -1,14 +1,14 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { assertWorldIntegrity, ColdHistoryStore, JournalStore, compactSave, CheckpointStore, jsonChunks, parseSave, serializeSave, type SaveSnapshot } from '@blackwater/core';
-import { NodeCheckpointStorage, nodeSha256, writeSaveFile } from '../../../tools/storage/node';
+import { assertWorldIntegrity, ColdHistoryStore, WarmArchiveStore, JournalStore, CheckpointStore, jsonChunks, parseSave, serializeSave, type SaveSnapshot } from '@blackwater/core';
+import { NodeCheckpointStorage, nodeSha256, writeSaveFile, writePortableFile } from '../../../tools/storage/node';
 import { createSimulation, Simulation, calendarAt, DEFAULT_CREATION_OPTIONS, creationOptionsSchema } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from './arguments';
 
 const args = argumentsMap();
 const workload = args.get('workload');
-if (workload !== undefined && workload !== 'phase03' && workload !== 'phase04' && workload !== 'phase05') throw new Error('--workload must be phase03, phase04 or phase05.');
+if (workload !== undefined && workload !== 'phase03' && workload !== 'phase04' && workload !== 'phase05' && workload !== 'phase06') throw new Error('--workload must be phase03, phase04, phase05 or phase06.');
 if ((args.has('load') || args.has('load-checkpoint') || args.has('load-journal')) && (args.has('scenario') || args.has('challenge'))) throw new Error('A loaded character cannot be recreated.');
 const creation = args.has('challenge') ? creationOptionsSchema.parse({ mode: 'challenge', challengeId: args.get('challenge') })
   : ['scenario', 'name', 'trait', 'gender'].some(key => args.has(key)) ? creationOptionsSchema.parse({
@@ -24,16 +24,22 @@ const journalAt = (directory: string) => new JournalStore(checkpointAt(directory
 const journalStore = args.has('journal-store') ? journalAt(args.get('journal-store')!) : undefined;
 const loadJournal = args.has('load-journal') ? journalAt(args.get('load-journal')!) : undefined;
 const slot=args.get('slot')??'main';
-const simulation = loadJournal ? await Simulation.fromJournal(loadJournal,slot,{workload})
-  : loadCheckpoint ? await Simulation.fromCheckpoint(loadCheckpoint,slot,{workload})
-  : args.has('load') ? Simulation.fromSave(parseSave(await readFile(args.get('load')!,'utf8')),{workload})
-  : createSimulation({seed:args.get('seed')??'blackwater-headless',population:integerArgument(args,'population',100),creation,workload});
+const memoryBudget = args.has('memory-budget-mb') ? { maxBytes: integerArgument(args,'memory-budget-mb',1024) * 1024 * 1024 } : undefined;
+const simulation = loadJournal ? await Simulation.fromJournal(loadJournal,slot,{workload,memoryBudget})
+  : loadCheckpoint ? await Simulation.fromCheckpoint(loadCheckpoint,slot,{workload,memoryBudget})
+  : args.has('load') ? Simulation.fromSave(parseSave(await readFile(args.get('load')!,'utf8')),{workload,memoryBudget})
+  : createSimulation({seed:args.get('seed')??'blackwater-headless',population:integerArgument(args,'population',100),creation,workload,memoryBudget});
 if (!simulation) throw new Error('Persistence slot does not exist.');
 if (args.has('cold-store')) await simulation.useHistoryStore(new ColdHistoryStore(new NodeCheckpointStorage(args.get('cold-store')!),nodeSha256));
 if (args.has('archive-history') && !simulation.history) {
   const storage=checkpointStore?.storage??journalStore?.checkpoints.storage;
   if (!storage) throw new Error('Archiving requires --cold-store, --checkpoint-store or --journal-store.');
   await simulation.useHistoryStore(new ColdHistoryStore(storage,nodeSha256));
+}
+if (args.has('warm-store') || args.has('archive-warm')) {
+  const storage = args.has('warm-store') ? new NodeCheckpointStorage(args.get('warm-store')!) : checkpointStore?.storage ?? journalStore?.checkpoints.storage;
+  if (!storage) throw new Error('Warm archival requires --warm-store, --checkpoint-store or --journal-store');
+  await simulation.useWarmArchiveStore(new WarmArchiveStore(storage,nodeSha256));
 }
 if (journalStore && !(loadJournal && args.get('load-journal')===args.get('journal-store'))) {
   if(await journalStore.inspect(slot)) throw new Error('Journal already exists; load it explicitly before appending.');
@@ -54,20 +60,27 @@ do {
   if(simulation.bus.errors.length)throw new AggregateError(simulation.bus.errors,'Headless engines emitted subscriber errors.');
   const durableAt=performance.now();
   if(args.has('archive-history')) archived=await simulation.archiveHistory({keepRecent:integerArgument(args,'keep-recent',256)});
+  if(args.has('archive-warm')) await simulation.archiveWarmData();
   if(journalStore) journal=await simulation.commitJournal(journalStore,slot,args.has('transaction-id')?`${args.get('transaction-id')}:${batches}`:`advance:${simulation.world.time}:${simulation.world.revision}`);
   durabilityMs+=performance.now()-durableAt;
   if(result.interrupted)break;
 }while(completed<minutes);
-const bounded = args.has('stream') || !!checkpointStore || !!loadCheckpoint || !!journalStore || !!loadJournal || !!simulation.world.coldHistory;
+const bounded = args.has('stream') || !!checkpointStore || !!loadCheckpoint || !!journalStore || !!loadJournal || !!simulation.world.coldHistory || !!simulation.world.warmArchive;
 const view: SaveSnapshot = {formatVersion:1,world:simulation.world,rng:simulation.rng.snapshot(),scheduler:simulation.scheduler.snapshot()};
-const save: SaveSnapshot = simulation.world.coldHistory ? (args.has('compact') ? compactSave(view).save : view) : args.has('compact') || !bounded ? simulation.snapshot({compact:args.has('compact')}) : view;
+const save: SaveSnapshot = args.has('compact') ? await simulation.snapshotAsync({compact:true}) : !bounded ? simulation.snapshot() : view;
 const serializationStarted = performance.now();
 let serialized: string | undefined, saveBytes=0, stateHash: string;
-if (bounded) {const hash=createHash('sha256');for(const chunk of jsonChunks(save)){hash.update(chunk);saveBytes+=chunk.length;}stateHash=hash.digest('hex');}
+if (bounded) { const hash=createHash('sha256');
+  if (args.has('compact')) { for(const chunk of jsonChunks(save)){hash.update(chunk);saveBytes+=chunk.length;} }
+  else { const output = await simulation.exportSave({write(chunk) {hash.update(chunk);}}); saveBytes = output.bytes; }
+  stateHash=hash.digest('hex'); }
 else {serialized=serializeSave(save);saveBytes=Buffer.byteLength(serialized);stateHash=createHash('sha256').update(serialized).digest('hex');}
 const serializationMs = performance.now() - serializationStarted;
 if (args.has('save')) {
-  if (bounded) await writeSaveFile(args.get('save')!,simulation.world.coldHistory ? await simulation.snapshotAsync({compact:args.has('compact')}) : save);
+  if (bounded) {
+    if (args.has('compact')) await writeSaveFile(args.get('save')!, save);
+    else await writePortableFile(args.get('save')!, sink => simulation.exportSave(sink));
+  }
   else { await mkdir(dirname(args.get('save')!), { recursive: true }); await writeFile(args.get('save')!, serialized!); }
 }
 const checkpoint = checkpointStore && args.has('checkpoint-store') ? await simulation.checkpoint(checkpointStore,args.get('slot') ?? 'main',{compact:args.has('compact')}) : undefined;
@@ -80,6 +93,7 @@ console.log(JSON.stringify({
   player: { ...simulation.world.player, profile: simulation.world.life?.profiles[simulation.world.player.id], goods: simulation.world.life?.inventories[simulation.world.player.id], job: simulation.world.life?.jobs[simulation.world.player.id] },
   life: { stats: simulation.world.life?.stats, challenge: simulation.challenges.status(), expenses: simulation.world.life?.expenses },
   development: simulation.development.inspect(simulation.world.player.id),
+  industry: simulation.world.industry?.stats, property: simulation.world.property?.stats, mobility: simulation.world.mobility?.stats, memoryBudget: simulation.memory.inspect(),
   economics: simulation.world.economics?.stats, demography: simulation.world.demography?.stats,
   society: simulation.world.society?.stats, autonomy: simulation.world.autonomy?.stats, ecology: simulation.world.ecology?.stats, transport: simulation.world.transport?.stats,
   ...(args.has('profile') ? { populationProfile: simulation.population.profiling.snapshot() } : {}),

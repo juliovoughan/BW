@@ -128,7 +128,7 @@ export class TransportEngine {
       const incoming = (goodId: string) => Object.values(state.orders).reduce((n, order) => n + (order.marketId === marketId && order.goodId === goodId && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
       const target = Math.max(1, Math.ceil(business.inputTarget));
       const missing = Math.max(0, target - (inventory.flour ?? 0) - incoming('flour'));
-      if (missing > target / 3) {
+      if (!world.industry && missing > target / 3) {
         const first = externalFreightQuote(world, marketId, 'flour', 1);
         const quantity = Math.min(10000, missing, first.availableQuantity, first.capacityQuantity, first.affordableQuantity);
         if (quantity > 0) {
@@ -139,6 +139,7 @@ export class TransportEngine {
       }
       if (business.effectiveDemand > business.potentialFoodPerDay * 1.08 && business.ovens < world.economics!.settings.maxOvens && business.project?.status !== 'building') {
         for (const [goodId, needed] of [['oven', 1], ['building-material', world.economics!.settings.materialsPerOven]] as const) {
+          if (world.industry && goodId === 'building-material') continue;
           const missingCapital = Math.max(0, needed - (inventory[goodId] ?? 0) - incoming(goodId));
           if (!missingCapital) continue;
           const quote = externalFreightQuote(world, marketId, goodId, missingCapital);
@@ -148,7 +149,7 @@ export class TransportEngine {
       // Emergency finished-food purchases compete with local production when exterior food actually exists.
       const reserve = Math.max(1, Math.ceil(business.desiredFoodPerDay / 4));
       const breadMissing = Math.max(0, reserve - (inventory.bread ?? 0) - incoming('bread'));
-      if (breadMissing > 0) {
+      if (!world.industry && breadMissing > 0) {
         const first = externalFreightQuote(world, marketId, 'bread', 1);
         const quantity = Math.min(10000, breadMissing, first.availableQuantity, first.capacityQuantity, first.affordableQuantity);
         if (quantity > 0) { const quote = externalFreightQuote(world, marketId, 'bread', quantity); if (quote.ok && quote.landedUnitCents <= business.expectedPriceCents) this.import(marketId, 'bread', quantity); }
