@@ -54,11 +54,13 @@ export class PropertyEngine {
         this.sync();
       }
     }));
-    this.sync();
+    // Rebind handlers without rewriting a valid saved queue. Older saves may
+    // contain terminal tasks whose handlers safely finish without consequences.
+    this.sync(true);
   }
   dispose(): void { for (const off of this.off.splice(0)) off(); this.installed = false; }
   command(command: PropertyCommand): LifeResult {
-    const result = this.commit([command]); if (result.ok && ['property.start', 'property.move', 'property.lease'].includes(command.type)) this.sync();
+    const result = this.commit([command]); if (result.ok && ['property.start', 'property.move', 'property.lease', 'property.end-lease'].includes(command.type)) this.sync();
     return result;
   }
   private commit(commands: WorldCommand[]): LifeResult {
@@ -137,18 +139,18 @@ export class PropertyEngine {
       if (facility && !facility.completedExpansions[p.id]) this.services.expand(facility.id, p.id, p.expansionUnits);
     }
   }
-  private sync(): void {
+  private sync(preserveExisting = false): void {
     const { world, scheduler } = this.ctx, state = world.property; if (!state || !this.installed) return;
     if (!scheduler.hasTask('property:review')) scheduler.schedule({ id: 'property:review', kind: 'property.review', dueAt: Math.max(world.time + 1, state.nextReviewAt),
       priority: 35, maxInterval: state.settings.reviewMinutes });
     for (const l of Object.values(state.leases)) {
       const id = `property:rent:${l.id}`;
-      if (l.status !== 'active' || l.externalExpenseId) { scheduler.cancel(id); continue; }
+      if (l.status !== 'active' || l.externalExpenseId) { if (!preserveExisting) scheduler.cancel(id); continue; }
       if (!scheduler.hasTask(id)) scheduler.schedule({ id, kind: 'property.rent', dueAt: Math.max(world.time, l.nextDueAt), payload: l.id,
         priority: 21, maxInterval: l.periodMinutes });
     }
     for (const p of Object.values(state.projects)) {
-      const id = `property:project:${p.id}`; if (terminal(p)) { scheduler.cancel(id); continue; }
+      const id = `property:project:${p.id}`; if (terminal(p)) { if (!preserveExisting) scheduler.cancel(id); continue; }
       if (!scheduler.hasTask(id)) scheduler.schedule({ id, kind: 'property.project', dueAt: Math.max(world.time + 1, p.nextUpdateAt), payload: p.id,
         priority: 24, maxInterval: state.settings.constructionTickMinutes });
     }

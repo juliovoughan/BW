@@ -5,7 +5,7 @@ import {
   serializeSave, parseSave, type PropertyCommand, type PropertySettings, type SaveSnapshot,
   type WorldCommand, type WorldEventMap, type WorldState,
 } from '@blackwater/core';
-import { createSimulation } from '@blackwater/simulation';
+import { createSimulation, Simulation } from '@blackwater/simulation';
 import { PropertyEngine } from '../packages/simulation/src/property';
 
 /** A detached initial scenario supplies two genuinely contracted, located workers
@@ -59,6 +59,60 @@ const material = (world: WorldState) => Object.values(world.life!.inventories).r
 const firstPlot = (world: WorldState) => Object.values(world.property!.plots).find(p => p.position.regionId === 'coast')!;
 
 describe('Phase06 property and real construction', () => {
+  it('cancels ended rent immediately when a citizen departs without an active construction project', () => {
+    const source = createSimulation({ population: 24, seed: 'property06-departed-rent-queue', workload: 'phase06' });
+    let restored: Simulation | undefined;
+    try {
+      expect(Object.values(source.world.property!.projects)).toHaveLength(0);
+      const actor = Object.values(source.world.citizens).find(c => source.world.accounts[c.accountId]!.balanceCents > 2 * source.world.demography!.settings.movingCostCents)!;
+      const lease = Object.values(source.world.property!.leases).find(l => l.actorId === actor.id && l.status === 'active')!;
+      const taskId = `property:rent:${lease.id}`;
+      expect(source.scheduler.hasTask(taskId)).toBe(true);
+      expect(source.demography!.depart([actor.id]).ok).toBe(true);
+      expect(source.world.property!.leases[lease.id]!.status).toBe('ended');
+      expect(source.scheduler.hasTask(taskId)).toBe(false);
+      const saved = source.snapshot(), bytes = serializeSave(saved);
+      restored = Simulation.fromSave(saved);
+      expect(serializeSave(restored.snapshot())).toBe(bytes);
+      source.advance(60, { interruptible: false }); restored.advance(60, { interruptible: false });
+      expect(serializeSave(restored.snapshot())).toBe(serializeSave(source.snapshot()));
+      assertWorldIntegrity(source.world); expect(source.bus.errors).toEqual([]); expect(restored.bus.errors).toEqual([]);
+    } finally { source.dispose(); restored?.dispose(); }
+  });
+
+  it('preserves historical ended-rent and cancelled-project tasks on load and future save/load continuity', () => {
+    const historical = createSimulation({ population: 24, seed: 'property06-historical-terminal-queue', workload: 'phase06' });
+    let direct: Simulation | undefined, split: Simulation | undefined, resumed: Simulation | undefined;
+    try {
+      expect(historical.property!.command({ type: 'property.start', kind: 'housing', investorId: 'world', plotId: firstPlot(historical.world).id }).ok).toBe(true);
+      const projectId = Object.keys(historical.world.property!.projects)[0]!;
+      const actor = Object.values(historical.world.citizens).find(c => historical.world.accounts[c.accountId]!.balanceCents > 2 * historical.world.demography!.settings.movingCostCents)!;
+      const lease = Object.values(historical.world.property!.leases).find(l => l.actorId === actor.id && l.status === 'active')!;
+      const rentTask = `property:rent:${lease.id}`, projectTask = `property:project:${projectId}`;
+      // Earlier runtimes ended the canonical obligations but left these harmless
+      // tasks queued until their next deadline. Reproduce that valid save with
+      // real relocation/cancellation commands and the old missing synchronization.
+      historical.property!.dispose();
+      expect(historical.demography!.depart([actor.id]).ok).toBe(true);
+      expect(historical.resolver.resolve([{ id: 'historical-terminal-obligations', source: 'historical-fixture', priority: 90, commands: [
+        { type: 'property.end-lease', leaseId: lease.id },
+        { type: 'property.cancel', projectId, reason: 'Historical project cancellation' },
+      ] }]).rejected).toEqual([]);
+      expect(historical.scheduler.hasTask(rentTask)).toBe(true); expect(historical.scheduler.hasTask(projectTask)).toBe(true);
+      const fixture = historical.snapshot(), bytes = serializeSave(fixture);
+      direct = Simulation.fromSave(fixture); split = Simulation.fromSave(fixture);
+      expect(serializeSave(fixture)).toBe(bytes); // Input migration/activation stays pure.
+      expect(serializeSave(direct.snapshot())).toBe(bytes); expect(serializeSave(split.snapshot())).toBe(bytes);
+      expect(direct.scheduler.hasTask(rentTask)).toBe(true); expect(direct.scheduler.hasTask(projectTask)).toBe(true);
+      direct.advance(120, { interruptible: false }); split.advance(60, { interruptible: false });
+      const middle = split.snapshot(); split.dispose(); split = undefined;
+      resumed = Simulation.fromSave(middle); expect(serializeSave(resumed.snapshot())).toBe(serializeSave(middle));
+      resumed.advance(60, { interruptible: false });
+      expect(serializeSave(resumed.snapshot())).toBe(serializeSave(direct.snapshot()));
+      assertWorldIntegrity(direct.world); expect(direct.bus.errors).toEqual([]); expect(resumed.bus.errors).toEqual([]);
+    } finally { historical.dispose(); direct?.dispose(); split?.dispose(); resumed?.dispose(); }
+  });
+
   it('collects a lease once with real payment, retains arrears and never mints valuation gains', () => {
     const h = fixture({ settings: { rentPeriodMinutes: 30 } }), before = money(h.world);
     const lease = Object.values(h.world.property!.leases).find(l => !l.externalExpenseId)!;
