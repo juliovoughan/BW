@@ -1,3 +1,4 @@
+import { mutableReportOutput } from '../report/mutable-output';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
 import { createWorld } from '../../packages/simulation/src/world';
 import { cloneCitizenForWrite } from '../../packages/core/src/memory/citizen-draft';
-const args = argumentsMap(), mode = args.get('mode'), population = integerArgument(args, 'population', 3000), iterations = integerArgument(args, 'iterations', 10000), repetitions = integerArgument(args, 'repetitions', 5), output = args.get('output') ?? 'artifacts/phases/phase-06/optimizations/citizen-cow.json';
+const args = argumentsMap(), mode = args.get('mode'), population = integerArgument(args, 'population', 3000), iterations = integerArgument(args, 'iterations', 10000), repetitions = integerArgument(args, 'repetitions', 5), output = await mutableReportOutput(args.get('output') ?? 'artifacts/runs/phase-06/citizen-cow-latest.json');
 const memory = () => ({ ...process.memoryUsage(), maxRssBytes: process.resourceUsage().maxRSS * 1024 });
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function freeze(value: unknown): void { if (value && typeof value === 'object' && !Object.isFrozen(value)) { for (const child of Object.values(value)) freeze(child); Object.freeze(value); } }

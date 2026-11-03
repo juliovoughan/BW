@@ -11,11 +11,16 @@ const lexical = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 export class IndustryEngine {
   private installed = false;
   private off: (() => void)[] = [];
+  // Rebuildable invalidation hints, never another stock ledger. The resolver
+  // replaces a touched inventory record, so identity proves unrelated writes
+  // cannot affect this facility's prepared production context.
+  private readonly stockReferences = new Map<string, Readonly<Record<string, number>> | undefined>();
   constructor(private readonly ctx: EngineContext) {}
   install(): void {
     const { world, scheduler, bus } = this.ctx;
     if (this.installed || !world.industry) return;
     this.installed = true;
+    for (const facility of Object.values(world.industry.facilities)) this.rememberStock(facility.id);
     scheduler.register('industry.production', task => {
       if (typeof task.payload !== 'string') throw new Error('Invalid industry task payload');
       const f = world.industry!.facilities[task.payload]; if (!f) return;
@@ -31,21 +36,41 @@ export class IndustryEngine {
       return { nextAt: world.industry!.facilities[f.id]!.nextReviewAt };
     });
     this.off.push(bus.on('world.changed', event => {
-      if (event.source === 'industry') return;
-      const relevant = event.commands.some(c => ['mobility.arrive', 'goods.adjust', 'citizen.die', 'action.start', 'action.complete', 'action.cancel', 'job.assign', 'job.leave', 'region.update'].includes(c));
-      const changed = new Set(event.actorIds ?? []);
+      // Recipe commands prepare their own facility. Freight issued by this
+      // engine is still a stock change and must invalidate its real supplier.
+      if (event.source === 'industry' && event.commands.every(command => command.startsWith('industry.'))) return;
+      const changed = new Set(event.actorIds ?? []), regions = new Set(event.regionIds ?? []);
+      let invalidated = false;
       for (const f of Object.values(world.industry!.facilities)) {
-        const employees = world.buildings[f.buildingId]!.employees;
-        if (!relevant && !employees.some(id => changed.has(id))) continue;
+        const building = world.buildings[f.buildingId]!;
+        const stockChanged = !this.stockReferences.has(f.id) || this.stockReferences.get(f.id) !== world.life!.inventories[f.buildingId];
+        // Previous productive workers remain relevant after death or job release
+        // removes them from the canonical employee list. Their old rate must be
+        // settled before the replacement context is prepared.
+        const workerChanged = building.employees.some(id => changed.has(id)) || f.productionWorkerIds.some(id => changed.has(id))
+          || changed.has(world.player.id) && world.life!.jobs[world.player.id]?.workplaceId === building.id;
+        if (!stockChanged && !workerChanged && !regions.has(building.position.regionId)) continue;
         const result = this.command({ type: 'industry.tick', facilityId: f.id });
         if (!result.ok) throw new Error(`Industry context update rejected: ${result.reason}`);
+        invalidated = true;
       }
-      this.sync();
+      if (invalidated) this.sync();
     }));
     this.sync();
   }
-  dispose(): void { for (const off of this.off.splice(0)) off(); this.installed = false; }
-  command(command: IndustryCommand): LifeResult { return this.commit([command]); }
+  dispose(): void { for (const off of this.off.splice(0)) off(); this.stockReferences.clear(); this.installed = false; }
+  private rememberStock(facilityId: string): void {
+    const { world } = this.ctx, facility = world.industry?.facilities[facilityId];
+    if (facility) this.stockReferences.set(facilityId, world.life!.inventories[facility.buildingId]);
+  }
+  command(command: IndustryCommand): LifeResult {
+    const result = this.commit([command]);
+    // Capture only this command's settled facility, synchronously. Refreshing all
+    // references in a queued own-event callback could hide an external stock
+    // change whose world.changed event has not been delivered yet.
+    if (result.ok && 'facilityId' in command) this.rememberStock(command.facilityId);
+    return result;
+  }
   expand(facilityId: string, projectId: string, equipmentDelta: number): LifeResult {
     const result = this.command({ type: 'industry.expand', facilityId, projectId, equipmentDelta });
     if (result.ok) this.sync(); return result;

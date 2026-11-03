@@ -1,3 +1,4 @@
+import { mutableReportOutput } from '../report/mutable-output';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -8,7 +9,7 @@ import { PerformanceObserver } from 'node:perf_hooks';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
 import { NumericCitizenStore, advanceNumericObjects, type NumericCitizenRecord } from '../../packages/core/src/memory/numeric-store';
 
-const args = argumentsMap(), output = args.get('output') ?? 'artifacts/phases/phase-06/optimizations/soa.json';
+const args = argumentsMap(), output = await mutableReportOutput(args.get('output') ?? 'artifacts/runs/phase-06/soa-latest.json');
 const mode = args.get('mode'), iterations = integerArgument(args, 'iterations', 1000), repetitions = integerArgument(args, 'repetitions', 5);
 const population = integerArgument(args, 'population', 3000), populationList = (args.get('populations') ?? '100,300,1000,3000,10000').split(',').map(Number);
 if (!iterations || !repetitions || !population || populationList.some(n => !Number.isSafeInteger(n) || n <= 0)) throw new Error('Invalid benchmark configuration');

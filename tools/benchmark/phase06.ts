@@ -1,3 +1,4 @@
+import { mutableReportOutput } from '../report/mutable-output';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { cpus, arch, platform, totalmem } from 'node:os';
@@ -12,10 +13,11 @@ if (populations.some(n => !Number.isSafeInteger(n) || n < 1 || n > 100000)) thro
 const repetitions = integerArgument(args, 'repetitions', 5), warmups = integerArgument(args, 'warmups', 1), minutes = integerArgument(args, 'minutes', 1440), step = integerArgument(args, 'step', 60);
 if (!repetitions || !step) throw new Error('Repetitions and step must be positive.');
 const seed = args.get('seed') ?? 'blackwater-benchmark-v1';
-const output = resolve(args.get('output') ?? 'artifacts/phases/phase-06/benchmarks.json');
+const output = await mutableReportOutput(args.get('output') ?? 'artifacts/runs/phase-06/benchmarks-latest.json');
+if (['reference-only','legacy-only','expanded-only'].filter(flag => args.has(flag)).length > 1) throw new Error('Choose one benchmark variant filter.');
 const variants = [
-  ...(args.has('baseline-root') ? [{ id: 'phase05-reference', root: resolve(args.get('baseline-root')!), workload: 'phase05' }] : []),
-  ...(args.has('reference-only') ? [] : [{ id: 'phase05-current', root, workload: 'phase05' }]),
+  ...(args.has('baseline-root') && !args.has('expanded-only') ? [{ id: 'phase05-reference', root: resolve(args.get('baseline-root')!), workload: 'phase05' }] : []),
+  ...(args.has('reference-only') || args.has('expanded-only') ? [] : [{ id: 'phase05-current', root, workload: 'phase05' }]),
   ...(args.has('legacy-only') || args.has('reference-only') ? [] : [{ id: 'phase06-expanded', root, workload: 'phase06' }]),
 ];
 if (!variants.length) throw new Error('At least one source variant is required.');

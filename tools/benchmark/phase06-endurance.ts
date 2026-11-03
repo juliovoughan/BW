@@ -1,8 +1,9 @@
+import { mutableReportOutput } from '../report/mutable-output';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { setImmediate as flushImmediate, setTimeout as flushTimer } from 'node:timers/promises';
@@ -14,7 +15,7 @@ import { assertConserved, conservedTotals, measuredPeak, memorySample, observeGc
 
 const args = argumentsMap(), population = integerArgument(args, 'population', 300), days = integerArgument(args, 'days', 30);
 const splitDays = integerArgument(args, 'split-days', Math.max(1, Math.floor(days / 2))), workload = args.get('workload') ?? 'phase06';
-const seed = args.get('seed') ?? 'phase06-endurance-v1', output = resolve(args.get('output') ?? `artifacts/phases/phase-06/endurance-${population}-${days}d.json`);
+const seed = args.get('seed') ?? 'phase06-endurance-v1', output = await mutableReportOutput(args.get('output') ?? `artifacts/runs/phase-06/endurance-${population}-${days}d-latest.json`);
 const mode = args.get('mode'), variant = args.get('variant') ?? 'hot';
 if (!population || !days || splitDays > days || !['phase05', 'phase06'].includes(workload)) throw new Error('Invalid endurance workload or duration.');
 await mkdir(dirname(output), { recursive: true });

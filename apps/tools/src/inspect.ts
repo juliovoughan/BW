@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '@blackwater/core';
-import { createSimulation, Simulation } from '@blackwater/simulation';
+import { createSimulation, Simulation, type SimulationWorkload } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from './arguments';
 
 const args = argumentsMap();
@@ -8,7 +8,7 @@ const workload = args.get('workload');
 if (workload !== undefined && !['phase03','phase04','phase05','phase06'].includes(workload)) throw new Error('Unsupported workload');
 const simulation = args.has('load')
   ? Simulation.fromSave(parseSave(await readFile(args.get('load')!, 'utf8')))
-  : createSimulation({ population: integerArgument(args, 'population', 100), seed: args.get('seed') ?? 'blackwater-bay', workload: workload as 'phase06' | undefined });
+  : createSimulation({ population: integerArgument(args, 'population', 100), seed: args.get('seed') ?? 'blackwater-bay', workload: workload as SimulationWorkload | undefined });
 simulation.advance(integerArgument(args, 'minutes', 0), { interruptible: false });
 const id = args.get('id') ?? Object.keys(simulation.world.citizens)[0]!;
 const citizen = simulation.world.citizens[id];

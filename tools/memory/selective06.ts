@@ -1,3 +1,4 @@
+import { mutableReportOutput } from '../report/mutable-output';
 import { cpus, totalmem, availableParallelism } from 'node:os';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -11,7 +12,7 @@ import { CheckpointStore, parseSave, MemoryCheckpointStorage, type CheckpointSto
 import { createSimulation } from '@blackwater/simulation';
 import { nodeSha256, NodeCheckpointStorage } from '../storage/node';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
-const args = argumentsMap(), mode = args.get('mode'), output = resolve(args.get('output') ?? 'artifacts/phases/phase-06/optimizations/selective-checkpoint.json');
+const args = argumentsMap(), mode = args.get('mode'), output = await mutableReportOutput(args.get('output') ?? 'artifacts/runs/phase-06/selective-checkpoint-latest.json');
 const memory = () => ({ ...process.memoryUsage(), processMaxRssBytes: process.resourceUsage().maxRSS * 1024 });
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 await mkdir(dirname(output), { recursive: true });

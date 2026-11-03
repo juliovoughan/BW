@@ -1,3 +1,4 @@
+import { mutableReportOutput } from '../report/mutable-output';
 import { cpus, totalmem, availableParallelism } from 'node:os';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -9,7 +10,7 @@ import { PerformanceObserver } from 'node:perf_hooks';
 import { getHeapStatistics } from 'node:v8';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
 
-const args = argumentsMap(), fixture = args.get('fixture'), output = resolve(args.get('output') ?? 'artifacts/phases/phase-06/optimizations/stream.json');
+const args = argumentsMap(), fixture = args.get('fixture'), output = await mutableReportOutput(args.get('output') ?? 'artifacts/runs/phase-06/stream-latest.json');
 if (!fixture) throw new Error('Supply a generated frozen --fixture');
 const workload = args.get('workload') ?? 'save';
 if (!['save', 'transactions'].includes(workload)) throw new Error('Invalid streaming workload');

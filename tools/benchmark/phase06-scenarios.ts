@@ -1,3 +1,4 @@
+import { mutableReportOutput } from '../report/mutable-output';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -61,7 +62,7 @@ export async function runUrbanScenario(kind: UrbanScenarioKind, options: { popul
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = argumentsMap(), kinds = (args.get('scenarios') ?? 'growth,expansion,blocked').split(',') as UrbanScenarioKind[];
   if (kinds.some(kind => !['growth', 'expansion', 'blocked'].includes(kind))) throw new Error('Unknown urban scenario.');
-  const output = resolve(args.get('output') ?? 'artifacts/phases/phase-06/urban-scenarios.json'), reports = [];
+  const output = await mutableReportOutput(args.get('output') ?? 'artifacts/runs/phase-06/urban-scenarios-latest.json'), reports = [];
   await mkdir(dirname(output), { recursive: true });
   for (const kind of kinds) {
     const report = await runUrbanScenario(kind, { population: integerArgument(args, 'population', 100), days: integerArgument(args, 'days', 7) });
