@@ -1,0 +1,689 @@
+{
+  "status": "complete",
+  "at": "2026-11-03T13:36:15.531Z",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logicalCpuCount": 3,
+    "availableParallelism": 2,
+    "totalMemoryBytes": 10452459520
+  },
+  "workload": "phase06-selective-checkpoint-citizen-v1",
+  "fixture": "/workspace/blackwater-phase06-verification/selective-fixture.json",
+  "inputSha256": "3a67afc74c0186cee6bf1b16055d4b5b5a0e0229306b9f95ee4ebc32c22e14e1",
+  "id": "npc-00151",
+  "expectedSelectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+  "repetitions": 5,
+  "written": {
+    "commitId": "b7c2fc04f653bd9e1fa624387d29081dd064adb737501323564f8f37a6ae519a",
+    "previousCommit": null,
+    "writtenSegments": 11,
+    "reusedSegments": 0,
+    "segmentBytes": 2049357,
+    "manifestBytes": 1677
+  },
+  "summaries": [
+    {
+      "variant": "selective",
+      "samples": 5,
+      "medianMs": 16.282085999999936,
+      "minMs": 13.869044999999915,
+      "maxMs": 19.61793499999999,
+      "bytesRead": [
+        734390,
+        734390,
+        734390,
+        734390,
+        734390
+      ],
+      "processMaxRssBytes": 78184448
+    },
+    {
+      "variant": "full",
+      "samples": 5,
+      "medianMs": 88.426333,
+      "minMs": 81.39213999999993,
+      "maxMs": 111.581862,
+      "bytesRead": [
+        2051034,
+        2051034,
+        2051034,
+        2051034,
+        2051034
+      ],
+      "processMaxRssBytes": 95555584
+    }
+  ],
+  "runs": [
+    {
+      "mode": "selective",
+      "repetition": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "selective",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.1.selective.json"
+      ],
+      "startedAt": "2026-11-03T13:36:08.123Z",
+      "endedAt": "2026-11-03T13:36:08.808Z",
+      "elapsedMs": 684.177007,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"selective\",\"durationMs\":19.61793499999999,\"bytesRead\":734390,\"blobsRead\":6}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:08.794Z",
+        "mode": "selective",
+        "durationMs": 19.61793499999999,
+        "cpu": {
+          "user": 15595,
+          "system": 2883
+        },
+        "bytesRead": 734390,
+        "blobsRead": 6,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 75288576,
+            "heapTotal": 54923264,
+            "heapUsed": 21906752,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 75288576
+          },
+          "after": {
+            "rss": 77144064,
+            "heapTotal": 55746560,
+            "heapUsed": 24390136,
+            "external": 4643876,
+            "arrayBuffers": 2028672,
+            "processMaxRssBytes": 77516800
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "full",
+      "repetition": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "full",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.1.full.json"
+      ],
+      "startedAt": "2026-11-03T13:36:08.811Z",
+      "endedAt": "2026-11-03T13:36:09.621Z",
+      "elapsedMs": 810.0574420000003,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"full\",\"durationMs\":111.581862,\"bytesRead\":2051034,\"blobsRead\":12}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:09.602Z",
+        "mode": "full",
+        "durationMs": 111.581862,
+        "cpu": {
+          "user": 114448,
+          "system": 19285
+        },
+        "bytesRead": 2051034,
+        "blobsRead": 12,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 76734464,
+            "heapTotal": 54923264,
+            "heapUsed": 21447736,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 76734464
+          },
+          "after": {
+            "rss": 93003776,
+            "heapTotal": 56696832,
+            "heapUsed": 27364328,
+            "external": 5965512,
+            "arrayBuffers": 1240332,
+            "processMaxRssBytes": 95080448
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "full",
+      "repetition": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "full",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.2.full.json"
+      ],
+      "startedAt": "2026-11-03T13:36:09.625Z",
+      "endedAt": "2026-11-03T13:36:10.439Z",
+      "elapsedMs": 814.350633,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"full\",\"durationMs\":97.95284900000001,\"bytesRead\":2051034,\"blobsRead\":12}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:10.424Z",
+        "mode": "full",
+        "durationMs": 97.95284900000001,
+        "cpu": {
+          "user": 105207,
+          "system": 26002
+        },
+        "bytesRead": 2051034,
+        "blobsRead": 12,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 74993664,
+            "heapTotal": 54661120,
+            "heapUsed": 21912760,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 74993664
+          },
+          "after": {
+            "rss": 92676096,
+            "heapTotal": 56958976,
+            "heapUsed": 27713600,
+            "external": 5965512,
+            "arrayBuffers": 1240332,
+            "processMaxRssBytes": 92676096
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "selective",
+      "repetition": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "selective",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.2.selective.json"
+      ],
+      "startedAt": "2026-11-03T13:36:10.442Z",
+      "endedAt": "2026-11-03T13:36:11.198Z",
+      "elapsedMs": 755.9584560000003,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"selective\",\"durationMs\":16.918533000000025,\"bytesRead\":734390,\"blobsRead\":6}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:11.186Z",
+        "mode": "selective",
+        "durationMs": 16.918533000000025,
+        "cpu": {
+          "user": 12265,
+          "system": 5731
+        },
+        "bytesRead": 734390,
+        "blobsRead": 6,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 75587584,
+            "heapTotal": 55185408,
+            "heapUsed": 21780904,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 75587584
+          },
+          "after": {
+            "rss": 77328384,
+            "heapTotal": 56008704,
+            "heapUsed": 23947800,
+            "external": 4643876,
+            "arrayBuffers": 2028672,
+            "processMaxRssBytes": 77553664
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "selective",
+      "repetition": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "selective",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.3.selective.json"
+      ],
+      "startedAt": "2026-11-03T13:36:11.201Z",
+      "endedAt": "2026-11-03T13:36:11.893Z",
+      "elapsedMs": 691.9815079999998,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"selective\",\"durationMs\":16.282085999999936,\"bytesRead\":734390,\"blobsRead\":6}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:11.881Z",
+        "mode": "selective",
+        "durationMs": 16.282085999999936,
+        "cpu": {
+          "user": 15351,
+          "system": 0
+        },
+        "bytesRead": 734390,
+        "blobsRead": 6,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 74485760,
+            "heapTotal": 54398976,
+            "heapUsed": 23582640,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 74485760
+          },
+          "after": {
+            "rss": 76210176,
+            "heapTotal": 55484416,
+            "heapUsed": 25958616,
+            "external": 4643876,
+            "arrayBuffers": 2028672,
+            "processMaxRssBytes": 76451840
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "full",
+      "repetition": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "full",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.3.full.json"
+      ],
+      "startedAt": "2026-11-03T13:36:11.895Z",
+      "endedAt": "2026-11-03T13:36:12.638Z",
+      "elapsedMs": 743.5548529999996,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"full\",\"durationMs\":84.40040599999998,\"bytesRead\":2051034,\"blobsRead\":12}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:12.624Z",
+        "mode": "full",
+        "durationMs": 84.40040599999998,
+        "cpu": {
+          "user": 98540,
+          "system": 21137
+        },
+        "bytesRead": 2051034,
+        "blobsRead": 12,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 76906496,
+            "heapTotal": 55185408,
+            "heapUsed": 21447392,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 76906496
+          },
+          "after": {
+            "rss": 94433280,
+            "heapTotal": 56958976,
+            "heapUsed": 27638512,
+            "external": 5965512,
+            "arrayBuffers": 1240332,
+            "processMaxRssBytes": 95555584
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "full",
+      "repetition": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "full",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.4.full.json"
+      ],
+      "startedAt": "2026-11-03T13:36:12.642Z",
+      "endedAt": "2026-11-03T13:36:13.373Z",
+      "elapsedMs": 731.3242190000001,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"full\",\"durationMs\":81.39213999999993,\"bytesRead\":2051034,\"blobsRead\":12}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:13.359Z",
+        "mode": "full",
+        "durationMs": 81.39213999999993,
+        "cpu": {
+          "user": 84536,
+          "system": 23158
+        },
+        "bytesRead": 2051034,
+        "blobsRead": 12,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 75776000,
+            "heapTotal": 54398976,
+            "heapUsed": 23322904,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 75776000
+          },
+          "after": {
+            "rss": 92717056,
+            "heapTotal": 56958976,
+            "heapUsed": 30517480,
+            "external": 5965512,
+            "arrayBuffers": 1240332,
+            "processMaxRssBytes": 92717056
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "selective",
+      "repetition": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "selective",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.4.selective.json"
+      ],
+      "startedAt": "2026-11-03T13:36:13.377Z",
+      "endedAt": "2026-11-03T13:36:14.060Z",
+      "elapsedMs": 683.0894179999996,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"selective\",\"durationMs\":13.869044999999915,\"bytesRead\":734390,\"blobsRead\":6}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:14.046Z",
+        "mode": "selective",
+        "durationMs": 13.869044999999915,
+        "cpu": {
+          "user": 12998,
+          "system": 459
+        },
+        "bytesRead": 734390,
+        "blobsRead": 6,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 75735040,
+            "heapTotal": 54923264,
+            "heapUsed": 21533032,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 75735040
+          },
+          "after": {
+            "rss": 77565952,
+            "heapTotal": 55746560,
+            "heapUsed": 24072136,
+            "external": 4643876,
+            "arrayBuffers": 2028672,
+            "processMaxRssBytes": 77701120
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "selective",
+      "repetition": 5,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "selective",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.5.selective.json"
+      ],
+      "startedAt": "2026-11-03T13:36:14.066Z",
+      "endedAt": "2026-11-03T13:36:14.750Z",
+      "elapsedMs": 683.5419919999995,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"selective\",\"durationMs\":15.067357000000015,\"bytesRead\":734390,\"blobsRead\":6}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:14.726Z",
+        "mode": "selective",
+        "durationMs": 15.067357000000015,
+        "cpu": {
+          "user": 9857,
+          "system": 4983
+        },
+        "bytesRead": 734390,
+        "blobsRead": 6,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 75956224,
+            "heapTotal": 54398976,
+            "heapUsed": 23413232,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 75956224
+          },
+          "after": {
+            "rss": 77791232,
+            "heapTotal": 55222272,
+            "heapUsed": 25891152,
+            "external": 4643876,
+            "arrayBuffers": 2028672,
+            "processMaxRssBytes": 78184448
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    },
+    {
+      "mode": "full",
+      "repetition": 5,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/selective06.ts",
+        "--mode",
+        "full",
+        "--directory",
+        "/tmp/blackwater-selective06-1eXT4F",
+        "--id",
+        "npc-00151",
+        "--expected",
+        "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "--output",
+        "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/selective-checkpoint.5.full.json"
+      ],
+      "startedAt": "2026-11-03T13:36:14.752Z",
+      "endedAt": "2026-11-03T13:36:15.529Z",
+      "elapsedMs": 776.9148269999996,
+      "exitCode": 0,
+      "stdout": "{\"mode\":\"full\",\"durationMs\":88.426333,\"bytesRead\":2051034,\"blobsRead\":12}\n",
+      "stderr": "",
+      "result": {
+        "at": "2026-11-03T13:36:15.511Z",
+        "mode": "full",
+        "durationMs": 88.426333,
+        "cpu": {
+          "user": 86971,
+          "system": 28682
+        },
+        "bytesRead": 2051034,
+        "blobsRead": 12,
+        "selectedSha256": "2c1f5072d14e2da8cc3fb14dad402a9b5a933ef625a9e5f4e723207968ac76c2",
+        "memory": {
+          "before": {
+            "rss": 76042240,
+            "heapTotal": 54923264,
+            "heapUsed": 21480816,
+            "external": 3837997,
+            "arrayBuffers": 1288369,
+            "processMaxRssBytes": 76042240
+          },
+          "after": {
+            "rss": 92839936,
+            "heapTotal": 57221120,
+            "heapUsed": 28102912,
+            "external": 5965512,
+            "arrayBuffers": 1240332,
+            "processMaxRssBytes": 94060544
+          }
+        },
+        "gc": {
+          "count": 0,
+          "totalMs": 0,
+          "durationsMs": []
+        },
+        "node": "v24.19.0"
+      }
+    }
+  ],
+  "limitations": [
+    "Both operations return the same selected citizen; full load also validates every world dependency whereas selective read validates the manifest and selected page dependencies only.",
+    "Each measurement uses a fresh process/store with zero checkpoint cache. The OS page cache is shared and already warm from checkpoint creation.",
+    "One small checkpoint warmup precedes each measurement; no forced GC or heap increase.",
+    "Selection may read earlier bounded record pages to find a key; unrelated field subtrees are not hydrated.",
+    "RSS endpoints can miss synchronous peaks; processMaxRss includes module startup and warmup.",
+    "This is an inspection benchmark. Active simulation still owns its complete canonical live state."
+  ]
+}

@@ -1,0 +1,1450 @@
+# BLACKWATER ENGINE — FASE 06
+## Arquitetura de Memória, Economia Multissetorial e Sociedade Urbana Viva
+
+### MISSÃO GERAL
+
+És o arquiteto e engenheiro principal da Blackwater Engine.
+
+Esta é a FASE 06 de um projeto existente, com cinco fases anteriores de desenvolvimento e uma segunda etapa de conclusão da Fase 05.
+
+O projeto pretende desenvolver uma engine própria de simulação persistente de vida, sociedade, economia e ambiente, destinada futuramente a um jogo de mundo aberto isométrico 2.5D.
+
+**ATENÇÃO: ESTAMOS A DESENVOLVER A ENGINE, NÃO O JOGO.**
+
+Não investir tempo em:
+
+- Gráficos.
+- Renderização.
+- Animações.
+- Interfaces visuais do jogo.
+- Jogabilidade direta.
+- Controlos.
+- Melhorias estéticas.
+- Novos elementos visuais para o protótipo antigo.
+
+Ferramentas headless, APIs, testes, benchmarks, inspeção técnica e relatórios são permitidos.
+
+**NÃO RECONSTRUIR O PROJETO DO ZERO.**
+
+Trabalhar sobre o repositório existente, preservando a arquitetura, os contratos, as funcionalidades e a compatibilidade com os saves anteriores.
+
+---
+
+# 1. DIVISÃO DE PRIORIDADES
+
+A fase divide-se em dois grandes blocos obrigatórios e um conjunto opcional.
+
+## BLOCO A — OBRIGATÓRIO
+### Otimização de memória e persistência
+
+Investigar, experimentar e avaliar:
+
+1. Streaming real e hidratação seletiva.
+2. Hot/Warm/Cold Data expandido.
+3. Copy-on-Write e Structural Sharing.
+4. Structure of Arrays e TypedArrays.
+5. Processamento incremental com orçamento de memória.
+
+Integrar apenas técnicas comprovadamente seguras e vantajosas.
+
+## BLOCO B — OBRIGATÓRIO
+### Novas mecânicas urbanas
+
+Implementar uma primeira versão funcional, extensível e integrada de:
+
+1. Economia multissetorial e cadeias produtivas.
+2. Mercado imobiliário e construção autónoma.
+3. Transportes e deslocação económica.
+
+A implementação inicial deve ser pequena, mas real.
+
+Não criar apenas interfaces vazias ou sistemas isolados sem utilização pelo runtime.
+
+## BLOCO C — OPCIONAL
+### Expansão avançada
+
+Conforme o tempo disponível:
+
+1. Saúde, doenças e consequências físicas.
+2. Governo municipal e serviços públicos.
+3. Educação e formação profissional institucional.
+4. Infraestruturas de energia, água e saneamento.
+5. Expansão ambiental e efeitos sobre a economia.
+6. Otimizações avançadas adicionais.
+7. Testes de resistência mais prolongados.
+
+### Regra de prioridade
+
+**Não sacrificar os sistemas obrigatórios para implementar funcionalidades opcionais.**
+
+O obrigatório tem prioridade de execução, integração e validação.
+
+Se o tempo for insuficiente, entregar uma versão menor e funcional de cada sistema obrigatório, documentando explicitamente as capacidades ainda ausentes.
+
+---
+
+# 2. BASELINE E ESTADO EXISTENTE
+
+Antes de implementar qualquer alteração:
+
+1. Inspecionar o repositório.
+2. Identificar o commit realmente disponível.
+3. Executar typecheck.
+4. Executar testes.
+5. Validar conteúdo.
+6. Executar build.
+7. Capturar benchmarks iniciais.
+8. Verificar os mecanismos de persistência disponíveis.
+9. Registar o estado inicial.
+
+A conclusão da Fase 05 reportou:
+
+- 326 testes aprovados em 45 ficheiros.
+- Economia alimentar reativa.
+- Produção proporcional a tempo e recursos.
+- Decisões empresariais.
+- Migração e imigração.
+- Três cérebros cognitivos humanos.
+- Sistema autónomo de relações.
+- Conhecimento, crenças e memórias.
+- Utility AI e objetivos.
+- Ecossistemas agregados iniciais.
+- Transporte de frete abstrato.
+- Journal incremental durável.
+- Checkpoints segmentados.
+- Armazenamento frio de históricos financeiros.
+- Adaptadores Node.js e IndexedDB.
+- Continuidade determinística após restauração.
+
+Estes são dados históricos.
+
+Não assumir que o código disponível é idêntico ao relatório.
+
+Os benchmarks anteriores identificaram um problema importante:
+
+Num cenário de 3.000 NPCs durante 15 dias, a escrita de checkpoints melhorou de aproximadamente 50,18 para 4,78 segundos, mas o pico de RSS aumentou de aproximadamente 835 MB para 1.401 MB.
+
+Portanto:
+
+**A velocidade de gravação melhorou significativamente, mas o consumo máximo de RAM não está resolvido.**
+
+Não declarar otimizações bem-sucedidas sem medições.
+
+---
+
+# 3. REGRAS ARQUITETURAIS INVIOLÁVEIS
+
+Preservar:
+
+- TypeScript estrito.
+- Estado mundial persistente.
+- Relógio lógico.
+- RNG determinístico por streams.
+- Adaptive World Scheduler.
+- Event Bus.
+- World State Resolver transacional.
+- Conservação contabilística.
+- Identidades persistentes.
+- Persistência versionada.
+- Journal idempotente.
+- Checkpoints consistentes.
+- Memórias e relações.
+- Objetivos e decisões.
+- Migração e regresso.
+- Estado social e económico.
+- Arquivo de mortes.
+- Compatibilidade com saves antigos.
+
+### Três cérebros humanos
+
+Manter:
+
+**Individual completo:** 0–600 metros.
+
+**Coletivo completo:** 601 metros–2 km.
+
+**Coletivo simples:** acima de 2 km.
+
+Os limites continuam configuráveis.
+
+NPCs definidos manualmente permanecem no cérebro individual completo.
+
+NPCs procedurais podem ser promovidos temporariamente conforme a necessidade.
+
+Não criar três estados individuais independentes para o mesmo cidadão.
+
+A memória, os objetivos, as relações, as propriedades e os contratos devem permanecer coerentes durante qualquer transição.
+
+### Determinismo
+
+A ordem dos acontecimentos não pode depender de:
+
+- Velocidade do disco.
+- Velocidade do navegador.
+- Tempo real de execução.
+- Ordem arbitrária de respostas assíncronas.
+- Momento da coleta de lixo.
+- Número de Workers.
+- Estado das caches.
+
+O resultado da simulação deve depender do estado inicial, comandos, regras, RNG e tempo lógico.
+
+---
+
+# 4. OBRIGATÓRIO — MEMORY PROFILING
+
+Antes das otimizações, localizar os verdadeiros responsáveis pelo consumo de memória.
+
+Separar:
+
+- Estado ativo dos NPCs.
+- Relações sociais.
+- Memórias e conhecimento.
+- Empresas e economia.
+- Inventários.
+- Ambiente.
+- Scheduler.
+- Dados agregados.
+- Índices espaciais.
+- Caches.
+- Histórico persistente.
+- Journal.
+- Checkpoints.
+- Validação.
+- Serialização.
+- Carregamento.
+- Ferramentas de testes.
+
+Medir, quando disponíveis:
+
+- RSS.
+- heapUsed.
+- heapTotal.
+- external.
+- arrayBuffers.
+- Estatísticas V8.
+- Pausas de garbage collection.
+- Pico de memória por operação.
+- Tempo de CPU.
+- Latência de save/load.
+
+Separar a memória da engine daquela utilizada pelos processos de benchmarking.
+
+Não atribuir automaticamente um pico de RSS a um leak.
+
+Instrumentação pesada deve correr em processos isolados.
+
+Preservar resultados e parâmetros.
+
+---
+
+# 5. OBRIGATÓRIO — TÉCNICA 1: STREAMING E HIDRATAÇÃO SELETIVA
+
+Investigar e melhorar o armazenamento já implementado.
+
+Objetivos:
+
+- Evitar materializar o estado mundial inteiro durante operações parciais.
+- Evitar JSON completo temporário quando possível.
+- Processar segmentos em fluxo.
+- Consultar páginas específicas sem carregar outras.
+- Controlar buffers.
+- Respeitar backpressure.
+- Reduzir cópias durante verificação.
+- Reduzir cópias durante exportação.
+- Reduzir picos durante restauração.
+
+### Persistência atual
+
+A Fase 05 já possui:
+
+- Checkpoints segmentados.
+- Journal incremental.
+- Adaptadores Node/IndexedDB.
+- Histórico financeiro externo.
+- Caches limitadas.
+
+Não recriar esses mecanismos.
+
+Reutilizar e otimizar.
+
+### Verificação
+
+Comparar:
+
+1. Snapshot completo tradicional.
+2. Checkpoint segmentado existente.
+3. Variante com leitura e escrita seletiva.
+
+Medir memória, CPU, bytes e integridade.
+
+Se implementar exportação JSON em fluxo, garantir que não foi criado previamente um JSON mundial completo apenas para o dividir em blocos.
+
+Manter manifestos consistentes.
+
+Testar falhas e recuperação.
+
+---
+
+# 6. OBRIGATÓRIO — TÉCNICA 2: HOT/WARM/COLD DATA
+
+Expandir o conceito já aplicado aos registos financeiros.
+
+## HOT
+
+Dados necessários a decisões frequentes.
+
+Exemplos:
+
+- Estado físico atual.
+- Necessidades.
+- Localização.
+- Próxima atividade.
+- Objetivos ativos.
+- Contratos ativos.
+- Relações imediatamente relevantes.
+- Tarefas pendentes.
+
+## WARM
+
+Dados necessários ocasionalmente:
+
+- Memórias antigas relevantes.
+- Relações históricas.
+- Conhecimento menos consultado.
+- Histórico económico recente.
+- Contextos regionais reconstruíveis.
+
+Utilizar caches limitadas quando apropriado.
+
+## COLD
+
+Dados raramente necessários:
+
+- Históricos financeiros antigos.
+- Biografias de mortos.
+- Históricos de empresas encerradas.
+- Eventos consolidados.
+- Registos de cidadãos emigrados.
+- Arquivos administrativos.
+- Históricos sociais antigos que não sejam necessários às decisões imediatas.
+
+### Regras
+
+Nunca eliminar informações canónicas apenas porque são frias.
+
+Não transformar um NPC distante numa entidade sem personalidade ou memórias.
+
+Um NPC deve conseguir aceder às informações necessárias quando estas forem relevantes.
+
+Dados necessários a decisões agendadas devem ser disponibilizados antes da fronteira determinística de execução.
+
+Não permitir que a latência de armazenamento altere a ordem dos acontecimentos.
+
+Manter dependências e referências entre arquivos.
+
+Testar cache, descarregamento, recuperação, corrupção e save/load.
+
+A política de memória deve ser configurável.
+
+---
+
+# 7. OBRIGATÓRIO — TÉCNICA 3: COPY-ON-WRITE
+
+Investigar Copy-on-Write e Structural Sharing para reduzir cópias profundas durante transações.
+
+Problema a investigar:
+
+Uma alteração localizada no estado mundial não deveria exigir cópias extensas de entidades não relacionadas.
+
+Exemplo:
+
+Daniel compra pão.
+
+A transação envolve:
+
+- Daniel.
+- A loja.
+- Inventário.
+- Contas.
+- Índices e consequências necessárias.
+
+Não deveria exigir clonagem de todos os outros NPCs e suas relações.
+
+### Implementação
+
+Inspecionar o resolver existente.
+
+Identificar pontos de cópia profunda.
+
+Experimentar cópia seletiva de subestruturas.
+
+Permitir reutilização de estruturas imutáveis comprovadamente inalteradas.
+
+Evitar manter versões antigas completas indefinidamente.
+
+Não adicionar bibliotecas de imutabilidade sem avaliar custos.
+
+### Integridade
+
+Proteger:
+
+- Atomicidade.
+- Rollback.
+- Isolamento.
+- Revisões de estado.
+- Scheduler.
+- RNG.
+- Journal.
+- Serialização.
+
+Nenhuma referência mutável partilhada deve permitir modificar um estado anterior após commit.
+
+Medir antes/depois.
+
+Se a otimização prejudicar memória ou desempenho, documentar e não integrar.
+
+---
+
+# 8. OBRIGATÓRIO — TÉCNICA 4: STRUCTURE OF ARRAYS
+
+Criar e avaliar um protótipo de Structure of Arrays e TypedArrays para dados densos.
+
+Candidatos:
+
+- Fome.
+- Energia.
+- Indicadores físicos.
+- Flags numéricas.
+- Coordenadas.
+- Índices de região.
+- Próxima atualização.
+- Algumas variáveis ambientais agregadas.
+
+Não transformar toda a arquitetura em ECS ou SoA.
+
+O projeto já possui entidades e contratos persistentes.
+
+O objetivo é otimizar conjuntos numéricos repetitivos, mantendo APIs compatíveis.
+
+### Precauções
+
+- Não perder precisão.
+- Não usar Float32 onde Float64 é necessário.
+- Preservar IDs estáveis.
+- Não usar índice de array como identidade persistente.
+- Suportar criação de novos NPCs.
+- Suportar mortes e emigração.
+- Suportar regresso.
+- Suportar crescimento e compactação dos arrays.
+- Não introduzir duplicação permanente entre representação em objetos e buffers.
+
+### Critério
+
+Prototipar em isolamento.
+
+Comparar memória e CPU com a estrutura atual.
+
+Integrar apenas se o ganho justificar o custo.
+
+Se o maior consumo estiver nos históricos sociais, não realizar uma migração completa de dados numéricos sem benefícios demonstrados.
+
+---
+
+# 9. OBRIGATÓRIO — TÉCNICA 5: MEMORY BUDGET MANAGER
+
+Criar um sistema de controlo de memória operacional.
+
+Objetivo:
+
+Evitar grandes picos causados por operações pesadas simultâneas.
+
+O gestor poderá coordenar:
+
+- Checkpoints.
+- Consolidação de journal.
+- Hidratação.
+- Reconstrução de índices.
+- Processamento populacional.
+- Caches.
+- Escrita de páginas.
+- Exportação.
+- Inspeção técnica.
+- Validações extensas.
+
+Implementar:
+
+- Orçamentos configuráveis.
+- Limites de buffers temporários.
+- Filas controladas.
+- Backpressure.
+- Execução incremental.
+- Libertação explícita de referências transitórias.
+- Limites de concorrência.
+- Observabilidade de operações.
+
+A engine não deve reduzir a profundidade dos cérebros para evitar OOM.
+
+Não saltar tarefas essenciais.
+
+Não eliminar consequências.
+
+Não interromper transações pela metade.
+
+Operações extensas poderão ser divididas em lotes internamente, mas as fronteiras de commit devem permanecer consistentes.
+
+### Workers
+
+Investigar Workers apenas se houver benefício concreto.
+
+Não assumir que Workers reduzem RAM.
+
+Evitar clonar mundos completos entre threads.
+
+Avaliar transferência de buffers quando apropriado.
+
+Não permitir execução não determinística do resolver.
+
+---
+
+# 10. OBRIGATÓRIO — ECONOMIA MULTISSETORIAL
+
+A Fase 05 desenvolveu principalmente a economia alimentar.
+
+Agora expandir para uma arquitetura produtiva multissetorial.
+
+## Objetivo
+
+Empresas de setores diferentes devem produzir, adquirir e comercializar bens reais, utilizando recursos, trabalhadores, tempo e infraestrutura.
+
+Criar um modelo reutilizável para:
+
+- Produção primária.
+- Transformação industrial.
+- Comércio.
+- Construção.
+- Serviços.
+
+### Cadeias produtivas iniciais
+
+Implementar no mínimo algumas cadeias funcionais e ligadas:
+
+**Cadeia alimentar:**
+
+Trigo → Farinha → Pão → Consumo.
+
+**Cadeia madeireira:**
+
+Madeira bruta → Material de construção → Obras.
+
+**Cadeia de construção:**
+
+Materiais + trabalhadores + equipamento + tempo → Construção ou melhoria de propriedade.
+
+Os nomes e catálogos podem ser adaptados à estrutura atual.
+
+Não introduzir dezenas de produtos superficiais.
+
+As primeiras cadeias devem funcionar integralmente.
+
+### Produção
+
+Cada processo deverá considerar:
+
+- Insumos.
+- Produtos resultantes.
+- Quantidades.
+- Tempo.
+- Trabalho.
+- Qualificação.
+- Capacidade.
+- Equipamentos.
+- Custos.
+- Armazenamento.
+- Disponibilidade.
+
+Não criar materiais gratuitamente.
+
+A produção deve reagir a gargalos reais.
+
+### Mercado
+
+Manter preços responsivos.
+
+Incluir comércio entre empresas.
+
+Permitir que escassez num setor afete os seguintes.
+
+Exemplo:
+
+Falta madeira → materiais encarecem → construção desacelera → habitação torna-se mais escassa → rendas podem subir.
+
+### Empresas
+
+Reutilizar a Business Decision Engine.
+
+Permitir decisões coerentes sobre:
+
+- Produção.
+- Contratação.
+- Compras.
+- Venda.
+- Expansão.
+- Investimento.
+- Redução de atividade.
+- Encerramento.
+
+A lógica deve ser configurável por setor.
+
+Não criar uma IA empresarial completamente diferente para cada indústria.
+
+---
+
+# 11. OBRIGATÓRIO — REAL ESTATE ENGINE
+
+Implementar mercado imobiliário e propriedades persistentes.
+
+## Imóveis
+
+Representar:
+
+- ID.
+- Localização.
+- Tipo.
+- Capacidade.
+- Proprietário.
+- Ocupantes.
+- Estado de conservação.
+- Valor estimado.
+- Renda, quando aplicável.
+- Contratos.
+- Custos de manutenção.
+- Disponibilidade.
+- Usos permitidos.
+
+Tipos iniciais:
+
+- Habitações.
+- Estabelecimentos comerciais.
+- Instalações produtivas.
+- Terrenos.
+
+## Propriedade e ocupação
+
+Distinguir:
+
+- Proprietário.
+- Arrendatário.
+- Ocupante.
+- Utilizador autorizado.
+
+Uma pessoa pode morar numa casa sem ser proprietária.
+
+Uma empresa pode utilizar um edifício arrendado.
+
+Não permitir ocupações contraditórias sem regras explícitas.
+
+## Mercado imobiliário
+
+Criar:
+
+- Procura habitacional.
+- Oferta habitacional.
+- Preços e rendas.
+- Compra e venda, se viável.
+- Arrendamento.
+- Custos recorrentes.
+- Inadimplência.
+- Desocupação.
+- Mudança de residência.
+
+As rendas devem ser transferências reais entre contas.
+
+Não criar dinheiro a partir da valorização imobiliária.
+
+A valorização altera o preço estimado do ativo, não o saldo bancário do proprietário.
+
+## Integração demográfica
+
+Habitação deve influenciar:
+
+- Imigração.
+- Emigração.
+- Formação de agregados.
+- Mudanças de residência.
+- Custo de vida.
+- Escolha de empregos.
+- Distribuição populacional.
+
+Cidadãos não devem ocupar automaticamente habitações inexistentes.
+
+---
+
+# 12. OBRIGATÓRIO — CONSTRUCTION ENGINE
+
+Implementar construção autónoma com recursos reais.
+
+### Projetos
+
+Uma construção poderá possuir:
+
+- Local.
+- Proprietário ou entidade responsável.
+- Orçamento.
+- Materiais necessários.
+- Trabalhadores.
+- Qualificações.
+- Equipamentos.
+- Tempo estimado.
+- Progresso.
+- Estado.
+- Interrupções.
+- Custo acumulado.
+
+### Etapas mínimas
+
+1. Planeamento.
+2. Verificação de recursos.
+3. Reserva ou aquisição de terreno.
+4. Aquisição de materiais.
+5. Contratação.
+6. Execução temporal.
+7. Conclusão.
+8. Entrada do imóvel no mercado.
+
+Não construir instantaneamente.
+
+Não produzir edifícios sem materiais, capital e trabalho.
+
+Não duplicar material reservado e consumido.
+
+### Construção autónoma
+
+Empresas, investidores ou organizações podem iniciar projetos quando existe incentivo económico.
+
+Exemplo:
+
+Poucas habitações disponíveis → rendas altas → investimento habitacional potencialmente lucrativo → construção → nova oferta.
+
+Não forçar este ciclo.
+
+Pode falhar por falta de capital, trabalhadores, materiais ou terrenos.
+
+### Escopo mínimo
+
+Implementar construção de pelo menos uma habitação e uma ampliação produtiva através de processos reais.
+
+O modelo não necessita de geometria visual detalhada.
+
+Deve produzir mudanças persistentes no mundo.
+
+---
+
+# 13. OBRIGATÓRIO — TRANSPORT ENGINE
+
+Expandir o sistema atual de frete abstrato.
+
+## Rede de deslocação
+
+Criar uma representação lógica de:
+
+- Regiões.
+- Bairros, quando aplicável.
+- Ligações.
+- Distâncias ou custos equivalentes.
+- Rotas.
+- Capacidades.
+- Tempos de viagem.
+- Custos.
+- Restrições ambientais.
+
+Não criar simulação gráfica de veículos.
+
+Não exigir uma malha rodoviária detalhada nesta fase.
+
+Uma rede abstrata determinística é suficiente para começar.
+
+## Transporte de pessoas
+
+NPCs devem poder deslocar-se entre:
+
+- Habitação.
+- Trabalho.
+- Comércio.
+- Formação.
+- Outras atividades.
+
+A distância deve influenciar:
+
+- Tempo.
+- Custo.
+- Escolha de emprego.
+- Acessibilidade.
+- Horários.
+- Decisões de residência.
+
+O cérebro coletivo pode resolver viagens abstratas.
+
+O cérebro individual deve conservar continuidade de posição e estado.
+
+## Transporte de mercadorias
+
+Integrar a nova rede ao sistema de frete existente.
+
+Mercadorias devem possuir:
+
+- Origem.
+- Destino.
+- Quantidade.
+- Custo.
+- Tempo.
+- Estado da entrega.
+- Eventuais atrasos.
+
+Impedir entrega instantânea injustificada.
+
+Não duplicar carga durante save/load.
+
+## Ambiente
+
+Tempestades ou bloqueios podem afetar trajetos.
+
+Atrasos devem alterar consequências económicas reais.
+
+Preservar contratos e encomendas durante interrupções.
+
+---
+
+# 14. OBRIGATÓRIO — INTEGRAÇÃO ENTRE MECÂNICAS
+
+Os três novos motores devem interagir.
+
+Não entregar três subsistemas isolados.
+
+Criar pelo menos um cenário headless envolvendo:
+
+1. A população aumenta.
+2. A procura habitacional sobe.
+3. As rendas começam a reagir.
+4. Um investidor considera construir.
+5. Uma empresa de construção procura materiais.
+6. Os fornecedores iniciam produção.
+7. O transporte movimenta recursos.
+8. Trabalhadores participam na construção.
+9. O edifício é concluído.
+10. A nova oferta pode alterar preços e decisões migratórias.
+
+Não escrever uma sequência fixa que simplesmente execute estes dez acontecimentos.
+
+Criar regras reutilizáveis.
+
+Os testes poderão preparar condições iniciais que tornem a cadeia observável, mas os resultados devem passar pelos mecanismos reais.
+
+Também demonstrar um cenário de falha:
+
+- Materiais insuficientes.
+- Transporte interrompido.
+- Projeto atrasado.
+- Custos elevados.
+- Cancelamento ou insolvência possível.
+
+A simulação deve permitir sucesso e fracasso.
+
+---
+
+# 15. OPCIONAL — HEALTH ENGINE
+
+Se os blocos obrigatórios estiverem estáveis e houver tempo, implementar um núcleo funcional de saúde.
+
+Possibilidades:
+
+- Saúde geral.
+- Doenças.
+- Lesões.
+- Recuperação.
+- Incapacidade temporária.
+- Necessidade de cuidados.
+- Profissionais de saúde.
+- Disponibilidade de serviços.
+- Custos de tratamento.
+- Consequências laborais.
+
+As condições de saúde poderão afetar produtividade, mobilidade, relações e necessidades.
+
+Evitar representar todos os cidadãos como permanentemente saudáveis apenas porque não estão próximos do jogador.
+
+NPCs distantes devem continuar a receber consequências de saúde segundo as regras de simulação.
+
+Não criar um sistema médico complexo baseado em diagnósticos reais nesta fase.
+
+Utilizar modelos ficcionais e mecânicos configuráveis.
+
+### Critério opcional de integração
+
+Uma doença reduz temporariamente a disponibilidade de trabalhadores e altera a produção ou prestação de serviços.
+
+Os resultados devem persistir após save/load.
+
+---
+
+# 16. OPCIONAL — MUNICIPAL GOVERNMENT ENGINE
+
+Criar uma entidade administrativa municipal.
+
+## Estado
+
+- Tesouro.
+- Receitas.
+- Despesas.
+- Obrigações.
+- Infraestruturas.
+- Serviços.
+- Prioridades.
+- Projetos.
+
+## Ações possíveis
+
+- Recolher impostos modelados.
+- Pagar serviços.
+- Investir em obras.
+- Reparar infraestruturas.
+- Financiar projetos.
+- Reagir a emergências.
+- Ajustar prioridades orçamentais.
+
+Não criar dinheiro ilimitado.
+
+Impostos devem retirar dinheiro das contas pagadoras e transferi-lo para o tesouro público.
+
+As despesas devem ter destinatários e custos contabilizados.
+
+O governo pode ficar sem fundos, contrair obrigações permitidas ou não conseguir executar um projeto.
+
+Não é necessário desenvolver eleições, partidos ou política complexa nesta fase.
+
+### Critério opcional
+
+Uma estrada danificada pode receber investimento municipal, mobilizando orçamento e recursos e alterando posteriormente o transporte.
+
+---
+
+# 17. OPCIONAL — EDUCATION ENGINE
+
+Expandir o sistema de habilidades já existente com instituições de ensino e formação profissional para adultos.
+
+## Formação
+
+Cada programa deve possuir:
+
+- Instituição.
+- Requisitos.
+- Duração.
+- Horário.
+- Custo.
+- Capacidade.
+- Professores ou instrutores.
+- Competências ensinadas.
+- Progresso individual.
+
+Aprendizagem deve exigir tempo real de simulação.
+
+Não atribuir habilidades instantaneamente por inscrição.
+
+Um cidadão pode optar por estudar para conseguir um emprego melhor.
+
+A decisão deverá considerar capacidade financeira, tempo, motivação e oportunidades.
+
+Integrar com Utility AI, empregos e economia.
+
+A educação deve possibilitar mobilidade profissional e económica, sem a garantir.
+
+Não adicionar crianças ou escolaridade infantil nesta fase.
+
+---
+
+# 18. OPCIONAL — INFRAESTRUTURAS E SERVIÇOS
+
+Preparar uma arquitetura extensível de infraestrutura urbana.
+
+Possíveis recursos:
+
+- Eletricidade.
+- Água.
+- Saneamento.
+- Manutenção urbana.
+- Recolha de resíduos.
+- Capacidade de serviços.
+
+Evitar implementar redes físicas completas se o tempo for limitado.
+
+Começar por capacidades, custos, disponibilidade regional e falhas.
+
+Exemplo:
+
+Falta de energia → capacidade produtiva diminui → entregas atrasam → preços podem mudar.
+
+Não representar infraestruturas apenas através de modificadores globais arbitrários.
+
+As condições devem resultar de capacidades e acontecimentos persistentes.
+
+---
+
+# 19. OPCIONAL — AMBIENTE E ECONOMIA
+
+Integrar melhor os sistemas ambientais já existentes.
+
+Exemplos:
+
+- Chuva afetando construção.
+- Tempestades afetando transporte.
+- Estações afetando agricultura.
+- Temperaturas afetando produtividade.
+- Recursos ambientais limitando produção.
+- Alterações ecológicas influenciando disponibilidade de bens.
+
+Não reconstruir o motor ambiental.
+
+Estender contratos já existentes.
+
+---
+
+# 20. TESTES DE INTEGRIDADE
+
+Os seguintes testes são obrigatórios para quaisquer sistemas efetivamente implementados.
+
+## Economia
+
+- Dinheiro contabilizado corretamente.
+- Produtos não surgem do nada.
+- Insumos realmente consumidos.
+- Salários pagos uma vez.
+- Produção respeita tempo e capacidade.
+- Estoques não ficam negativos.
+- Reservas não são duplicadas.
+- Dívidas persistem.
+- Falências não eliminam obrigações arbitrariamente.
+
+## Imobiliário
+
+- Proprietários válidos.
+- Contratos consistentes.
+- Imóveis únicos.
+- Ocupação válida.
+- Rendas transferidas corretamente.
+- Projetos consomem recursos.
+- Construções não são duplicadas.
+- Migração liberta ocupação de modo consistente.
+- Save/load mantém todas as referências.
+
+## Transporte
+
+- Carga não duplicada.
+- Chegadas respeitam tempo.
+- Viagens pendentes sobrevivem ao save.
+- Bloqueios não eliminam mercadorias.
+- Destinos e rotas são válidos.
+- Distâncias e tempos são coerentes.
+- Cidadãos não trabalham presencialmente em lugares inacessíveis sem deslocação válida.
+
+## Memória
+
+- Caches não modificam estado.
+- Dados frios são recuperáveis.
+- COW não permite mutação retroativa.
+- TypedArrays preservam valores.
+- IDs permanecem estáveis.
+- Backpressure não perde dados.
+- Processamento incremental não altera eventos.
+- Snapshots mantêm consistência.
+- Journal continua idempotente.
+- Recuperação de falhas mantém o último estado confirmado.
+
+## Determinismo
+
+Comparar:
+
+- Simulação contínua.
+- Simulação dividida em blocos.
+- Simulação com save/load.
+- Simulação com checkpoints.
+- Simulação com journal.
+- Simulação com histórico frio.
+- Simulação com otimizações ativadas.
+
+Os resultados canónicos equivalentes devem coincidir.
+
+Diferenças intencionais de representação interna não devem ser confundidas com alterações semânticas.
+
+---
+
+# 21. BENCHMARKS
+
+Executar testes comparáveis em:
+
+- 100 NPCs.
+- 300 NPCs.
+- 1.000 NPCs.
+- 3.000 NPCs.
+- 10.000 NPCs.
+
+Usar seeds e workloads identificados.
+
+Separar:
+
+**Legacy:** simulação anterior sem novas mecânicas.
+
+**Phase06:** novas mecânicas ativadas.
+
+**Memory:** operações direcionadas de memória e persistência.
+
+Não comparar workloads diferentes como se fossem equivalentes.
+
+## Medições
+
+Reportar:
+
+- Tempo de simulação.
+- Mediana.
+- p95.
+- Máximo.
+- Pico RSS.
+- Heap.
+- External.
+- ArrayBuffers.
+- Tempo de GC.
+- Tempo de save.
+- Tempo de load.
+- Tamanho do save.
+- Tamanho de checkpoints.
+- Tempo de restauração.
+- Crescimento por dia simulado.
+
+Medir antes e depois de cada otimização relevante.
+
+Não apagar resultados desfavoráveis.
+
+Não inventar medições.
+
+Não afirmar que uma técnica reduz RAM sem demonstrá-lo.
+
+---
+
+# 22. TESTES DE RESISTÊNCIA
+
+Priorizar:
+
+**300 NPCs / 30 dias**
+
+Verificação rápida de estabilidade.
+
+**3.000 NPCs / 15 dias**
+
+Comparação de RAM e checkpoints com a Fase 05.
+
+**3.000 NPCs / 30 dias**
+
+Verificação integrada da economia urbana.
+
+**3.000 NPCs / 90 dias**
+
+Teste prolongado, se houver recursos suficientes.
+
+**10.000 NPCs / um dia**
+
+Stress e escalabilidade.
+
+Não gastar todo o tempo de execução em testes longos que impeçam corrigir falhas ou validar outras funcionalidades.
+
+Os testes devem utilizar processos isolados quando necessário.
+
+Evitar manter múltiplos mundos completos simultaneamente apenas para comparação.
+
+Registar picos de memória.
+
+Executar testes de restauração após checkpoints.
+
+---
+
+# 23. ORQUESTRAÇÃO E ETAPAS
+
+A execução deve ser organizada para permitir interrupção segura e continuação numa segunda sessão, se necessário.
+
+## ETAPA 06-A — MEMÓRIA
+
+Obrigatório:
+
+1. Auditoria inicial.
+2. Memory profiling.
+3. Experimento de streaming.
+4. Experimento Hot/Warm/Cold.
+5. Experimento Copy-on-Write.
+6. Experimento SoA/TypedArrays.
+7. Experimento de orçamento de memória.
+8. Integração das melhorias seguras.
+9. Testes de regressão.
+10. Benchmarks.
+11. Commit estável, se permitido.
+
+Não integrar protótipos experimentais sem testes.
+
+Se o tempo terminar aqui, deixar relatório de continuidade e instruções precisas para iniciar a Etapa 06-B.
+
+## ETAPA 06-B — SOCIEDADE URBANA
+
+Obrigatório:
+
+1. Economia multissetorial.
+2. Cadeias produtivas.
+3. Mercado imobiliário.
+4. Construção autónoma.
+5. Transporte de pessoas e mercadorias.
+6. Integração entre sistemas.
+7. Testes de simulação.
+8. Benchmarks.
+9. Correção de regressões.
+10. Commit estável, se permitido.
+
+## ETAPA 06-C — EXPANSÕES OPCIONAIS
+
+Apenas se as etapas anteriores estiverem integradas e estáveis.
+
+Escolher funcionalidades opcionais pela relação entre benefício, dependências e custo de implementação.
+
+Ordem sugerida:
+
+1. Educação profissional.
+2. Infraestruturas essenciais.
+3. Governo municipal básico.
+4. Saúde.
+5. Integrações ambientais avançadas.
+
+Não criar apenas módulos vazios para afirmar conclusão.
+
+---
+
+# 24. SUBAGENTES
+
+Se disponíveis, usar subagentes com responsabilidades independentes.
+
+Distribuição sugerida:
+
+**Agente A — Memory Architecture**
+
+Profiling, streaming, Hot/Warm/Cold, orçamento de memória.
+
+**Agente B — State Optimization**
+
+Copy-on-Write, SoA, estruturas compactas e equivalência.
+
+**Agente C — Economy & Industry**
+
+Economia multissetorial, produção, cadeias e empresas.
+
+**Agente D — Real Estate & Construction**
+
+Propriedades, contratos, construção e ligação demográfica.
+
+**Agente E — Transport & Integration**
+
+Deslocações, rotas, frete e testes de integração.
+
+O agente coordenador é responsável por:
+
+- Contratos partilhados.
+- Ownership de ficheiros.
+- Integração progressiva.
+- Resolução de conflitos.
+- Validação.
+- Benchmarks.
+- Relatórios finais.
+
+Não permitir implementações concorrentes incompatíveis do mesmo modelo mundial.
+
+Se houver limites de subagentes, continuar com a equipa disponível.
+
+---
+
+# 25. DOCUMENTAÇÃO E EVIDÊNCIAS
+
+Preservar os relatórios anteriores.
+
+Não alterar evidências históricas para refletir resultados novos.
+
+Criar diretório próprio da Fase 06.
+
+Sugestão:
+
+artifacts/phases/phase-06/
+
+Com:
+
+- baseline/
+- memory-profile/
+- optimizations/
+- benchmarks/
+- endurance/
+- integration/
+- regressions.txt
+- phase-summary.md
+- commands.json
+
+Adaptar à estrutura real do repositório.
+
+Atualizar documentação existente:
+
+- README.
+- ARCHITECTURE.
+- DECISIONS.
+- ROADMAP.
+- BENCHMARKS.
+
+Criar documentação técnica para os novos motores.
+
+Cada componente deve receber classificação:
+
+**IMPLEMENTADO:** operacional no runtime.
+
+**TESTADO:** verificado com testes executados.
+
+**PARCIAL:** funcionalidade incompleta.
+
+**PROTÓTIPO:** experiência isolada ainda não integrada.
+
+**PREPARADO:** contratos sem implementação completa.
+
+**PENDENTE:** não implementado.
+
+**REJEITADO:** experimento descartado por razões documentadas.
+
+Não confundir um protótipo com uma implementação concluída.
+
+---
+
+# 26. CRITÉRIOS DE SUCESSO
+
+A Fase 06 será considerada bem-sucedida se produzir:
+
+### Memória
+
+- Perfil de memória verificável.
+- Cinco técnicas investigadas.
+- Resultados comparativos.
+- Melhorias seguras integradas quando demonstradas.
+- Nenhuma regressão conhecida de persistência.
+- Continuidade determinística.
+- Identificação honesta de custos e limitações.
+
+### Economia
+
+- Pelo menos duas novas cadeias produtivas operacionais, integradas ao sistema existente.
+- Produção real.
+- Trocas entre empresas.
+- Consequências de escassez.
+- Preços responsivos.
+
+### Habitação
+
+- Imóveis persistentes.
+- Propriedade e ocupação coerentes.
+- Contratos e despesas.
+- Relação entre habitação e migração.
+- Construção ou expansão funcional.
+
+### Transporte
+
+- Deslocação lógica entre regiões.
+- Tempo e custo reais de simulação.
+- Transporte de pessoas.
+- Integração com empregos.
+- Frete integrado.
+- Consequências de bloqueios.
+
+### Qualidade
+
+- Testes anteriores preservados.
+- Novos testes aprovados.
+- TypeScript aprovado.
+- Build aprovado.
+- Benchmarks honestos.
+- Resultados documentados.
+- Repositório utilizável.
+
+As funcionalidades opcionais devem ser entregues apenas se não comprometerem esses critérios.
+
+---
+
+# 27. REGRAS DE ENCERRAMENTO
+
+Não terminar com apenas análise.
+
+Implementar código real.
+
+Executar testes durante o desenvolvimento.
+
+Preservar integração.
+
+Se o tempo acabar:
+
+1. Não deixar alterações centrais quebradas.
+2. Encerrar transações e migrações corretamente.
+3. Corrigir regressões prioritárias.
+4. Registar funcionalidades parciais.
+5. Guardar evidências.
+6. Fazer commit estável, quando permitido.
+7. Indicar como continuar exatamente do ponto alcançado.
+
+Não apresentar uma melhoria como concluída se não foi testada.
+
+Não tentar compensar falta de implementação produzindo documentação excessiva.
+
+Não modificar o protótipo visual antigo.
+
+Não reduzir a complexidade dos NPCs para esconder problemas.
+
+Não forçar equilíbrio económico.
+
+Não apagar memória histórica dos cidadãos.
+
+Não inventar recursos.
+
+Não comprometer saves.
+
+---
+
+# 28. VISÃO FINAL
+
+A Blackwater Engine deve evoluir para simular uma cidade interdependente.
+
+Uma crise produtiva poderá afetar preços.
+
+Preços poderão afetar empresas.
+
+Empresas poderão contratar ou despedir.
+
+O emprego poderá afetar a migração.
+
+A migração poderá afetar o mercado imobiliário.
+
+A habitação poderá afetar a construção.
+
+A construção poderá afetar indústrias.
+
+As indústrias poderão afetar o transporte.
+
+O transporte poderá alterar o abastecimento.
+
+E esses acontecimentos deverão, por sua vez, modificar as oportunidades e decisões dos indivíduos.
+
+Tudo isso deve surgir de sistemas reais e regras consistentes, sem sequências narrativas obrigatórias.
+
+Ao mesmo tempo, a arquitetura de memória deve evoluir para permitir anos de simulação sem crescimento descontrolado de RAM.
+
+**A META NÃO É SIMULAR MENOS. É SIMULAR DE FORMA MAIS EFICIENTE.**
+
+Começa pela inspeção do repositório e baseline.
+
+Depois executa a Etapa 06-A, seguindo para 06-B e 06-C conforme a capacidade disponível.
+
+Mantém o código, os testes, a persistência e os relatórios consistentes em cada etapa.
+
+**INICIA A FASE 06 DA BLACKWATER ENGINE.**

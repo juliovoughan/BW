@@ -1,0 +1,145 @@
+{
+  "status": "complete",
+  "recordedAt": "2026-11-03T15:37:35.863556+00:00",
+  "source": {
+    "variant": "phase06-expanded",
+    "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+    "runtimeDirty": false,
+    "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+    "fingerprintFiles": 162
+  },
+  "population": 3000,
+  "seed": "phase06-recovery-3000-v1",
+  "workload": "phase06",
+  "logicalTime": {
+    "start": 420,
+    "prefixEndTarget": 900,
+    "end": 1260,
+    "elapsedMinutesPerPath": 840
+  },
+  "continuous": {
+    "command": "measurements/recovery-3000-short-continuous.command.json",
+    "output": "measurements/recovery-3000-short-continuous.stdout.log",
+    "completeSaveSha256": "db4048ca79b81aeb3a0b3463f7b54c316605e38d87f3fee3508c5fe0fe25d3b9",
+    "saveBytes": 23821085,
+    "advance": {
+      "from": 420,
+      "to": 1260,
+      "executed": 19470,
+      "interrupted": false
+    },
+    "moneyCents": 1078362432,
+    "integrity": "passed",
+    "eventBusErrors": 0
+  },
+  "pathsCompleted": [
+    {
+      "kind": "hot-checkpoint",
+      "prefixOutput": "measurements/recovery-3000-short-hot-prefix.stdout.log",
+      "resumedOutput": "measurements/recovery-3000-short-hot-resumed.stdout.log",
+      "prefixAdvance": {
+        "from": 420,
+        "to": 900,
+        "executed": 11361,
+        "interrupted": false
+      },
+      "resumedAdvance": {
+        "from": 900,
+        "to": 1260,
+        "executed": 8109,
+        "interrupted": false
+      },
+      "checkpoint": {
+        "commitId": "002a253ba15a468aaa7471e92a29cb2b95be560f869f602a81d9110f1658955b",
+        "previousCommit": null,
+        "writtenSegments": 370,
+        "reusedSegments": 0,
+        "segmentBytes": 22648656,
+        "manifestBytes": 42955
+      },
+      "completeSaveSha256": "db4048ca79b81aeb3a0b3463f7b54c316605e38d87f3fee3508c5fe0fe25d3b9",
+      "saveBytes": 23821085,
+      "moneyCents": 1078362432,
+      "matchesContinuousCompleteSave": true,
+      "eventBusErrors": 0
+    },
+    {
+      "kind": "journal-cold-warm",
+      "prefixOutput": "measurements/recovery-3000-short-tiered-prefix.stdout.log",
+      "resumedOutput": "measurements/recovery-3000-short-tiered-resumed.stdout.log",
+      "prefixAdvance": {
+        "from": 420,
+        "to": 900,
+        "executed": 11361,
+        "interrupted": false
+      },
+      "resumedAdvance": {
+        "from": 900,
+        "to": 1260,
+        "executed": 8109,
+        "interrupted": false
+      },
+      "prefixJournal": {
+        "headId": "80a9100c6924f67fc1bdd600c22e9933a2a73a90a7aa160ece7247e8169c24c8",
+        "sequence": 1,
+        "headSequence": 1,
+        "stateId": "7a05f631491d8f91e66f873034a76744fa4ae87014b0c7916dda11dc00a4fc70",
+        "recordId": "4eef792a9725b0ac09f7aa75df1545f4f59a4d7fcaae066b05e7c579f861ffd7",
+        "duplicate": false,
+        "checkpointed": false,
+        "patches": 3
+      },
+      "resumedJournal": {
+        "headId": "05a79b227ccf87818dd1957f515272b74c1eaab37e6d113e54186ecfd1ddfe8f",
+        "sequence": 2,
+        "headSequence": 2,
+        "stateId": "cc281aac9880899d7369c3f33f2af053e1b74a52792c4e956c47da3079d78ce4",
+        "recordId": "b060f4b828c37a5a8b8fe63dd15176bec1da577fb1fee07bfe6e354700565dea",
+        "duplicate": false,
+        "checkpointed": false,
+        "patches": 17
+      },
+      "prefixArchivedHistory": {
+        "archivedTransactions": 11048,
+        "retainedTransactions": 32,
+        "totalArchivedTransactions": 11048,
+        "logicalTransactions": 11080,
+        "writtenSegments": 44,
+        "segmentBytes": 2010452
+      },
+      "resumedArchivedHistory": {
+        "archivedTransactions": 3696,
+        "retainedTransactions": 32,
+        "totalArchivedTransactions": 14744,
+        "logicalTransactions": 14776,
+        "writtenSegments": 15,
+        "segmentBytes": 680544
+      },
+      "completeSaveSha256": "db4048ca79b81aeb3a0b3463f7b54c316605e38d87f3fee3508c5fe0fe25d3b9",
+      "saveBytes": 23821085,
+      "moneyCents": 1078362432,
+      "matchesContinuousCompleteSave": true,
+      "matchesHotPrefixCompleteSave": true,
+      "eventBusErrors": 0
+    }
+  ],
+  "limitations": [
+    "Each trajectory spans 14 logical hours; the sum of computing all three paths is 42 hours. This is not evidence of three full simulated days.",
+    "The long 3,000-citizen prefix runs concurrently, so these wall times are functional observations rather than isolated performance medians.",
+    "Complete portable JSON hashes are compared directly without receipt or history normalization."
+  ],
+  "updatedAt": "2026-11-03T15:49:49.435Z",
+  "sourceVerifiedAfter": {
+    "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+    "runtimeDirty": false,
+    "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+    "fingerprintFiles": 162
+  },
+  "assertions": [
+    "Continuous, checkpoint/reload, and journal/cold-history recovery end at logical time 1260 from initial time 420",
+    "All three complete portable saves have the same SHA256 and byte count without normalization",
+    "Checkpoint and journal prefixes at logical time 900 also have exactly equal complete-save hashes",
+    "All CLI integrity checks passed, total money is identical, and no Event Bus error was emitted",
+    "Runtime source fingerprint was unchanged throughout the experiment"
+  ]
+}

@@ -1,0 +1,11 @@
+/workspace/blackwater-engine/packages/core/src/storage/checkpoint.ts:172
+      || !Number.isSafeInteger(manifest.segmentEntries) || manifest.segmentEntries < 1) throw new CheckpointCorruption('Invalid checkpoint manifest schema');
+                                                                                              ^
+
+CheckpointCorruption: Invalid checkpoint manifest schema
+    at CheckpointStore.manifest (/workspace/blackwater-engine/packages/core/src/storage/checkpoint.ts:172:95)
+    at async CheckpointStore.load (/workspace/blackwater-engine/packages/core/src/storage/checkpoint.ts:102:22)
+    at async Simulation.fromCheckpoint (/workspace/blackwater-engine/packages/simulation/src/runtime.ts:161:18)
+    at async <anonymous> (/workspace/blackwater-engine/apps/tools/src/headless.ts:29:22)
+
+Node.js v24.19.0

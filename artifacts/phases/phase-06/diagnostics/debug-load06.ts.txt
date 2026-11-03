@@ -1,0 +1,16 @@
+import { createHash } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { CheckpointStore, jsonChunks, type SaveSnapshot } from '@blackwater/core';
+import { Simulation } from '@blackwater/simulation';
+import { NodeCheckpointStorage, nodeSha256 } from '../storage/node';
+const hash = (value: unknown) => { const h = createHash('sha256'); for (const bytes of jsonChunks(value)) h.update(bytes); return h.digest('hex'); };
+const store = new CheckpointStore(new NodeCheckpointStorage('/workspace/blackwater-phase06-verification/endurance-final-48e4efd/population-3000-long-hot'),nodeSha256,{maxSegmentBytes:524288,cacheBytes:0});
+const save = (await store.load('endurance'))!;
+const before = { full: hash(save), world: Object.fromEntries(Object.entries(save.world).map(([key,value])=>[key,hash(value)])), rng: hash(save.rng), scheduler: structuredClone(save.scheduler) };
+const restore = Reflect.get(Simulation,'restoreOwned') as (save: SaveSnapshot, options: object, allowCold: boolean)=>Simulation;
+const sim = restore.call(Simulation,save,{},true);
+const afterScheduler=sim.scheduler.snapshot();
+const after={world:Object.fromEntries(Object.entries(sim.world).map(([key,value])=>[key,hash(value)])),rng:hash(sim.rng.snapshot()),scheduler:afterScheduler};
+const oldTasks=new Map(before.scheduler.tasks.map(t=>[t.id,t]));const newTasks=new Map(afterScheduler.tasks.map(t=>[t.id,t]));
+const report={beforeFullHash:before.full,changedWorld:Object.keys(before.world).filter(key=>before.world[key]!==after.world[key]),rngEqual:before.rng===after.rng,scheduler:{beforeSequence:before.scheduler.sequence,afterSequence:afterScheduler.sequence,added:[...newTasks].filter(([id])=>!oldTasks.has(id)),removed:[...oldTasks].filter(([id])=>!newTasks.has(id)),changed:[...oldTasks].filter(([id,t])=>newTasks.has(id)&&JSON.stringify(t)!==JSON.stringify(newTasks.get(id))),completedEqual:JSON.stringify(before.scheduler.completed)===JSON.stringify(afterScheduler.completed)}};
+await writeFile('artifacts/phases/phase-06/diagnostics/load-long-diff.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));sim.dispose();

@@ -75,10 +75,9 @@ if (mode) {
     samples.push({ day, advanceMs, durableMs: persistMs, time: sim.world.time, pendingTasks: sim.scheduler.pending.length, scheduler: { ...sim.scheduler.metrics }, memory,
       metrics: socioeconomicMetrics(sim.world), extensions: extensionMetrics(sim), hotTransactions: sim.world.transactions.length, coldHistory: structuredClone(sim.world.coldHistory),
       warmArchive: structuredClone(Reflect.get(sim.world, 'warmArchive')), memoryBudget: budget?.inspect?.(), pendingEvidence: sim.world.life?.development?.pending.length ?? 0 });
-    if (day % 5 === 0 || day === endDay) {
-      console.log(`${variant}/${mode}: ${population} NPCs, ${day}/${days} days, ${sim.scheduler.pending.length} pending tasks`);
-      await writeFile(`${output}.partial.json`, JSON.stringify({ status: 'running', source, population, days, mode, variant, samples, stages }, null, 2) + '\n');
-    }
+    // Preserve every completed day's verified data even if a long worker is interrupted.
+    await writeFile(`${output}.partial.json`, JSON.stringify({ status: 'running', source, population, days, mode, variant, samples, stages }, null, 2) + '\n');
+    if (day % 5 === 0 || day === endDay) console.log(`${variant}/${mode}: ${population} NPCs, ${day}/${days} days, ${sim.scheduler.pending.length} pending tasks`);
     await new Promise<void>(done => setImmediate(done));
   }
   let checkpointWrite: { elapsedMs: number; result: unknown } | undefined;

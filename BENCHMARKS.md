@@ -203,3 +203,90 @@ No final dos 30 dias, às 07:00 lógicas, 2.250/3.000 cidadãos tinham fome ≥9
 Relatórios individuais, amostras diárias, hashes e tentativas estão em [endurance.json](artifacts/phases/phase-04/endurance.json). O diagnóstico económico separado pode ser reproduzido com `npx tsx tools/benchmark/economy-diagnostics.ts --population 3000 --days 5 --followup-hours 24`; não modifica regras nem injeta recursos.
 
 Esse diagnóstico de cinco dias, seguido de 24 horas observadas por hora, confirmou um gargalo: cinco mercados servem 3.000 cidadãos; cada atualização produz até 16 lotes de dois pães e o alvo depende dos empregados do mercado, sem dimensionamento para toda a procura regional. Em todas as 24 amostras horárias o stock de pão estava vazio; entre 1.910 e 2.634 cidadãos tinham fome ≥90. Às 07:00 do quinto dia os mercados ainda possuíam 503 unidades de farinha e fundos, e a contraparte exterior possuía 267.408 unidades de farinha. O resultado não pode ser atribuído apenas à exaustão dos recursos exteriores. O balanceamento produtivo e o planeamento perante escassez permanecem pendentes. Um diagnóstico separado de 300 habitantes/30 dias encontrou stock e compras possíveis no mesmo horário, mostrando a importância de medir a escala. Dados integrais em [economy-diagnostics.json](artifacts/phases/phase-04/economy-diagnostics.json) e no ficheiro `.initial.json`.
+
+
+## Fase 06 — metodologia e otimizações de armazenamento
+
+Fonte implementada: `87eda19`. A referência é `610913c`. A simulação `phase05` e a expansão `phase06` são medidas em séries separadas; só as variantes do mesmo workload/seed/comandos podem ser comparadas como antes/depois.
+
+O ambiente foi substituído durante esta execução: o baseline inicial usou AMD EPYC 9V45; os ensaios finais usam Intel Xeon Platinum 8573C, Node 24.19.0, quota de dois núcleos e limite cgroup de 8 GiB. A mesma referência intacta, com o mesmo hash final de 100 cidadãos/um dia, passou de 334,34 ms para 3486,77 ms num diagnóstico posterior. São amostras isoladas em máquinas distintas, não uma regressão atribuível ao código nem estimativa de desempenho da versão final. Todas as épocas e tentativas estão preservadas.
+
+A serialização em fluxo foi medida em cinco processos independentes por variante, cada um aquecido com o mesmo save de 3.000 cidadãos/15 dias do workload `phase04`, 72.923.118 bytes. Não é o novo workload urbano da Fase 06. O hash do ficheiro e de cada exportação é `371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1`; o hash de `stream.ts` medido coincide com a implementação final.
+
+| Operação equivalente | Referência | Fase 06 |
+| --- | ---: | ---: |
+| Exportação JSON, mediana de 5 | 12467.99 ms | 4112.17 ms |
+| Menor–maior tempo | 11879.25–14774.23 ms | 3424.42–4552.17 ms |
+| Maior RSS do processo | 589.29 MiB | 604.47 MiB |
+
+A melhoria é de CPU/tempo de serialização; o RSS aumentou e não é apresentado como redução de RAM. JSON nativo só é usado em subárvores com limite demonstrado. As entradas brutas, aquecimento, CPU, memória e limites de observação de GC estão em [stream-save.json](artifacts/phases/phase-06/optimizations/stream-save.json).
+
+A inspeção seletiva compara o mesmo cidadão de um checkpoint de 300 cidadãos/um dia. Cinco processos por variante, sem cache de checkpoint; o cache de ficheiros do sistema estava aquecido pela criação do checkpoint. A leitura completa valida todas as dependências; a seletiva valida manifesto e dependências selecionadas, portanto esta comparação mede consultas distintas que devolvem o mesmo cidadão, não duas ativações completas da engine.
+
+| Consulta | Mediana | Bytes lidos |
+| --- | ---: | ---: |
+| Cidadão selecionado | 16.28 ms | 734,390 |
+| Save completo e seleção posterior | 88.43 ms | 2,051,034 |
+
+O hash do cidadão coincidiu em todas as amostras. Dados: [selective-checkpoint.json](artifacts/phases/phase-06/optimizations/selective-checkpoint.json). A ativação de uma simulação continua a carregar o estado operacional completo.
+
+O SoA Float64 com lifecycle/materialização e a cópia conservadora de cidadãos mutáveis não justificaram adoção: no ensaio numérico de 3.000 registos/1.000 atualizações, objetos levaram cerca de 10,78 ms e SoA 16,33 ms, além da materialização. A cópia conservadora mediu 604,43 ms contra 472,65 ms da cópia completa no workload isolado. O caso congelado é sintético. Fontes, todas as amostras e limites estão em `optimizations/soa-lifecycle-v2.json` e `optimizations/citizen-cow.json`. Nenhuma destas experiências substitui os cidadãos do runtime.
+
+As séries populacionais e de resistência finais da Fase 06 são registadas a seguir e nos relatórios próprios; números não executados não são inferidos a partir deste microbenchmark.
+
+
+## Fase 06 — avanço populacional final
+
+Código final `48e4efd`, seed `blackwater-benchmark-v1`, um dia lógico em blocos de 60 minutos. Populações pequenas: cinco processos medidos e um de aquecimento por população, além do aquecimento interno descartável. O caso de 3.000 é uma única execução de stress. Sem renderização, GC forçado ou aumento do heap.
+
+| População | Amostras | Simulação mediana s | Mín–máx s | p95 por bloco s | Maior bloco s | Máximo RSS MiB | Save MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 5 | 5.18 | 3.13–9.41 | 0.69 | 2.00 | 175.03 | 0.82 |
+| 300 | 5 | 15.87 | 14.87–22.45 | 1.87 | 3.72 | 280.67 | 2.38 |
+| 1,000 | 5 | 23.66 | 20.23–28.38 | 2.98 | 4.44 | 511.55 | 8.20 |
+| 3,000 | 1 | 162.06 | 162.06–162.06 | 26.11 | 32.55 | 918.67 | 25.04 |
+
+O stress de 10.000 foi interrompido pelo limite de 600 segundos do comando completo (código 124). Não existe hash final nem aprovação de um dia completo. As amostras parciais do SO observaram pico RSS de cerca de 1,24 GB, mas não certificam o pico de toda a tentativa. Ver [benchmarks-10000-attempt.json](artifacts/phases/phase-06/benchmarks-10000-attempt.json).
+
+A primeira versão da Fase 06 (`87eda19`) permanece em `benchmarks.json` e `benchmarks-3000-single.json`. A invalidação seletiva posterior reduziu as atualizações industriais em 100/300/1.000 de 1.505/2.403/6.747 para 881/757/1.167, com 410/848/1.685 lotes em ambos os casos. Em 3.000, foram 19.365 → 2.884 atualizações e 5.047 lotes em ambos. O hash inicial coincide; revisão, contadores e estado final completo diferem. Esta mudança de política é documentada e não é apresentada como equivalência binária entre versões.
+
+Não foi demonstrado ganho de tempo global. Em 100 e 300, os tempos posteriores foram maiores; em 1.000, próximos; em 3.000, a amostra posterior também foi maior. O diagnóstico do legado intacto e as faixas dos ensaios mostram grande variabilidade do host. Não se apagam essas amostras nem se atribui à filtragem uma aceleração geral que as medições não comprovam.
+
+A comparação equivalente do workload legado foi executada separadamente, mantendo todos os hashes iniciais e finais exatamente iguais à referência `610913c`:
+
+| População | Referência, mediana s | Código 87, mediana s | Amostras por variante |
+| ---: | ---: | ---: | ---: |
+| 100 | 1.18 | 1.16 | 5 |
+| 300 | 3.59 | 3.17 | 5 |
+| 1,000 | 10.89 | 11.74 | 5 |
+
+Em 1.000 o candidato ficou aproximadamente 7,8% mais lento na mediana, com faixas sobrepostas. Um ensaio adicional do legado em `48e4efd` manteve os mesmos hashes. Estes são dados de preservação e custo, não uma promessa de maior desempenho. Fonte dos dados finais: [benchmarks-post-optimization.json](artifacts/phases/phase-06/benchmarks-post-optimization.json), [benchmarks-3000-post-optimization.json](artifacts/phases/phase-06/benchmarks-3000-post-optimization.json) e [optimization-comparison.json](artifacts/phases/phase-06/optimization-comparison.json).
+
+
+## Resistência final da Fase 06
+
+300 cidadãos/30 dias: seis processos isolados concluídos, com execução contínua, prefixo de 15 dias e retoma nas variantes hot e tiered. Os quatro percursos finais de 30 dias produziram o mesmo SHA-256 completo do JSON portátil; os dois prefixos de 15 dias também coincidiram entre si. Mundo, ledger arquivado, RNG e scheduler entram na comparação, sem eliminar campos ou normalizar contadores.
+
+Hash final: `01ad50ca25ddc9940026565f63573447b5b42767b4e832ab4a4506ff3959e795`. JSON portátil completo: 15,992,146 bytes.
+
+| Variante contínua | Avanço acumulado s | Maior RSS do processo MiB | Transações residentes no dia 30 | Transações arquivadas |
+| --- | ---: | ---: | ---: | ---: |
+| Hot | 312.18 | 421.06 | 48,650 | 0 |
+| Tiered | 202.55 | 436.65 | 46 | 48,604 |
+
+Esses tempos de resistência incluem um processo concorrente dedicado ao ensaio de 3.000 e não são comparados como benchmarks equivalentes de desempenho. O máximo RSS tiered foi maior neste caso; a retirada de registos quentes é real, mas não demonstra redução geral de RSS. Não surgiram biografias elegíveis no percurso; o arquivo morno adicional foi verificado separadamente pelos testes reais de morte/pendências/hidratação.
+
+Foram mantidos 300 residentes no fim deste cenário e concluídos 11 projetos, entre habitação e instalações produtivas, com materiais e trabalho contabilizados. No horário amostrado, 07:00, 65 cidadãos tinham fome ≥90/100. Isso não certifica escassez durante todo o dia; é uma observação económica a acompanhar, sem introduzir dinheiro ou alimento para forçar equilíbrio.
+
+Os dados diários, picos, eventos de GC, fila, conservação e todos os percursos estão em [endurance-300-30d.json](artifacts/phases/phase-06/endurance-300-30d.json). O ensaio maior e a recuperação curta são registados separadamente quando concluídos; os períodos e custos não serão misturados.
+
+
+O ensaio maior completou **15 dias**, como prefixo de um cenário potencial de 30, com população inicial de 3.000 e **2.856 residentes no fim**. Todas as auditorias diárias passaram. O avanço acumulado foi 2347.67 s; a verificação total, sob concorrência, 2415.30 s. Maior RSS do processo: 1405.90 MiB. JSON portátil: 77,941,681 bytes. O checkpoint levou 34.76 s e declarou 77,943,594 bytes de segmentos, distintos dos bytes de ficheiros retidos no diretório.
+
+Esse ensaio revelou uma divergência de ativação: a fila perdia 16 tarefas de rendas já encerradas. O mundo e o RNG eram idênticos. A correção `7559bea` limpa novas rendas na saída e conserva filas históricas durante load. A leitura posterior do checkpoint antigo reproduziu exatamente `3675a9e128b01f4c4272470ea997a97a760d21e2833afdc830e6c188a63aad95`, incluindo 2.986 tarefas, sem normalização. O leitor foi configurado com páginas de 512 KiB, correspondendo ao writer; o CLI padrão de 256 KiB recusara esse orçamento maior. A tentativa recusada e a divergência inicial foram preservadas.
+
+A recuperação curta adicional comparou três trajetórias de 14 horas em 3.000 cidadãos: 420→1260 diretamente, 420→900→1260 por checkpoint e por journal/arquivo frio. Os três finais coincidem em 23.821.085 bytes. Esse caso não é apresentado como vários dias de resistência.
+
+**Limite económico importante:** no snapshot das 07:00 do dia 15, 2.670 dos 2.856 residentes tinham fome ≥90/100, média 98,70; ocorreram 144 partidas. Conservação e persistência passaram, mas a cidade não está economicamente equilibrada. A resposta ao défice produtivo/alimentar, o acesso e a coordenação com importações pagas são prioridades de expansão. Não se adicionou comida ou dinheiro para alterar esses resultados.
+
+3.000/30 dias e 3.000/90 dias permanecem não executados. Os resultados completos estão em [endurance.json](artifacts/phases/phase-06/endurance.json), [recovery-3000-short.json](artifacts/phases/phase-06/recovery-3000-short.json) e [storage-metrics.json](artifacts/phases/phase-06/storage-metrics.json). Bytes lógicos, bytes de ficheiros e blocos alocados são separados. Diretórios com versões históricas/journal não são comparados a um único checkpoint como se tivessem a mesma retenção.

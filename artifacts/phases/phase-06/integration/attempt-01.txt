@@ -1,0 +1,17 @@
+Command: npx vitest run tests/phase06-urban.integration.test.ts --reporter=verbose
+Runtime: work in progress, Phase06 opt-in, uncommitted source. An exact source fingerprint was not captured for this debugging run.
+Vitest start time reported: 08:20:00
+Exit code: 1
+Tests: 1 failed, 1 passed (2)
+Duration: 21.73s (transform 2.25s, collect 3.45s, tests 17.73s, prepare 156ms)
+
+FAILED: links autonomous labor, finite production, paid freight, rents and housing while preserving chunked save/load continuity (7963ms)
+Error: Population proposal rejected: Journey does not match the canonical route/clock/sequence
+at PopulationEngine.runCohort packages/simulation/src/population/engine.ts:232:45
+at tests/phase06-urban.integration.test.ts:36:14
+
+PASSED: recovers real phase06 production, cargo and projects through copied cold/warm dependencies and a durable journal (9764ms)
+
+Diagnosis supplied by mobility agent: the population planner derived a new route from the old world position while a preceding movement in the same atomic proposal had already staged another position. Canonical route validation correctly rejected the inconsistent proposal. The population planner must use the same staged origin as the resolver.
+
+This is a retained failed development run, not the final acceptance result. See subsequent checks for the verified fix.

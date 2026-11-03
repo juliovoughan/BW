@@ -3,7 +3,7 @@
 A Fase 06 acrescenta uma extensão explícita ao runtime existente. Não substitui o scheduler, os três cérebros, o resolvedor, o ledger nem a persistência anterior. Não acrescenta interfaces gráficas ou serviços obrigatórios. O workload predefinido continua a ser `phase04`; `phase05` e saves existentes conservam os seus módulos até uma promoção explícita.
 
 ```sh
-npm install
+npm ci
 npm run headless -- --workload phase06 --population 100 --minutes 4320 --stream
 npm run headless -- --workload phase06 --population 300 --minutes 1440 \
   --checkpoint-store artifacts/local-city --archive-history --archive-warm
@@ -81,3 +81,9 @@ Os detalhes de memória, formatos, hidratação e experimentos rejeitados estão
 O equilíbrio económico de longa duração e a capacidade de sustentar 3.000 habitantes exigem as medições de resistência desta fase e ajustes posteriores baseados nesses resultados. A existência de produção funcional não prova equilíbrio permanente de salários, rendas, alimentos ou recursos naturais. As populações de stress não constituem uma promessa de desempenho em Android.
 
 Educação adicional, infraestruturas municipais, tesouraria pública expandida, saúde e impacto ambiental das novas indústrias não foram adicionados por esta entrega. O sistema existente de fauna permanece separado das reservas industriais finitas. A nova engine ainda não simula cidadãos ativos inteiramente paginados, leasing comercial, crédito hipotecário ou uma rede completa de transporte público.
+
+## Limites observados no fecho
+
+A suite final tem 398 testes em 57 ficheiros. O ensaio inicial de 3.000 cidadãos completou 15 dias e terminou com 2.856 residentes, 2.670 com fome ≥90 no snapshot das 07:00. A resposta alimentar permanece parcial e tem prioridade sobre novas expansões opcionais. O stress de 10.000 excedeu 600 s e não certificou um dia.
+
+A regressão final de propriedade conserva a fila de saves históricos durante a ativação; novas rendas encerradas são canceladas imediatamente. O checkpoint longo de 512 KiB foi restaurado pela API com `CheckpointStore(...,{maxSegmentBytes:524288})`, reproduzindo o hash integral. O CLI usa 256 KiB por omissão. Fontes e capturas individuais distinguem medições anteriores e posteriores às correções.

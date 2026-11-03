@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { CheckpointStore,assertWorldIntegrity } from '/workspace/blackwater-engine/packages/core/src/index.ts';
+import { Simulation } from '/workspace/blackwater-engine/packages/simulation/src/index.ts';
+import { NodeCheckpointStorage,nodeSha256 } from '/workspace/blackwater-engine/tools/storage/node.ts';
+const reference=JSON.parse(await readFile('/workspace/blackwater-engine/artifacts/phases/phase-06/endurance-3000-15d-hot-prefix.json','utf8'));
+const started=performance.now();
+const sim=await Simulation.fromCheckpoint(new CheckpointStore(new NodeCheckpointStorage('/workspace/blackwater-phase06-verification/endurance-final-48e4efd/population-3000-long-hot'),nodeSha256,{maxSegmentBytes:524288,cacheBytes:0}),'endurance');
+assert.ok(sim); const loadMs=performance.now()-started; assertWorldIntegrity(sim.world); assert.deepEqual(sim.bus.errors,[]);
+const hash=createHash('sha256');const output=await sim.exportSave({write(bytes){hash.update(bytes);}});const stateHash=hash.digest('hex');
+assert.equal(stateHash,reference.portableSha256);assert.equal(output.bytes,reference.completeLogicalBytes);
+console.log(JSON.stringify({status:'passed',loadMs,completeSaveSha256:stateHash,saveBytes:output.bytes,residents:sim.urban?.city(),pendingTasks:sim.scheduler.pending.length,eventBusErrors:sim.bus.errors.length,readerMaxSegmentBytes:524288,scope:'Restore an existing 15-day checkpoint without advancing logical time; exact world/RNG/pending-task bytes; no normalization.'}));sim.dispose();

@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-03T13:34:35.124Z",
+  "engineOnly": true,
+  "browser": "154.0.8037.57",
+  "checks": [
+    "Real Phase05 runtime preserves world, RNG, scheduler and future consequences through IndexedDB checkpoint",
+    "IndexedDB rejects stale compare-and-swap activation",
+    "Two IndexedDB connections competing for one epoch activate exactly one checkpoint",
+    "An actual aborted IndexedDB pointer transaction retains the last committed epoch",
+    "Content hashes detect corrupt IndexedDB pages rather than accepting them silently",
+    "Selective segment inspection is bounded and leaves the live simulation unchanged",
+    "A fresh document reload restores the same committed checkpoint from IndexedDB"
+  ],
+  "errors": [],
+  "observations": {
+    "checkpoint": "ccc64324e9b9a5753f79bf1fa9709641570010db59a8f9ba55186eba23770ab6",
+    "segments": 24,
+    "logicalReadback": "identical"
+  },
+  "limitations": [
+    "Chromium desktop headless, not Android hardware.",
+    "IndexedDB structured cloning occurs per bounded record, not zero-copy.",
+    "Logical transaction recovery is tested; physical power-loss durability is not promised."
+  ]
+}

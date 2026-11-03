@@ -135,7 +135,7 @@ export async function renderConsolidated(archives: string): Promise<string> {
   demand(folders.length > 0, 'No phases archived.');
   const output = [
     'BLACKWATER ENGINE — CHANGELOG E DADOS DOS TESTES',
-    'Formato: texto UTF-8, ordenação cronológica por fase, datas originais preservadas.',
+    'Formato: texto UTF-8, fases em ordem crescente e complementos históricos em secção própria no final; datas originais preservadas.',
     'Fuso de apresentação: Europe/Lisbon. Timestamps originais UTC mantêm o sufixo Z.',
     'Resultados ausentes são indicados como não registado. Reexecuções não substituem resultados históricos.',
     'Os relatórios de texto abaixo são incorporados integralmente; hashes referem-se aos ficheiros originais.',

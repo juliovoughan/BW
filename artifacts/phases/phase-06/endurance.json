@@ -1,0 +1,41 @@
+{
+  "status": "complete-with-documented-limits",
+  "implementationCommit": "7559beadb7fb4b0f455eea93c4060866d4e252ce",
+  "cases": [
+    {
+      "case": "300 initial citizens, 30 simulated days, hot/tiered continuous/restart",
+      "status": "passed",
+      "report": "endurance-300-30d.json"
+    },
+    {
+      "case": "3000 initial citizens, 15 simulated days and checkpoint",
+      "status": "passed",
+      "measuredSource": "48e4efd",
+      "report": "endurance-3000-15d-hot-prefix.json",
+      "finalResidents": 2856,
+      "readbackAfterQueueFix": "measurements/endurance-3000-15d-load-preserved-queue.stdout.log"
+    },
+    {
+      "case": "3000 citizens, three trajectories of 14 logical hours",
+      "status": "passed",
+      "report": "recovery-3000-short.json"
+    },
+    {
+      "case": "10000 citizens, one-day benchmark command",
+      "status": "incomplete-time-limit",
+      "secondsLimit": 600,
+      "report": "benchmarks-10000-attempt.json"
+    },
+    {
+      "case": "3000 citizens, 30 and 90 days",
+      "status": "not-executed",
+      "reason": "Observed cost and execution budget; no result inferred."
+    }
+  ],
+  "limitations": [
+    "The long prefix targets a potential 30-day scenario but actually completes and certifies 15 days.",
+    "Resident counts change through real departures; initial population is not treated as a constant active population.",
+    "Endurance workers ran concurrently, unlike isolated timed benchmark series.",
+    "Integrity and conservation do not certify economic equilibrium."
+  ]
+}

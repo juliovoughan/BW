@@ -1,8 +1,8 @@
 # Blackwater Engine — changelog resumido
 
-Fonte do código e das evidências: `7e79ffe`.
+Código final da Fase 06: `7559bea`. As fases anteriores conservam os seus commits e evidências originais.
 
-Este resumo é uma versão leve para leitura. O relatório integral tem 37.5 MB e contém os logs e dados originais. Ele foi preservado sem alterações e está no [ZIP completo](artifacts/changelog-completo.zip).
+Este resumo é uma versão leve para leitura. O relatório integral reúne os logs e dados originais e pode ser demasiado grande para abrir na interface. Os relatórios históricos originais foram preservados; o TXT consolidado atualizado está no [ZIP completo](artifacts/changelog-completo.zip).
 
 Os totais são de cada execução final; não devem ser somados como testes diferentes.
 
@@ -84,3 +84,20 @@ Ver [APIs e comandos](docs/PHASE05_COMPLETION.md) e [medições completas](BENCH
 O ZIP contém o TXT completo, este resumo e instruções. Extraia o ZIP antes de abrir o TXT num editor local. Os logs das fases antigas e das tentativas falhadas permanecem incluídos.
 
 SHA256 do TXT integral: `b3883c4d84f93cfd91e3eb4b1436549a82b44d2f0882928e4a287778f24d5e68`.
+
+## Fase 06 — Memória, indústria, propriedades e mobilidade
+
+Testes: **398/398 aprovados**, em 57 ficheiros; TypeScript, conteúdo e build aprovados.
+
+- Orçamento real de operações de memória, backpressure, leitura seletiva e exportação portátil completa em fluxo.
+- Arquivo financeiro frio e biografias mornas concluídas, com obrigações preservadas.
+- Produção finita cereal/trigo/farinha/pão e madeira/materiais; trabalho, equipamento, preços e compras B2B reais.
+- Rendas, dívidas, propriedade, mudança residencial, casas e ampliação de instalações com custos e materiais.
+- Viagens de pessoas e mercadorias com tempo, tarifa, capacidade, atrasos e save/load.
+- Invalidação industrial seletiva e correção da fila de rendas de saves históricos; protótipo visual anterior preservado.
+- 300 cidadãos/30 dias: hot, tiered e retoma com igualdade integral. Cidade inicial de 3.000/15 dias: checkpoint e leitura exata verificados; 2.856 residentes finais. Recuperação curta de 3.000 por três trajetórias também idêntica.
+- Chromium desktop/viewport móvel e IndexedDB: 14 verificações aprovadas. Android real não foi testado.
+
+**Limites importantes:** 2.670/2.856 residentes com fome ≥90 no snapshot final do ensaio maior; resposta alimentar ainda parcial. 10.000 excedeu 600 s e ficou incompleto. 3.000/30 e /90 dias não foram executados. SoA e cópia seletiva ficaram como experiências rejeitadas para integração. A redução de atualizações não demonstrou ganho de tempo geral nem redução geral de RSS.
+
+Código: `87eda19` → `48e4efd` → `7559bea`. Detalhes: [resumo da fase](artifacts/phases/phase-06/phase-summary.md), [benchmarks](BENCHMARKS.md), [relatórios completos](artifacts/phases/phase-06/verification-summary.json).

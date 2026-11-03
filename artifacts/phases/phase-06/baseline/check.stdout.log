@@ -1,0 +1,114 @@
+
+> blackwater-engine@0.1.0 check
+> npm run typecheck && npm test && npm run validate:content && npm run build
+
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/autonomy.integration.test.ts (3 tests) 4810ms
+   ✓ persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save  4290ms
+   ✓ persistent utility goals and real career actions > retains suspended plans, rejects duplicate active goals, and archives goals on death without resurrecting routines  509ms
+ ✓ tests/simulation.test.ts (12 tests) 3089ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  814ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  672ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  354ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  801ms
+ ✓ tests/economic-scenarios05.test.ts (3 tests) 2291ms
+   ✓ reusable economic scenarios in the complete runtime > establishes severe constraints without deleting cash or goods and lets the real economy respond  1074ms
+   ✓ reusable economic scenarios in the complete runtime > preserves real paid cargo, market decisions and migration when an interrupted route passes through JSON save/load  951ms
+ ✓ tests/logistics05.test.ts (5 tests) 1953ms
+   ✓ phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery  1879ms
+ ✓ tests/society.integration.test.ts (8 tests) 1775ms
+   ✓ autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input  1069ms
+   ✓ autonomous society in the real runtime > preserves exact social state after chunked time and JSON restoration, with pure detached inspection  551ms
+ ✓ tests/demography05.test.ts (8 tests) 1073ms
+   ✓ real demographic transactions and inactive exterior citizens > allows a persistent resource-constrained crisis to trigger departures while an unaffordable mover remains trapped  692ms
+ ✓ tests/immigration-completion.test.ts (10 tests) 1085ms
+   ✓ new adult immigration through the real runtime > keeps a live-admitted adult in development and autonomy cohorts across long-term reload  684ms
+ ✓ tests/persistence-completion.integration.test.ts (2 tests) 1083ms
+   ✓ durable batches with external cold history and adult admissions > keeps the complete future identical across eviction, journal replay, consolidation and portable export  1057ms
+ ✓ tests/cold-history-completion.test.ts (6 tests) 1105ms
+   ✓ operational cold history with complete reconstructible financial ledger > actually releases NPC ledger records from the live world, preserves order, and leaves all future rules identical  396ms
+ ✓ tests/environment-trade.integration.test.ts (2 tests) 924ms
+   ✓ environment, persistent freight and local economy integration > automatically replenishes a depleted bakery, delays its cargo during a real storm, and resumes deliveries and production after loading  913ms
+ ✓ tests/life.test.ts (16 tests) 599ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 559ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  493ms
+ ✓ tests/journal-completion.test.ts (14 tests) 488ms
+ ✓ tests/development.integration.test.ts (5 tests) 568ms
+ ✓ tests/protected-state05.test.ts (3 tests) 572ms
+   ✓ Phase05 transactional boundaries for inactive citizens > reconstructs social candidate membership identically after early IDs emigrate  377ms
+ ✓ tests/canonical-save.test.ts (1 test) 229ms
+ ✓ tests/decision-boundary05.test.ts (2 tests) 276ms
+ ✓ tests/storage05.test.ts (16 tests) 388ms
+ ✓ packages/core/src/compaction/compaction.test.ts (2 tests) 308ms
+ ✓ tests/memory05.test.ts (3 tests) 163ms
+ ✓ tests/economy05.test.ts (10 tests) 135ms
+ ✓ packages/simulation/src/population/profiling.test.ts (2 tests) 157ms
+ ✓ tests/checkpoint-performance.test.ts (5 tests) 123ms
+ ✓ tests/urban-index05.test.ts (1 test) 94ms
+ ✓ tests/report.test.ts (9 tests) 91ms
+ ✓ tests/reporting-followups.test.ts (2 tests) 21ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 62ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 25ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 57ms
+ ✓ packages/core/src/events.test.ts (2 tests) 34ms
+ ✓ packages/simulation/src/ecology/ecology.test.ts (3 tests) 44ms
+ ✓ packages/simulation/src/transport/transport.test.ts (5 tests) 34ms
+ ✓ packages/core/src/scheduler.test.ts (29 tests) 26ms
+ ✓ packages/content/src/content.test.ts (16 tests) 35ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 16ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 21ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 19ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 15ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 16ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 10ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 10ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 8ms
+ ✓ packages/simulation/src/population/spatial-index.test.ts (3 tests) 8ms
+ ✓ packages/core/src/compaction/receipts.test.ts (2 tests) 5ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 4ms
+
+ Test Files  45 passed (45)
+      Tests  326 passed (326)
+   Start at  22:14:08
+   Duration  34.66s (transform 707ms, setup 0ms, collect 5.24s, tests 24.41s, environment 4ms, prepare 1.45s)
+
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Phase05 economic catalog validated: 3 extra goods and capacity/business settings.
+Ecology/freight schemas validated: 2 species; freight configuration v1.
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 953 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.70 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-C85E1gWn.js                0.90 kB │ gzip:   0.47 kB
+../../dist/assets/getTexelRangeRects-meJhQINz.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-C6--1MGv.js         15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-B7LJkxaw.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-CEEFheMa.js           43.93 kB │ gzip:  11.39 kB
+../../dist/assets/RenderTargetSystem-ovo1kVy4.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-CxJnGxqo.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-t9fwAjsE.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-MmbVsCy4.js               821.46 kB │ gzip: 250.38 kB
+✓ built in 2.97s

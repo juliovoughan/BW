@@ -1,0 +1,93 @@
+{
+  "status": "incomplete-time-limit",
+  "startedAt": "2026-11-03T15:00:39.135664+00:00",
+  "source": {
+    "variant": "phase06-expanded",
+    "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+    "runtimeDirty": false,
+    "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+    "fingerprintFiles": 162
+  },
+  "hardware": {
+    "at": "2026-11-03T14:56:14.548Z",
+    "node": "v24.19.0",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logicalCpus": 3,
+    "platform": "linux",
+    "arch": "x64",
+    "visibleMemoryGiB": 9.734611511230469,
+    "cgroupCpuMax": "200000 100000",
+    "cgroupMemoryMax": "8589934592"
+  },
+  "parameters": {
+    "population": 10000,
+    "minutes": 1440,
+    "step": 60,
+    "seed": "blackwater-benchmark-v1",
+    "workload": "phase06",
+    "warmups": 0,
+    "repetitions": 1
+  },
+  "wallTimeLimitSeconds": 600,
+  "limitScope": "Complete isolated benchmark command including initialization, full-day advance and snapshot/load validation",
+  "observations": [
+    {
+      "at": "2026-11-03T15:03:13.617569+00:00",
+      "pid": 8766,
+      "memory": {
+        "VmSize": 19774754816,
+        "VmHWM": 1236131840,
+        "VmRSS": 921624576
+      },
+      "cpuSecondsObserved": 161.83
+    },
+    {
+      "at": "2026-11-03T15:06:18.079268+00:00",
+      "pid": 8766,
+      "memory": {
+        "VmHWM": 1236131840,
+        "VmRSS": 885886976
+      },
+      "cpuSecondsObserved": 348.26
+    }
+  ],
+  "endedAt": "2026-11-03T15:10:39.460Z",
+  "execution": {
+    "command": "timeout --signal=TERM --kill-after=15s 600s node --import ./node_modules/tsx/dist/loader.mjs tools/benchmark/phase06.ts --populations 10000 --repetitions 1 --warmups 0 --expanded-only --output artifacts/phases/phase-06/benchmarks-10000-single.json",
+    "argv": [
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=15s",
+      "600s",
+      "node",
+      "--import",
+      "./node_modules/tsx/dist/loader.mjs",
+      "tools/benchmark/phase06.ts",
+      "--populations",
+      "10000",
+      "--repetitions",
+      "1",
+      "--warmups",
+      "0",
+      "--expanded-only",
+      "--output",
+      "artifacts/phases/phase-06/benchmarks-10000-single.json"
+    ],
+    "cwd": "/workspace/blackwater-engine",
+    "startedAt": "2026-11-03T15:00:39.291Z",
+    "endedAt": "2026-11-03T15:10:39.460Z",
+    "durationMs": 600169.495043,
+    "exitCode": 124,
+    "signal": null,
+    "stdoutFile": "population-10000-single.stdout.log",
+    "stderrFile": "population-10000-single.stderr.log"
+  },
+  "completedFullDay": false,
+  "completeFinalSaveHash": null,
+  "maxObservedVmHWMBytes": 1236131840,
+  "limitations": [
+    "GNU timeout ended the complete benchmark command after 600 seconds (exit 124). No complete worker result was produced.",
+    "The requested 10,000-citizen day, final invariants, and snapshot/load checks are not classified as passed.",
+    "The retained /proc observations are partial operating-system samples. Their peak is a lower bound, not the final whole-process maximum RSS."
+  ]
+}

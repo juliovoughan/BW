@@ -1,0 +1,62 @@
+{
+  "status": "complete",
+  "recordedAt": "2026-11-03T19:50:37.041757+00:00",
+  "method": "Read-only recursive stat of regular files after completed runs; exact byte units, allocatedFileBytes = st_blocks*512 on Linux. Directory metadata and symlinks are excluded.",
+  "entries": [
+    {
+      "directory": "/workspace/blackwater-phase06-verification/endurance-final-48e4efd/population-300-30d/hot-continuous",
+      "exists": false,
+      "regularFiles": 0,
+      "fileBytes": 0,
+      "allocatedFileBytes": 0
+    },
+    {
+      "directory": "/workspace/blackwater-phase06-verification/endurance-final-48e4efd/population-300-30d/hot-restart",
+      "exists": true,
+      "regularFiles": 299,
+      "fileBytes": 9341203,
+      "allocatedFileBytes": 10047488
+    },
+    {
+      "directory": "/workspace/blackwater-phase06-verification/endurance-final-48e4efd/population-300-30d/tiered-continuous",
+      "exists": true,
+      "regularFiles": 1057,
+      "fileBytes": 109604603,
+      "allocatedFileBytes": 112115712
+    },
+    {
+      "directory": "/workspace/blackwater-phase06-verification/endurance-final-48e4efd/population-300-30d/tiered-restart",
+      "exists": true,
+      "regularFiles": 1057,
+      "fileBytes": 109604603,
+      "allocatedFileBytes": 112115712
+    },
+    {
+      "directory": "/workspace/blackwater-phase06-verification/endurance-final-48e4efd/population-3000-long-hot",
+      "exists": true,
+      "regularFiles": 2137,
+      "fileBytes": 78184250,
+      "allocatedFileBytes": 82911232
+    },
+    {
+      "directory": "/workspace/blackwater-phase06-verification/endurance-final-48e4efd/recovery-3000-short-hot",
+      "exists": true,
+      "regularFiles": 372,
+      "fileBytes": 22691676,
+      "allocatedFileBytes": 23146496
+    },
+    {
+      "directory": "/workspace/blackwater-phase06-verification/endurance-final-48e4efd/recovery-3000-short-tiered",
+      "exists": true,
+      "regularFiles": 650,
+      "fileBytes": 52253882,
+      "allocatedFileBytes": 53080064
+    }
+  ],
+  "limitations": [
+    "All retained immutable pages, manifests, journal history and slot pointers are included; these are not active-snapshot-only sizes.",
+    "Hot continuous execution writes no checkpoint, so its directory can be absent.",
+    "Stores retain different durations and histories: hot restart is day 15, tiered stores retain day-0-to-30 journal history, long 3,000 is day 15, and short recovery stores cover 8/14 hours. Their sizes are not compression or optimization ratios.",
+    "No cold data, checkpoint versions or idempotence receipts were deleted for this measurement."
+  ]
+}

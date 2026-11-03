@@ -1,0 +1,53 @@
+{
+  "status": "complete",
+  "startedAt": "2026-11-03T15:12:35.467006+00:00",
+  "source": {
+    "variant": "phase06-expanded",
+    "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+    "runtimeDirty": false,
+    "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+    "fingerprintFiles": 162
+  },
+  "concurrentSimulationWorkers": 2,
+  "cgroupCpuMax": "200000 100000",
+  "cgroupMemoryMax": "8589934592",
+  "scenarios": [
+    {
+      "population": 300,
+      "requestedDays": 30,
+      "storageVariants": [
+        "hot",
+        "tiered"
+      ],
+      "modes": [
+        "continuous",
+        "prefix",
+        "resumed"
+      ],
+      "aggregateReport": "endurance-300-30d.json",
+      "commandRecord": "measurements/endurance-300-30d-final.command.json"
+    },
+    {
+      "population": 3000,
+      "requestedDays": 30,
+      "completedDayTarget": 15,
+      "storageVariant": "hot",
+      "mode": "prefix",
+      "report": "endurance-3000-15d-hot-prefix.json",
+      "commandRecord": "measurements/endurance-3000-15d-prefix-final.command.json"
+    }
+  ],
+  "methodology": [
+    "The two functional endurance experiments run concurrently after the timed benchmark series has finished.",
+    "CPU and memory may contend between workers; endurance wall times must not be presented as standalone performance medians or compared directly with the isolated benchmarks.",
+    "Each simulation worker owns one active canonical world; prefix and resumed workers use the actual durable checkpoint/journal.",
+    "Daily partial reports preserve every completed integrity/conservation check; requested durations are classified as completed only after successful final worker reports."
+  ],
+  "enduranceCommandsCompletedAt": "2026-11-03T15:52:13.528Z",
+  "updatedAt": "2026-11-03T19:50:37.041757+00:00",
+  "additionalConcurrentFunctionalRuns": [
+    "recovery-3000-short.json",
+    "urban-scenarios.json"
+  ],
+  "followupReadbackNote": "The successful post-fix SDK readback ran after long endurance completed and advanced no logical time."
+}

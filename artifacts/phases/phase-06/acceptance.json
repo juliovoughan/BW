@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "implementationCommit": "7559beadb7fb4b0f455eea93c4060866d4e252ce",
+  "previousStableImplementation": "87eda19",
+  "baselineCommit": "610913c",
+  "tests": {
+    "passed": 398,
+    "failed": 0,
+    "pending": 0,
+    "files": 57
+  },
+  "components": [
+    {
+      "component": "Stream JSON portátil",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Exportação completa com backpressure, sem segundo mundo/livro financeiro integral; snapshotAsync continua a reconstruir uma cópia quando solicitado.",
+      "evidence": [
+        "tests/portable06.test.ts",
+        "tests/runtime-memory06.test.ts",
+        "optimizations/stream-save.json"
+      ]
+    },
+    {
+      "component": "Hot/Warm/Cold",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "scope": "Ledger financeiro frio e biografias concluídas sem consequências pendentes. Cidadãos ativos e conhecimento/objetivos continuam residentes.",
+      "evidence": [
+        "tests/cold-history-completion.test.ts",
+        "tests/warm06.test.ts"
+      ]
+    },
+    {
+      "component": "Leitura seletiva",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Consulta de um caminho de um commit fixo, com validação das dependências selecionadas; não ativa uma cidade paginada.",
+      "evidence": [
+        "tests/checkpoint06.test.ts",
+        "optimizations/selective-checkpoint.json"
+      ]
+    },
+    {
+      "component": "Copy-on-write seletivo",
+      "classification": [
+        "PROTÓTIPO",
+        "TESTADO",
+        "REJEITADO"
+      ],
+      "scope": "Experimento conservador não integrado. Estado mutável foi mais lento; caso congelado é sintético.",
+      "evidence": [
+        "tests/numeric-store06.test.ts",
+        "optimizations/citizen-cow.json"
+      ]
+    },
+    {
+      "component": "SoA Float64",
+      "classification": [
+        "PROTÓTIPO",
+        "TESTADO",
+        "REJEITADO"
+      ],
+      "scope": "IDs e lifecycle testados fora do runtime; custo medido não justificou outra representação canónica.",
+      "evidence": [
+        "tests/numeric-store06.test.ts",
+        "optimizations/soa-lifecycle-v2.json"
+      ]
+    },
+    {
+      "component": "MemoryBudgetManager",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Admissão FIFO, bytes declarados, cancelamento, backpressure e recuperação de caches em operações reais. Não é teto de RSS.",
+      "evidence": [
+        "tests/memory-budget06.test.ts",
+        "tests/runtime-memory06.test.ts"
+      ]
+    },
+    {
+      "component": "Produção multissetorial",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Quatro receitas, duas novas cadeias, inventários finitos, mão de obra presente e remunerada pelo emprego existente, preços, procura e compras B2B.",
+      "evidence": [
+        "tests/industry06.test.ts",
+        "tests/phase06-urban.integration.test.ts"
+      ]
+    },
+    {
+      "component": "Invalidação industrial",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Dependências de stock, trabalhadores e região. Intervalos preservados; contadores/revisão diferem da versão inicial 87eda19.",
+      "evidence": [
+        "tests/industry-invalidation06.test.ts",
+        "diagnostics/industry-invalidation-probe.json"
+      ]
+    },
+    {
+      "component": "Habitação e propriedade",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "scope": "Proprietários, residentes, renda, dívida, venda, mudança de NPC e reservas demográficas. Sem arrendamento comercial, hipotecas, manutenção ou heranças.",
+      "evidence": [
+        "tests/property06.test.ts"
+      ]
+    },
+    {
+      "component": "Construção autónoma",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Casa e expansão de instalações por procura real, terreno, materiais entregues, trabalho, orçamento e equipamento. Não cria máquinas físicas.",
+      "evidence": [
+        "tests/phase06-urban.integration.test.ts",
+        "tests/property06.test.ts"
+      ]
+    },
+    {
+      "component": "Transporte regional",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "scope": "Pessoas e carga local com percurso, capacidade, tempo, custo, atraso e restauração. Rede abstrata, sem física de veículos ou transporte público.",
+      "evidence": [
+        "tests/mobility06.test.ts",
+        "tests/phase06-urban.integration.test.ts"
+      ]
+    },
+    {
+      "component": "Compatibilidade e determinismo",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Saves anteriores preservados, promoção explícita numa cópia, rollback, comparação integral do futuro e hashes legados exatos.",
+      "evidence": [
+        "tests/simulation.test.ts",
+        "tests/persistence-completion.integration.test.ts",
+        "tests/phase06-urban.integration.test.ts",
+        "measurements/legacy-final-100.stdout.log"
+      ]
+    },
+    {
+      "component": "Protótipo gráfico anterior",
+      "classification": [
+        "TESTADO"
+      ],
+      "scope": "Nenhuma alteração no produto visual. Chromium desktop, viewport móvel e IndexedDB testados; Android real não utilizado.",
+      "evidence": [
+        "browser-checks.json",
+        "storage-browser.json"
+      ]
+    },
+    {
+      "component": "Proteção de evidências",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Ferramentas novas recusam arquivos registados, inclusive links simbólicos, e escrevem por omissão em artifacts/runs.",
+      "evidence": [
+        "tests/reporting-phase06.test.ts"
+      ]
+    },
+    {
+      "component": "Educação, infraestruturas, governo e saúde novos",
+      "classification": [
+        "PENDENTE"
+      ],
+      "scope": "Expansões opcionais 06-C não foram iniciadas. Sistemas simples herdados não são apresentados como implementação nova.",
+      "evidence": []
+    },
+    {
+      "component": "Fila de propriedade no save/load",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "scope": "Limpeza imediata de rendas encerradas e preservação exata de filas históricas durante load, incluindo o checkpoint de 15 dias.",
+      "evidence": [
+        "tests/property06.test.ts",
+        "measurements/endurance-3000-15d-load-preserved-queue.stdout.log"
+      ]
+    }
+  ],
+  "limitations": [
+    "Benchmarks e resistência possuem relatórios separados; cenários não concluídos não contam como aprovação.",
+    "Não existe promessa de RSS menor ou desempenho Android.",
+    "Evidências históricas originais foram preservadas.",
+    "Défice alimentar grave observado em 3.000/15 dias: resposta produtiva/acesso/abastecimento ainda parcial; não foi forçado equilíbrio."
+  ]
+}

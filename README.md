@@ -16,6 +16,8 @@ npm run benchmark:phase06 -- --populations 100,300 --repetitions 5 --warmups 1
 npm run test:phase06-endurance -- --population 300 --days 30 --variants hot,tiered
 ```
 
+O ensaio maior completou 15 dias a partir de 3.000 cidadãos e encontrou défice alimentar grave. A resposta produtiva e o acesso a alimentos continuam parciais; integridade e persistência foram verificados sem forçar equilíbrio.
+
 O último comando é uma auditoria prolongada, com vários percursos independentes; não é o tempo de um único avanço. Os relatórios completos, incluindo falhas, estão em [artifacts/phases/phase-06](artifacts/phases/phase-06). A classificação funcional e as limitações estão em [docs/PHASE06.md](docs/PHASE06.md), com contratos de memória em [docs/MEMORY06.md](docs/MEMORY06.md).
 
 O changelog de leitura rápida está em [CHANGELOG_RESUMIDO.md](CHANGELOG_RESUMIDO.md) e [CHANGELOG_RESUMIDO.txt](CHANGELOG_RESUMIDO.txt). O TXT integral contém todos os logs e pode ser demasiado grande para abrir na interface; use o [ZIP completo](artifacts/changelog-completo.zip).
@@ -48,14 +50,16 @@ npm run inspect -- --load artifacts/cidade.save.json --id player
 npm run validate:content
 npm run validate:content -- --file caminho/pack.json --templates artifacts/novos-textos.json
 npm run benchmark               # cenário simples; para medições repetidas usar benchmark:phase04
-npm run benchmark:phase04 -- --repetitions 5 --warmups 1
-npm run profile:population -- --population 3000 --minutes 1440
-npm run benchmark:compaction -- --workload phase04 --population 300
-npm run test:phase04-endurance -- --population 300 --days 90
+npm run benchmark:phase04 -- --repetitions 5 --warmups 1 --output artifacts/runs/phase04-benchmarks.json
+npm run profile:population -- --population 3000 --minutes 1440 --output artifacts/runs/population-profile.json
+npm run benchmark:compaction -- --workload phase04 --population 300 --output artifacts/runs/compaction.json
+npm run test:phase04-endurance -- --population 300 --days 90 --output artifacts/runs/phase04-endurance.json
 npm run test:endurance -- --population 300 --days 8
 npm run verify:phase -- 04       # apenas antes de registar a fase; usa o próximo número depois do arquivo
 npm run report:phase            # verificar arquivos e regenerar o TXT consolidado
 ```
+
+As ferramentas da Fase 06 usam `artifacts/runs` por omissão e recusam substituir arquivos registados. Ao repetir ferramentas antigas, indicar `--output artifacts/runs/...` como nos exemplos, para conservar as evidências históricas.
 
 O teste de browser usa `/usr/bin/chromium` por padrão; `CHROMIUM_PATH` permite escolher outro executável. Em máquinas sem Chromium, instalar o browser do Playwright (`npx playwright install chromium`) e definir o caminho, ou adaptar a opção do teste. As métricas executadas estão em [BENCHMARKS.md](BENCHMARKS.md).
 

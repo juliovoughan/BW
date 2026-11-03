@@ -91,3 +91,7 @@ O complemento da Fase 05 também inclui reservas de vagas para adultos em trâns
 - **NÃO INICIADO nesta fase:** sistemas novos de medicina, educação, energia/rede de infraestruturas; veículos físicos/transporte público; interface de jogo nova. Os módulos ambientais, sociais e de formação simples anteriores continuam em uso.
 
 Prioridade seguinte: usar os dados medidos de resistência para corrigir gargalos e crescimento do estado antes de ampliar setores, crédito ou serviços. Não tratar um edifício construído como prova de mercado urbano equilibrado.
+
+Os ensaios finais também identificam custos lineares na cópia das tabelas alteradas de viagens/remessas e contratos. Agrupar cobranças/deslocações mantendo transações atómicas e referências antigas isoladas é um candidato a profiling futuro; não foi introduzida outra representação persistente para ocultar esse custo nesta fase.
+
+Prioridade imediata após a Fase 06: investigar o défice alimentar observado em 2.670/2.856 residentes no snapshot do dia 15. Rever capacidade, procura financiável, contratação, deslocações/acesso, investimento em equipamento e coordenação da oferta local com compras exteriores finitas. A cidade não foi certificada como equilibrada.

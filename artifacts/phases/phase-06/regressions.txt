@@ -1,0 +1,39 @@
+BLACKWATER ENGINE — FASE 06 — REGRESSÕES E LIMITAÇÕES
+Fundação da Fase 06: 87eda19. Validação final após invalidação seletiva: 398/398, 57 ficheiros; nenhum teste ignorado.
+
+CORRIGIDO E TESTADO
+- Checkpoint volta a pausar o mundo imediatamente, antes do primeiro await do orçamento. Pedidos concorrentes de persistência ficam em fila.
+- Planos de viagem usam a posição preparada pela mesma transação, evitando divergência ao terminar uma caminhada e começar outra.
+- Cidadãos em trânsito não trabalham no destino, usam objetos ou recebem outro deslocamento antecipado; nova ordem do jogador não avança tempo ao ser recusada.
+- Comandos de mobilidade reclamam os recursos do cidadão que alteram indiretamente, para rejeitar patches concorrentes obsoletos.
+- Encomendas simultâneas e chegada seguida de nova compra consultam inventários/carga preparados; reservas de armazém não são duplicadas.
+- Mudanças residenciais e reservas demográficas respeitam a capacidade preparada antes do commit.
+- Cancelar uma obra liquida o trabalho já decorrido e financiável; devolver materiais ou repetir cancelamento não duplica pagamento.
+- Dotações iniciais industriais e da construtora saem da tesouraria, possuem recibo e não são repetidas no load.
+- Exportação fria/morna em fluxo preserva o JSON completo sem um segundo mundo/livro financeiro materializado.
+
+FALHAS PRESERVADAS
+- integration-first-tests.json e validation/vitest-serial.json contêm tentativas iniciais, incluindo a regressão de pausa e timeouts.
+- O mesmo fonte 610913c/seed/workload/hash ficou ~10 vezes mais lento após a mudança de AMD EPYC para Intel Xeon. Ver diagnostics/hardware-epoch-comparison.json; não é uma comparação de otimização.
+- O timeout funcional dos testes passou de 5 para 60 segundos, sem remover ou enfraquecer asserções. Performance possui ferramentas e medições próprias.
+- O primeiro playtest do navegador passou cinco verificações desktop e expirou ao abrir o segundo contexto WebGL. O teste fecha agora desktop antes de abrir móvel; sete verificações passaram na repetição, sem aumentar o timeout de navegação ou alterar UI.
+
+DECISÕES EXPERIMENTAIS
+- SoA Float64 permanece protótipo isolado: foi mais lento no workload numérico com lifecycle/materialização medido.
+- Cópia seletiva conservadora de ramos mutáveis foi mais lenta; não foi integrada no resolvedor.
+- O caso sintético congelado foi mais rápido, mas não representa o estado mutável atual. Não partilhar referências mutáveis nem congelar silenciosamente inputs.
+
+LIMITES REAIS
+- O orçamento de memória limita estimativas de trabalho temporário/caches; não é um limite de RSS.
+- A simulação ativa ainda carrega o estado operacional completo. Paging de todos os cidadãos/objetivos/memórias não está implementado.
+- Warm archive cobre apenas biografias concluídas sem consequências pendentes; ensaios sem mortes podem arquivar zero biografias.
+- Expansão produtiva amplia instalações e armazenamento; máquinas físicas adicionais não são criadas.
+- Rede regional é abstrata, sem veículos, transporte público ou mapa rodoviário definitivo.
+- Arrendamento comercial, manutenção, hipotecas, heranças e mudança do jogador com a renda legada continuam pendentes.
+- Android real não foi utilizado. Os ensaios gráficos usam Chromium/SwiftShader e viewport móvel.
+- Resultados longos e escalas não executadas serão identificados no resumo final, sem projeções apresentadas como medições.
+
+- Invalidação industrial seletiva: 5 regressões novas verificam inventários sem ligação, frete próprio, ex-trabalhadores mortos, fila do bus e reconstrução após load. A versão nova altera contadores/revisão; não foi fabricada equivalência binária com 87eda19.
+- Ferramentas recusam escrever em evidências registadas e usam artifacts/runs por omissão; 4 testes reais de ficheiros/links simbólicos protegem o arquivo.
+
+FECHO: o readback de 15 dias encontrou remoção de 16 tarefas de rendas encerradas. Corrigido em 7559beadb7fb4b0f455eea93c4060866d4e252ce; novos contratos terminam com limpeza imediata, saves antigos conservam a fila durante load. Leitura corrigida idêntica em 77.941.681 bytes, sem normalização. Suite final 398/398. Fome grave em 2.670/2.856 residentes foi registada como problema económico, não ocultada nem confundida com corrupção dos saves.

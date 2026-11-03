@@ -1,0 +1,269 @@
+{
+  "status": "complete-with-limitations",
+  "recordedAt": "2026-11-03T19:50:37.041757+00:00",
+  "scope": "Supplementary measured performance, endurance, scenarios and persistence verification. Official regression/type/content/build reports remain in their linked captures.",
+  "sourceEpochs": {
+    "initialPhase06": "87eda19bb9a6415a3f98828f2a223604a3669d0e",
+    "measuredSelectiveInvalidation": {
+      "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+      "runtimeDirty": false,
+      "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+      "fingerprintFiles": 162
+    },
+    "queuePreservationFixAfterReadback": {
+      "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+      "runtimeDirty": true,
+      "runtimeSha256": "fef37822602d6abeadd4cf644156c31279d4aa61f8d67acfcdad842f0573bb26",
+      "fingerprintFiles": 162,
+      "capturedAt": "2026-11-03T19:50:37.041757+00:00",
+      "scope": "Snapshot after the successful queue-preserving SDK readback; final implementation commit is assigned by the coordinator."
+    }
+  },
+  "regressionEvidence": {
+    "fullSuiteReport": "vitest.json",
+    "fullCheckLog": "checks.log",
+    "queueFixTargetedReport": "measurements/property-queue-regression.stdout.log",
+    "queueFixTargetedTests": {
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "files": 1,
+      "includesTwoNewPersistenceRegressions": true
+    },
+    "finalTests": {
+      "passed": 398,
+      "failed": 0,
+      "pending": 0,
+      "files": 57
+    }
+  },
+  "performance": {
+    "baselineHistoricalHost": "baseline/benchmarks-reference.json",
+    "hostEpochDiagnosis": "diagnostics/hardware-epoch-comparison.json",
+    "legacyAndExpandedBeforeSelectiveInvalidation": {
+      "report": "benchmarks.json",
+      "populations": [
+        100,
+        300,
+        1000
+      ],
+      "measurementsPerPopulationAndVariant": 5,
+      "warmups": 1,
+      "sourceCommit": "87eda19"
+    },
+    "expandedAfterSelectiveInvalidation": {
+      "report": "benchmarks-post-optimization.json",
+      "populations": [
+        100,
+        300,
+        1000
+      ],
+      "measurementsPerPopulation": 5,
+      "warmups": 1,
+      "source": {
+        "variant": "phase06-expanded",
+        "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+        "runtimeDirty": false,
+        "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+        "fingerprintFiles": 162
+      },
+      "mediansMs": {
+        "100": 5180.006347,
+        "300": 15870.778099999998,
+        "1000": 23658.486619999996
+      }
+    },
+    "population3000Single": {
+      "report": "benchmarks-3000-post-optimization.json",
+      "samples": 1,
+      "notARepeatedMedian": true
+    },
+    "population10000": {
+      "report": "benchmarks-10000-single.json",
+      "status": "incomplete-time-limit",
+      "completeDayPassed": false,
+      "wallTimeLimitSeconds": 600,
+      "exitCode": 124,
+      "observedMemoryIsPartial": true
+    },
+    "selectiveRead": "optimizations/selective-checkpoint.json",
+    "byteIdenticalStreaming": "optimizations/stream-save.json",
+    "experimentalRepresentations": [
+      "optimizations/soa-lifecycle-v2.json",
+      "optimizations/citizen-cow.json"
+    ],
+    "invalidationComparison": "optimization-comparison.json",
+    "limitations": [
+      "Timing ranges and unfavorable samples are retained; no global runtime speedup was demonstrated or inferred from fewer industrial updates.",
+      "Historical AMD and replacement Intel host timings are separate epochs.",
+      "Timed performance experiments use the recorded 87eda19/48e4efd sources. The subsequent queue-preservation fix was verified functionally; its performance was not rebenchmarked.",
+      "No Android hardware or rendered large-population performance was measured."
+    ]
+  },
+  "endurance300": {
+    "status": "passed",
+    "report": "endurance-300-30d.json",
+    "initialPopulation": 300,
+    "days": 30,
+    "isolatedWorkerExecutions": 6,
+    "storageVariants": [
+      "hot",
+      "tiered"
+    ],
+    "continuousAndResumedCompleteSavesEqual": true,
+    "completeSaveSha256": "01ad50ca25ddc9940026565f63573447b5b42767b4e832ab4a4506ff3959e795",
+    "completeLogicalBytes": 15992146,
+    "source": {
+      "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+      "runtimeDirty": false,
+      "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+      "fingerprintFiles": 162
+    },
+    "allFinalResidents": [
+      300,
+      300,
+      300,
+      300
+    ]
+  },
+  "endurance3000": {
+    "status": "passed-integrity-with-severe-food-shortage",
+    "report": "endurance-3000-15d-hot-prefix.json",
+    "source": {
+      "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+      "runtimeDirty": false,
+      "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+      "fingerprintFiles": 162
+    },
+    "initialPopulation": 3000,
+    "simulatedDays": 15,
+    "requestedParentTargetDays": 30,
+    "completedDay": 15,
+    "logicalStart": 420,
+    "logicalEnd": 22020,
+    "citizensRetained": 3000,
+    "finalResidents": 2856,
+    "departures": 144,
+    "deaths": 0,
+    "dailyIntegrityAndConservationChecks": 15,
+    "completeSaveSha256": "3675a9e128b01f4c4272470ea997a97a760d21e2833afdc830e6c188a63aad95",
+    "completeLogicalBytes": 77941681,
+    "finalPendingTasks": 2986,
+    "foodWarning": {
+      "severity": "critical-balancing-limitation",
+      "snapshotMinuteOfDay": 420,
+      "snapshotLocalTime": "07:00 logical world clock",
+      "meanHunger": 98.6996411064426,
+      "hungerAtLeast90": 2670,
+      "residentDenominator": 2856,
+      "hungerP50": 100,
+      "hungerP95": 100,
+      "desiredFoodPerDay": 8495.880375000039,
+      "potentialFoodPerDay": 1920,
+      "assessment": "The runtime preserved integrity, but this city is not certified as nutritionally balanced or economically stable. Snapshot hunger is not a measured 24-hour hunger average."
+    },
+    "limitations": [
+      "The 3,000 scenario completed 15 days, not 30.",
+      "Population is initial population: 144 departures leave 2,856 residents, while all 3,000 citizen identities remain stored.",
+      "Endurance ran concurrently with another functional worker; its timings are not isolated performance medians."
+    ]
+  },
+  "longCheckpointReadback": {
+    "status": "passed-after-queue-preservation-fix",
+    "proof": "measurements/endurance-3000-15d-load-preserved-queue.stdout.log",
+    "command": "measurements/endurance-3000-15d-load-preserved-queue.command.json",
+    "sourceAfterReadback": {
+      "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+      "runtimeDirty": true,
+      "runtimeSha256": "fef37822602d6abeadd4cf644156c31279d4aa61f8d67acfcdad842f0573bb26",
+      "fingerprintFiles": 162,
+      "capturedAt": "2026-11-03T19:50:37.041757+00:00",
+      "scope": "Snapshot after the successful queue-preserving SDK readback; final implementation commit is assigned by the coordinator."
+    },
+    "completeSaveSha256": "3675a9e128b01f4c4272470ea997a97a760d21e2833afdc830e6c188a63aad95",
+    "saveBytes": 77941681,
+    "pendingTasks": 2986,
+    "readerMaxSegmentBytes": 524288,
+    "furtherLogicalTimeAdvanced": false,
+    "noHashNormalization": true,
+    "retainedFailedAttempts": [
+      {
+        "command": "measurements/endurance-3000-15d-load-zero.command.json",
+        "reason": "The CLI reader default was 256 KiB while the checkpoint writer used 512 KiB; valid bounded-reader rejection."
+      },
+      {
+        "command": "measurements/endurance-3000-15d-load-matching-budget.command.json",
+        "reason": "Actual regression: runtime activation removed 16 harmless ended-lease rent tasks from a valid pending queue and changed the complete save hash."
+      }
+    ],
+    "fix": "Synchronize the live scheduler immediately when ending leases; preserve existing terminal rent/project tasks during activation of historical saves, allowing later ordinary scheduler processing. Two targeted regressions cover old-queue byte identity and future save/load continuity."
+  },
+  "shortRecovery3000": {
+    "status": "passed",
+    "report": "recovery-3000-short.json",
+    "source": {
+      "variant": "phase06-expanded",
+      "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+      "runtimeDirty": false,
+      "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+      "fingerprintFiles": 162
+    },
+    "population": 3000,
+    "logicalStart": 420,
+    "prefixEnd": 900,
+    "logicalEnd": 1260,
+    "minutesPerTrajectory": 840,
+    "trajectories": [
+      "continuous",
+      "checkpoint/reload",
+      "journal/cold-history recovery"
+    ],
+    "completeSaveSha256": "db4048ca79b81aeb3a0b3463f7b54c316605e38d87f3fee3508c5fe0fe25d3b9",
+    "completeLogicalBytes": 23821085,
+    "noHashNormalization": true,
+    "notThreeDaysOfEndurance": true
+  },
+  "urbanScenarios": {
+    "status": "passed",
+    "report": "urban-scenarios.json",
+    "populationPerScenario": 100,
+    "daysPerScenario": 7,
+    "findings": {
+      "growth": {
+        "housesBuilt": 3,
+        "productiveExpansions": 0,
+        "failedProjects": 0,
+        "rentPaidCents": 175000,
+        "conserved": true,
+        "eventBusErrors": 0
+      },
+      "expansion": {
+        "housesBuilt": 0,
+        "productiveExpansions": 2,
+        "failedProjects": 0,
+        "rentPaidCents": 175000,
+        "conserved": true,
+        "eventBusErrors": 0
+      },
+      "blocked": {
+        "housesBuilt": 0,
+        "productiveExpansions": 0,
+        "failedProjects": 3,
+        "rentPaidCents": 175000,
+        "conserved": true,
+        "eventBusErrors": 0
+      }
+    },
+    "initialConstraintsOnly": true
+  },
+  "storageMeasurement": "storage-metrics.json",
+  "concurrencyMethodology": "endurance-concurrency.json",
+  "notCompleted": [
+    "10,000 citizens for a complete day within the 600-second cap",
+    "3,000 citizens for 30 days",
+    "A balanced 3,000-resident food economy",
+    "Real Android-device performance",
+    "Integration of the slower SoA/selective-COW experiments into the live citizen model"
+  ],
+  "finalImplementationCommit": "7559beadb7fb4b0f455eea93c4060866d4e252ce"
+}

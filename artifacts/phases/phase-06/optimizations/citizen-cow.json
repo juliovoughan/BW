@@ -1,0 +1,1193 @@
+{
+  "at": "2026-11-02T22:24:34.467Z",
+  "workload": "phase06-citizen-copy-stress-v1",
+  "population": 3000,
+  "iterations": 10000,
+  "warmup": 1000,
+  "repetitions": 5,
+  "node": "v24.19.0",
+  "summaries": [
+    {
+      "mode": "deep",
+      "samples": 5,
+      "medianUpdateMs": 472.64617699999997,
+      "minMs": 451.31497799999994,
+      "maxMs": 490.8287020000001,
+      "medianImmutablePreparationMs": 0.0029339999999820066,
+      "maxHeapUsedBytes": 137599144,
+      "maxRssBytes": 327880704
+    },
+    {
+      "mode": "conservative",
+      "samples": 5,
+      "medianUpdateMs": 604.4267609999999,
+      "minMs": 596.523921,
+      "maxMs": 617.825497,
+      "medianImmutablePreparationMs": 0.00272499999999809,
+      "maxHeapUsedBytes": 216846824,
+      "maxRssBytes": 396513280
+    },
+    {
+      "mode": "frozen",
+      "samples": 5,
+      "medianUpdateMs": 96.950039,
+      "minMs": 91.52768000000003,
+      "maxMs": 103.44268599999998,
+      "medianImmutablePreparationMs": 29.36748,
+      "maxHeapUsedBytes": 110963296,
+      "maxRssBytes": 186953728
+    }
+  ],
+  "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+  "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+  "runs": [
+    {
+      "mode": "deep",
+      "repetition": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "deep",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.1.deep.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.1.deep.json",
+      "startedAt": "2026-11-02T22:24:22.367Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "deep",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.0031549999999924694,
+        "updateMs": 490.8287020000001,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 128786432,
+              "heapTotal": 124108800,
+              "heapUsed": 65563568,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 149250048
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 128917504,
+              "heapTotal": 124370944,
+              "heapUsed": 65707808,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 149250048
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 270667776,
+              "heapTotal": 224407552,
+              "heapUsed": 105716376,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 270667776
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 324743168,
+              "heapTotal": 245002240,
+              "heapUsed": 126457584,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 345321472
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "conservative",
+      "repetition": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "conservative",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.1.conservative.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.1.conservative.json",
+      "startedAt": "2026-11-02T22:24:23.256Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "conservative",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.0029250000000047294,
+        "updateMs": 596.523921,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 131547136,
+              "heapTotal": 123322368,
+              "heapUsed": 63264216,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 152010752
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 131678208,
+              "heapTotal": 123322368,
+              "heapUsed": 63408456,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 152010752
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 340426752,
+              "heapTotal": 294400000,
+              "heapUsed": 196103112,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 340426752
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 394534912,
+              "heapTotal": 314994688,
+              "heapUsed": 216846824,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 415113216
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "frozen",
+      "repetition": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "frozen",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.1.frozen.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.1.frozen.json",
+      "startedAt": "2026-11-02T22:24:24.266Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "frozen",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 29.68097899999998,
+        "updateMs": 103.44268599999998,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 134053888,
+              "heapTotal": 130400256,
+              "heapUsed": 66634776,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154513408
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 145981440,
+              "heapTotal": 130924544,
+              "heapUsed": 89647144,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154513408
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 165474304,
+              "heapTotal": 125997056,
+              "heapUsed": 60622008,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 165474304
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 186277888,
+              "heapTotal": 146591744,
+              "heapUsed": 81340256,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 215805952
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "frozen",
+      "repetition": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "frozen",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.2.frozen.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.2.frozen.json",
+      "startedAt": "2026-11-02T22:24:24.777Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "frozen",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 31.36057199999999,
+        "updateMs": 102.520806,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 134385664,
+              "heapTotal": 124108800,
+              "heapUsed": 65778536,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154849280
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 150900736,
+              "heapTotal": 124633088,
+              "heapUsed": 89455248,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154849280
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 166567936,
+              "heapTotal": 121397248,
+              "heapUsed": 63431024,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 166567936
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 186953728,
+              "heapTotal": 141991936,
+              "heapUsed": 84152992,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 216375296
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "conservative",
+      "repetition": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "conservative",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.2.conservative.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.2.conservative.json",
+      "startedAt": "2026-11-02T22:24:25.306Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "conservative",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.00272499999999809,
+        "updateMs": 617.008754,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 138063872,
+              "heapTotal": 128040960,
+              "heapUsed": 65973952,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 158523392
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 138194944,
+              "heapTotal": 128040960,
+              "heapUsed": 66118192,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 158523392
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 340385792,
+              "heapTotal": 294662144,
+              "heapUsed": 189161520,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 340385792
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 394465280,
+              "heapTotal": 315256832,
+              "heapUsed": 209902728,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 415043584
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "deep",
+      "repetition": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "deep",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.2.deep.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.2.deep.json",
+      "startedAt": "2026-11-02T22:24:26.349Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "deep",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.0027339999999753672,
+        "updateMs": 476.649425,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 134004736,
+              "heapTotal": 123584512,
+              "heapUsed": 65213248,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154472448
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 134135808,
+              "heapTotal": 123584512,
+              "heapUsed": 65357488,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154472448
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 274288640,
+              "heapTotal": 224669696,
+              "heapUsed": 116781168,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 274288640
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 327880704,
+              "heapTotal": 245264384,
+              "heapUsed": 137551608,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 348475392
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "deep",
+      "repetition": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "deep",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.3.deep.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.3.deep.json",
+      "startedAt": "2026-11-02T22:24:27.236Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "deep",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.00266399999998157,
+        "updateMs": 472.64617699999997,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 130367488,
+              "heapTotal": 124370944,
+              "heapUsed": 65343448,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 150827008
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 130498560,
+              "heapTotal": 124370944,
+              "heapUsed": 65487688,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 150827008
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 270098432,
+              "heapTotal": 224145408,
+              "heapUsed": 116195648,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 270098432
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 324038656,
+              "heapTotal": 244740096,
+              "heapUsed": 136940688,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 344616960
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "conservative",
+      "repetition": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "conservative",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.3.conservative.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.3.conservative.json",
+      "startedAt": "2026-11-02T22:24:28.136Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "conservative",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.0023439999999936845,
+        "updateMs": 600.426144,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 134451200,
+              "heapTotal": 127254528,
+              "heapUsed": 66178048,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154910720
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 134582272,
+              "heapTotal": 127254528,
+              "heapUsed": 66322288,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154910720
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 340332544,
+              "heapTotal": 294400000,
+              "heapUsed": 190653760,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 340332544
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 394002432,
+              "heapTotal": 314994688,
+              "heapUsed": 211414376,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 414580736
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "frozen",
+      "repetition": 3,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "frozen",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.3.frozen.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.3.frozen.json",
+      "startedAt": "2026-11-02T22:24:29.144Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "frozen",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 26.734062999999992,
+        "updateMs": 91.52768000000003,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 137244672,
+              "heapTotal": 130924544,
+              "heapUsed": 65935456,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 157691904
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 147468288,
+              "heapTotal": 131448832,
+              "heapUsed": 89721936,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 157691904
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 166322176,
+              "heapTotal": 125472768,
+              "heapUsed": 90245048,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 166322176
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 186949632,
+              "heapTotal": 146067456,
+              "heapUsed": 110963296,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 216522752
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "frozen",
+      "repetition": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "frozen",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.4.frozen.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.4.frozen.json",
+      "startedAt": "2026-11-02T22:24:29.666Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "frozen",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 29.36748,
+        "updateMs": 96.950039,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 132038656,
+              "heapTotal": 122535936,
+              "heapUsed": 64003112,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 152485888
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 148160512,
+              "heapTotal": 123060224,
+              "heapUsed": 87481064,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 152485888
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 162103296,
+              "heapTotal": 118775808,
+              "heapUsed": 60142224,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 162103296
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 182820864,
+              "heapTotal": 139370496,
+              "heapUsed": 80860472,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 212303872
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "conservative",
+      "repetition": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "conservative",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.4.conservative.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.4.conservative.json",
+      "startedAt": "2026-11-02T22:24:30.177Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "conservative",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.002444000000025426,
+        "updateMs": 617.825497,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 130252800,
+              "heapTotal": 123322368,
+              "heapUsed": 65725552,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 150712320
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 130383872,
+              "heapTotal": 123322368,
+              "heapUsed": 65869792,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 150712320
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 342634496,
+              "heapTotal": 296759296,
+              "heapUsed": 192711952,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 342634496
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 396513280,
+              "heapTotal": 317353984,
+              "heapUsed": 213453160,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 417091584
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "deep",
+      "repetition": 4,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "deep",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.4.deep.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.4.deep.json",
+      "startedAt": "2026-11-02T22:24:31.277Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "deep",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.0030639999999948486,
+        "updateMs": 451.31497799999994,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 130752512,
+              "heapTotal": 123846656,
+              "heapUsed": 65753904,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 151216128
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 130883584,
+              "heapTotal": 124108800,
+              "heapUsed": 65898416,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 151216128
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 272568320,
+              "heapTotal": 196882432,
+              "heapUsed": 106616944,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 272568320
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 293117952,
+              "heapTotal": 217477120,
+              "heapUsed": 127358152,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 322637824
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "deep",
+      "repetition": 5,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "deep",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.5.deep.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.5.deep.json",
+      "startedAt": "2026-11-02T22:24:32.111Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "deep",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.0029339999999820066,
+        "updateMs": 457.69073299999997,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 132673536,
+              "heapTotal": 123322368,
+              "heapUsed": 65763448,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 153137152
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 132673536,
+              "heapTotal": 123584512,
+              "heapUsed": 65907688,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 153137152
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 273608704,
+              "heapTotal": 208154624,
+              "heapUsed": 116857936,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 273608704
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 294244352,
+              "heapTotal": 228749312,
+              "heapUsed": 137599144,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 323809280
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "conservative",
+      "repetition": 5,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "conservative",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.5.conservative.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.5.conservative.json",
+      "startedAt": "2026-11-02T22:24:32.957Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "conservative",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 0.0029540000000451982,
+        "updateMs": 604.4267609999999,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 135213056,
+              "heapTotal": 127254528,
+              "heapUsed": 65823480,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 155672576
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 135213056,
+              "heapTotal": 127254528,
+              "heapUsed": 65967720,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 155672576
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 342007808,
+              "heapTotal": 296497152,
+              "heapUsed": 188594080,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 342007808
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 395702272,
+              "heapTotal": 317091840,
+              "heapUsed": 209335288,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 416280576
+            }
+          }
+        ]
+      }
+    },
+    {
+      "mode": "frozen",
+      "repetition": 5,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/memory/citizen-cow06.ts",
+        "--mode",
+        "frozen",
+        "--population",
+        "3000",
+        "--iterations",
+        "10000",
+        "--output",
+        "artifacts/phases/phase-06/optimizations/citizen-cow.5.frozen.json"
+      ],
+      "report": "artifacts/phases/phase-06/optimizations/citizen-cow.5.frozen.json",
+      "startedAt": "2026-11-02T22:24:33.977Z",
+      "exitCode": 0,
+      "result": {
+        "mode": "frozen",
+        "population": 3000,
+        "iterations": 10000,
+        "initialHash": "3ceb0d97fa844df715effd90d113f86e08fb62670c0a980edd541c2047c6931c",
+        "finalHash": "31adfcc76a7479b41992887e5ef43d8188eed1c97efe7af8eaa936ef0170c969",
+        "immutablePreparationMs": 28.184106999999983,
+        "updateMs": 93.87678299999999,
+        "samples": [
+          {
+            "stage": "after-equal-fixture",
+            "memory": {
+              "rss": 134336512,
+              "heapTotal": 127778816,
+              "heapUsed": 65869192,
+              "external": 3638515,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154796032
+            }
+          },
+          {
+            "stage": "after-immutable-preparation",
+            "memory": {
+              "rss": 147443712,
+              "heapTotal": 128040960,
+              "heapUsed": 89414432,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 154796032
+            }
+          },
+          {
+            "stage": "after-copy-measurement",
+            "memory": {
+              "rss": 164732928,
+              "heapTotal": 123637760,
+              "heapUsed": 62322960,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 164732928
+            }
+          },
+          {
+            "stage": "after-detached-hash",
+            "memory": {
+              "rss": 185192448,
+              "heapTotal": 144232448,
+              "heapUsed": 83041208,
+              "external": 3677680,
+              "arrayBuffers": 1192447,
+              "maxRssBytes": 214671360
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "integration": "NOT INTEGRATED: conservative mutable-path overhead and immutable preparation policy require runtime justification.",
+  "limitations": [
+    "Transaction-copy microbenchmark, not full resolver/runtime speedup.",
+    "All modes have identical actual generated citizens plus 32 synthetic memories each, disclosed as copy stress.",
+    "Frozen mode explicitly measures preparation separately; current runtime does not promise immutable nested branches.",
+    "No raw mutable branch sharing is allowed; rollback input remains mutable unless already frozen by its owner.",
+    "Whole-world fixture and final JSON hash overhead is outside timed copy updates and inside observed process memory; no forced GC."
+  ]
+}

@@ -1,0 +1,348 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-06/vitest.json
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/simulation.test.ts (12 tests) 12012ms
+   ✓ Blackwater deterministic world integration > generates coherent adult housing, jobs, manual citizens and independent brains  394ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  3039ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  2701ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  1420ms
+   ✓ Blackwater deterministic world integration > does not pay or run a dead citizen and retains biography and pending consequences  798ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  3117ms
+ ✓ tests/autonomy.integration.test.ts (3 tests) 17711ms
+   ✓ persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save  15903ms
+   ✓ persistent utility goals and real career actions > retains suspended plans, rejects duplicate active goals, and archives goals on death without resurrecting routines  1761ms
+ ✓ tests/logistics05.test.ts (5 tests) 7727ms
+   ✓ phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery  7423ms
+ ✓ tests/society.integration.test.ts (8 tests) 8888ms
+   ✓ autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input  4594ms
+   ✓ autonomous society in the real runtime > preserves exact social state after chunked time and JSON restoration, with pure detached inspection  3499ms
+   ✓ autonomous society in the real runtime > preserves the complete social and personal state when the observer moves across cognitive boundaries  556ms
+ ✓ tests/persistence-completion.integration.test.ts (2 tests) 4790ms
+   ✓ durable batches with external cold history and adult admissions > keeps the complete future identical across eviction, journal replay, consolidation and portable export  4678ms
+ ✓ tests/phase06-urban.integration.test.ts (3 tests) 58771ms
+   ✓ phase06 complete urban runtime > links autonomous labor, finite production, paid freight, rents and housing while preserving chunked save/load continuity  10420ms
+   ✓ phase06 complete urban runtime > invests autonomously in a real storage bottleneck and completes the productive building with paid labor and materials  5584ms
+   ✓ phase06 complete urban runtime > recovers real phase06 production, cargo and projects through copied cold/warm dependencies and a durable journal  42763ms
+ ✓ tests/economic-scenarios05.test.ts (3 tests) 10379ms
+   ✓ reusable economic scenarios in the complete runtime > establishes severe constraints without deleting cash or goods and lets the real economy respond  5650ms
+   ✓ reusable economic scenarios in the complete runtime > paid departure of real productive workers changes regional labor, urban demand and housing without removing identities  1441ms
+   ✓ reusable economic scenarios in the complete runtime > preserves real paid cargo, market decisions and migration when an interrupted route passes through JSON save/load  3284ms
+ ✓ tests/industry06.test.ts (5 tests) 7059ms
+   ✓ phase06 productive sectors in the real simulation > uses finite grain and timber, actual routine workers and paid local cargo without the player  4517ms
+   ✓ phase06 productive sectors in the real simulation > deduplicates procurement against goods in transit and keeps a purchase through save/load  2368ms
+ ✓ tests/cold-history-completion.test.ts (6 tests) 2929ms
+   ✓ operational cold history with complete reconstructible financial ledger > actually releases NPC ledger records from the live world, preserves order, and leaves all future rules identical  1097ms
+   ✓ operational cold history with complete reconstructible financial ledger > carries cold dependencies into a different checkpoint adapter and restores the real runtime with a bound store  645ms
+   ✓ operational cold history with complete reconstructible financial ledger > persists custom read budgets so a valid large cold page can be restored automatically  322ms
+   ✓ operational cold history with complete reconstructible financial ledger > retains every hot record when writing or verifying a cold page fails and never applies a stale or forged plan  322ms
+   ✓ operational cold history with complete reconstructible financial ledger > refuses missing/corrupt external history before checkpoint activation into a runtime and checks identifier high watermarks  377ms
+ ✓ tests/demography05.test.ts (8 tests) 3914ms
+   ✓ real demographic transactions and inactive exterior citizens > releases jobs/housing, pays fares, preserves identity/social state and resumes a return trip after save/load  639ms
+   ✓ real demographic transactions and inactive exterior citizens > allows a persistent resource-constrained crisis to trigger departures while an unaffordable mover remains trapped  2400ms
+   ✓ real demographic transactions and inactive exterior citizens > can lose essential productive labor and worsen food availability despite fewer consumers  539ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 1738ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  1556ms
+ ✓ tests/immigration-completion.test.ts (10 tests) 3428ms
+   ✓ new adult immigration through the real runtime > preserves exact future decisions, money, identity and new-actor cohorts across a save during transit  682ms
+   ✓ new adult immigration through the real runtime > keeps a live-admitted adult in development and autonomy cohorts across long-term reload  2214ms
+ ✓ tests/environment-trade.integration.test.ts (2 tests) 2721ms
+   ✓ environment, persistent freight and local economy integration > automatically replenishes a depleted bakery, delays its cargo during a real storm, and resumes deliveries and production after loading  2699ms
+ ✓ tests/journal-completion.test.ts (14 tests) 1337ms
+   ✓ confirmed state journal and exact replay receipts > recovers complete engine state from deltas, then preserves future consequences without retaining another live world  520ms
+ ✓ tests/warm06.test.ts (5 tests) 874ms
+   ✓ safe selective warm archives beyond the financial ledger > produces the same future consequences as a fully hot save under the real scheduler and brains  609ms
+ ✓ tests/protected-state05.test.ts (3 tests) 1586ms
+   ✓ Phase05 transactional boundaries for inactive citizens > reconstructs social candidate membership identically after early IDs emigrate  1055ms
+   ✓ Phase05 transactional boundaries for inactive citizens > settles actual accrued wages before death and retains the estate debt when company cash is insufficient  419ms
+ ✓ tests/development.integration.test.ts (5 tests) 1633ms
+   ✓ character development through the complete simulation > builds local reliability slowly, loses it on voluntary abandonment, and recovers through three new days  485ms
+   ✓ character development through the complete simulation > unlocks qualified employment through real paid practice and retains learned skills and contracts after disuse  780ms
+ ✓ tests/canonical-save.test.ts (1 test) 781ms
+   ✓ streamed complete-save verification > matches the complete native normalized JSON for compacted and unpacked worlds without modifying either input  779ms
+ ✓ tests/decision-boundary05.test.ts (2 tests) 686ms
+   ✓ preserves future state when saved immediately after an autonomous staff decision  434ms
+ ✓ tests/property06.test.ts (10 tests) 1201ms
+   ✓ Phase06 property and real construction > ends departed occupancy and gives a returning adult one fresh lease through the runtime  812ms
+ ✓ tests/life.test.ts (16 tests) 2150ms
+   ✓ timed usable objects and actual livelihood > retains unpaid recurring expenses without creating negative money  864ms
+ ✓ packages/core/src/compaction/compaction.test.ts (2 tests) 1067ms
+   ✓ lossless persistence compaction in the real runtime > preserves pending tasks, every receipt and all future consequences through load and duplicate retries  1000ms
+ ✓ tests/storage05.test.ts (16 tests) 1178ms
+ ✓ tests/mobility06.test.ts (11 tests) 1106ms
+   ✓ phase06 persistent regional mobility through the real resolver and scheduler > uses real NPC routines and keeps detailed journey effects equivalent after save/load and chunked advance  829ms
+ ✓ tests/economy05.test.ts (10 tests) 356ms
+ ✓ tests/checkpoint06.test.ts (6 tests) 652ms
+   ✓ selective checkpoint subtree hydration > reads a real citizen from one epoch with far fewer bytes than a whole save and detaches the result  421ms
+ ✓ tests/runtime-memory06.test.ts (6 tests) 604ms
+ ✓ tests/report.test.ts (9 tests) 288ms
+ ✓ tests/memory05.test.ts (3 tests) 512ms
+   ✓ document-sized allocation-free JSON byte counting > measures actual saves exactly without changing world, scheduler or RNG  504ms
+ ✓ tests/checkpoint-performance.test.ts (5 tests) 319ms
+ ✓ packages/simulation/src/population/profiling.test.ts (2 tests) 439ms
+   ✓ population diagnostics and brain configuration > measures real decisions by brain without changing state, RNG or scheduler and returns detached inspection  432ms
+ ✓ tests/urban-index05.test.ts (1 test) 245ms
+ ✓ tests/portable06.test.ts (5 tests) 249ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 156ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 147ms
+ ✓ packages/simulation/src/ecology/ecology.test.ts (3 tests) 136ms
+ ✓ packages/core/src/events.test.ts (2 tests) 95ms
+ ✓ tests/reporting-followups.test.ts (2 tests) 63ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 57ms
+ ✓ packages/content/src/content.test.ts (16 tests) 79ms
+ ✓ packages/core/src/scheduler.test.ts (29 tests) 94ms
+ ✓ packages/simulation/src/population/spatial-index.test.ts (3 tests) 74ms
+ ✓ packages/simulation/src/transport/transport.test.ts (5 tests) 76ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 70ms
+ ✓ tests/numeric-store06.test.ts (5 tests) 53ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 28ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 37ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 45ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 42ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 29ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 46ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 28ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 8ms
+ ✓ tests/memory-budget06.test.ts (5 tests) 12ms
+ ✓ packages/core/src/compaction/receipts.test.ts (2 tests) 11ms
+
+ Test Files  55 passed (55)
+      Tests  387 passed (387)
+   Start at  13:26:35
+   Duration  201.11s (transform 3.01s, setup 0ms, collect 23.76s, tests 160.71s, environment 13ms, prepare 4.99s)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-06/vitest.json
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Phase05 economic catalog validated: 3 extra goods and capacity/business settings.
+Ecology/freight schemas validated: 2 species; freight configuration v1.
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 978 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.71 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-DzEmjIRj.js                0.90 kB │ gzip:   0.48 kB
+../../dist/assets/getTexelRangeRects-B3SQlZ-i.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-Y1WSfY7q.js         15.02 kB │ gzip:   4.70 kB
+../../dist/assets/CanvasRenderer-ALGo4810.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-CbDJxrHt.js           43.93 kB │ gzip:  11.39 kB
+../../dist/assets/RenderTargetSystem-B5-m4Sln.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-y1P2SsTx.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-DgNUmald.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-BKhZNAdU.js               923.26 kB │ gzip: 278.47 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.48s
+
+FINAL VALIDATION AFTER TARGETED INDUSTRIAL INVALIDATION
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-06/vitest-final.json
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/autonomy.integration.test.ts (3 tests) 35994ms
+   ✓ persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save  33673ms
+   ✓ persistent utility goals and real career actions > retains suspended plans, rejects duplicate active goals, and archives goals on death without resurrecting routines  2290ms
+ ✓ tests/phase06-urban.integration.test.ts (3 tests) 28382ms
+   ✓ phase06 complete urban runtime > links autonomous labor, finite production, paid freight, rents and housing while preserving chunked save/load continuity  13679ms
+   ✓ phase06 complete urban runtime > invests autonomously in a real storage bottleneck and completes the productive building with paid labor and materials  8333ms
+   ✓ phase06 complete urban runtime > recovers real phase06 production, cargo and projects through copied cold/warm dependencies and a durable journal  6366ms
+ ✓ tests/simulation.test.ts (12 tests) 13644ms
+   ✓ Blackwater deterministic world integration > generates coherent adult housing, jobs, manual citizens and independent brains  369ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  3101ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  2503ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  2074ms
+   ✓ Blackwater deterministic world integration > does not pay or run a dead citizen and retains biography and pending consequences  811ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  4099ms
+ ✓ tests/economic-scenarios05.test.ts (3 tests) 19921ms
+   ✓ reusable economic scenarios in the complete runtime > establishes severe constraints without deleting cash or goods and lets the real economy respond  9265ms
+   ✓ reusable economic scenarios in the complete runtime > paid departure of real productive workers changes regional labor, urban demand and housing without removing identities  2052ms
+   ✓ reusable economic scenarios in the complete runtime > preserves real paid cargo, market decisions and migration when an interrupted route passes through JSON save/load  8593ms
+ ✓ tests/society.integration.test.ts (8 tests) 14505ms
+   ✓ autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input  10614ms
+   ✓ autonomous society in the real runtime > preserves exact social state after chunked time and JSON restoration, with pure detached inspection  2616ms
+   ✓ autonomous society in the real runtime > preserves the complete social and personal state when the observer moves across cognitive boundaries  958ms
+ ✓ tests/industry06.test.ts (5 tests) 11509ms
+   ✓ phase06 productive sectors in the real simulation > uses finite grain and timber, actual routine workers and paid local cargo without the player  6923ms
+   ✓ phase06 productive sectors in the real simulation > deduplicates procurement against goods in transit and keeps a purchase through save/load  4283ms
+ ✓ tests/logistics05.test.ts (5 tests) 13578ms
+   ✓ phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery  13310ms
+ ✓ tests/persistence-completion.integration.test.ts (2 tests) 8344ms
+   ✓ durable batches with external cold history and adult admissions > keeps the complete future identical across eviction, journal replay, consolidation and portable export  8239ms
+ ✓ tests/demography05.test.ts (8 tests) 6563ms
+   ✓ real demographic transactions and inactive exterior citizens > releases jobs/housing, pays fares, preserves identity/social state and resumes a return trip after save/load  1049ms
+   ✓ real demographic transactions and inactive exterior citizens > retains prepared food, partial reading practice and expenses across interrupted object actions and return  360ms
+   ✓ real demographic transactions and inactive exterior citizens > allows a persistent resource-constrained crisis to trigger departures while an unaffordable mover remains trapped  4147ms
+   ✓ real demographic transactions and inactive exterior citizens > can lose essential productive labor and worsen food availability despite fewer consumers  662ms
+ ✓ tests/immigration-completion.test.ts (10 tests) 5673ms
+   ✓ new adult immigration through the real runtime > activates immigration for an old save explicitly and rejects invalid policy atomically  321ms
+   ✓ new adult immigration through the real runtime > preserves exact future decisions, money, identity and new-actor cohorts across a save during transit  1239ms
+   ✓ new adult immigration through the real runtime > keeps a live-admitted adult in development and autonomy cohorts across long-term reload  3567ms
+ ✓ tests/cold-history-completion.test.ts (6 tests) 5313ms
+   ✓ operational cold history with complete reconstructible financial ledger > actually releases NPC ledger records from the live world, preserves order, and leaves all future rules identical  1904ms
+   ✓ operational cold history with complete reconstructible financial ledger > carries cold dependencies into a different checkpoint adapter and restores the real runtime with a bound store  1505ms
+   ✓ operational cold history with complete reconstructible financial ledger > persists custom read budgets so a valid large cold page can be restored automatically  621ms
+   ✓ operational cold history with complete reconstructible financial ledger > retains every hot record when writing or verifying a cold page fails and never applies a stale or forged plan  533ms
+   ✓ operational cold history with complete reconstructible financial ledger > refuses missing/corrupt external history before checkpoint activation into a runtime and checks identifier high watermarks  493ms
+ ✓ tests/environment-trade.integration.test.ts (2 tests) 5268ms
+   ✓ environment, persistent freight and local economy integration > automatically replenishes a depleted bakery, delays its cargo during a real storm, and resumes deliveries and production after loading  5231ms
+ ✓ tests/life.test.ts (16 tests) 3141ms
+   ✓ timed usable objects and actual livelihood > save/load midway through rest has identical outcome and no duplicate completion  328ms
+   ✓ timed usable objects and actual livelihood > retains unpaid recurring expenses without creating negative money  1398ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 2722ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  2491ms
+ ✓ tests/development.integration.test.ts (5 tests) 2856ms
+   ✓ character development through the complete simulation > requires seven distinct reading days for curiosity while every actual minute trains study  415ms
+   ✓ character development through the complete simulation > builds local reliability slowly, loses it on voluntary abandonment, and recovers through three new days  793ms
+   ✓ character development through the complete simulation > unlocks qualified employment through real paid practice and retains learned skills and contracts after disuse  1473ms
+ ✓ tests/protected-state05.test.ts (3 tests) 2591ms
+   ✓ Phase05 transactional boundaries for inactive citizens > reconstructs social candidate membership identically after early IDs emigrate  1650ms
+   ✓ Phase05 transactional boundaries for inactive citizens > settles actual accrued wages before death and retains the estate debt when company cash is insufficient  788ms
+ ✓ tests/journal-completion.test.ts (14 tests) 1921ms
+   ✓ confirmed state journal and exact replay receipts > recovers complete engine state from deltas, then preserves future consequences without retaining another live world  722ms
+ ✓ tests/property06.test.ts (10 tests) 1754ms
+   ✓ Phase06 property and real construction > ends departed occupancy and gives a returning adult one fresh lease through the runtime  1228ms
+ ✓ tests/storage05.test.ts (16 tests) 1251ms
+ ✓ tests/mobility06.test.ts (11 tests) 1401ms
+   ✓ phase06 persistent regional mobility through the real resolver and scheduler > uses real NPC routines and keeps detailed journey effects equivalent after save/load and chunked advance  1058ms
+ ✓ packages/core/src/compaction/compaction.test.ts (2 tests) 1586ms
+   ✓ lossless persistence compaction in the real runtime > preserves pending tasks, every receipt and all future consequences through load and duplicate retries  1503ms
+ ✓ tests/warm06.test.ts (5 tests) 1002ms
+   ✓ safe selective warm archives beyond the financial ledger > produces the same future consequences as a fully hot save under the real scheduler and brains  699ms
+ ✓ tests/canonical-save.test.ts (1 test) 714ms
+   ✓ streamed complete-save verification > matches the complete native normalized JSON for compacted and unpacked worlds without modifying either input  712ms
+ ✓ tests/decision-boundary05.test.ts (2 tests) 846ms
+   ✓ preserves future state when saved immediately after an autonomous staff decision  531ms
+   ✓ preserves future state immediately after a funded hire replaces a real vacant worker slot  311ms
+ ✓ tests/checkpoint06.test.ts (6 tests) 651ms
+   ✓ selective checkpoint subtree hydration > reads a real citizen from one epoch with far fewer bytes than a whole save and detaches the result  410ms
+ ✓ tests/runtime-memory06.test.ts (6 tests) 629ms
+ ✓ tests/memory05.test.ts (3 tests) 481ms
+   ✓ document-sized allocation-free JSON byte counting > measures actual saves exactly without changing world, scheduler or RNG  473ms
+ ✓ packages/simulation/src/population/profiling.test.ts (2 tests) 525ms
+   ✓ population diagnostics and brain configuration > measures real decisions by brain without changing state, RNG or scheduler and returns detached inspection  510ms
+ ✓ tests/economy05.test.ts (10 tests) 390ms
+ ✓ tests/checkpoint-performance.test.ts (5 tests) 344ms
+ ✓ tests/report.test.ts (9 tests) 296ms
+ ✓ tests/portable06.test.ts (5 tests) 249ms
+ ✓ tests/industry-invalidation06.test.ts (5 tests) 158ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 170ms
+ ✓ tests/reporting-phase06.test.ts (4 tests) 31ms
+ ✓ tests/urban-index05.test.ts (1 test) 288ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 186ms
+ ✓ packages/simulation/src/ecology/ecology.test.ts (3 tests) 148ms
+ ✓ packages/core/src/events.test.ts (2 tests) 105ms
+ ✓ packages/core/src/scheduler.test.ts (29 tests) 83ms
+ ✓ packages/content/src/content.test.ts (16 tests) 93ms
+ ✓ packages/simulation/src/transport/transport.test.ts (5 tests) 82ms
+ ✓ packages/simulation/src/population/spatial-index.test.ts (3 tests) 16ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 725ms
+   ✓ real local commerce > purchases move money and goods atomically, and food consumption changes real needs  566ms
+ ✓ tests/reporting-followups.test.ts (2 tests) 654ms
+   ✓ preserves numbered phase evidence while rendering all immutable supplement data  600ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 240ms
+ ✓ tests/numeric-store06.test.ts (5 tests) 90ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 36ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 64ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 96ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 62ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 36ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 20ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 44ms
+ ✓ tests/memory-budget06.test.ts (5 tests) 13ms
+ ✓ packages/core/src/compaction/receipts.test.ts (2 tests) 8ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 22ms
+
+ Test Files  57 passed (57)
+      Tests  396 passed (396)
+   Start at  14:39:42
+   Duration  275.53s (transform 3.46s, setup 0ms, collect 51.74s, tests 197.52s, environment 21ms, prepare 7.67s)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-06/vitest-final.json
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Phase06 industry catalog validated: 4 recipes and 6 extra goods.
+Phase05 economic catalog validated: 3 extra goods and capacity/business settings.
+Ecology/freight schemas validated: 2 species; freight configuration v1.
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 978 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.71 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-DdoQMdsq.js                0.90 kB │ gzip:   0.48 kB
+../../dist/assets/getTexelRangeRects-BBBTxUvc.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-D8pEx3PD.js         15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-C_nuBkux.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-COuZETMe.js           43.93 kB │ gzip:  11.39 kB
+../../dist/assets/RenderTargetSystem-DRpf50Rh.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-BzZK3HLr.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-DA5iSx7Q.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-CWJ8bWt1.js               923.76 kB │ gzip: 278.62 kB
+✓ built in 10.42s
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

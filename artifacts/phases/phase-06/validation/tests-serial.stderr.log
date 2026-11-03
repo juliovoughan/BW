@@ -1,0 +1,81 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/autonomy.integration.test.ts > persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/autonomy.integration.test.ts:17:3
+     15| }
+     16| describe('persistent utility goals and real career actions', () => {
+     17|   it('learns from a qualified citizen, practises through real employme…
+       |   ^
+     18|     const { simulation: s, actorId, workplaceId } = noviceWorld();
+     19|     for (const goal of Object.values(s.world.autonomy!.actors[actorId]…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/logistics05.test.ts > phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/logistics05.test.ts:109:3
+    107|   });
+    108| 
+    109|   it('delays real automatic supply during a storm, retains cargo throu…
+       |   ^
+    110|     const generated = createSimulation({ seed: 'phase05-storm-supply',…
+    111|     const marketId = Object.keys(fixture.world.life!.markets).find(id …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/persistence-completion.integration.test.ts > durable batches with external cold history and adult admissions > keeps the complete future identical across eviction, journal replay, consolidation and portable export
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/persistence-completion.integration.test.ts:16:3
+     14|     expect(simulation.bus.errors).toEqual([]);await simulation.initial…
+     15|   });
+     16|   it('keeps the complete future identical across eviction, journal rep…
+       |   ^
+     17|     const live=createSimulation({seed:'completion-combined',population…
+     18|     const control=Simulation.fromSave(live.snapshot());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/simulation.test.ts > Blackwater deterministic world integration > same seed and command sequence reproduce the whole save
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/simulation.test.ts:26:3
+     24|   });
+     25| 
+     26|   it('same seed and command sequence reproduce the whole save', () => {
+       |   ^
+     27|     const a = createSimulation({ seed: 'replay-commands', population: …
+     28|     const b = createSimulation({ seed: 'replay-commands', population: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/simulation.test.ts > Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/simulation.test.ts:42:3
+     40|   });
+     41| 
+     42|   it('save/load resumes pending decisions and RNG without duplicate en…
+       |   ^
+     43|     const uninterrupted = createSimulation({ seed: 'resume', populatio…
+     44|     uninterrupted.advance(137, { interruptible: false });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/society.integration.test.ts > autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/society.integration.test.ts:9:3
+      7| }
+      8| describe('autonomous society in the real runtime', () => {
+      9|   it('develops directed contacts and exchanges information across all …
+       |   ^
+     10|     const s = createSimulation({ seed: 'social-population', population…
+     11|     const initial = structuredClone(s.world.society!);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+

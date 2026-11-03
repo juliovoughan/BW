@@ -1,0 +1,3800 @@
+{
+  "status": "complete",
+  "at": "2026-11-03T14:59:14.096Z",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-engine/tools/benchmark/phase06.ts",
+    "--populations",
+    "3000",
+    "--repetitions",
+    "1",
+    "--warmups",
+    "0",
+    "--expanded-only",
+    "--output",
+    "artifacts/phases/phase-06/benchmarks-3000-post-optimization.json"
+  ],
+  "hardware": {
+    "at": "2026-11-03T14:56:14.548Z",
+    "node": "v24.19.0",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logicalCpus": 3,
+    "platform": "linux",
+    "arch": "x64",
+    "visibleMemoryGiB": 9.734611511230469,
+    "cgroupCpuMax": "200000 100000",
+    "cgroupMemoryMax": "8589934592"
+  },
+  "sources": [
+    {
+      "variant": "phase06-expanded",
+      "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+      "runtimeDirty": false,
+      "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+      "fingerprintFiles": 162
+    }
+  ],
+  "methodology": {
+    "version": "phase06-benchmark-v1",
+    "repetitions": 1,
+    "warmups": 0,
+    "minutes": 1440,
+    "step": 60,
+    "seed": "blackwater-benchmark-v1",
+    "independentProcesses": true,
+    "forcedGc": false,
+    "inProcessWarmup": {
+      "population": 100,
+      "minutes": 240
+    },
+    "note": "Each process warms a separate world, then measures fresh deterministic input. Simulation time sums synchronous advances; wall time includes yields for GC observation. Expanded phase06 is a separate workload and is never reported as an equivalent legacy optimization. Endpoint heap peaks may miss synchronous temporaries; OS maxRSS covers the process. All raw samples, warmups, failures and outliers are retained."
+  },
+  "summaries": [
+    {
+      "variant": "phase06-expanded",
+      "population": 3000,
+      "samples": 1,
+      "simulationMs": {
+        "median": 162061.14597800002,
+        "min": 162061.14597800002,
+        "max": 162061.14597800002
+      },
+      "minMs": 162061.14597800002,
+      "maxMs": 162061.14597800002,
+      "q1Ms": 162061.14597800002,
+      "q3Ms": 162061.14597800002,
+      "turnP95Ms": 26105.39508300001,
+      "turnMaxMs": 32550.109887,
+      "snapshotMs": {
+        "median": 2830.0448069999984,
+        "min": 2830.0448069999984,
+        "max": 2830.0448069999984
+      },
+      "serializationMs": {
+        "median": 1217.7023279999848,
+        "min": 1217.7023279999848,
+        "max": 1217.7023279999848
+      },
+      "parseValidationMs": {
+        "median": 1584.797899999976,
+        "min": 1584.797899999976,
+        "max": 1584.797899999976
+      },
+      "runtimeRestoreMs": {
+        "median": 2680.3217089999816,
+        "min": 2680.3217089999816,
+        "max": 2680.3217089999816
+      },
+      "saveBytes": 26255147,
+      "processMaxRssBytes": 963297280,
+      "sampledMaxHeapBytes": 484395096,
+      "sampledMaxExternalBytes": 4686303,
+      "sampledMaxArrayBufferBytes": 2044453,
+      "sampledMaxSimulationHeapBytes": 415532832,
+      "sampledMaxPortableIOHeapBytes": 484395096,
+      "gcDurationMs": [
+        5932.630571020767
+      ],
+      "finalMetrics": {
+        "residents": 3000,
+        "allCitizens": 3000,
+        "archivedDead": 0,
+        "jobs": 1904,
+        "unemployed": 1096,
+        "housingOccupants": 3000,
+        "housingCapacity": 3005,
+        "needs": {
+          "meanHunger": 53.518768333335316,
+          "hungerAtLeast90": 0,
+          "hungerP50": 59.85,
+          "hungerP95": 73.85
+        },
+        "citizenCashMedian": 102907,
+        "life": {
+          "produced": 1480,
+          "consumed": 4118,
+          "trades": 0,
+          "wagesCents": 22518950,
+          "expensesCents": 1500,
+          "defaultsCents": 0
+        },
+        "economy": {
+          "stats": {
+            "productionUpdates": 2561,
+            "projectsStarted": 0,
+            "projectsCompleted": 0,
+            "hires": 0,
+            "dismissals": 60,
+            "closures": 0,
+            "openings": 0,
+            "fixedCostsCents": 5,
+            "capitalGoodsConsumed": 0,
+            "materialsConsumed": 0,
+            "staffMealsProvided": 0
+          },
+          "businessCount": 5,
+          "physicalNeed": 297.70174999999983,
+          "desiredFoodPerDay": 5940.000000000039,
+          "effectiveDemand": 5940.000000000039,
+          "potentialFoodPerDay": 1920,
+          "unmetDemand": 5940.000000000039,
+          "installedOvens": 5,
+          "totalProduced": 1480,
+          "totalSales": 0,
+          "totalRevenueCents": 0,
+          "totalInputCostCents": 37000,
+          "totalWageCostCents": 708575,
+          "statuses": {
+            "operating": 5
+          }
+        },
+        "demography": {
+          "stats": {
+            "assessments": 3000,
+            "blockedForFunds": 0,
+            "departures": 0,
+            "outsideArrivals": 0,
+            "returns": 0,
+            "completedTrips": 0,
+            "faresCents": 0
+          },
+          "trips": 0
+        },
+        "markets": [
+          {
+            "id": "work-coast-0001",
+            "bread": 472,
+            "flour": 921,
+            "prices": {
+              "bread": 201,
+              "flour": 50,
+              "water": 75,
+              "cracker": 90,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-forest-0001",
+            "bread": 432,
+            "flour": 172,
+            "prices": {
+              "bread": 201,
+              "flour": 50,
+              "water": 75,
+              "cracker": 90,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-island-0001",
+            "bread": 432,
+            "flour": 0,
+            "prices": {
+              "bread": 201,
+              "flour": 50,
+              "water": 75,
+              "cracker": 90,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-town-0001",
+            "bread": 432,
+            "flour": 0,
+            "prices": {
+              "bread": 201,
+              "flour": 50,
+              "water": 75,
+              "cracker": 90,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-wetland-0001",
+            "bread": 432,
+            "flour": 0,
+            "prices": {
+              "bread": 201,
+              "flour": 50,
+              "water": 75,
+              "cracker": 90,
+              "oven": 30000,
+              "building-material": 500
+            }
+          }
+        ],
+        "social": {
+          "encounters": 5955,
+          "conflicts": 10,
+          "transmissions": 2142,
+          "distortedTransmissions": 159,
+          "facts": 988
+        },
+        "autonomy": {
+          "decisions": 1387,
+          "completed": 19,
+          "failed": 0,
+          "actions": 199
+        },
+        "ecology": {
+          "births": 0,
+          "deaths": 0,
+          "migrated": 1,
+          "updates": 10
+        },
+        "transport": {
+          "ordersPlaced": 5,
+          "ordersDelivered": 5,
+          "imported": 5,
+          "exported": 0,
+          "feesCents": 955,
+          "delays": 0
+        }
+      }
+    }
+  ],
+  "samples": [
+    {
+      "variant": "phase06-expanded",
+      "population": 3000,
+      "iteration": 0,
+      "warmup": false,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--import",
+        "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+        "/workspace/blackwater-engine/tools/benchmark/phase06-worker.ts",
+        "--population",
+        "3000",
+        "--minutes",
+        "1440",
+        "--step",
+        "60",
+        "--workload",
+        "phase06",
+        "--seed",
+        "blackwater-benchmark-v1"
+      ],
+      "cwd": "/workspace/blackwater-engine",
+      "startedAt": "2026-11-03T14:56:14.553Z",
+      "endedAt": "2026-11-03T14:59:14.074Z",
+      "wallMs": 179521.483685,
+      "exitCode": 0,
+      "stderr": "",
+      "sourceStable": true,
+      "result": {
+        "version": "phase06-benchmark-v1",
+        "source": {
+          "commit": "48e4efd81d9d61a53a43c046a6495918e3fd1d62",
+          "runtimeDirty": false,
+          "runtimeSha256": "dcc1c9e8266e0711d2732395572e8602e7ea177b0d99b007de875058eeb9f21b",
+          "fingerprintFiles": 162
+        },
+        "moduleLocations": {
+          "core": "file:///workspace/blackwater-engine/packages/core/src/index.ts",
+          "simulation": "file:///workspace/blackwater-engine/packages/simulation/src/index.ts"
+        },
+        "workload": "phase06",
+        "seed": "blackwater-benchmark-v1",
+        "population": 3000,
+        "minutes": 1440,
+        "step": 60,
+        "warmupMinutes": 240,
+        "warmupPopulation": 100,
+        "warmupMs": 1102.685661,
+        "initializationMs": 586.4525189999999,
+        "elapsedMs": 162061.14597800002,
+        "elapsedWallMs": 162226.99102400002,
+        "cpuMs": 172461.859,
+        "turns": [
+          9499.064056,
+          32550.109887,
+          4232.846359000003,
+          2283.8602089999986,
+          2221.2103199999983,
+          3797.588867999999,
+          3279.651113,
+          3352.2385300000024,
+          5959.724320000001,
+          18200.672231999997,
+          7600.038387999986,
+          5934.412228999994,
+          12314.674908999994,
+          8564.198506999994,
+          3415.464460999996,
+          2250.803834999999,
+          914.78566400001,
+          1132.1919809999818,
+          1865.1313010000158,
+          2090.586513999995,
+          1479.3485210000072,
+          1312.1663870000048,
+          1704.9823040000047,
+          26105.39508300001
+        ],
+        "turnMeanMs": 6752.547749083334,
+        "turnP95Ms": 26105.39508300001,
+        "turnMaxMs": 32550.109887,
+        "snapshotMs": 2830.0448069999984,
+        "serializationMs": 1217.7023279999848,
+        "parseValidationMs": 1584.797899999976,
+        "runtimeRestoreMs": 2680.3217089999816,
+        "saveBytes": 26255147,
+        "initialHash": "a23143109aecac3d2a4706a240a9ff7f593a4773b905250ed02f835c6f8aafed",
+        "finalHash": "6dfaf8bbe47402524bc46743a205869a57bec3f2792874a5ef7ee894d7b7cb36",
+        "stages": [
+          {
+            "stage": "before-warmup",
+            "memory": {
+              "atMs": 691.951464,
+              "rss": 74375168,
+              "heapTotal": 54661120,
+              "heapUsed": 21658952,
+              "external": 4686303,
+              "arrayBuffers": 2044453,
+              "heapLimit": 2348810240,
+              "availableHeap": 2327135304
+            }
+          },
+          {
+            "stage": "after-warmup",
+            "memory": {
+              "atMs": 1795.007112,
+              "rss": 106508288,
+              "heapTotal": 62263296,
+              "heapUsed": 42354056,
+              "external": 3834529,
+              "arrayBuffers": 1192639,
+              "heapLimit": 2348810240,
+              "availableHeap": 2306410624
+            }
+          },
+          {
+            "stage": "after-initialization",
+            "memory": {
+              "atMs": 2381.559495,
+              "rss": 172150784,
+              "heapTotal": 122560512,
+              "heapUsed": 70958632,
+              "external": 3834529,
+              "arrayBuffers": 1192639,
+              "heapLimit": 2348810240,
+              "availableHeap": 2277753704
+            }
+          },
+          {
+            "stage": "after-initial-hash",
+            "memory": {
+              "atMs": 3549.272821,
+              "rss": 355860480,
+              "heapTotal": 249303040,
+              "heapUsed": 124152008,
+              "external": 3834529,
+              "arrayBuffers": 1192639,
+              "heapLimit": 2348810240,
+              "availableHeap": 2210765016
+            }
+          },
+          {
+            "stage": "step-60",
+            "memory": {
+              "atMs": 13048.666461,
+              "rss": 486469632,
+              "heapTotal": 380678144,
+              "heapUsed": 265106808,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2083031176
+            }
+          },
+          {
+            "stage": "step-120",
+            "memory": {
+              "atMs": 45602.903748,
+              "rss": 639205376,
+              "heapTotal": 564523008,
+              "heapUsed": 200947632,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2147005184
+            }
+          },
+          {
+            "stage": "step-180",
+            "memory": {
+              "atMs": 49840.937243,
+              "rss": 642916352,
+              "heapTotal": 568107008,
+              "heapUsed": 260356664,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2087794048
+            }
+          },
+          {
+            "stage": "step-240",
+            "memory": {
+              "atMs": 52145.428618,
+              "rss": 645402624,
+              "heapTotal": 570212352,
+              "heapUsed": 287185280,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2060883200
+            }
+          },
+          {
+            "stage": "step-300",
+            "memory": {
+              "atMs": 54374.18437,
+              "rss": 649744384,
+              "heapTotal": 573227008,
+              "heapUsed": 290063440,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2057562936
+            }
+          },
+          {
+            "stage": "step-360",
+            "memory": {
+              "atMs": 58178.87112,
+              "rss": 633610240,
+              "heapTotal": 402776064,
+              "heapUsed": 139742120,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2208605144
+            }
+          },
+          {
+            "stage": "step-420",
+            "memory": {
+              "atMs": 61459.161837,
+              "rss": 636436480,
+              "heapTotal": 404971520,
+              "heapUsed": 191018784,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2157244504
+            }
+          },
+          {
+            "stage": "step-480",
+            "memory": {
+              "atMs": 64815.691619,
+              "rss": 640364544,
+              "heapTotal": 287129600,
+              "heapUsed": 124199944,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2223748136
+            }
+          },
+          {
+            "stage": "step-540",
+            "memory": {
+              "atMs": 70779.028849,
+              "rss": 643461120,
+              "heapTotal": 332750848,
+              "heapUsed": 199255240,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2148670440
+            }
+          },
+          {
+            "stage": "step-600",
+            "memory": {
+              "atMs": 88985.818637,
+              "rss": 650428416,
+              "heapTotal": 429740032,
+              "heapUsed": 255700984,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2090418960
+            }
+          },
+          {
+            "stage": "step-660",
+            "memory": {
+              "atMs": 96602.783122,
+              "rss": 655101952,
+              "heapTotal": 503500800,
+              "heapUsed": 333848144,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2013859968
+            }
+          },
+          {
+            "stage": "step-720",
+            "memory": {
+              "atMs": 102554.628102,
+              "rss": 665403392,
+              "heapTotal": 568061952,
+              "heapUsed": 415532832,
+              "external": 3834545,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 1932019928
+            }
+          },
+          {
+            "stage": "step-780",
+            "memory": {
+              "atMs": 114875.447184,
+              "rss": 654925824,
+              "heapTotal": 522919936,
+              "heapUsed": 221382976,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2124581864
+            }
+          },
+          {
+            "stage": "step-840",
+            "memory": {
+              "atMs": 123459.402859,
+              "rss": 669868032,
+              "heapTotal": 578838528,
+              "heapUsed": 244813232,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2103096728
+            }
+          },
+          {
+            "stage": "step-900",
+            "memory": {
+              "atMs": 126875.609554,
+              "rss": 706416640,
+              "heapTotal": 622796800,
+              "heapUsed": 360908096,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 1986660272
+            }
+          },
+          {
+            "stage": "step-960",
+            "memory": {
+              "atMs": 129151.874642,
+              "rss": 732557312,
+              "heapTotal": 653348864,
+              "heapUsed": 373937024,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 1973379288
+            }
+          },
+          {
+            "stage": "step-1020",
+            "memory": {
+              "atMs": 130071.91096,
+              "rss": 717406208,
+              "heapTotal": 434397184,
+              "heapUsed": 96822296,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2251439488
+            }
+          },
+          {
+            "stage": "step-1080",
+            "memory": {
+              "atMs": 131204.485556,
+              "rss": 718303232,
+              "heapTotal": 435232768,
+              "heapUsed": 114886136,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2233034872
+            }
+          },
+          {
+            "stage": "step-1140",
+            "memory": {
+              "atMs": 133069.915326,
+              "rss": 718704640,
+              "heapTotal": 435666944,
+              "heapUsed": 152097272,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2195964248
+            }
+          },
+          {
+            "stage": "step-1200",
+            "memory": {
+              "atMs": 135160.826843,
+              "rss": 719740928,
+              "heapTotal": 436670464,
+              "heapUsed": 133777096,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2213955984
+            }
+          },
+          {
+            "stage": "step-1260",
+            "memory": {
+              "atMs": 136640.479795,
+              "rss": 720375808,
+              "heapTotal": 437305344,
+              "heapUsed": 136081848,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2211789496
+            }
+          },
+          {
+            "stage": "step-1320",
+            "memory": {
+              "atMs": 137952.935091,
+              "rss": 721534976,
+              "heapTotal": 438575104,
+              "heapUsed": 186964336,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2160455112
+            }
+          },
+          {
+            "stage": "step-1380",
+            "memory": {
+              "atMs": 139658.700928,
+              "rss": 722018304,
+              "heapTotal": 439009280,
+              "heapUsed": 163330176,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2184433280
+            }
+          },
+          {
+            "stage": "step-1440",
+            "memory": {
+              "atMs": 165764.426622,
+              "rss": 763916288,
+              "heapTotal": 483930112,
+              "heapUsed": 263890360,
+              "external": 3829821,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2083313168
+            }
+          },
+          {
+            "stage": "before-snapshot",
+            "memory": {
+              "atMs": 166565.444913,
+              "rss": 768241664,
+              "heapTotal": 485376000,
+              "heapUsed": 290540960,
+              "external": 3860028,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2056658328
+            }
+          },
+          {
+            "stage": "after-snapshot",
+            "memory": {
+              "atMs": 169395.579531,
+              "rss": 726237184,
+              "heapTotal": 481964032,
+              "heapUsed": 151877696,
+              "external": 3860028,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2195732480
+            }
+          },
+          {
+            "stage": "after-serialization",
+            "memory": {
+              "atMs": 170792.963385,
+              "rss": 811982848,
+              "heapTotal": 540729344,
+              "heapUsed": 233436760,
+              "external": 3860028,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2055407952
+            }
+          },
+          {
+            "stage": "after-release-engine-and-snapshot",
+            "memory": {
+              "atMs": 170821.103613,
+              "rss": 811982848,
+              "heapTotal": 540729344,
+              "heapUsed": 236990256,
+              "external": 3860028,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2051854440
+            }
+          },
+          {
+            "stage": "after-parse-validation",
+            "memory": {
+              "atMs": 172406.007089,
+              "rss": 814284800,
+              "heapTotal": 541200384,
+              "heapUsed": 266321200,
+              "external": 3860028,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 2080891712
+            }
+          },
+          {
+            "stage": "after-runtime-restoration",
+            "memory": {
+              "atMs": 175088.61895,
+              "rss": 831279104,
+              "heapTotal": 555098112,
+              "heapUsed": 388513856,
+              "external": 3860028,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 1958593584
+            }
+          },
+          {
+            "stage": "after-restore-release",
+            "memory": {
+              "atMs": 178884.078211,
+              "rss": 852058112,
+              "heapTotal": 623534080,
+              "heapUsed": 484395096,
+              "external": 3860028,
+              "arrayBuffers": 1192655,
+              "heapLimit": 2348810240,
+              "availableHeap": 1862631616
+            }
+          }
+        ],
+        "memoryPeak": {
+          "sampled": {
+            "heapUsed": 484395096,
+            "heapTotal": 653348864,
+            "rss": 852058112,
+            "external": 4686303,
+            "arrayBuffers": 2044453
+          },
+          "processMaxRssBytes": 963297280
+        },
+        "memoryByPhase": {
+          "initialized": {
+            "atMs": 2381.559495,
+            "rss": 172150784,
+            "heapTotal": 122560512,
+            "heapUsed": 70958632,
+            "external": 3834529,
+            "arrayBuffers": 1192639,
+            "heapLimit": 2348810240,
+            "availableHeap": 2277753704
+          },
+          "simulation": {
+            "heapUsed": 415532832,
+            "heapTotal": 653348864,
+            "rss": 763916288,
+            "external": 3834545,
+            "arrayBuffers": 1192655
+          },
+          "portableSnapshotAndLoad": {
+            "heapUsed": 484395096,
+            "heapTotal": 623534080,
+            "rss": 852058112,
+            "external": 3860028,
+            "arrayBuffers": 1192655
+          },
+          "note": "Phase values are endpoint samples, not isolated heap ownership. Runtime garbage may remain until normal GC. OS maxRSS is available only for the whole process."
+        },
+        "gc": {
+          "count": 505,
+          "durationMs": 5932.630571020767,
+          "maxPauseMs": 162.66686199977994,
+          "events": [
+            {
+              "atMs": 881.038435,
+              "durationMs": 3.3856800012290478,
+              "kind": 1
+            },
+            {
+              "atMs": 1049.477327,
+              "durationMs": 2.3816010002046824,
+              "kind": 1
+            },
+            {
+              "atMs": 1282.642282,
+              "durationMs": 14.470210999250412,
+              "kind": 1
+            },
+            {
+              "atMs": 1561.130078,
+              "durationMs": 1.482473000884056,
+              "kind": 1
+            },
+            {
+              "atMs": 1646.975791,
+              "durationMs": 2.0817489996552467,
+              "kind": 1
+            },
+            {
+              "atMs": 1724.088535,
+              "durationMs": 1.0861399993300438,
+              "kind": 1
+            },
+            {
+              "atMs": 1798.728876,
+              "durationMs": 1.860843999311328,
+              "kind": 1
+            },
+            {
+              "atMs": 1860.708554,
+              "durationMs": 7.585326999425888,
+              "kind": 1
+            },
+            {
+              "atMs": 1889.340978,
+              "durationMs": 18.00304299965501,
+              "kind": 1
+            },
+            {
+              "atMs": 2020.00049,
+              "durationMs": 8.149766998365521,
+              "kind": 1
+            },
+            {
+              "atMs": 2094.512583,
+              "durationMs": 3.6985349990427494,
+              "kind": 1
+            },
+            {
+              "atMs": 2130.275562,
+              "durationMs": 2.5438310001045465,
+              "kind": 1
+            },
+            {
+              "atMs": 2213.601309,
+              "durationMs": 3.4398580007255077,
+              "kind": 1
+            },
+            {
+              "atMs": 2348.98461,
+              "durationMs": 9.481433998793364,
+              "kind": 1
+            },
+            {
+              "atMs": 2585.101603,
+              "durationMs": 15.999167000874877,
+              "kind": 1
+            },
+            {
+              "atMs": 2806.446596,
+              "durationMs": 22.176204999908805,
+              "kind": 1
+            },
+            {
+              "atMs": 2945.947088,
+              "durationMs": 26.14411100000143,
+              "kind": 1
+            },
+            {
+              "atMs": 2972.098495,
+              "durationMs": 0.7966520003974438,
+              "kind": 8
+            },
+            {
+              "atMs": 3084.413766,
+              "durationMs": 14.079523999243975,
+              "kind": 4
+            },
+            {
+              "atMs": 3392.839074,
+              "durationMs": 1.1250880006700754,
+              "kind": 1
+            },
+            {
+              "atMs": 3719.097333,
+              "durationMs": 7.7585720010101795,
+              "kind": 1
+            },
+            {
+              "atMs": 3963.986969,
+              "durationMs": 11.781926000490785,
+              "kind": 1
+            },
+            {
+              "atMs": 4327.312805,
+              "durationMs": 12.539130000397563,
+              "kind": 1
+            },
+            {
+              "atMs": 4553.70524,
+              "durationMs": 13.147313999012113,
+              "kind": 1
+            },
+            {
+              "atMs": 4800.08528,
+              "durationMs": 5.254689000546932,
+              "kind": 1
+            },
+            {
+              "atMs": 4997.669519,
+              "durationMs": 7.316330000758171,
+              "kind": 1
+            },
+            {
+              "atMs": 5211.55977,
+              "durationMs": 7.131363000720739,
+              "kind": 1
+            },
+            {
+              "atMs": 5424.020356,
+              "durationMs": 5.699927000328898,
+              "kind": 1
+            },
+            {
+              "atMs": 5675.380589,
+              "durationMs": 3.2146620005369186,
+              "kind": 1
+            },
+            {
+              "atMs": 5899.313185,
+              "durationMs": 6.68801200017333,
+              "kind": 1
+            },
+            {
+              "atMs": 6309.768483,
+              "durationMs": 5.614632999524474,
+              "kind": 1
+            },
+            {
+              "atMs": 6678.914491,
+              "durationMs": 5.879910999909043,
+              "kind": 1
+            },
+            {
+              "atMs": 7200.52504,
+              "durationMs": 11.525587001815438,
+              "kind": 1
+            },
+            {
+              "atMs": 7803.553161,
+              "durationMs": 13.049619000405073,
+              "kind": 1
+            },
+            {
+              "atMs": 8397.404001,
+              "durationMs": 7.636272000148892,
+              "kind": 1
+            },
+            {
+              "atMs": 8622.125453,
+              "durationMs": 11.448716999962926,
+              "kind": 1
+            },
+            {
+              "atMs": 8777.010319,
+              "durationMs": 8.228737000375986,
+              "kind": 1
+            },
+            {
+              "atMs": 9153.476463,
+              "durationMs": 8.556331999599934,
+              "kind": 1
+            },
+            {
+              "atMs": 9259.915969,
+              "durationMs": 5.575688000768423,
+              "kind": 1
+            },
+            {
+              "atMs": 9865.164613,
+              "durationMs": 29.365949001163244,
+              "kind": 1
+            },
+            {
+              "atMs": 10464.600089,
+              "durationMs": 5.229085998609662,
+              "kind": 1
+            },
+            {
+              "atMs": 10537.039238,
+              "durationMs": 2.360368998721242,
+              "kind": 1
+            },
+            {
+              "atMs": 10603.49696,
+              "durationMs": 4.662677001208067,
+              "kind": 1
+            },
+            {
+              "atMs": 10687.379457,
+              "durationMs": 3.5616549998521805,
+              "kind": 1
+            },
+            {
+              "atMs": 10984.716446,
+              "durationMs": 8.984528999775648,
+              "kind": 1
+            },
+            {
+              "atMs": 11402.005002,
+              "durationMs": 19.699620001018047,
+              "kind": 1
+            },
+            {
+              "atMs": 11848.68987,
+              "durationMs": 16.793597999960184,
+              "kind": 1
+            },
+            {
+              "atMs": 12646.916928,
+              "durationMs": 103.40852100029588,
+              "kind": 1
+            },
+            {
+              "atMs": 12948.003101,
+              "durationMs": 15.955906998366117,
+              "kind": 1
+            },
+            {
+              "atMs": 13157.117138,
+              "durationMs": 12.75848799943924,
+              "kind": 1
+            },
+            {
+              "atMs": 13442.612993,
+              "durationMs": 5.375048000365496,
+              "kind": 1
+            },
+            {
+              "atMs": 13978.164057,
+              "durationMs": 20.065620999783278,
+              "kind": 1
+            },
+            {
+              "atMs": 14575.007537,
+              "durationMs": 3.9362489990890026,
+              "kind": 1
+            },
+            {
+              "atMs": 15471.859985,
+              "durationMs": 5.9943829998373985,
+              "kind": 1
+            },
+            {
+              "atMs": 15677.607741,
+              "durationMs": 6.464464999735355,
+              "kind": 1
+            },
+            {
+              "atMs": 16437.980627,
+              "durationMs": 5.573714999482036,
+              "kind": 1
+            },
+            {
+              "atMs": 16752.10107,
+              "durationMs": 11.865836000069976,
+              "kind": 1
+            },
+            {
+              "atMs": 17344.083837,
+              "durationMs": 9.062616998329759,
+              "kind": 1
+            },
+            {
+              "atMs": 17713.103541,
+              "durationMs": 7.596855999901891,
+              "kind": 1
+            },
+            {
+              "atMs": 18701.110356,
+              "durationMs": 20.430640000849962,
+              "kind": 1
+            },
+            {
+              "atMs": 19072.68587,
+              "durationMs": 8.97252199985087,
+              "kind": 1
+            },
+            {
+              "atMs": 19349.141405,
+              "durationMs": 5.993217000737786,
+              "kind": 1
+            },
+            {
+              "atMs": 19648.387577,
+              "durationMs": 4.673779001459479,
+              "kind": 1
+            },
+            {
+              "atMs": 19842.562552,
+              "durationMs": 4.6383619997650385,
+              "kind": 1
+            },
+            {
+              "atMs": 20524.139911,
+              "durationMs": 8.985402999445796,
+              "kind": 1
+            },
+            {
+              "atMs": 20800.169941,
+              "durationMs": 4.568164998665452,
+              "kind": 1
+            },
+            {
+              "atMs": 21102.631307,
+              "durationMs": 13.275805000215769,
+              "kind": 1
+            },
+            {
+              "atMs": 21370.541771,
+              "durationMs": 11.9440379999578,
+              "kind": 1
+            },
+            {
+              "atMs": 21646.095944,
+              "durationMs": 9.127557000145316,
+              "kind": 1
+            },
+            {
+              "atMs": 22089.335395,
+              "durationMs": 24.65212200023234,
+              "kind": 1
+            },
+            {
+              "atMs": 22962.088462,
+              "durationMs": 5.437549000605941,
+              "kind": 1
+            },
+            {
+              "atMs": 23219.886638,
+              "durationMs": 10.37363899871707,
+              "kind": 1
+            },
+            {
+              "atMs": 23471.075418,
+              "durationMs": 10.441020000725985,
+              "kind": 1
+            },
+            {
+              "atMs": 23993.667696,
+              "durationMs": 16.492251001298428,
+              "kind": 1
+            },
+            {
+              "atMs": 24398.236703,
+              "durationMs": 3.107278000563383,
+              "kind": 1
+            },
+            {
+              "atMs": 25337.573631,
+              "durationMs": 15.468605000525713,
+              "kind": 1
+            },
+            {
+              "atMs": 25719.547101,
+              "durationMs": 21.23399099893868,
+              "kind": 1
+            },
+            {
+              "atMs": 26211.322993,
+              "durationMs": 12.125903001055121,
+              "kind": 1
+            },
+            {
+              "atMs": 26605.193164,
+              "durationMs": 14.99205300025642,
+              "kind": 1
+            },
+            {
+              "atMs": 26856.564062,
+              "durationMs": 7.664178000763059,
+              "kind": 1
+            },
+            {
+              "atMs": 27049.472626,
+              "durationMs": 10.698953999206424,
+              "kind": 1
+            },
+            {
+              "atMs": 27246.265572,
+              "durationMs": 13.089115999639034,
+              "kind": 1
+            },
+            {
+              "atMs": 27440.272033,
+              "durationMs": 29.37334099970758,
+              "kind": 1
+            },
+            {
+              "atMs": 27662.179248,
+              "durationMs": 12.542809000238776,
+              "kind": 1
+            },
+            {
+              "atMs": 27865.806021,
+              "durationMs": 9.168413000181317,
+              "kind": 1
+            },
+            {
+              "atMs": 29224.325891,
+              "durationMs": 15.060908000916243,
+              "kind": 1
+            },
+            {
+              "atMs": 29461.103495,
+              "durationMs": 33.4725379999727,
+              "kind": 1
+            },
+            {
+              "atMs": 29716.96871,
+              "durationMs": 25.019818000495434,
+              "kind": 1
+            },
+            {
+              "atMs": 30150.62188,
+              "durationMs": 19.824500000104308,
+              "kind": 1
+            },
+            {
+              "atMs": 30373.629544,
+              "durationMs": 16.18512000143528,
+              "kind": 1
+            },
+            {
+              "atMs": 30588.37923,
+              "durationMs": 12.895028999075294,
+              "kind": 1
+            },
+            {
+              "atMs": 30783.029898,
+              "durationMs": 7.550602000206709,
+              "kind": 1
+            },
+            {
+              "atMs": 30996.531786,
+              "durationMs": 8.571510998532176,
+              "kind": 1
+            },
+            {
+              "atMs": 31313.381488,
+              "durationMs": 18.077663000673056,
+              "kind": 1
+            },
+            {
+              "atMs": 31507.050727,
+              "durationMs": 7.0080129988491535,
+              "kind": 1
+            },
+            {
+              "atMs": 31726.928153,
+              "durationMs": 10.181565999984741,
+              "kind": 1
+            },
+            {
+              "atMs": 31919.032735,
+              "durationMs": 13.179457999765873,
+              "kind": 1
+            },
+            {
+              "atMs": 32147.973255,
+              "durationMs": 12.10347600094974,
+              "kind": 1
+            },
+            {
+              "atMs": 32349.636342,
+              "durationMs": 11.07516099885106,
+              "kind": 1
+            },
+            {
+              "atMs": 32570.884686,
+              "durationMs": 14.559934999793768,
+              "kind": 1
+            },
+            {
+              "atMs": 32755.147241,
+              "durationMs": 12.29606300033629,
+              "kind": 1
+            },
+            {
+              "atMs": 32943.061552,
+              "durationMs": 16.608549000695348,
+              "kind": 1
+            },
+            {
+              "atMs": 33130.058706,
+              "durationMs": 15.863056998699903,
+              "kind": 1
+            },
+            {
+              "atMs": 33406.220825,
+              "durationMs": 7.123275000602007,
+              "kind": 1
+            },
+            {
+              "atMs": 33644.391088,
+              "durationMs": 21.9588130004704,
+              "kind": 1
+            },
+            {
+              "atMs": 33666.357844,
+              "durationMs": 4.956333000212908,
+              "kind": 8
+            },
+            {
+              "atMs": 33759.617297,
+              "durationMs": 21.53804999962449,
+              "kind": 4
+            },
+            {
+              "atMs": 34150.870987,
+              "durationMs": 4.008439999073744,
+              "kind": 1
+            },
+            {
+              "atMs": 34327.430441,
+              "durationMs": 5.446769999340177,
+              "kind": 1
+            },
+            {
+              "atMs": 34555.805853,
+              "durationMs": 5.434374999254942,
+              "kind": 1
+            },
+            {
+              "atMs": 34743.710041,
+              "durationMs": 8.474674999713898,
+              "kind": 1
+            },
+            {
+              "atMs": 34996.728306,
+              "durationMs": 6.581164000555873,
+              "kind": 1
+            },
+            {
+              "atMs": 35179.556058,
+              "durationMs": 3.1715890001505613,
+              "kind": 1
+            },
+            {
+              "atMs": 35365.610145,
+              "durationMs": 4.816334001719952,
+              "kind": 1
+            },
+            {
+              "atMs": 35541.102687,
+              "durationMs": 3.2823729999363422,
+              "kind": 1
+            },
+            {
+              "atMs": 35707.288712,
+              "durationMs": 8.629850998520851,
+              "kind": 1
+            },
+            {
+              "atMs": 35905.465912,
+              "durationMs": 6.610876999795437,
+              "kind": 1
+            },
+            {
+              "atMs": 36093.519579,
+              "durationMs": 5.106087001040578,
+              "kind": 1
+            },
+            {
+              "atMs": 36275.394981,
+              "durationMs": 3.3782639987766743,
+              "kind": 1
+            },
+            {
+              "atMs": 36474.650319,
+              "durationMs": 6.239970000460744,
+              "kind": 1
+            },
+            {
+              "atMs": 36686.949056,
+              "durationMs": 3.25055200047791,
+              "kind": 1
+            },
+            {
+              "atMs": 36880.273538,
+              "durationMs": 3.3974470011889935,
+              "kind": 1
+            },
+            {
+              "atMs": 37079.227462,
+              "durationMs": 5.391969000920653,
+              "kind": 1
+            },
+            {
+              "atMs": 37279.231534,
+              "durationMs": 3.900628998875618,
+              "kind": 1
+            },
+            {
+              "atMs": 37457.058492,
+              "durationMs": 3.6689640004187822,
+              "kind": 1
+            },
+            {
+              "atMs": 37650.658755,
+              "durationMs": 6.793854000046849,
+              "kind": 1
+            },
+            {
+              "atMs": 37826.412146,
+              "durationMs": 3.2412480004131794,
+              "kind": 1
+            },
+            {
+              "atMs": 38039.977617,
+              "durationMs": 5.094887999817729,
+              "kind": 1
+            },
+            {
+              "atMs": 38234.559966,
+              "durationMs": 3.722257999703288,
+              "kind": 1
+            },
+            {
+              "atMs": 38427.208441,
+              "durationMs": 3.8572469986975193,
+              "kind": 1
+            },
+            {
+              "atMs": 38622.881317,
+              "durationMs": 5.998447000980377,
+              "kind": 1
+            },
+            {
+              "atMs": 38821.210314,
+              "durationMs": 4.970851998776197,
+              "kind": 1
+            },
+            {
+              "atMs": 39025.609897,
+              "durationMs": 6.237197000533342,
+              "kind": 1
+            },
+            {
+              "atMs": 39207.891466,
+              "durationMs": 3.785462001338601,
+              "kind": 1
+            },
+            {
+              "atMs": 39422.585075,
+              "durationMs": 4.842250999063253,
+              "kind": 1
+            },
+            {
+              "atMs": 39610.212325,
+              "durationMs": 3.577608000487089,
+              "kind": 1
+            },
+            {
+              "atMs": 39792.818876,
+              "durationMs": 3.372816000133753,
+              "kind": 1
+            },
+            {
+              "atMs": 40014.385954,
+              "durationMs": 8.580795999616385,
+              "kind": 1
+            },
+            {
+              "atMs": 40341.631603,
+              "durationMs": 17.688574001193047,
+              "kind": 1
+            },
+            {
+              "atMs": 40740.579704,
+              "durationMs": 8.114291999489069,
+              "kind": 1
+            },
+            {
+              "atMs": 41034.671473,
+              "durationMs": 7.374014999717474,
+              "kind": 1
+            },
+            {
+              "atMs": 41351.940647,
+              "durationMs": 10.579544998705387,
+              "kind": 1
+            },
+            {
+              "atMs": 43443.196327,
+              "durationMs": 11.239736000075936,
+              "kind": 1
+            },
+            {
+              "atMs": 44095.519472,
+              "durationMs": 56.44539299979806,
+              "kind": 1
+            },
+            {
+              "atMs": 44619.880082,
+              "durationMs": 13.073138998821378,
+              "kind": 1
+            },
+            {
+              "atMs": 45250.104954,
+              "durationMs": 17.782211000099778,
+              "kind": 1
+            },
+            {
+              "atMs": 45731.899516,
+              "durationMs": 9.174947001039982,
+              "kind": 1
+            },
+            {
+              "atMs": 46134.646829,
+              "durationMs": 8.815447000786662,
+              "kind": 1
+            },
+            {
+              "atMs": 46485.424175,
+              "durationMs": 6.235742999240756,
+              "kind": 1
+            },
+            {
+              "atMs": 46906.992107,
+              "durationMs": 7.372840000316501,
+              "kind": 1
+            },
+            {
+              "atMs": 47300.213843,
+              "durationMs": 12.56632500141859,
+              "kind": 1
+            },
+            {
+              "atMs": 47739.958992,
+              "durationMs": 9.507126001641154,
+              "kind": 1
+            },
+            {
+              "atMs": 48932.504641,
+              "durationMs": 20.983796998858452,
+              "kind": 1
+            },
+            {
+              "atMs": 49340.285497,
+              "durationMs": 15.88586299866438,
+              "kind": 1
+            },
+            {
+              "atMs": 49841.305606,
+              "durationMs": 19.435612998902798,
+              "kind": 1
+            },
+            {
+              "atMs": 50267.993762,
+              "durationMs": 14.558646999299526,
+              "kind": 1
+            },
+            {
+              "atMs": 50664.46536,
+              "durationMs": 7.816497001796961,
+              "kind": 1
+            },
+            {
+              "atMs": 51127.442724,
+              "durationMs": 8.437999999150634,
+              "kind": 1
+            },
+            {
+              "atMs": 51468.390343,
+              "durationMs": 11.76134300045669,
+              "kind": 1
+            },
+            {
+              "atMs": 51861.274604,
+              "durationMs": 5.530763000249863,
+              "kind": 1
+            },
+            {
+              "atMs": 52145.683869,
+              "durationMs": 6.166121998801827,
+              "kind": 1
+            },
+            {
+              "atMs": 52542.026212,
+              "durationMs": 9.301226001232862,
+              "kind": 1
+            },
+            {
+              "atMs": 52961.998176,
+              "durationMs": 12.873234000056982,
+              "kind": 1
+            },
+            {
+              "atMs": 53358.153295,
+              "durationMs": 5.896978000178933,
+              "kind": 1
+            },
+            {
+              "atMs": 53783.282268,
+              "durationMs": 6.607809001579881,
+              "kind": 1
+            },
+            {
+              "atMs": 54157.073438,
+              "durationMs": 6.481945000588894,
+              "kind": 1
+            },
+            {
+              "atMs": 54374.588002,
+              "durationMs": 4.017355998978019,
+              "kind": 8
+            },
+            {
+              "atMs": 54500.935394,
+              "durationMs": 64.39412299916148,
+              "kind": 4
+            },
+            {
+              "atMs": 55050.563068,
+              "durationMs": 9.325672999024391,
+              "kind": 1
+            },
+            {
+              "atMs": 55602.254905,
+              "durationMs": 10.626644998788834,
+              "kind": 1
+            },
+            {
+              "atMs": 55960.851713,
+              "durationMs": 7.267021000385284,
+              "kind": 1
+            },
+            {
+              "atMs": 56394.493916,
+              "durationMs": 9.055379999801517,
+              "kind": 1
+            },
+            {
+              "atMs": 56832.645453,
+              "durationMs": 8.30582799948752,
+              "kind": 1
+            },
+            {
+              "atMs": 57314.950028,
+              "durationMs": 11.43698599934578,
+              "kind": 1
+            },
+            {
+              "atMs": 57684.076663,
+              "durationMs": 19.575306998565793,
+              "kind": 1
+            },
+            {
+              "atMs": 58071.911258,
+              "durationMs": 21.42012300156057,
+              "kind": 1
+            },
+            {
+              "atMs": 58337.415193,
+              "durationMs": 14.03906900063157,
+              "kind": 1
+            },
+            {
+              "atMs": 58610.329017,
+              "durationMs": 150.31646299920976,
+              "kind": 1
+            },
+            {
+              "atMs": 59780.24871,
+              "durationMs": 10.049302000552416,
+              "kind": 1
+            },
+            {
+              "atMs": 60127.128324,
+              "durationMs": 9.831831999123096,
+              "kind": 1
+            },
+            {
+              "atMs": 60591.901053,
+              "durationMs": 5.760198999196291,
+              "kind": 1
+            },
+            {
+              "atMs": 61045.552749,
+              "durationMs": 10.425657998770475,
+              "kind": 1
+            },
+            {
+              "atMs": 61459.435672,
+              "durationMs": 3.23568999953568,
+              "kind": 8
+            },
+            {
+              "atMs": 61652.307515,
+              "durationMs": 28.346109000965953,
+              "kind": 4
+            },
+            {
+              "atMs": 62064.67735,
+              "durationMs": 5.98866399936378,
+              "kind": 1
+            },
+            {
+              "atMs": 62426.912124,
+              "durationMs": 16.043842999264598,
+              "kind": 1
+            },
+            {
+              "atMs": 63021.45379,
+              "durationMs": 6.738895999267697,
+              "kind": 1
+            },
+            {
+              "atMs": 63541.394507,
+              "durationMs": 5.952880999073386,
+              "kind": 1
+            },
+            {
+              "atMs": 64219.506666,
+              "durationMs": 9.024073000997305,
+              "kind": 1
+            },
+            {
+              "atMs": 65562.287185,
+              "durationMs": 25.76672499999404,
+              "kind": 1
+            },
+            {
+              "atMs": 66354.495352,
+              "durationMs": 22.793504999950528,
+              "kind": 1
+            },
+            {
+              "atMs": 67011.581515,
+              "durationMs": 10.597947999835014,
+              "kind": 1
+            },
+            {
+              "atMs": 67389.894439,
+              "durationMs": 7.017591999843717,
+              "kind": 1
+            },
+            {
+              "atMs": 67905.428418,
+              "durationMs": 9.349788000807166,
+              "kind": 1
+            },
+            {
+              "atMs": 68299.183921,
+              "durationMs": 11.656408999115229,
+              "kind": 1
+            },
+            {
+              "atMs": 68747.773775,
+              "durationMs": 6.157592000439763,
+              "kind": 1
+            },
+            {
+              "atMs": 69185.340642,
+              "durationMs": 9.006233999505639,
+              "kind": 1
+            },
+            {
+              "atMs": 69646.698064,
+              "durationMs": 11.800472000613809,
+              "kind": 1
+            },
+            {
+              "atMs": 69998.453896,
+              "durationMs": 17.981149001047015,
+              "kind": 1
+            },
+            {
+              "atMs": 70394.737813,
+              "durationMs": 10.76264899969101,
+              "kind": 1
+            },
+            {
+              "atMs": 70684.473899,
+              "durationMs": 15.913851000368595,
+              "kind": 1
+            },
+            {
+              "atMs": 70780.27198,
+              "durationMs": 2.8896849993616343,
+              "kind": 8
+            },
+            {
+              "atMs": 70971.528283,
+              "durationMs": 35.93798100017011,
+              "kind": 4
+            },
+            {
+              "atMs": 71339.843497,
+              "durationMs": 3.3183969985693693,
+              "kind": 1
+            },
+            {
+              "atMs": 71621.977328,
+              "durationMs": 5.254742998629808,
+              "kind": 1
+            },
+            {
+              "atMs": 71906.021088,
+              "durationMs": 6.149805998429656,
+              "kind": 1
+            },
+            {
+              "atMs": 72153.258405,
+              "durationMs": 5.7139389999210835,
+              "kind": 1
+            },
+            {
+              "atMs": 72423.605311,
+              "durationMs": 4.085885001346469,
+              "kind": 1
+            },
+            {
+              "atMs": 72683.88683,
+              "durationMs": 6.834391999989748,
+              "kind": 1
+            },
+            {
+              "atMs": 73048.339492,
+              "durationMs": 6.552401999011636,
+              "kind": 1
+            },
+            {
+              "atMs": 73839.494851,
+              "durationMs": 8.515905998647213,
+              "kind": 1
+            },
+            {
+              "atMs": 74201.438799,
+              "durationMs": 7.952486000955105,
+              "kind": 1
+            },
+            {
+              "atMs": 74482.075494,
+              "durationMs": 16.581453001126647,
+              "kind": 1
+            },
+            {
+              "atMs": 74777.828406,
+              "durationMs": 6.454512000083923,
+              "kind": 1
+            },
+            {
+              "atMs": 75093.598752,
+              "durationMs": 7.609445000067353,
+              "kind": 1
+            },
+            {
+              "atMs": 75396.191355,
+              "durationMs": 5.084052000194788,
+              "kind": 1
+            },
+            {
+              "atMs": 75631.224747,
+              "durationMs": 6.77347799949348,
+              "kind": 1
+            },
+            {
+              "atMs": 75871.517057,
+              "durationMs": 4.5141599997878075,
+              "kind": 1
+            },
+            {
+              "atMs": 76100.48668,
+              "durationMs": 6.606773000210524,
+              "kind": 1
+            },
+            {
+              "atMs": 76340.210421,
+              "durationMs": 6.151171000674367,
+              "kind": 1
+            },
+            {
+              "atMs": 76608.229279,
+              "durationMs": 3.559646999463439,
+              "kind": 1
+            },
+            {
+              "atMs": 77053.10274,
+              "durationMs": 8.605543000623584,
+              "kind": 1
+            },
+            {
+              "atMs": 77367.898706,
+              "durationMs": 13.812276000156999,
+              "kind": 1
+            },
+            {
+              "atMs": 78402.701187,
+              "durationMs": 14.651481000706553,
+              "kind": 1
+            },
+            {
+              "atMs": 79742.532147,
+              "durationMs": 47.81684399954975,
+              "kind": 1
+            },
+            {
+              "atMs": 80655.485294,
+              "durationMs": 44.80270600132644,
+              "kind": 1
+            },
+            {
+              "atMs": 81454.18341,
+              "durationMs": 21.644048999994993,
+              "kind": 1
+            },
+            {
+              "atMs": 83312.706817,
+              "durationMs": 13.9369090013206,
+              "kind": 1
+            },
+            {
+              "atMs": 83890.656706,
+              "durationMs": 29.348066000267863,
+              "kind": 1
+            },
+            {
+              "atMs": 84944.003763,
+              "durationMs": 17.468270000070333,
+              "kind": 1
+            },
+            {
+              "atMs": 85672.175511,
+              "durationMs": 9.164141001179814,
+              "kind": 1
+            },
+            {
+              "atMs": 86004.58417,
+              "durationMs": 11.14928299933672,
+              "kind": 1
+            },
+            {
+              "atMs": 86728.925233,
+              "durationMs": 13.468822000548244,
+              "kind": 1
+            },
+            {
+              "atMs": 87126.346785,
+              "durationMs": 6.192711999639869,
+              "kind": 1
+            },
+            {
+              "atMs": 87466.001439,
+              "durationMs": 11.68062900006771,
+              "kind": 1
+            },
+            {
+              "atMs": 88642.563916,
+              "durationMs": 18.824996000155807,
+              "kind": 1
+            },
+            {
+              "atMs": 88986.031831,
+              "durationMs": 13.140355000272393,
+              "kind": 1
+            },
+            {
+              "atMs": 89457.92413,
+              "durationMs": 16.058821000158787,
+              "kind": 1
+            },
+            {
+              "atMs": 89931.334953,
+              "durationMs": 10.46064000017941,
+              "kind": 1
+            },
+            {
+              "atMs": 90243.121609,
+              "durationMs": 6.668996999040246,
+              "kind": 1
+            },
+            {
+              "atMs": 90932.093062,
+              "durationMs": 24.621220000088215,
+              "kind": 1
+            },
+            {
+              "atMs": 91245.462339,
+              "durationMs": 17.62470900081098,
+              "kind": 1
+            },
+            {
+              "atMs": 91532.966447,
+              "durationMs": 9.765807000920177,
+              "kind": 1
+            },
+            {
+              "atMs": 91764.014263,
+              "durationMs": 8.184527998790145,
+              "kind": 1
+            },
+            {
+              "atMs": 92048.194418,
+              "durationMs": 4.65794700011611,
+              "kind": 1
+            },
+            {
+              "atMs": 92328.003711,
+              "durationMs": 3.8561969995498657,
+              "kind": 1
+            },
+            {
+              "atMs": 92567.962076,
+              "durationMs": 3.8602550011128187,
+              "kind": 1
+            },
+            {
+              "atMs": 92833.326136,
+              "durationMs": 4.681150998920202,
+              "kind": 1
+            },
+            {
+              "atMs": 93096.024361,
+              "durationMs": 5.551911000162363,
+              "kind": 1
+            },
+            {
+              "atMs": 93400.643425,
+              "durationMs": 4.24932200089097,
+              "kind": 1
+            },
+            {
+              "atMs": 93669.242545,
+              "durationMs": 3.565709000453353,
+              "kind": 1
+            },
+            {
+              "atMs": 93944.819005,
+              "durationMs": 7.885517001152039,
+              "kind": 1
+            },
+            {
+              "atMs": 94279.590294,
+              "durationMs": 7.3816700000315905,
+              "kind": 1
+            },
+            {
+              "atMs": 94662.913162,
+              "durationMs": 9.103406999260187,
+              "kind": 1
+            },
+            {
+              "atMs": 95098.715304,
+              "durationMs": 9.09145399928093,
+              "kind": 1
+            },
+            {
+              "atMs": 95854.703479,
+              "durationMs": 9.284376000985503,
+              "kind": 1
+            },
+            {
+              "atMs": 96603.046345,
+              "durationMs": 13.338853999972343,
+              "kind": 1
+            },
+            {
+              "atMs": 97031.972967,
+              "durationMs": 9.664457000792027,
+              "kind": 1
+            },
+            {
+              "atMs": 97429.100823,
+              "durationMs": 7.69060199894011,
+              "kind": 1
+            },
+            {
+              "atMs": 97883.771177,
+              "durationMs": 22.96218100003898,
+              "kind": 1
+            },
+            {
+              "atMs": 98192.116548,
+              "durationMs": 15.337052999064326,
+              "kind": 1
+            },
+            {
+              "atMs": 98563.60353,
+              "durationMs": 12.129931000992656,
+              "kind": 1
+            },
+            {
+              "atMs": 98851.81671,
+              "durationMs": 7.770457001402974,
+              "kind": 1
+            },
+            {
+              "atMs": 99095.640634,
+              "durationMs": 5.210477000102401,
+              "kind": 1
+            },
+            {
+              "atMs": 99320.378811,
+              "durationMs": 5.556428000330925,
+              "kind": 1
+            },
+            {
+              "atMs": 99585.17257,
+              "durationMs": 3.7925920002162457,
+              "kind": 1
+            },
+            {
+              "atMs": 99798.938156,
+              "durationMs": 3.9660640005022287,
+              "kind": 1
+            },
+            {
+              "atMs": 100009.020716,
+              "durationMs": 5.314997998997569,
+              "kind": 1
+            },
+            {
+              "atMs": 100265.696964,
+              "durationMs": 4.733441000804305,
+              "kind": 1
+            },
+            {
+              "atMs": 100546.644479,
+              "durationMs": 6.308594001457095,
+              "kind": 1
+            },
+            {
+              "atMs": 100774.199632,
+              "durationMs": 4.63625199906528,
+              "kind": 1
+            },
+            {
+              "atMs": 101162.331632,
+              "durationMs": 10.739841001108289,
+              "kind": 1
+            },
+            {
+              "atMs": 101583.823303,
+              "durationMs": 8.209720000624657,
+              "kind": 1
+            },
+            {
+              "atMs": 101909.908286,
+              "durationMs": 9.112568000331521,
+              "kind": 1
+            },
+            {
+              "atMs": 102292.227351,
+              "durationMs": 12.625535000115633,
+              "kind": 1
+            },
+            {
+              "atMs": 102556.593535,
+              "durationMs": 1.2590139992535114,
+              "kind": 8
+            },
+            {
+              "atMs": 102684.691185,
+              "durationMs": 38.63262199983001,
+              "kind": 4
+            },
+            {
+              "atMs": 103073.492662,
+              "durationMs": 4.33398500084877,
+              "kind": 1
+            },
+            {
+              "atMs": 103267.717766,
+              "durationMs": 5.12325800023973,
+              "kind": 1
+            },
+            {
+              "atMs": 103485.081527,
+              "durationMs": 4.477866999804974,
+              "kind": 1
+            },
+            {
+              "atMs": 103708.715935,
+              "durationMs": 13.474311999976635,
+              "kind": 1
+            },
+            {
+              "atMs": 103953.547637,
+              "durationMs": 4.86115900054574,
+              "kind": 1
+            },
+            {
+              "atMs": 104162.360257,
+              "durationMs": 16.215543000027537,
+              "kind": 1
+            },
+            {
+              "atMs": 104402.607875,
+              "durationMs": 4.823352999985218,
+              "kind": 1
+            },
+            {
+              "atMs": 104699.693839,
+              "durationMs": 8.330310000106692,
+              "kind": 1
+            },
+            {
+              "atMs": 104943.300082,
+              "durationMs": 4.6625469997525215,
+              "kind": 1
+            },
+            {
+              "atMs": 105427.949773,
+              "durationMs": 52.763799998909235,
+              "kind": 1
+            },
+            {
+              "atMs": 106067.017946,
+              "durationMs": 19.596644001081586,
+              "kind": 1
+            },
+            {
+              "atMs": 106592.504267,
+              "durationMs": 12.62219399958849,
+              "kind": 1
+            },
+            {
+              "atMs": 107129.22438,
+              "durationMs": 9.448797000572085,
+              "kind": 1
+            },
+            {
+              "atMs": 108458.620663,
+              "durationMs": 16.21789100021124,
+              "kind": 1
+            },
+            {
+              "atMs": 109441.943384,
+              "durationMs": 32.25818200036883,
+              "kind": 1
+            },
+            {
+              "atMs": 109776.738161,
+              "durationMs": 14.302749000489712,
+              "kind": 1
+            },
+            {
+              "atMs": 110242.99884,
+              "durationMs": 19.498147999867797,
+              "kind": 1
+            },
+            {
+              "atMs": 111445.851545,
+              "durationMs": 19.399477999657393,
+              "kind": 1
+            },
+            {
+              "atMs": 112084.716324,
+              "durationMs": 13.815074000507593,
+              "kind": 1
+            },
+            {
+              "atMs": 112671.283388,
+              "durationMs": 11.579518999904394,
+              "kind": 1
+            },
+            {
+              "atMs": 113157.086879,
+              "durationMs": 11.966492999345064,
+              "kind": 1
+            },
+            {
+              "atMs": 113772.426055,
+              "durationMs": 10.93440700136125,
+              "kind": 1
+            },
+            {
+              "atMs": 114501.148964,
+              "durationMs": 15.70222800038755,
+              "kind": 1
+            },
+            {
+              "atMs": 114875.597168,
+              "durationMs": 15.423394998535514,
+              "kind": 1
+            },
+            {
+              "atMs": 115821.182654,
+              "durationMs": 26.554353000596166,
+              "kind": 1
+            },
+            {
+              "atMs": 116366.288731,
+              "durationMs": 18.976921999827027,
+              "kind": 1
+            },
+            {
+              "atMs": 116709.513922,
+              "durationMs": 17.151103999465704,
+              "kind": 1
+            },
+            {
+              "atMs": 118057.620639,
+              "durationMs": 13.7682099994272,
+              "kind": 1
+            },
+            {
+              "atMs": 118853.156907,
+              "durationMs": 26.426381999626756,
+              "kind": 1
+            },
+            {
+              "atMs": 119172.123551,
+              "durationMs": 28.694143999367952,
+              "kind": 1
+            },
+            {
+              "atMs": 120118.42687,
+              "durationMs": 5.0040290001779795,
+              "kind": 1
+            },
+            {
+              "atMs": 120480.875869,
+              "durationMs": 6.256954999640584,
+              "kind": 1
+            },
+            {
+              "atMs": 121014.234525,
+              "durationMs": 6.467117000371218,
+              "kind": 1
+            },
+            {
+              "atMs": 121215.85529,
+              "durationMs": 5.230702999979258,
+              "kind": 1
+            },
+            {
+              "atMs": 121432.212004,
+              "durationMs": 4.293607000261545,
+              "kind": 1
+            },
+            {
+              "atMs": 121604.819635,
+              "durationMs": 5.245834998786449,
+              "kind": 1
+            },
+            {
+              "atMs": 121837.655843,
+              "durationMs": 5.265334000810981,
+              "kind": 1
+            },
+            {
+              "atMs": 122183.579351,
+              "durationMs": 15.776000998914242,
+              "kind": 1
+            },
+            {
+              "atMs": 122488.235423,
+              "durationMs": 7.254842000082135,
+              "kind": 1
+            },
+            {
+              "atMs": 122954.301574,
+              "durationMs": 8.37059000134468,
+              "kind": 1
+            },
+            {
+              "atMs": 123438.551149,
+              "durationMs": 8.974345000460744,
+              "kind": 1
+            },
+            {
+              "atMs": 123663.210983,
+              "durationMs": 7.391442000865936,
+              "kind": 1
+            },
+            {
+              "atMs": 123999.356587,
+              "durationMs": 7.173235999420285,
+              "kind": 1
+            },
+            {
+              "atMs": 124176.72409,
+              "durationMs": 10.950847998261452,
+              "kind": 1
+            },
+            {
+              "atMs": 124365.543945,
+              "durationMs": 7.4524240009486675,
+              "kind": 1
+            },
+            {
+              "atMs": 124556.200298,
+              "durationMs": 5.665529999881983,
+              "kind": 1
+            },
+            {
+              "atMs": 124764.53884,
+              "durationMs": 8.432817000895739,
+              "kind": 1
+            },
+            {
+              "atMs": 124977.984005,
+              "durationMs": 6.478636998683214,
+              "kind": 1
+            },
+            {
+              "atMs": 125175.554255,
+              "durationMs": 6.838362000882626,
+              "kind": 1
+            },
+            {
+              "atMs": 125432.230657,
+              "durationMs": 6.328696999698877,
+              "kind": 1
+            },
+            {
+              "atMs": 125692.185627,
+              "durationMs": 6.9264319986104965,
+              "kind": 1
+            },
+            {
+              "atMs": 126022.268039,
+              "durationMs": 10.211472000926733,
+              "kind": 1
+            },
+            {
+              "atMs": 126358.732633,
+              "durationMs": 10.82633600011468,
+              "kind": 1
+            },
+            {
+              "atMs": 126621.708802,
+              "durationMs": 8.758385000750422,
+              "kind": 1
+            },
+            {
+              "atMs": 126875.73174,
+              "durationMs": 24.87167700007558,
+              "kind": 1
+            },
+            {
+              "atMs": 127282.377522,
+              "durationMs": 19.14592800103128,
+              "kind": 1
+            },
+            {
+              "atMs": 127481.662005,
+              "durationMs": 6.579774999991059,
+              "kind": 1
+            },
+            {
+              "atMs": 127672.892288,
+              "durationMs": 5.023617001250386,
+              "kind": 1
+            },
+            {
+              "atMs": 127902.107494,
+              "durationMs": 5.600483000278473,
+              "kind": 1
+            },
+            {
+              "atMs": 128106.445693,
+              "durationMs": 4.4450369998812675,
+              "kind": 1
+            },
+            {
+              "atMs": 128480.862299,
+              "durationMs": 8.768078001216054,
+              "kind": 1
+            },
+            {
+              "atMs": 128890.447452,
+              "durationMs": 11.727068999782205,
+              "kind": 1
+            },
+            {
+              "atMs": 129152.683992,
+              "durationMs": 2.6680089998990297,
+              "kind": 8
+            },
+            {
+              "atMs": 129273.651098,
+              "durationMs": 37.82061699964106,
+              "kind": 4
+            },
+            {
+              "atMs": 129698.523808,
+              "durationMs": 5.013079999014735,
+              "kind": 1
+            },
+            {
+              "atMs": 130040.207911,
+              "durationMs": 11.666254000738263,
+              "kind": 1
+            },
+            {
+              "atMs": 130522.929292,
+              "durationMs": 15.624594001099467,
+              "kind": 1
+            },
+            {
+              "atMs": 131118.71434,
+              "durationMs": 8.121709000319242,
+              "kind": 1
+            },
+            {
+              "atMs": 131649.443971,
+              "durationMs": 14.032331999391317,
+              "kind": 1
+            },
+            {
+              "atMs": 132536.606502,
+              "durationMs": 13.883352000266314,
+              "kind": 1
+            },
+            {
+              "atMs": 133368.948567,
+              "durationMs": 14.23377500101924,
+              "kind": 1
+            },
+            {
+              "atMs": 134256.142421,
+              "durationMs": 19.21574500016868,
+              "kind": 1
+            },
+            {
+              "atMs": 135050.049817,
+              "durationMs": 10.512763001024723,
+              "kind": 1
+            },
+            {
+              "atMs": 135773.019956,
+              "durationMs": 17.85636399872601,
+              "kind": 1
+            },
+            {
+              "atMs": 136231.922588,
+              "durationMs": 11.175902999937534,
+              "kind": 1
+            },
+            {
+              "atMs": 136599.576582,
+              "durationMs": 8.025329999625683,
+              "kind": 1
+            },
+            {
+              "atMs": 137141.200983,
+              "durationMs": 7.965974001213908,
+              "kind": 1
+            },
+            {
+              "atMs": 137610.407375,
+              "durationMs": 8.73479299992323,
+              "kind": 1
+            },
+            {
+              "atMs": 138092.440919,
+              "durationMs": 5.34846399910748,
+              "kind": 1
+            },
+            {
+              "atMs": 138607.572921,
+              "durationMs": 9.567991999909282,
+              "kind": 1
+            },
+            {
+              "atMs": 139186.821869,
+              "durationMs": 6.655908999964595,
+              "kind": 1
+            },
+            {
+              "atMs": 139613.563485,
+              "durationMs": 12.76660900004208,
+              "kind": 1
+            },
+            {
+              "atMs": 140105.237364,
+              "durationMs": 9.77959500066936,
+              "kind": 1
+            },
+            {
+              "atMs": 140547.50993,
+              "durationMs": 14.01257500052452,
+              "kind": 1
+            },
+            {
+              "atMs": 140810.912973,
+              "durationMs": 20.240937000140548,
+              "kind": 1
+            },
+            {
+              "atMs": 141233.973597,
+              "durationMs": 13.930406000465155,
+              "kind": 1
+            },
+            {
+              "atMs": 141629.050359,
+              "durationMs": 25.657379999756813,
+              "kind": 1
+            },
+            {
+              "atMs": 142032.406636,
+              "durationMs": 37.241343000903726,
+              "kind": 1
+            },
+            {
+              "atMs": 142417.179698,
+              "durationMs": 23.009529000148177,
+              "kind": 1
+            },
+            {
+              "atMs": 142869.497269,
+              "durationMs": 9.46072000078857,
+              "kind": 1
+            },
+            {
+              "atMs": 143211.37196,
+              "durationMs": 8.123070999979973,
+              "kind": 1
+            },
+            {
+              "atMs": 143612.561392,
+              "durationMs": 10.8613699991256,
+              "kind": 1
+            },
+            {
+              "atMs": 143849.365416,
+              "durationMs": 7.0246900003403425,
+              "kind": 1
+            },
+            {
+              "atMs": 144075.854312,
+              "durationMs": 9.388667000457644,
+              "kind": 1
+            },
+            {
+              "atMs": 144283.157643,
+              "durationMs": 1.4078839998692274,
+              "kind": 1
+            },
+            {
+              "atMs": 144478.451654,
+              "durationMs": 3.419684000313282,
+              "kind": 1
+            },
+            {
+              "atMs": 144658.031816,
+              "durationMs": 1.5011560004204512,
+              "kind": 1
+            },
+            {
+              "atMs": 144854.890429,
+              "durationMs": 1.8059299997985363,
+              "kind": 1
+            },
+            {
+              "atMs": 145025.558568,
+              "durationMs": 2.3623180016875267,
+              "kind": 1
+            },
+            {
+              "atMs": 145225.273141,
+              "durationMs": 1.7572479993104935,
+              "kind": 1
+            },
+            {
+              "atMs": 145405.260622,
+              "durationMs": 2.2038939986377954,
+              "kind": 1
+            },
+            {
+              "atMs": 145651.327014,
+              "durationMs": 2.8123870007693768,
+              "kind": 1
+            },
+            {
+              "atMs": 145918.67558,
+              "durationMs": 2.9400490000844,
+              "kind": 1
+            },
+            {
+              "atMs": 146133.319657,
+              "durationMs": 1.870227999985218,
+              "kind": 1
+            },
+            {
+              "atMs": 146361.614518,
+              "durationMs": 1.8701959997415543,
+              "kind": 1
+            },
+            {
+              "atMs": 146523.99246,
+              "durationMs": 9.056168001145124,
+              "kind": 1
+            },
+            {
+              "atMs": 146699.782869,
+              "durationMs": 2.211649000644684,
+              "kind": 1
+            },
+            {
+              "atMs": 146943.560598,
+              "durationMs": 5.463360000401735,
+              "kind": 1
+            },
+            {
+              "atMs": 147186.140853,
+              "durationMs": 1.586701000109315,
+              "kind": 1
+            },
+            {
+              "atMs": 147397.851658,
+              "durationMs": 1.8832770008593798,
+              "kind": 1
+            },
+            {
+              "atMs": 147610.595591,
+              "durationMs": 2.682760000228882,
+              "kind": 1
+            },
+            {
+              "atMs": 147808.52523,
+              "durationMs": 2.4042680002748966,
+              "kind": 1
+            },
+            {
+              "atMs": 147998.720375,
+              "durationMs": 3.0936949998140335,
+              "kind": 1
+            },
+            {
+              "atMs": 148211.93799,
+              "durationMs": 2.531302999705076,
+              "kind": 1
+            },
+            {
+              "atMs": 148436.860368,
+              "durationMs": 2.0591319985687733,
+              "kind": 1
+            },
+            {
+              "atMs": 148636.316257,
+              "durationMs": 1.7688469998538494,
+              "kind": 1
+            },
+            {
+              "atMs": 148929.432628,
+              "durationMs": 3.2625820003449917,
+              "kind": 1
+            },
+            {
+              "atMs": 149242.43284,
+              "durationMs": 3.5369690004736185,
+              "kind": 1
+            },
+            {
+              "atMs": 149551.137258,
+              "durationMs": 3.417525000870228,
+              "kind": 1
+            },
+            {
+              "atMs": 149768.261959,
+              "durationMs": 5.6277559995651245,
+              "kind": 1
+            },
+            {
+              "atMs": 150056.152754,
+              "durationMs": 3.885435000061989,
+              "kind": 1
+            },
+            {
+              "atMs": 150325.486613,
+              "durationMs": 5.662089999765158,
+              "kind": 1
+            },
+            {
+              "atMs": 150500.190429,
+              "durationMs": 1.881470000371337,
+              "kind": 1
+            },
+            {
+              "atMs": 150688.015935,
+              "durationMs": 2.129417000338435,
+              "kind": 1
+            },
+            {
+              "atMs": 150858.951213,
+              "durationMs": 2.3979339990764856,
+              "kind": 1
+            },
+            {
+              "atMs": 151022.770177,
+              "durationMs": 1.8387369997799397,
+              "kind": 1
+            },
+            {
+              "atMs": 151203.814456,
+              "durationMs": 1.9850430004298687,
+              "kind": 1
+            },
+            {
+              "atMs": 151380.969836,
+              "durationMs": 3.4926689993590117,
+              "kind": 1
+            },
+            {
+              "atMs": 151531.85069,
+              "durationMs": 2.7771019991487265,
+              "kind": 1
+            },
+            {
+              "atMs": 151707.813936,
+              "durationMs": 2.0718460008502007,
+              "kind": 1
+            },
+            {
+              "atMs": 151881.998428,
+              "durationMs": 1.8419269993901253,
+              "kind": 1
+            },
+            {
+              "atMs": 152054.795666,
+              "durationMs": 3.5864610001444817,
+              "kind": 1
+            },
+            {
+              "atMs": 152210.489735,
+              "durationMs": 7.88689099997282,
+              "kind": 1
+            },
+            {
+              "atMs": 152376.607965,
+              "durationMs": 3.423810999840498,
+              "kind": 1
+            },
+            {
+              "atMs": 152545.970699,
+              "durationMs": 3.257141999900341,
+              "kind": 1
+            },
+            {
+              "atMs": 152742.556605,
+              "durationMs": 4.667075999081135,
+              "kind": 1
+            },
+            {
+              "atMs": 152956.832202,
+              "durationMs": 1.6023909989744425,
+              "kind": 1
+            },
+            {
+              "atMs": 153162.458632,
+              "durationMs": 1.660834999755025,
+              "kind": 1
+            },
+            {
+              "atMs": 153345.935444,
+              "durationMs": 4.091722000390291,
+              "kind": 1
+            },
+            {
+              "atMs": 153543.17607,
+              "durationMs": 6.07265100069344,
+              "kind": 1
+            },
+            {
+              "atMs": 153841.178372,
+              "durationMs": 3.4879630003124475,
+              "kind": 1
+            },
+            {
+              "atMs": 154037.017163,
+              "durationMs": 2.276298999786377,
+              "kind": 1
+            },
+            {
+              "atMs": 154212.835899,
+              "durationMs": 1.457575000822544,
+              "kind": 1
+            },
+            {
+              "atMs": 154385.354988,
+              "durationMs": 1.7911499999463558,
+              "kind": 1
+            },
+            {
+              "atMs": 154682.905304,
+              "durationMs": 3.3148389998823404,
+              "kind": 1
+            },
+            {
+              "atMs": 154924.68668,
+              "durationMs": 5.648156998679042,
+              "kind": 1
+            },
+            {
+              "atMs": 155167.206926,
+              "durationMs": 5.965867999941111,
+              "kind": 1
+            },
+            {
+              "atMs": 155472.03435,
+              "durationMs": 4.8412999995052814,
+              "kind": 1
+            },
+            {
+              "atMs": 155865.663712,
+              "durationMs": 12.30209599994123,
+              "kind": 1
+            },
+            {
+              "atMs": 156259.813278,
+              "durationMs": 5.483752001076937,
+              "kind": 1
+            },
+            {
+              "atMs": 156568.406734,
+              "durationMs": 4.500739000737667,
+              "kind": 1
+            },
+            {
+              "atMs": 156873.395698,
+              "durationMs": 6.420055000111461,
+              "kind": 1
+            },
+            {
+              "atMs": 157043.317061,
+              "durationMs": 2.0577729996293783,
+              "kind": 1
+            },
+            {
+              "atMs": 157202.443358,
+              "durationMs": 3.4629959985613823,
+              "kind": 1
+            },
+            {
+              "atMs": 157357.515739,
+              "durationMs": 3.9728200007230043,
+              "kind": 1
+            },
+            {
+              "atMs": 157515.829267,
+              "durationMs": 3.7085190005600452,
+              "kind": 1
+            },
+            {
+              "atMs": 157689.598908,
+              "durationMs": 1.5581480003893375,
+              "kind": 1
+            },
+            {
+              "atMs": 157859.180241,
+              "durationMs": 3.492901999503374,
+              "kind": 1
+            },
+            {
+              "atMs": 158025.527609,
+              "durationMs": 2.6130969990044832,
+              "kind": 1
+            },
+            {
+              "atMs": 158188.854315,
+              "durationMs": 1.6616660002619028,
+              "kind": 1
+            },
+            {
+              "atMs": 158336.511185,
+              "durationMs": 2.4634550008922815,
+              "kind": 1
+            },
+            {
+              "atMs": 158570.386099,
+              "durationMs": 5.643385000526905,
+              "kind": 1
+            },
+            {
+              "atMs": 158794.454829,
+              "durationMs": 5.332659000530839,
+              "kind": 1
+            },
+            {
+              "atMs": 159040.288809,
+              "durationMs": 2.294989001005888,
+              "kind": 1
+            },
+            {
+              "atMs": 159214.010077,
+              "durationMs": 3.1315669994801283,
+              "kind": 1
+            },
+            {
+              "atMs": 159402.475551,
+              "durationMs": 3.2110629994422197,
+              "kind": 1
+            },
+            {
+              "atMs": 159625.399247,
+              "durationMs": 3.1576370000839233,
+              "kind": 1
+            },
+            {
+              "atMs": 159816.366878,
+              "durationMs": 4.749004000797868,
+              "kind": 1
+            },
+            {
+              "atMs": 159999.562538,
+              "durationMs": 1.7561830002814531,
+              "kind": 1
+            },
+            {
+              "atMs": 160195.315769,
+              "durationMs": 2.500117000192404,
+              "kind": 1
+            },
+            {
+              "atMs": 160371.333417,
+              "durationMs": 1.675060000270605,
+              "kind": 1
+            },
+            {
+              "atMs": 160542.301887,
+              "durationMs": 2.093520000576973,
+              "kind": 1
+            },
+            {
+              "atMs": 160761.588936,
+              "durationMs": 1.8825540002435446,
+              "kind": 1
+            },
+            {
+              "atMs": 160964.616657,
+              "durationMs": 1.5991779994219542,
+              "kind": 1
+            },
+            {
+              "atMs": 161159.991672,
+              "durationMs": 2.6861729994416237,
+              "kind": 1
+            },
+            {
+              "atMs": 161379.310293,
+              "durationMs": 2.0326969996094704,
+              "kind": 1
+            },
+            {
+              "atMs": 161537.954081,
+              "durationMs": 3.637874001637101,
+              "kind": 1
+            },
+            {
+              "atMs": 161749.061651,
+              "durationMs": 7.713769000023603,
+              "kind": 1
+            },
+            {
+              "atMs": 162065.986126,
+              "durationMs": 5.041383000090718,
+              "kind": 1
+            },
+            {
+              "atMs": 162374.508109,
+              "durationMs": 4.389621000736952,
+              "kind": 1
+            },
+            {
+              "atMs": 162665.991516,
+              "durationMs": 3.551272999495268,
+              "kind": 1
+            },
+            {
+              "atMs": 162948.523246,
+              "durationMs": 4.1086400002241135,
+              "kind": 1
+            },
+            {
+              "atMs": 163118.012778,
+              "durationMs": 4.4881980009377,
+              "kind": 1
+            },
+            {
+              "atMs": 163281.503886,
+              "durationMs": 2.2185920011252165,
+              "kind": 1
+            },
+            {
+              "atMs": 163444.012933,
+              "durationMs": 3.042465001344681,
+              "kind": 1
+            },
+            {
+              "atMs": 163586.771002,
+              "durationMs": 4.275964999571443,
+              "kind": 1
+            },
+            {
+              "atMs": 163756.406697,
+              "durationMs": 3.5145680010318756,
+              "kind": 1
+            },
+            {
+              "atMs": 163919.542376,
+              "durationMs": 3.302252000197768,
+              "kind": 1
+            },
+            {
+              "atMs": 164072.083269,
+              "durationMs": 1.9909169990569353,
+              "kind": 1
+            },
+            {
+              "atMs": 164230.874988,
+              "durationMs": 2.390785001218319,
+              "kind": 1
+            },
+            {
+              "atMs": 164397.097757,
+              "durationMs": 1.5565629992634058,
+              "kind": 1
+            },
+            {
+              "atMs": 164546.656052,
+              "durationMs": 2.309121001511812,
+              "kind": 1
+            },
+            {
+              "atMs": 164699.365352,
+              "durationMs": 1.7817069999873638,
+              "kind": 1
+            },
+            {
+              "atMs": 164864.604794,
+              "durationMs": 2.1217839997261763,
+              "kind": 1
+            },
+            {
+              "atMs": 165033.702344,
+              "durationMs": 2.1383469998836517,
+              "kind": 1
+            },
+            {
+              "atMs": 165185.927211,
+              "durationMs": 1.9640989992767572,
+              "kind": 1
+            },
+            {
+              "atMs": 165337.551929,
+              "durationMs": 2.0132510010153055,
+              "kind": 1
+            },
+            {
+              "atMs": 165737.101424,
+              "durationMs": 6.941872000694275,
+              "kind": 1
+            },
+            {
+              "atMs": 166273.916779,
+              "durationMs": 4.9202919993549585,
+              "kind": 1
+            },
+            {
+              "atMs": 167360.737484,
+              "durationMs": 27.768326999619603,
+              "kind": 1
+            },
+            {
+              "atMs": 167530.522523,
+              "durationMs": 41.52289899997413,
+              "kind": 1
+            },
+            {
+              "atMs": 167665.175249,
+              "durationMs": 60.90737500041723,
+              "kind": 1
+            },
+            {
+              "atMs": 168013.163202,
+              "durationMs": 64.14726600050926,
+              "kind": 1
+            },
+            {
+              "atMs": 168344.315233,
+              "durationMs": 45.324378000572324,
+              "kind": 1
+            },
+            {
+              "atMs": 168899.985389,
+              "durationMs": 12.155416999012232,
+              "kind": 1
+            },
+            {
+              "atMs": 168912.148409,
+              "durationMs": 1.789326999336481,
+              "kind": 8
+            },
+            {
+              "atMs": 169058.54321,
+              "durationMs": 162.66686199977994,
+              "kind": 4
+            },
+            {
+              "atMs": 169525.254258,
+              "durationMs": 12.42676099948585,
+              "kind": 1
+            },
+            {
+              "atMs": 170960.658965,
+              "durationMs": 29.580404000356793,
+              "kind": 1
+            },
+            {
+              "atMs": 171718.953509,
+              "durationMs": 58.230764999985695,
+              "kind": 1
+            },
+            {
+              "atMs": 172111.081021,
+              "durationMs": 45.65209300071001,
+              "kind": 1
+            },
+            {
+              "atMs": 173005.496006,
+              "durationMs": 33.63187000155449,
+              "kind": 1
+            },
+            {
+              "atMs": 173193.560131,
+              "durationMs": 51.83315399847925,
+              "kind": 1
+            },
+            {
+              "atMs": 173316.659014,
+              "durationMs": 57.05629999935627,
+              "kind": 1
+            },
+            {
+              "atMs": 173624.238454,
+              "durationMs": 48.312319001182914,
+              "kind": 1
+            },
+            {
+              "atMs": 173846.622425,
+              "durationMs": 47.710162000730634,
+              "kind": 1
+            },
+            {
+              "atMs": 174159.693462,
+              "durationMs": 29.019770000129938,
+              "kind": 1
+            },
+            {
+              "atMs": 174808.634528,
+              "durationMs": 12.038069000467658,
+              "kind": 1
+            },
+            {
+              "atMs": 175784.542414,
+              "durationMs": 63.26110299862921,
+              "kind": 1
+            },
+            {
+              "atMs": 175986.855564,
+              "durationMs": 82.13228799961507,
+              "kind": 1
+            },
+            {
+              "atMs": 176174.886627,
+              "durationMs": 58.241839999333024,
+              "kind": 1
+            },
+            {
+              "atMs": 176345.456402,
+              "durationMs": 37.49217399954796,
+              "kind": 1
+            },
+            {
+              "atMs": 176513.136336,
+              "durationMs": 53.58688799850643,
+              "kind": 1
+            },
+            {
+              "atMs": 176949.54512,
+              "durationMs": 30.320143001154065,
+              "kind": 1
+            },
+            {
+              "atMs": 177614.871214,
+              "durationMs": 8.649054998531938,
+              "kind": 1
+            },
+            {
+              "atMs": 178836.891693,
+              "durationMs": 14.23624400049448,
+              "kind": 1
+            },
+            {
+              "atMs": 178851.161412,
+              "durationMs": 1.6147229988127947,
+              "kind": 8
+            },
+            {
+              "atMs": 178888.624717,
+              "durationMs": 42.51457600109279,
+              "kind": 4
+            }
+          ]
+        },
+        "brains": {
+          "individual": 616,
+          "batch": 599,
+          "simple": 1785
+        },
+        "stats": {
+          "brainTransitions": 0,
+          "decisions": 133672,
+          "events": 1,
+          "wagesPaidCents": 22518950
+        },
+        "scheduler": {
+          "scheduled": 35290,
+          "executed": 31845,
+          "cancelled": 0,
+          "rescheduled": 25624,
+          "maxQueue": 4973,
+          "byKind": {
+            "environment.update": {
+              "count": 42,
+              "totalMs": 655.3835859999681,
+              "maxMs": 60.94177099998342
+            },
+            "autonomy.cohort": {
+              "count": 1099,
+              "totalMs": 2030.6189819999122,
+              "maxMs": 125.1738109999933
+            },
+            "population.cohort": {
+              "count": 20132,
+              "totalMs": 54899.497034999455,
+              "maxMs": 1133.1436310000008
+            },
+            "society.region": {
+              "count": 83,
+              "totalMs": 3600.9845130000012,
+              "maxMs": 291.1295089999985
+            },
+            "development.process": {
+              "count": 2526,
+              "totalMs": 6493.326048999871,
+              "maxMs": 639.7754629999981
+            },
+            "mobility.person": {
+              "count": 4085,
+              "totalMs": 68697.88711699958,
+              "maxMs": 1791.5805309999996
+            },
+            "property.review": {
+              "count": 1,
+              "totalMs": 201.74458099999993,
+              "maxMs": 201.74458099999993
+            },
+            "economy.market": {
+              "count": 369,
+              "totalMs": 54.59434400008831,
+              "maxMs": 2.3355780000129016
+            },
+            "industry.review": {
+              "count": 24,
+              "totalMs": 42.75500100000954,
+              "maxMs": 7.480411000000458
+            },
+            "economic.business": {
+              "count": 5,
+              "totalMs": 31.77049100000022,
+              "maxMs": 9.009738000000652
+            },
+            "industry.production": {
+              "count": 321,
+              "totalMs": 45.43606200015711,
+              "maxMs": 1.563625000002503
+            },
+            "property.project": {
+              "count": 57,
+              "totalMs": 561.3317850000194,
+              "maxMs": 22.064598999997543
+            },
+            "transport.reorder": {
+              "count": 8,
+              "totalMs": 4.859756000029847,
+              "maxMs": 2.2802089999995587
+            },
+            "narrative.scan": {
+              "count": 13,
+              "totalMs": 101.27794100002666,
+              "maxMs": 20.055177999995067
+            },
+            "player.needs": {
+              "count": 51,
+              "totalMs": 5.803802999960681,
+              "maxMs": 0.7002449999999953
+            },
+            "transport.delivery": {
+              "count": 5,
+              "totalMs": 6.3888850000003,
+              "maxMs": 2.042853999999352
+            },
+            "ecology.update": {
+              "count": 10,
+              "totalMs": 4.532704999954149,
+              "maxMs": 1.266736999998102
+            },
+            "mobility.cargo": {
+              "count": 11,
+              "totalMs": 158.1785400000299,
+              "maxMs": 25.398708000000624
+            },
+            "property.rent": {
+              "count": 3000,
+              "totalMs": 21778.984286001156,
+              "maxMs": 34.797941000026185
+            },
+            "economy.expense": {
+              "count": 1,
+              "totalMs": 2.6280669999832753,
+              "maxMs": 2.6280669999832753
+            },
+            "demography.review": {
+              "count": 1,
+              "totalMs": 139.71279200000572,
+              "maxMs": 139.71279200000572
+            },
+            "economic.entry": {
+              "count": 1,
+              "totalMs": 14.105104999995092,
+              "maxMs": 14.105104999995092
+            }
+          }
+        },
+        "pendingTasks": 3113,
+        "metrics": {
+          "residents": 3000,
+          "allCitizens": 3000,
+          "archivedDead": 0,
+          "jobs": 1904,
+          "unemployed": 1096,
+          "housingOccupants": 3000,
+          "housingCapacity": 3005,
+          "needs": {
+            "meanHunger": 53.518768333335316,
+            "hungerAtLeast90": 0,
+            "hungerP50": 59.85,
+            "hungerP95": 73.85
+          },
+          "citizenCashMedian": 102907,
+          "life": {
+            "produced": 1480,
+            "consumed": 4118,
+            "trades": 0,
+            "wagesCents": 22518950,
+            "expensesCents": 1500,
+            "defaultsCents": 0
+          },
+          "economy": {
+            "stats": {
+              "productionUpdates": 2561,
+              "projectsStarted": 0,
+              "projectsCompleted": 0,
+              "hires": 0,
+              "dismissals": 60,
+              "closures": 0,
+              "openings": 0,
+              "fixedCostsCents": 5,
+              "capitalGoodsConsumed": 0,
+              "materialsConsumed": 0,
+              "staffMealsProvided": 0
+            },
+            "businessCount": 5,
+            "physicalNeed": 297.70174999999983,
+            "desiredFoodPerDay": 5940.000000000039,
+            "effectiveDemand": 5940.000000000039,
+            "potentialFoodPerDay": 1920,
+            "unmetDemand": 5940.000000000039,
+            "installedOvens": 5,
+            "totalProduced": 1480,
+            "totalSales": 0,
+            "totalRevenueCents": 0,
+            "totalInputCostCents": 37000,
+            "totalWageCostCents": 708575,
+            "statuses": {
+              "operating": 5
+            }
+          },
+          "demography": {
+            "stats": {
+              "assessments": 3000,
+              "blockedForFunds": 0,
+              "departures": 0,
+              "outsideArrivals": 0,
+              "returns": 0,
+              "completedTrips": 0,
+              "faresCents": 0
+            },
+            "trips": 0
+          },
+          "markets": [
+            {
+              "id": "work-coast-0001",
+              "bread": 472,
+              "flour": 921,
+              "prices": {
+                "bread": 201,
+                "flour": 50,
+                "water": 75,
+                "cracker": 90,
+                "oven": 30000,
+                "building-material": 500
+              }
+            },
+            {
+              "id": "work-forest-0001",
+              "bread": 432,
+              "flour": 172,
+              "prices": {
+                "bread": 201,
+                "flour": 50,
+                "water": 75,
+                "cracker": 90,
+                "oven": 30000,
+                "building-material": 500
+              }
+            },
+            {
+              "id": "work-island-0001",
+              "bread": 432,
+              "flour": 0,
+              "prices": {
+                "bread": 201,
+                "flour": 50,
+                "water": 75,
+                "cracker": 90,
+                "oven": 30000,
+                "building-material": 500
+              }
+            },
+            {
+              "id": "work-town-0001",
+              "bread": 432,
+              "flour": 0,
+              "prices": {
+                "bread": 201,
+                "flour": 50,
+                "water": 75,
+                "cracker": 90,
+                "oven": 30000,
+                "building-material": 500
+              }
+            },
+            {
+              "id": "work-wetland-0001",
+              "bread": 432,
+              "flour": 0,
+              "prices": {
+                "bread": 201,
+                "flour": 50,
+                "water": 75,
+                "cracker": 90,
+                "oven": 30000,
+                "building-material": 500
+              }
+            }
+          ],
+          "social": {
+            "encounters": 5955,
+            "conflicts": 10,
+            "transmissions": 2142,
+            "distortedTransmissions": 159,
+            "facts": 988
+          },
+          "autonomy": {
+            "decisions": 1387,
+            "completed": 19,
+            "failed": 0,
+            "actions": 199
+          },
+          "ecology": {
+            "births": 0,
+            "deaths": 0,
+            "migrated": 1,
+            "updates": 10
+          },
+          "transport": {
+            "ordersPlaced": 5,
+            "ordersDelivered": 5,
+            "imported": 5,
+            "exported": 0,
+            "feesCents": 955,
+            "delays": 0
+          }
+        },
+        "extensions": {
+          "industry": {
+            "version": 1,
+            "stats": {
+              "productionUpdates": 2884,
+              "batches": 5047,
+              "hires": 48,
+              "reviews": 24,
+              "expansions": 0
+            },
+            "collections": {
+              "facilities": 4,
+              "recipes": 4,
+              "settings": 9,
+              "demands": 8,
+              "initialGoods": 3,
+              "consumedGoods": 4,
+              "producedGoods": 4,
+              "stats": 5
+            }
+          },
+          "property": {
+            "version": 1,
+            "stats": {
+              "rentPaidCents": 750000,
+              "arrearsCents": 0,
+              "moves": 0,
+              "sales": 0,
+              "projectsStarted": 1,
+              "projectsCompleted": 0,
+              "projectsFailed": 0,
+              "materialsConsumed": 0,
+              "laborMinutes": 460,
+              "constructionPaidCents": 13800,
+              "initialEquipment": 1,
+              "initialWorkingCapitalCents": 300000
+            },
+            "collections": {
+              "records": 838,
+              "leases": 3001,
+              "plots": 6,
+              "projects": 1,
+              "settings": 13,
+              "stats": 12
+            }
+          },
+          "mobility": {
+            "version": 1,
+            "stats": {
+              "journeysStarted": 4087,
+              "journeysArrived": 4085,
+              "journeysCancelled": 0,
+              "shipmentsStarted": 11,
+              "shipmentsDelivered": 11,
+              "goodsDelivered": 4530,
+              "feesCents": 7935,
+              "delays": 0
+            },
+            "collections": {
+              "links": 10,
+              "linkLoads": 10,
+              "journeys": 1966,
+              "shipments": 11,
+              "settings": 2,
+              "stats": 8
+            }
+          }
+        },
+        "memoryBudget": {
+          "maxBytes": 1073741824,
+          "maxConcurrent": 1,
+          "maxQueued": 32,
+          "active": 0,
+          "queued": 0,
+          "reservedBytes": 0,
+          "cacheBytes": 0,
+          "peakReservedBytes": 0,
+          "peakAccountedBytes": 0,
+          "peakActive": 0,
+          "peakQueued": 0,
+          "requested": 0,
+          "started": 0,
+          "completed": 0,
+          "rejected": 0,
+          "cancelled": 0,
+          "failedOperations": 0,
+          "reclaimCalls": 0,
+          "reclaimFailures": 0,
+          "reclaimedBytes": 0,
+          "queue": []
+        },
+        "conservation": {
+          "initial": {
+            "moneyCents": 1090271517,
+            "foodEquivalents": 551164,
+            "water": 186724,
+            "ovens": 65,
+            "materials": 240,
+            "industrialGoods": {
+              "standing-grain": 540000,
+              "wheat": 0,
+              "standing-timber": 270000,
+              "raw-timber": 0,
+              "industry-machine": 48,
+              "construction-equipment": 1
+            }
+          },
+          "final": {
+            "moneyCents": 1090271517,
+            "foodEquivalents": 551164,
+            "water": 186724,
+            "ovens": 65,
+            "materials": 240,
+            "industrialGoods": {
+              "standing-grain": 540000,
+              "wheat": 0,
+              "standing-timber": 270000,
+              "raw-timber": 0,
+              "industry-machine": 48,
+              "construction-equipment": 1
+            }
+          },
+          "passed": true
+        },
+        "eventBusErrors": 0,
+        "limitations": [
+          "Each advance is synchronous; heap/external/buffer peaks are endpoint samples and may miss transient peaks. OS maxRSS is the full process peak.",
+          "GC entries are drained between turns; measured simulation time sums advances, wall time additionally includes observer yields.",
+          "The disposable original engine/snapshot are released before parse/restore; collected memory is controlled by V8, no GC is forced.",
+          "Serialization/load costs are measured separately from simulation, in the same isolated sample process."
+        ]
+      }
+    }
+  ]
+}

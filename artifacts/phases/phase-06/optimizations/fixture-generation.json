@@ -1,0 +1,37 @@
+{
+  "recordedAt": "2026-11-03T08:30:45.390176+00:00",
+  "referenceCommit": "610913c",
+  "workload": "phase04",
+  "seed": "checkpoint-completion-equivalence-v1",
+  "population": 3000,
+  "days": 15,
+  "command": [
+    "node",
+    "--import",
+    "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+    "tools/memory/checkpoint-compare.ts",
+    "--mode",
+    "generate",
+    "--population",
+    "3000",
+    "--days",
+    "15",
+    "--fixture",
+    "/tmp/blackwater-phase06-3000-15.json",
+    "--output",
+    "/workspace/blackwater-engine/artifacts/phases/phase-06/optimizations/fixture-generation.json"
+  ],
+  "cwd": "/tmp/blackwater-phase06-reference",
+  "stdout": "{\"population\":3000,\"days\":15,\"bytes\":72923118,\"chunks\":4451}\n",
+  "exitCode": 0,
+  "fixture": "/tmp/blackwater-phase06-3000-15.json",
+  "bytes": 72923118,
+  "completedFileMtimeUtc": "2026-11-03T08:29:19.045968+00:00",
+  "sha256": "371f78cbd00c79c341c74001d92ef92272e45d613411e601930cc97273cf6bb1",
+  "matchesPhase06BaselineFixture": true,
+  "limitations": [
+    "Generation duration was not instrumented and is not reported.",
+    "Fixture is regenerated from the frozen reference in this environment; the previous temporary fixture was lost after workspace restart.",
+    "Generation was allowed to overlap implementation and correctness tests; performance measurements use separate isolated workers after generation."
+  ]
+}

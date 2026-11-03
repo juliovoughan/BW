@@ -1,0 +1,81 @@
+{
+  "status": "complete",
+  "recordedAt": "2026-11-03T13:23:49.307914+00:00",
+  "purpose": "Explain why historical timeouts/performance cannot be compared directly after managed-host replacement.",
+  "historicalEpoch": {
+    "hardware": {
+      "at": "2026-11-02T22:18:55.884Z",
+      "node": "v24.19.0",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "logicalCpus": 3,
+      "platform": "linux",
+      "arch": "x64",
+      "visibleMemoryGiB": 9.734611511230469,
+      "cgroupCpuMax": "200000 100000",
+      "cgroupMemoryMax": "8589934592"
+    },
+    "source": "baseline/benchmarks-reference.json",
+    "sample": {
+      "population": 100,
+      "minutes": 1440,
+      "step": 60,
+      "seed": "blackwater-benchmark-v1",
+      "elapsedMs": 334.3368079999999,
+      "cpuMs": 528.256,
+      "initialHash": "f17c745e847a4c5dfbaa7d1ad3ef1b15345d9808947c08d95ce216f824a7456c",
+      "finalHash": "7e8681e7a087acf30b689c1e09a58a1f6996bf3841550bcb0ea1ecef0b9b37ec"
+    }
+  },
+  "currentEpoch": {
+    "hardware": {
+      "at": "2026-11-03T13:20:06.145Z",
+      "node": "v24.19.0",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpus": 3,
+      "platform": "linux",
+      "arch": "x64",
+      "visibleMemoryGiB": 9.734611511230469,
+      "cgroupCpuMax": "200000 100000",
+      "cgroupMemoryMax": "8589934592"
+    },
+    "frozenReference": {
+      "source": "diagnostics/legacy-100-reference-current.json (retained reference row; series was invalidated by a later current-source edit)",
+      "sample": {
+        "population": 100,
+        "minutes": 1440,
+        "step": 60,
+        "seed": "blackwater-benchmark-v1",
+        "elapsedMs": 3486.766691000002,
+        "cpuMs": 4557.426,
+        "initialHash": "f17c745e847a4c5dfbaa7d1ad3ef1b15345d9808947c08d95ce216f824a7456c",
+        "finalHash": "7e8681e7a087acf30b689c1e09a58a1f6996bf3841550bcb0ea1ecef0b9b37ec"
+      }
+    },
+    "currentRuntime": {
+      "source": "diagnostics/legacy-current-100.stdout.log",
+      "sample": {
+        "population": 100,
+        "minutes": 1440,
+        "step": 60,
+        "seed": "blackwater-benchmark-v1",
+        "elapsedMs": 2768.657631,
+        "cpuMs": 3230.908,
+        "initialHash": "f17c745e847a4c5dfbaa7d1ad3ef1b15345d9808947c08d95ce216f824a7456c",
+        "finalHash": "7e8681e7a087acf30b689c1e09a58a1f6996bf3841550bcb0ea1ecef0b9b37ec"
+      }
+    }
+  },
+  "sameInitialHash": true,
+  "sameFinalHash": true,
+  "findings": [
+    "The historical and current hosts expose different CPU models; both report a two-core cgroup quota.",
+    "The unchanged frozen 610913c runtime is also much slower on the replacement host, so the historical-to-current slowdown is not evidence of a Phase06 code regression.",
+    "All three runs have identical input and final complete-save hashes for this workload.",
+    "Only one measured sample per source/epoch is used here. This is diagnosis, not an optimization benchmark, speedup claim, or long-run determinism proof.",
+    "The reference/current diagnostic series retained its valid reference result but failed its source-stability assertion after a concurrent current-source edit. The independent current sample passed its own before/after source check."
+  ],
+  "limitations": [
+    "Historical results remain unmodified. Formal final comparisons must use fresh reference and current workers on the same host.",
+    "This small workload does not prove equivalence for every possible command sequence."
+  ]
+}
