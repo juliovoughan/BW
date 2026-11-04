@@ -4,6 +4,7 @@ import { isInTransit, planJourney, type JourneyPurpose, isUrbanResident, getEffe
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
 import { planMeal, planWorkPayment } from '../economy';
 import { PopulationProfiler } from './profiling';
+import { ownedMealAvailable, shelterContext } from './shelter-context';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
 export interface PopulationOptions { brainDistances?: BrainDistances; causal?: import('../causal').CausalTurnScheduler }
@@ -206,7 +207,8 @@ export class PopulationEngine {
       const region = world.regions[citizen.position.regionId];
       if (!region) throw new Error(`Population references unknown region ${citizen.position.regionId}`);
       const storm = region.weather.condition === 'storm' || region.flood >= 0.6 || region.fire >= 0.25;
-      const emergency = storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
+      const protectedIndoorAction = storm && citizen.activity.kind === 'eating' && shelterContext(world, citizen).shelteredAtHome;
+      const emergency = storm && !protectedIndoorAction && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
       const contract = world.life?.jobs[id];
       const jobChanged = !!world.life && (citizen.goals.some(goal => goal.kind === 'work' && goal.targetId !== contract?.workplaceId)
         || !!contract && !citizen.goals.some(goal => goal.kind === 'work'));
@@ -257,6 +259,7 @@ export class PopulationEngine {
   private updateCitizen(citizen: Citizen, brain: BrainTier, context: SharedContext, emergency: boolean): { patch: CitizenPatch; commands: WorldCommand[]; wages: number } {
     const { world } = this.ctx;
     const now = world.time;
+    if (context.storm) context = { ...context, ...shelterContext(world, citizen) };
     const elapsed = Math.max(0, now - citizen.lastUpdateAt);
     const needsStart = this.profiling.start();
     const needs = this.evolveNeeds(citizen, elapsed, context);
@@ -332,10 +335,17 @@ export class PopulationEngine {
     if (citizen.activity.kind === 'eating' && completed) {
       if (!world.life) current.needs = { ...needs, hunger: round(needs.hunger - 65) };
       else {
-        const meal = planMeal(world, citizen.id, this.marketIdsByRegion.get(citizen.position.regionId) ?? []);
+        // A meal inside an active shelter can use the private pantry; it cannot
+        // turn a sheltered action into a remote retail purchase through danger.
+        const markets = context.storm && context.shelteredAtHome ? [] : this.marketIdsByRegion.get(citizen.position.regionId) ?? [];
+        const meal = planMeal(world, citizen.id, markets);
         if (meal.fed) {
           commands.push(...meal.commands);
           current.needs = { ...needs, hunger: round(needs.hunger - (meal.nutrition ?? world.life.goods.bread?.nutrition ?? 0)) };
+          if (context.storm && context.shelteredAtHome) {
+            const consumed = meal.commands.find((command): command is Extract<WorldCommand, { type: 'economic.consume' }> => command.type === 'economic.consume');
+            context = { ...context, hasOwnedMeal: ownedMealAvailable(world, citizen.id, consumed) };
+          }
         }
       }
     }
@@ -437,7 +447,7 @@ export class PopulationEngine {
       hunger: round(citizen.needs.hunger + elapsed * (sleeping ? 0.035 : 0.07)),
       energy: round(citizen.needs.energy + elapsed * (sleeping ? 0.18 : -exertion)),
       social: round(citizen.needs.social - elapsed * (sleeping ? 0.006 : 0.018)),
-      safety: round(citizen.needs.safety + elapsed * (context.storm && activity !== 'sheltering' && !sleeping ? -0.12 : 0.08)),
+      safety: round(citizen.needs.safety + elapsed * (context.storm && !context.shelteredAtHome && activity !== 'sheltering' && !sleeping ? -0.12 : 0.08)),
     };
   }
 

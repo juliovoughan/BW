@@ -20,7 +20,7 @@ export function chooseBrain(citizen: Citizen, player: Position, now: number, dis
   return distance <= distances.individual ? 'individual' : distance <= distances.batch ? 'batch' : 'simple';
 }
 
-export interface SharedContext { region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean; socialActors?: SocietyState['actors']; socialCitizens?: WorldState['citizens']; isResident?: (id: string) => boolean; foodProductionOpportunity?: boolean; preparedFriendId?: string | null }
+export interface SharedContext { region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean; socialActors?: SocietyState['actors']; socialCitizens?: WorldState['citizens']; isResident?: (id: string) => boolean; foodProductionOpportunity?: boolean; preparedFriendId?: string | null; shelteredAtHome?: boolean; hasOwnedMeal?: boolean }
 export interface Intention { kind: Goal['kind'] | 'idle'; targetId?: string; priority: number; reason: string }
 
 export function regionalContext(world: WorldState, region: Region, candidates: readonly Citizen[]): SharedContext {
@@ -66,16 +66,17 @@ function nearestFriend(citizen: Citizen, context: SharedContext): Citizen | unde
 /** Shared full individual brain: scores personal needs, traits, goals, memory, risk and known relationships. */
 export class IndividualBrain {
   decide(citizen: Citizen, ctx: SharedContext): Intention {
+    const protectedStorm = ctx.storm && ctx.shelteredAtHome === true;
     const friend = nearestFriend(citizen, ctx);
     const recentAlarm = citizen.memories.some(m => m.kind === 'danger' && citizen.lastUpdateAt - m.at < 180);
     const goals = (kind: Goal['kind']) => Math.max(0, ...citizen.goals.filter(g => g.kind === kind).map(g => g.priority));
     const options: Intention[] = [
       { kind: 'rest', targetId: citizen.homeId, priority: (100 - citizen.needs.energy) * (citizen.needs.energy < 40 ? 2 : 0.35) + (ctx.isNight ? 90 : 0) + goals('rest') * 0.1, reason: 'sleep and energy' },
-      { kind: 'eat', targetId: citizen.homeId, priority: (citizen.needs.hunger > 55 ? citizen.needs.hunger * 1.5 : 5) + goals('eat') * 0.1, reason: 'hunger' },
-      { kind: 'shelter', targetId: citizen.homeId, priority: ctx.storm ? 240 - citizen.personality.courage * 0.5 + (recentAlarm ? 15 : 0) : -100, reason: 'regional hazard' },
-      { kind: 'socialize', ...(friend ? { targetId: friend.id } : {}), priority: friend && !ctx.isNight ? (100 - citizen.needs.social) * (0.8 + citizen.personality.sociability / 100) + goals('socialize') * 0.1 + (ctx.communicationLevel ?? 0) * 0.3 : -100, reason: 'companionship and relationships' },
-      { kind: 'work', ...(citizen.workplaceId ? { targetId: citizen.workplaceId } : {}), priority: ctx.isWorkTime && citizen.workplaceId ? 92 + citizen.personality.diligence * 0.35 + goals('work') * 0.1 + (ctx.serviceLevel ?? 0) * 0.5 : -100, reason: 'scheduled employment' },
-      ...(ctx.foodProductionOpportunity && citizen.workplaceId ? [{ kind: 'work' as const, targetId: citizen.workplaceId, priority: 185, reason: 'Short productive work at a known food employer can resolve the food shortage.' }] : []),
+      { kind: 'eat', targetId: citizen.homeId, priority: protectedStorm && !ctx.hasOwnedMeal ? -100 : (citizen.needs.hunger > 55 ? citizen.needs.hunger * 1.5 : 5) + goals('eat') * 0.1, reason: 'hunger' },
+      { kind: 'shelter', targetId: citizen.homeId, priority: protectedStorm ? 40 : ctx.storm ? 240 - citizen.personality.courage * 0.5 + (recentAlarm ? 15 : 0) : -100, reason: 'regional hazard' },
+      { kind: 'socialize', ...(friend ? { targetId: friend.id } : {}), priority: !protectedStorm && friend && !ctx.isNight ? (100 - citizen.needs.social) * (0.8 + citizen.personality.sociability / 100) + goals('socialize') * 0.1 + (ctx.communicationLevel ?? 0) * 0.3 : -100, reason: 'companionship and relationships' },
+      { kind: 'work', ...(citizen.workplaceId ? { targetId: citizen.workplaceId } : {}), priority: !protectedStorm && ctx.isWorkTime && citizen.workplaceId ? 92 + citizen.personality.diligence * 0.35 + goals('work') * 0.1 + (ctx.serviceLevel ?? 0) * 0.5 : -100, reason: 'scheduled employment' },
+      ...(!protectedStorm && ctx.foodProductionOpportunity && citizen.workplaceId ? [{ kind: 'work' as const, targetId: citizen.workplaceId, priority: 185, reason: 'Short productive work at a known food employer can resolve the food shortage.' }] : []),
       { kind: 'idle', priority: 25 + citizen.personality.curiosity * 0.08, reason: 'free time' },
     ];
     return options.sort((a, b) => b.priority - a.priority || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0))[0]!;
@@ -85,6 +86,11 @@ export class IndividualBrain {
 /** Shared regional context is computed once per cohort, while needs and goals remain individual. */
 export class CollectiveFullBrain {
   decide(citizen: Citizen, ctx: SharedContext): Intention {
+    if (ctx.storm && ctx.shelteredAtHome) {
+      if (ctx.isNight || citizen.needs.energy < 28) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'sleep inside the existing safe shelter' };
+      if (ctx.hasOwnedMeal && citizen.needs.hunger > 72) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'owned meal inside the existing safe shelter' };
+      return { kind: 'shelter', targetId: citizen.homeId, priority: 100, reason: 'remain in the existing safe shelter' };
+    }
     if (ctx.storm) return { kind: 'shelter', targetId: citizen.homeId, priority: 200, reason: 'shared regional hazard' };
     if (ctx.isNight || citizen.needs.energy < 28) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'sleep schedule' };
     if (ctx.foodProductionOpportunity && citizen.workplaceId) return { kind: 'work', targetId: citizen.workplaceId, priority: 130, reason: 'Produce scarce food using the existing employment and workplace.' };
@@ -99,6 +105,11 @@ export class CollectiveFullBrain {
 /** Distant routines omit memory and social-search scoring, retaining the same persistent citizen state. */
 export class CollectiveSimpleBrain {
   decide(citizen: Citizen, ctx: SharedContext): Intention {
+    if (ctx.storm && ctx.shelteredAtHome) {
+      if (ctx.isNight || citizen.needs.energy < 25) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'essential sleep inside the existing safe shelter' };
+      if (ctx.hasOwnedMeal && citizen.needs.hunger > 75) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'owned meal inside the existing safe shelter' };
+      return { kind: 'shelter', targetId: citizen.homeId, priority: 100, reason: 'remain in the existing safe shelter' };
+    }
     if (ctx.storm) return { kind: 'shelter', targetId: citizen.homeId, priority: 200, reason: 'hazard routine' };
     if (ctx.isNight || citizen.needs.energy < 25) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'essential sleep' };
     if (ctx.foodProductionOpportunity && citizen.workplaceId) return { kind: 'work', targetId: citizen.workplaceId, priority: 130, reason: 'Essential short food-production shift.' };

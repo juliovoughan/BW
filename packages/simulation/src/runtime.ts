@@ -278,7 +278,7 @@ export class Simulation {
     return Simulation.restoreStored(save, store.checkpoints, options);
   }
 
-  advance(minutes: number, options: { interruptible?: boolean } = {}): AdvanceResult {
+  advance(minutes: number, options: { interruptible?: boolean; maxSameTimeTasks?: number } = {}): AdvanceResult {
     this.ensureActive();
     if (!Number.isSafeInteger(minutes) || minutes < 0) throw new RangeError('Advance requires nonnegative integer minutes.');
     if (this.advancing) throw new Error('Simulation advance cannot be nested.');
@@ -290,6 +290,10 @@ export class Simulation {
         onTime: at => { this.world.time = at; },
         shouldInterrupt: options.interruptible === false ? undefined : () => this.interruptReason,
         maxTasks: 1_000_000,
+        // A large city can legitimately collect more than ten thousand rents
+        // at one instant. Scale this operational guard with the pending queue,
+        // while retaining a finite ceiling and the independent total-work cap.
+        maxSameTimeTasks: options.maxSameTimeTasks ?? Math.max(10_000, Math.min(1_000_000, this.scheduler.pendingCount * 2)),
       });
     } finally { this.advancing = false; }
   }

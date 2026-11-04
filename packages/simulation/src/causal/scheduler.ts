@@ -3,6 +3,7 @@ import type { ComputationalCacheNamespace, ComputationalCacheRequest } from '../
 import { calendarAt, type WorldCalendar } from '../environment/calendar';
 import { BRAIN_DISTANCE, chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, findNearestFriend, validateBrainDistances, type BrainDistances, type Intention, type SharedContext } from '../population/brains';
 import { causalLocator } from './fingerprint';
+import { shelterContext } from '../population/shelter-context';
 
 /** Storage is optional. The synchronous confirmation path never waits for disk. */
 export interface CausalComputationalCache {
@@ -285,6 +286,7 @@ export class CausalTurnScheduler {
           const workTime = contract ? contract.startMinute < contract.endMinute ? minute >= contract.startMinute && minute < contract.endMinute : minute >= contract.startMinute || minute < contract.endMinute : false;
           context = { ...context, isWorkTime: workTime, isNight: context.isNight && !workTime };
         }
+        if (context.storm) context = { ...context, ...shelterContext(world, current) };
         // Food opportunities are re-read at confirmation; this projection never
         // predicts inventory consumption, purchases, contracts or wages.
         if (brain !== 'simple') context = this.friendContext(current, context, false);
@@ -319,12 +321,13 @@ export class CausalTurnScheduler {
     if (!['idle', 'sleeping', 'sheltering'].includes(citizen.activity.kind)) return undefined;
     const elapsed = Math.max(0, at - citizen.lastUpdateAt), sleeping = citizen.activity.kind === 'sleeping';
     const region = world.regions[citizen.position.regionId]!, storm = region.weather.condition === 'storm' || region.flood >= 0.6 || region.fire >= 0.25;
+    const sheltered = storm && shelterContext(world, citizen).shelteredAtHome;
     return { ...citizen,
       ...(world.life?.development?.actors[citizen.id] ? { personality: getEffectivePersonality(world, citizen.id) } : {}),
       needs: { hunger: round(citizen.needs.hunger + elapsed * (sleeping ? 0.035 : 0.07)),
         energy: round(citizen.needs.energy + elapsed * (sleeping ? 0.18 : -0.025)),
         social: round(citizen.needs.social - elapsed * (sleeping ? 0.006 : 0.018)),
-        safety: round(citizen.needs.safety + elapsed * (storm && citizen.activity.kind !== 'sheltering' && !sleeping ? -0.12 : 0.08)) } };
+        safety: round(citizen.needs.safety + elapsed * (storm && !sheltered && citizen.activity.kind !== 'sheltering' && !sleeping ? -0.12 : 0.08)) } };
   }
   private compute(citizen: Citizen, brain: BrainTier, context: SharedContext): Intention { return brain === 'individual' ? this.individual.decide(citizen, context) : brain === 'batch' ? this.collective.decide(citizen, context) : this.simple.decide(citizen, context); }
   private calendarRequest(at: number): ComputationalCacheRequest {
@@ -365,7 +368,8 @@ export class CausalTurnScheduler {
   private intentionInput(citizen: Citizen, brain: BrainTier, context: SharedContext): string {
     const started = performance.now();
     const result = JSON.stringify([brain, citizen.id, citizen.personality, citizen.needs, citizen.goals, citizen.memories, citizen.lastUpdateAt, citizen.homeId, citizen.workplaceId,
-      context.preparedFriendId, context.isWorkTime, context.isNight, context.storm, context.serviceLevel ?? 0, context.communicationLevel ?? 0, !!context.selfReliable, !!context.foodProductionOpportunity]);
+      context.preparedFriendId, context.isWorkTime, context.isNight, context.storm, context.serviceLevel ?? 0, context.communicationLevel ?? 0, !!context.selfReliable, !!context.foodProductionOpportunity,
+      !!context.shelteredAtHome, !!context.hasOwnedMeal]);
     this.counters.dependencyFingerprintMs += performance.now() - started; this.counters.fingerprintInputBytes += result.length * 2;
     return result;
   }
@@ -373,7 +377,7 @@ export class CausalTurnScheduler {
     const started = performance.now();
     const cognition = causalLocator(input);
     this.counters.dependencyFingerprintMs += performance.now() - started;
-    return { operationId: `brain-intention:v1:${citizen.id}`, sourceVersion: cognition, logicalAt: at, expiresAt: at,
+    return { operationId: `brain-intention:v2:${citizen.id}`, sourceVersion: cognition, logicalAt: at, expiresAt: at,
       dependencies: [{ kind: 'cognitive', scope: 'brain-input', id: citizen.id, version: cognition }] };
   }
   private validate(operation: () => boolean): boolean {

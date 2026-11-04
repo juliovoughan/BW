@@ -121,7 +121,7 @@ describe('Phase07 experimental causal preparation above the ordinary scheduler',
     h.world.citizens.bob!.position.x = 5000;
     const before = h.scheduler.snapshot();
     await h.causal.prepare({ maxOperations: 1 });
-    expect(observed.written[0]?.request.operationId).toBe('brain-intention:v1:bob'); expect(h.scheduler.snapshot()).toEqual(before);
+    expect(observed.written[0]?.request.operationId).toBe('brain-intention:v2:bob'); expect(h.scheduler.snapshot()).toEqual(before);
     const other = observingCache(), normal = harness({ cache: other.cache, persistMinimumCostMs: 0 });
     await normal.causal.prepare({ horizons: 1, maxOperations: 2, actorIds: ['bob', 'bob'] });
     expect(other.written.map(entry => entry.request.operationId)).toEqual(['calendar:v1', 'social-partner:v1:bob']);
