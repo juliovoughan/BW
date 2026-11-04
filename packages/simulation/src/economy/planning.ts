@@ -105,3 +105,20 @@ export function planWorkPayment(world: WorldState, actorId: string, start: numbe
     { type: 'stats.add', key: 'wagesPaidCents', value: amount },
   ];
 }
+
+/** A failed physical retail attempt is information for the visitor. This does
+ * not broadcast stock changes or correct distant plans. Global availability
+ * queries and remote same-region API calls produce no observation.
+ */
+export function observePurchaseFailure(world: WorldState, actorId: string, buildingId: string, goodId: string): WorldCommand[] {
+  if (!world.mobility || !world.society || !world.life?.markets[buildingId] || !world.life.goods[goodId]) return [];
+  const actor = actorFor(world, actorId), building = world.buildings[buildingId], social = world.society.actors[actorId];
+  if (!actor || !building || !social || world.life.activeActions[actorId] || world.mobility?.journeys[actorId]?.status === 'in-transit') return [];
+  if (actor.position.regionId !== building.position.regionId || Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) > world.society.settings.interactionRadius) return [];
+  if ((world.life.inventories[buildingId]?.[goodId] ?? 0) > 0 || !isMarketOpen(world, buildingId)) return [];
+  const id = `stockout:${actorId}:${buildingId}:${goodId}:${world.time}`;
+  if (world.society.facts[id] || Object.keys(social.knowledge).length >= world.society.settings.maxKnowledge) return [];
+  return [{ type: 'social.fact', fact: { id, at: world.time, regionId: building.position.regionId, entityIds: [actorId, buildingId],
+    claim: { type: 'incident', subjectId: actorId, label: `market-stockout:${buildingId}:${goodId}` }, origin: 'observation',
+    importance: .45, disclosure: 'public', transmissions: 0 }, witnessIds: [actorId] }];
+}

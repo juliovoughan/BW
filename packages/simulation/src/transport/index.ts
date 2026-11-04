@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { assertTransportIntegrity, externalUnitPrice, isFreightRouteBlocked, type FreightOrder, type LifeResult, type TransportCommand, type WorldCommand, type WorldState } from '@blackwater/core';
+import { assertTransportIntegrity, externalUnitPrice, incomingShipments, isFreightRouteBlocked, type FreightOrder, type LifeResult, type TransportCommand, type WorldCommand, type WorldState } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import raw from './routes.json';
 import { externalFreightQuote, nextExternalPrices } from './economic-logistics';
@@ -125,10 +125,13 @@ export class TransportEngine {
       const business = world.economics!.businesses[marketId];
       if (!business || business.status !== 'operating') continue;
       const inventory = life.inventories[marketId] ?? {};
-      const incoming = (goodId: string) => Object.values(state.orders).reduce((n, order) => n + (order.marketId === marketId && order.goodId === goodId && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
+      const incoming = (goodId: string) => incomingShipments(world, marketId, goodId) + Object.values(state.orders).reduce((n, order) => n + (order.marketId === marketId && order.goodId === goodId && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
       const target = Math.max(1, Math.ceil(business.inputTarget));
       const missing = Math.max(0, target - (inventory.flour ?? 0) - incoming('flour'));
-      if (!world.industry && missing > target / 3) {
+      // Installed local machinery is not proof that its inputs/output can meet
+      // demand. Existing paid local cargo is counted first; the finite exterior
+      // may fund the remaining shortfall through the ordinary freight rules.
+      if (missing > target / 3) {
         const first = externalFreightQuote(world, marketId, 'flour', 1);
         const quantity = Math.min(10000, missing, first.availableQuantity, first.capacityQuantity, first.affordableQuantity);
         if (quantity > 0) {
@@ -139,7 +142,6 @@ export class TransportEngine {
       }
       if (business.effectiveDemand > business.potentialFoodPerDay * 1.08 && business.ovens < world.economics!.settings.maxOvens && business.project?.status !== 'building') {
         for (const [goodId, needed] of [['oven', 1], ['building-material', world.economics!.settings.materialsPerOven]] as const) {
-          if (world.industry && goodId === 'building-material') continue;
           const missingCapital = Math.max(0, needed - (inventory[goodId] ?? 0) - incoming(goodId));
           if (!missingCapital) continue;
           const quote = externalFreightQuote(world, marketId, goodId, missingCapital);
@@ -149,7 +151,7 @@ export class TransportEngine {
       // Emergency finished-food purchases compete with local production when exterior food actually exists.
       const reserve = Math.max(1, Math.ceil(business.desiredFoodPerDay / 4));
       const breadMissing = Math.max(0, reserve - (inventory.bread ?? 0) - incoming('bread'));
-      if (!world.industry && breadMissing > 0) {
+      if (breadMissing > 0) {
         const first = externalFreightQuote(world, marketId, 'bread', 1);
         const quantity = Math.min(10000, breadMissing, first.availableQuantity, first.capacityQuantity, first.affordableQuantity);
         if (quantity > 0) { const quote = externalFreightQuote(world, marketId, 'bread', quantity); if (quote.ok && quote.landedUnitCents <= business.expectedPriceCents) this.import(marketId, 'bread', quantity); }

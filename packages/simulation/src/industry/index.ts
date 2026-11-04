@@ -139,7 +139,16 @@ export class IndustryEngine {
     for (const business of Object.values(world.economics?.businesses ?? {}).sort((a, b) => lexical(a.id, b.id))) {
       if (business.status !== 'operating') continue;
       this.procure(business.id, 'flour', Math.max(1, Math.ceil(business.inputTarget)));
-      if (business.project?.status === 'building') this.procure(business.id, 'building-material', world.economics!.settings.materialsPerOven);
+      const settings = world.economics!.settings;
+      // The project reserves delivered materials when it starts. Waiting for
+      // "building" before ordering those inputs creates a circular dependency;
+      // ordering again afterwards merely buys a second unused set.
+      const expansionNeeded = business.effectiveDemand > business.potentialFoodPerDay * 1.08
+        && business.ovens < settings.maxOvens && business.project?.status !== 'building';
+      const ovenAvailable = (world.life!.inventories[business.id]?.oven ?? 0) + incomingShipments(world, business.id, 'oven')
+        + Object.values(world.transport?.orders ?? {}).reduce((n, order) => n + (order.marketId === business.id && order.goodId === 'oven'
+          && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
+      if (expansionNeeded && ovenAvailable > 0) this.procure(business.id, 'building-material', settings.materialsPerOven);
     }
   }
   private sync(): void {

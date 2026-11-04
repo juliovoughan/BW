@@ -2,7 +2,7 @@ import type { LifeResult, WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { economyCatalog } from './catalog';
 import { ProductionMarketEngine } from './live-market';
-import { actorFor, consumptionNeeds, isMarketOpen, needCommand, planPurchase } from './planning';
+import { actorFor, consumptionNeeds, isMarketOpen, needCommand, planPurchase, observePurchaseFailure } from './planning';
 
 /** Finite goods, explicit recipes, paid wholesale imports and demand-sensitive prices. */
 export class EconomyEngine {
@@ -26,8 +26,17 @@ export class EconomyEngine {
   business(command: import('@blackwater/core').EconomicCommand): LifeResult { return this.live?.command(command) ?? { ok: false, reason: 'Live economics not active.' }; }
   buy(actorId: string, buildingId: string, goodId: string, quantity: number): LifeResult {
     const plan = planPurchase(this.ctx.world, actorId, buildingId, goodId, quantity);
-    if (!plan.ok) return { ok: false, reason: plan.reason };
-    return this.commit('purchase', plan.commands);
+    if (!plan.ok) {
+      const observed = observePurchaseFailure(this.ctx.world, actorId, buildingId, goodId);
+      if (observed.length) this.commit('observed-stockout', observed);
+      return { ok: false, reason: plan.reason };
+    }
+    const result = this.commit('purchase', plan.commands);
+    if (!result.ok) {
+      const observed = observePurchaseFailure(this.ctx.world, actorId, buildingId, goodId);
+      if (observed.length) this.commit('observed-stockout', observed);
+    }
+    return result;
   }
   consume(actorId: string, goodId: string, quantity = 1): LifeResult {
     const { world } = this.ctx, actor = actorFor(world, actorId), life = world.life;
