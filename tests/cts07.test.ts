@@ -160,10 +160,17 @@ describe('Phase07 experimental causal preparation above the ordinary scheduler',
   it('bounds waits for an unresponsive optional cache and retains a synchronous conventional fallback', async () => {
     const observed = observingCache(); observed.cache.get = async () => new Promise<never>(() => undefined);
     const h = harness({ cache: observed.cache }), before = h.save();
-    expect(await h.causal.prepare({ maxMs: 10 })).toMatchObject({ status: 'BUDGET_EXHAUSTED', operations: 1 });
-    expect(h.causal.metrics().storageTimeouts).toBe(1); expect(h.save()).toEqual(before);
-    const citizen = h.world.citizens.alice!, context = h.context(), brain = new IndividualBrain();
-    expect(h.causal.decide(citizen, 'individual', context, ctx => brain.decide(citizen, ctx))).toEqual(brain.decide(citizen, context)); h.causal.dispose();
+    // Advance a controlled host clock after I/O starts. A loaded CI machine may
+    // legitimately spend a real 10ms budget before the first optional read.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    try {
+      const preparing = h.causal.prepare({ maxMs: 10 });
+      await vi.advanceTimersByTimeAsync(10);
+      expect(await preparing).toMatchObject({ status: 'BUDGET_EXHAUSTED', operations: 1 });
+      expect(h.causal.metrics().storageTimeouts).toBe(1); expect(h.save()).toEqual(before);
+      const citizen = h.world.citizens.alice!, context = h.context(), brain = new IndividualBrain();
+      expect(h.causal.decide(citizen, 'individual', context, ctx => brain.decide(citizen, ctx))).toEqual(brain.decide(citizen, context));
+    } finally { h.causal.dispose(); vi.useRealTimers(); }
   });
 
   it('cancels even when optional storage ignores cancellation and does not wait for its promise', async () => {

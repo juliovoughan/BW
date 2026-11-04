@@ -19,7 +19,7 @@ await mkdir(dirname(output), { recursive: true });
 const source = await sourceProvenance(), startedAt = new Date().toISOString(), started = performance.now();
 const gc = observeGc(), samples: { phase: string; memory: ReturnType<typeof memorySample> }[] = [];
 const mark = (phase: string) => samples.push({ phase, memory: memorySample() });
-const config = { version: 'phase07-profile-v1', population, minutes, step, workload, seed, instrument, sampleCpu, warmupMinutes };
+const config = { version: 'phase07-profile-v2', population, minutes, step, workload, seed, instrument, sampleCpu, warmupMinutes };
 await writeFile(`${output}.started.json`, JSON.stringify({ status: 'INCOMPLETE', startedAt, source, config, command: [process.execPath, ...process.argv.slice(1)] }, null, 2) + '\n', { flag: 'wx' });
 mark('before-warmup');
 const warmupAt = performance.now();
@@ -31,7 +31,7 @@ mark('after-initialization');
 const initial = conservedTotals(simulation.world), initialDigest = createHash('sha256');
 const hashInitialAt = performance.now(); const initialExport = await simulation.exportSave({ write(chunk) { initialDigest.update(chunk); } });
 const initialHash = initialDigest.digest('hex'), initialHashMs = performance.now() - hashInitialAt; mark('after-initial-hash');
-const profiler = instrument ? new EngineProfiler07(simulation) : undefined;
+let profiler = instrument ? new EngineProfiler07(simulation) : undefined;
 const stopCpu = sampleCpu ? await startCpuSampling07(integerArgument(args, 'sampling-micros', 1000)) : undefined;
 const turns: { minutes: number; wallMs: number; cpuMs: number; logicalAt: number }[] = [];
 const advanceCpu = process.cpuUsage(), advanceAt = performance.now();
@@ -58,9 +58,12 @@ if (checkpointDirectory) {
   checkpoint = { directory: checkpointDirectory, writeMs: performance.now() - writeAt, loadMs: 0, bytes: exported.bytes, equivalent: false }; mark('after-checkpoint');
 }
 const profile = profiler?.readSummary(), scheduler = structuredClone(simulation.scheduler.metrics), brains = simulation.population.brainCounts(), logicalAt = simulation.world.time;
-const memoryBudget = simulation.memory.inspect(); profiler?.detach(); simulation.dispose(); simulation = undefined;
+const memoryBudget = simulation.memory.inspect(); profiler?.detach(); profiler = undefined;
+simulation.dispose(); simulation = undefined;
+const ownership = { profilerReleasedBeforeReadback: profiler === undefined, operationalEngineReleasedBeforeReadback: simulation === undefined };
 await yieldTurn(); mark('after-engine-release');
 if (checkpoint && store) {
+  if (profiler || simulation) throw new Error('Release profiler and operational engine references before checkpoint readback.');
   const loadAt = performance.now(); simulation = await Simulation.fromCheckpoint(store, 'profile'); checkpoint.loadMs = performance.now() - loadAt;
   if (!simulation) throw new Error('Missing committed profile checkpoint.');
   mark('after-load'); const digest = createHash('sha256'); const reexport = await simulation.exportSave({ write(chunk) { digest.update(chunk); } });
@@ -75,7 +78,7 @@ const report = { status: 'PASSED', startedAt, endedAt: new Date().toISOString(),
   elapsedMs: performance.now() - started, warmupMs, initializationMs, initialHashMs, initialHash, initialBytes: initialExport.bytes, finalHash, saveBytes: exported.bytes, logicalAt,
   engine: { cpuMs: engineCpuMs, wallMs: engineWallMs, summedAdvanceMs, turnMeanMs: summedAdvanceMs / Math.max(1, turns.length), turnMedianMs: quantile(sorted, .5), turnP95Ms: quantile(sorted, .95), turnMaxMs: sorted.at(-1) ?? 0, turns },
   harness: { validationMs, validationCpuMs: (validationCost.user + validationCost.system) / 1000, exportMs, exportCpuMs: (exportCost.user + exportCost.system) / 1000, note: 'Initial/final full streaming hashes, integrity/conservation checks and durable I/O are outside measured engine advance. All are inside process maxRSS.' },
-  checkpoint, profile, scheduler, brains, memoryBudget, memory: measuredPeak(samples.map(sample => sample.memory)), memoryByPhase: samples, gc: { ...gc.summary(), events: gc.events }, cpuSamples: cpuProfile ? summarizeCpuProfile07(cpuProfile) : undefined,
-  limitations: ['This command executes one sample; no repeated-run medians are implied by per-turn quantiles.', args.get('environment-note') ?? 'Host load was not controlled. Direct optimization comparisons require isolated sequential matching workloads.', 'Sampling/profiling add overhead. Compare instrumented runs only with the same switches.', 'Endpoint heap/RSS samples can miss transient peaks; process maxRSS is an OS lifetime high-watermark.', 'CPU sample categories and scheduler wall metrics overlap; do not sum them as disjoint costs.', 'The original operational engine is released before loading its checkpoint. V8 may retain unreachable heap until ordinary GC; no forced GC.'] };
+  checkpoint, profile, scheduler, brains, memoryBudget, ownership, memory: measuredPeak(samples.map(sample => sample.memory)), memoryByPhase: samples, gc: { ...gc.summary(), events: gc.events }, cpuSamples: cpuProfile ? summarizeCpuProfile07(cpuProfile) : undefined,
+  limitations: ['This command executes one sample; no repeated-run medians are implied by per-turn quantiles.', args.get('environment-note') ?? 'Host load was not controlled. Direct optimization comparisons require isolated sequential matching workloads.', 'Sampling/profiling add overhead. Compare instrumented runs only with the same switches.', 'Endpoint heap/RSS samples can miss transient peaks; process maxRSS is an OS lifetime high-watermark.', 'CPU sample categories and scheduler wall metrics overlap; do not sum them as disjoint costs.', 'Profiler hooks are detached and the profiler reference is explicitly released before disposing the original engine and loading its checkpoint. Unreachable heap may remain until ordinary GC; no GC is forced.', 'Harness v2 corrects a retained profiler reference in instrumented v1 checkpoint readbacks. Preserve v1 measurements; their full-lifetime RSS is not a certified single-world peak.'] };
 gc.stop(); await writeFile(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
 console.log(JSON.stringify({ status: report.status, population, minutes, engineCpuMs, engineWallMs, finalHash, output, cpuSamples: report.cpuSamples?.categories }));
