@@ -19,6 +19,7 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
     if (!pendingBuildings.has(id)) invariant(world.buildings[id]!.ownerId === r.ownerId, 'Property ownership diverged');
   }
   const active = new Set<string>();
+  let arrearsCents = 0, rentPaidCents = 0;
   for (const [id, l] of Object.entries(state.leases)) {
     invariant(id === l.id && state.records[l.buildingId] && world.buildings[l.buildingId]?.kind === 'home' && (l.actorId === world.player.id || world.citizens[l.actorId]), 'Lease reference missing');
     invariant(['active', 'ended'].includes(l.status) && integer(l.startedAt) && integer(l.nextDueAt) && integer(l.rentCents, 1)
@@ -32,6 +33,9 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
       }
     }
     if (l.externalExpenseId) invariant(world.life?.expenses[l.externalExpenseId]?.actorId === l.actorId, 'Legacy lease expense missing');
+    // Reuse the mandatory full lease traversal rather than allocating another
+    // array and rescanning every receipt for each individual rent collection.
+    if (!l.externalExpenseId) { arrearsCents += l.arrearsCents; rentPaidCents += l.totalPaidCents; }
   }
   for (const [id, p] of Object.entries(state.plots)) {
     invariant(p.id === id && (p.ownerId === 'world' || p.ownerId === world.player.id || world.citizens[p.ownerId]) && integer(p.priceCents), 'Invalid plot'); validatePosition(p.position, world);
@@ -39,6 +43,8 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
     if (p.buildingId) invariant(world.buildings[p.buildingId] || pendingBuildings.has(p.buildingId), 'Plot completed building missing');
   }
   const builders = new Set<string>();
+  let projectsStarted = 0, projectsCompleted = 0, projectsFailed = 0;
+  let constructionPaidCents = 0, laborMinutes = 0, materialsConsumed = 0;
   for (const [id, p] of Object.entries(state.projects)) {
     invariant(id === p.id && ['housing', 'productive'].includes(p.kind) && ['waiting-materials', 'building', 'blocked', 'completed', 'cancelled', 'failed'].includes(p.status), 'Invalid project');
     invariant(world.accounts[p.investorAccountId] && world.buildings[p.builderId], 'Project participants missing');
@@ -50,15 +56,15 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
     else invariant(p.targetBuildingId && world.buildings[p.targetBuildingId]?.kind !== 'home', 'Expansion requires productive premises');
     if (!['completed', 'failed', 'cancelled'].includes(p.status)) { invariant(!builders.has(p.builderId), 'Builder labor assigned to two projects'); builders.add(p.builderId); }
     if (p.status === 'completed') invariant(p.completedAt !== undefined && p.laborDone === p.laborRequired && p.materialConsumed === p.materialRequired && p.reservedMaterial === 0, 'Premature project completion');
+    projectsStarted++; projectsCompleted += Number(p.status === 'completed'); projectsFailed += Number(p.status === 'failed');
+    constructionPaidCents += p.paidCents; laborMinutes += p.laborDone; materialsConsumed += p.materialConsumed;
   }
   for (const value of Object.values(state.stats)) invariant(integer(value), 'Invalid property statistics');
-  const leases = Object.values(state.leases).filter(l => !l.externalExpenseId), projects = Object.values(state.projects);
-  invariant(leases.reduce((sum, l) => sum + l.arrearsCents, 0) === state.stats.arrearsCents, 'Rent arrears accounting diverged');
-  invariant(leases.reduce((sum, l) => sum + l.totalPaidCents, 0) === state.stats.rentPaidCents, 'Rent receipt accounting diverged');
-  invariant(projects.length === state.stats.projectsStarted && projects.filter(p => p.status === 'completed').length === state.stats.projectsCompleted
-    && projects.filter(p => p.status === 'failed').length === state.stats.projectsFailed, 'Construction status accounting diverged');
-  invariant(projects.reduce((sum, p) => sum + p.paidCents, 0) === state.stats.constructionPaidCents
-    && projects.reduce((sum, p) => sum + p.laborDone, 0) === state.stats.laborMinutes
-    && projects.reduce((sum, p) => sum + p.materialConsumed, 0) === state.stats.materialsConsumed, 'Construction input/service accounting diverged');
+  invariant(arrearsCents === state.stats.arrearsCents, 'Rent arrears accounting diverged');
+  invariant(rentPaidCents === state.stats.rentPaidCents, 'Rent receipt accounting diverged');
+  invariant(projectsStarted === state.stats.projectsStarted && projectsCompleted === state.stats.projectsCompleted
+    && projectsFailed === state.stats.projectsFailed, 'Construction status accounting diverged');
+  invariant(constructionPaidCents === state.stats.constructionPaidCents && laborMinutes === state.stats.laborMinutes
+    && materialsConsumed === state.stats.materialsConsumed, 'Construction input/service accounting diverged');
 }
 export function assertPropertyIntegrity(world: WorldState): void { if (world.property) validatePropertyState(world.property, world); }

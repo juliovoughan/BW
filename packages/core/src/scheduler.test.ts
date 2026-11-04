@@ -2,6 +2,33 @@ import { describe, expect, it } from 'vitest';
 import { SchedulerDependencyError, SchedulerLoopError, WorldScheduler } from './scheduler';
 
 describe('WorldScheduler', () => {
+  it('exposes bounded upcoming tasks in execution order without exposing queue objects', () => {
+    const scheduler = new WorldScheduler();
+    scheduler.schedule({ id: 'later', kind: 'work', dueAt: 20, payload: { count: 1 } });
+    scheduler.schedule({ id: 'low', kind: 'work', dueAt: 10, priority: 1 });
+    scheduler.schedule({ id: 'high', kind: 'work', dueAt: 10, priority: 9 });
+    scheduler.cancel('low');
+    const before = scheduler.snapshot();
+    expect(scheduler.pendingCount).toBe(2);
+    expect(scheduler.peekUpcoming(1).map(task => task.id)).toEqual(['high']);
+    expect(scheduler.peekUpcoming(3)).toEqual(scheduler.pending);
+    (scheduler.peekUpcoming(3)[1]!.payload as { count: number }).count = 8;
+    expect(scheduler.snapshot()).toEqual(before);
+    expect(scheduler.peekUpcoming(0)).toEqual([]);
+    expect(() => scheduler.peekUpcoming(-1)).toThrow();
+  });
+  it('finds unique event horizons even when hundreds of tasks share the first instant', () => {
+    const scheduler = new WorldScheduler();
+    for (let index = 0; index < 200; index++) scheduler.schedule({ id: `same:${index}`, kind: 'work', dueAt: 10 });
+    scheduler.schedule({ id: 'second', kind: 'work', dueAt: 20 });
+    scheduler.schedule({ id: 'third', kind: 'work', dueAt: 30 });
+    expect(scheduler.peekUpcomingTimes()).toEqual([10, 20, 30]);
+    const detached = scheduler.peekUpcomingTimes(2); detached[0] = 99;
+    expect(scheduler.peekUpcomingTimes(2)).toEqual([10, 20]);
+    expect(scheduler.peekUpcomingTimes(0)).toEqual([]);
+    scheduler.cancel('second');
+    expect(scheduler.peekUpcomingTimes()).toEqual([10, 30]);
+  });
   it('looks up task identity across replacement, execution and restoration without exposing mutable state', () => {
     const scheduler = new WorldScheduler();
     scheduler.schedule({ id: 'task', kind: 'test', dueAt: 5, payload: { value: 1 } });

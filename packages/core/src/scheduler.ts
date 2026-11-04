@@ -99,6 +99,38 @@ export class WorldScheduler {
 
   constructor(now = 0) { integer(now, 'now'); this.clock = now; }
   get now(): number { return this.clock; }
+  /** Operational queue size without materializing a persistence snapshot. */
+  get pendingCount(): number { return this.active.size; }
+  /** Unique logical event boundaries; many tasks may share the same instant. */
+  peekUpcomingTimes(limit = 3): number[] {
+    integer(limit, 'upcoming time limit');
+    if (!limit) return [];
+    const selected: number[] = [];
+    for (const entry of this.active.values()) {
+      const at = entry.task.dueAt;
+      let index = selected.length;
+      while (index > 0 && at < selected[index - 1]!) index--;
+      if (selected[index - 1] === at || index >= limit) continue;
+      selected.splice(index, 0, at);
+      if (selected.length > limit) selected.pop();
+    }
+    return selected;
+  }
+  /** A detached, bounded chronological view for speculative preparation. */
+  peekUpcoming(limit = 3): ScheduledTask[] {
+    integer(limit, 'upcoming limit');
+    if (!limit) return [];
+    const selected: ScheduledTask[] = [];
+    for (const entry of this.active.values()) {
+      const task = entry.task;
+      let index = selected.length;
+      while (index > 0 && taskOrder(task, selected[index - 1]!) < 0) index--;
+      if (index >= limit) continue;
+      selected.splice(index, 0, task);
+      if (selected.length > limit) selected.pop();
+    }
+    return selected.map(task => structuredClone(task));
+  }
   get pending(): ScheduledTask[] {
     return [...this.active.values()].map(entry => structuredClone(entry.task)).sort(taskOrder);
   }
