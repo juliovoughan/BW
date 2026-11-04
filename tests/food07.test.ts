@@ -10,7 +10,7 @@ import { assertConserved, conservedTotals } from '../tools/benchmark/phase05-com
  * resolver execute unchanged; unrelated population decisions are not installed.
  * Endowments below are fixture inputs, never a runtime replenishment rule.
  */
-function foodFixture(options: { externalFlour?: number; localFlour?: number; retailBread?: number; labor?: boolean; material?: number; demand?: number; spareOven?: number; nonFoodEmployment?: boolean } = {}) {
+function foodFixture(options: { externalFlour?: number; externalMaterial?: number; localFlour?: number; retailBread?: number; labor?: boolean; material?: number; demand?: number; spareOven?: number; nonFoodEmployment?: boolean } = {}) {
   const original = Simulation.create({ seed: 'phase07-food-contracts', population: 12, workload: 'phase06' });
   const snapshot = original.snapshot(); original.dispose(); const world = snapshot.world;
   world.time = 480;
@@ -55,6 +55,7 @@ function foodFixture(options: { externalFlour?: number; localFlour?: number; ret
   world.life!.inventories.world!.flour = options.externalFlour ?? 1000;
   world.life!.inventories.world!.bread = 0;
   world.life!.inventories.world!.cracker = 0;
+  if (options.externalMaterial !== undefined) world.life!.inventories.world!['building-material'] = options.externalMaterial;
   for (const facility of Object.values(world.industry!.facilities)) {
     const stock = world.life!.inventories[facility.buildingId]!;
     for (const good of ['standing-grain', 'wheat', 'flour']) if (stock[good] !== undefined) stock[good] = 0;
@@ -173,7 +174,7 @@ describe('Phase07 food supply and consumption contracts', () => {
   });
 
   it('procures finite local construction material before a bakery expansion project exists', () => {
-    const h = foodFixture({ material: 20, demand: 1000, spareOven: 1 });
+    const h = foodFixture({ material: 20, externalMaterial: 0, demand: 1000, spareOven: 1 });
     try {
       const total = conservedTotals(h.world);
       h.advance(1);
@@ -199,5 +200,40 @@ describe('Phase07 food supply and consumption contracts', () => {
       expect(h.world.life!.inventories.world!.flour).toBe(1000);
       h.assert();
     } finally { h.dispose(); }
+  });
+
+  it('counts paid exterior cargo before local procurement and industry demand forecasting', () => {
+    const h = foodFixture({ localFlour: 100 });
+    try {
+      expect(h.transport.import(h.businessId, 'flour', 100).ok).toBe(true);
+      const shipments = h.world.mobility!.stats.shipmentsStarted;
+      expect(h.industry.procure(h.businessId, 'flour', 100).ok).toBe(true);
+      expect(h.world.mobility!.stats.shipmentsStarted).toBe(shipments);
+      expect(h.industry.command({ type: 'industry.review', facilityId: 'industry:mill' }).ok).toBe(true);
+      expect(h.world.industry!.facilities['industry:mill']!.observedDemand).toBe(0);
+      expect(h.world.life!.inventories['industry:mill']!.flour).toBe(100); h.assert();
+    } finally { h.dispose(); }
+  });
+
+  it('observes a zero-minute acquisition latency when a timed meal purchases and consumes atomically', () => {
+    const original = Simulation.create({ seed: 'phase07-purchase-meal', population: 12, workload: 'phase06' });
+    original.advance(90, { interruptible: false }); const save = original.snapshot(); original.dispose();
+    const diner = Object.values(save.world.citizens).find(citizen => save.world.mobility!.journeys[citizen.id]?.status !== 'in-transit' && !save.world.life!.activeActions[citizen.id])!;
+    const marketId = Object.keys(save.world.life!.markets).sort()[0]!, market = save.world.buildings[marketId]!;
+    diner.position = { ...market.position }; diner.needs.hunger = 95; diner.needs.energy = 90;
+    diner.activity = { kind: 'eating', startedAt: save.world.time, until: save.world.time + 20 }; diner.nextDecisionAt = save.world.time + 20;
+    save.world.life!.inventories[diner.id] = { bread: 0, water: 1 };
+    expect(save.world.life!.inventories[marketId]!.bread).toBeGreaterThan(0);
+    for (const task of save.scheduler.tasks) if (task.kind === 'population.cohort' && Array.isArray(task.payload) && task.payload.includes(diner.id)) task.dueAt = save.world.time;
+    const sim = Simulation.fromSave(save), observer = new FoodSupplyChainDiagnostics(sim.world, sim.bus), initial = conservedTotals(sim.world);
+    try {
+      sim.advance(20, { interruptible: false });
+      expect(sim.world.life!.inventories[diner.id]!.bread).toBe(0);
+      expect(sim.world.citizens[diner.id]!.needs.hunger).toBeLessThan(70);
+      expect(observer.counters().foodPurchases).toBeGreaterThan(0);
+      expect(observer.counters().observedAcquisitionToReductionSamples).toBeGreaterThan(0);
+      expect(observer.counters().maximumObservedAcquisitionToReductionMinutes).toBe(0);
+      assertConserved(sim.world, initial); assertWorldIntegrity(sim.world);
+    } finally { observer.dispose(); sim.dispose(); }
   });
 });

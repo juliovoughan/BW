@@ -1,5 +1,5 @@
 import {
-  incomingShipments, industryOffers, industryStoredUnits, industryStorageEligible, isUrbanResident, planShipment,
+  incomingIndustryGoods, industryOffers, industryStoredUnits, industryStorageEligible, isUrbanResident, planShipment,
   type IndustryCommand, type IndustryFacility, type LifeResult, type WorldCommand,
 } from '@blackwater/core';
 import type { EngineContext } from '../context';
@@ -87,7 +87,7 @@ export class IndustryEngine {
       const requested = this.command({ type: 'industry.demand', buyerId: buildingId, goodId, target });
       if (!requested.ok) return requested;
     }
-    let missing = Math.max(0, target - (life.inventories[buildingId]?.[goodId] ?? 0) - incomingShipments(world, buildingId, goodId));
+    let missing = Math.max(0, target - (life.inventories[buildingId]?.[goodId] ?? 0) - incomingIndustryGoods(world, buildingId, goodId));
     if (!missing) return { ok: true };
     const facility = Object.values(state.facilities).find(f => f.buildingId === buildingId);
     if (facility && industryStorageEligible(goodId, state.recipes[facility.recipeId]!.equipmentGoodId)) {
@@ -145,9 +145,7 @@ export class IndustryEngine {
       // ordering again afterwards merely buys a second unused set.
       const expansionNeeded = business.effectiveDemand > business.potentialFoodPerDay * 1.08
         && business.ovens < settings.maxOvens && business.project?.status !== 'building';
-      const ovenAvailable = (world.life!.inventories[business.id]?.oven ?? 0) + incomingShipments(world, business.id, 'oven')
-        + Object.values(world.transport?.orders ?? {}).reduce((n, order) => n + (order.marketId === business.id && order.goodId === 'oven'
-          && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
+      const ovenAvailable = (world.life!.inventories[business.id]?.oven ?? 0) + incomingIndustryGoods(world, business.id, 'oven');
       if (expansionNeeded && ovenAvailable > 0) this.procure(business.id, 'building-material', settings.materialsPerOven);
     }
   }

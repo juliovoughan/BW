@@ -27,7 +27,15 @@ async function worker(mode: Mode) {
   const directory = args.get('directory'); if (!directory) throw Error('Worker requires a cache directory');
   const output = await mutableReportOutput(args.get('output') ?? 'artifacts/runs/phase-07/cts-worker.json');
   await mkdir(dirname(output), { recursive: true });
-  const started = performance.now(), cpuStarted = process.cpuUsage(), source = await sourceProvenance();
+  const processStarted = performance.now(), processCpuStarted = process.cpuUsage(), source = await sourceProvenance();
+  const warmupMinutes = integerArgument(args, 'warmup-minutes', 60), warmupAt = performance.now(), warmupCpu = process.cpuUsage();
+  if (warmupMinutes) {
+    let warmup: Simulation | undefined = createSimulation({ seed: 'phase07-cts-jit-warmup', population: 100, workload: 'phase06' });
+    warmup.advance(warmupMinutes, { interruptible: false }); warmup.dispose(); warmup = undefined;
+    await new Promise<void>(done => setImmediate(done));
+  }
+  const warmupCost = process.cpuUsage(warmupCpu), warmupMs = performance.now() - warmupAt;
+  const started = performance.now(), cpuStarted = process.cpuUsage();
   const gc = observeGc(), samples = [memorySample()], totals: Record<string, number> = {};
   const seed = 'phase07-cts-comparison-v1';
   const identity = { worldId: `cts-experiment:${population}`, branchId: 'fixed-initial-scenario', schemaVersion: 1,
@@ -85,9 +93,11 @@ async function worker(mode: Mode) {
   const sha256 = hash.digest('hex'), causal = sim.causal?.metrics(), cacheStats = cache?.getCacheStats(), budget = sim.memory.inspect();
   const pendingTasks = sim.scheduler.pendingCount; sim.dispose(); sim = undefined; await cache?.close(); samples.push(memorySample());
   await new Promise<void>(done => setImmediate(done));
-  const totalCpu = process.cpuUsage(cpuStarted), latency = [...actionLatencies].sort((a, b) => a - b);
+  const totalCpu = process.cpuUsage(cpuStarted), wholeProcessCpu = process.cpuUsage(processCpuStarted), latency = [...actionLatencies].sort((a, b) => a - b);
   assert.equal((await sourceProvenance()).runtimeSha256, source.runtimeSha256, 'Source changed during CTS benchmark');
-  const report = { status: 'PASSED', source, seed, population, mode, intervention, minutes, waitBudgetMs: waitMs,
+  const report = { status: 'PASSED', workloadVersion: 'phase07-cts-v2', source, seed, population, mode, intervention, minutes, waitBudgetMs: waitMs,
+    warmup: { population: 100, minutes: warmupMinutes, wallMs: warmupMs, cpuMs: (warmupCost.user + warmupCost.system) / 1000 },
+    wholeProcess: { wallMs: performance.now() - processStarted, cpuMs: (wholeProcessCpu.user + wholeProcessCpu.system) / 1000 },
     preparationOperationBudget: operations, horizons, initialAt, finalAt: initialAt + minutes, pendingTasks,
     elapsedMs: performance.now() - started, throughSimulationWallMs: simulationDone - started,
     throughSimulationCpuMs: (engineCpu.user + engineCpu.system) / 1000, totalCpuMs: (totalCpu.user + totalCpu.system) / 1000,
@@ -100,7 +110,8 @@ async function worker(mode: Mode) {
     limits: ['Preparation wait is an explicit wall-time ceiling, not an artificial sleep. Actual completed operations and elapsed time are recorded.',
       'One live operational world per worker. Reopening reconstructs the identical initial scenario after releasing the first engine; no future world clones.',
       'The local cognitive intervention has a separate original-scheduler control. Its hash is never compared to a workload without the same intervention.',
-      'Initialisation, first-session preparation, final cache flush and export are included in total CPU. Perceived action latency excludes preparation and final persistence.',
+      'Initialisation, first-session preparation, final cache flush and export are included in total workload CPU. A separate in-process JIT warmup and source inspection precede measurement and are included in wholeProcess CPU/RSS.',
+      'Perceived action latency excludes preparation and final persistence. Warmup repetitions and the internal warmup of every worker are reported separately.',
       'Endpoint heap samples are not certified instantaneous peaks. OS maxRSS covers the entire worker. No forced GC.'] };
   gc.stop(); await writeFile(output, `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
   console.log(JSON.stringify({ mode, population, waitMs, sha256, latency: report.latency, output }));
@@ -129,7 +140,8 @@ if (workerMode) {
       const destination = join(directory, `${label}.json`), cacheDirectory = join(directory, `${label}-storage`);
       const command = ['--import', 'tsx', fileURLToPath(import.meta.url), '--worker', scenario.mode, '--population', String(population), '--wait-ms', String(wait),
         '--intervention', String(scenario.intervention), '--directory', cacheDirectory, '--output', destination,
-        '--minutes', args.get('minutes') ?? '120', '--horizons', args.get('horizons') ?? '1', '--operations', args.get('operations') ?? '128'];
+        '--minutes', args.get('minutes') ?? '120', '--horizons', args.get('horizons') ?? '1', '--operations', args.get('operations') ?? '128',
+        '--warmup-minutes', args.get('warmup-minutes') ?? '60'];
       const startedAt = new Date().toISOString(), at = performance.now(), child = spawn(process.execPath, command, { stdio: ['ignore', 'inherit', 'inherit'] });
       const result = await new Promise<{ code: number | null; signal: string | null }>((done, reject) => { child.on('error', reject); child.on('close', (code, signal) => done({ code, signal })); });
       executions.push({ command: [process.execPath, ...command], startedAt, elapsedMs: performance.now() - at, ...result });
@@ -155,7 +167,7 @@ if (workerMode) {
       totalCpuMs: { median: quantile(cpu, .5), min: cpu[0], max: cpu.at(-1) },
       actionP95MedianMs: quantile(rows.map(row => Number((row.latency as { p95Ms: number }).p95Ms)).sort((a, b) => a - b), .5) });
   }
-  await writeFile(output, `${JSON.stringify({ status: 'PASSED', source, at: new Date().toISOString(), populations, waits, repetitions, warmups, modes, cases,
+  await writeFile(output, `${JSON.stringify({ status: 'PASSED', workloadVersion: 'phase07-cts-v2', source, at: new Date().toISOString(), populations, waits, repetitions, warmups, modes, cases,
     command: [process.execPath, ...process.argv.slice(1)], summaries, executions, reports,
     limitations: ['Report identifies all warmups separately; no result or outlier is discarded.', 'Runtime and contention affect timings; compare only these identical source/workload/configuration groups.',
       'CTS remains experimental; lower action latency does not imply lower total CPU or RSS.', 'Unrequested populations, wait budgets and repetitions are NOT_RUN, never inferred from these measurements.'] }, null, 2)}\n`, { flag: 'wx' });

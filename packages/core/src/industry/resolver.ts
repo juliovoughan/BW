@@ -1,8 +1,7 @@
 import type { Account, Building, Citizen, Player, WorldCommand, WorldState } from '../model';
 import { invariant } from '../validation';
 import { isUrbanResident } from '../demography/selectors';
-import { incomingShipments } from '../mobility/routes';
-import { industryStoragePerBatch, industryStoredUnits } from './selectors';
+import { incomingIndustryGoods, industryStoragePerBatch, industryStoredUnits } from './selectors';
 import { prepareIndustryProduction } from './production';
 import { validateIndustryFacility } from './validation';
 import type { IndustryCommand, IndustryFacility, IndustryState } from './model';
@@ -73,7 +72,7 @@ export class IndustryDraft {
         const recipe = state.recipes[facility.recipeId]!, goodId = recipe.outputGoodId, stock = this.stock(facility.buildingId);
         for (const [key, demand] of Object.entries(state.demands)) if (demand.expiresAt <= world.time) delete state.demands[key];
         const demand = Object.values(state.demands).filter(d => d.goodId === goodId && d.buyerId !== facility.buildingId)
-          .reduce((n, d) => n + Math.max(0, d.target - (world.life!.inventories[d.buyerId]?.[goodId] ?? 0) - incomingShipments(world, d.buyerId, goodId)), 0);
+          .reduce((n, d) => n + Math.max(0, d.target - (world.life!.inventories[d.buyerId]?.[goodId] ?? 0) - incomingIndustryGoods(world, d.buyerId, goodId)), 0);
         facility.observedDemand = demand;
         let unitCost = recipe.workerMinutesPerBatch * state.settings.wageCentsPerMinute;
         for (const [id, count] of Object.entries(recipe.inputs)) {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { assertTransportIntegrity, externalUnitPrice, incomingShipments, isFreightRouteBlocked, type FreightOrder, type LifeResult, type TransportCommand, type WorldCommand, type WorldState } from '@blackwater/core';
+import { assertTransportIntegrity, externalUnitPrice, incomingIndustryGoods, isFreightRouteBlocked, type FreightOrder, type LifeResult, type TransportCommand, type WorldCommand, type WorldState } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import raw from './routes.json';
 import { externalFreightQuote, nextExternalPrices } from './economic-logistics';
@@ -125,7 +125,7 @@ export class TransportEngine {
       const business = world.economics!.businesses[marketId];
       if (!business || business.status !== 'operating') continue;
       const inventory = life.inventories[marketId] ?? {};
-      const incoming = (goodId: string) => incomingShipments(world, marketId, goodId) + Object.values(state.orders).reduce((n, order) => n + (order.marketId === marketId && order.goodId === goodId && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
+      const incoming = (goodId: string) => incomingIndustryGoods(world, marketId, goodId);
       const target = Math.max(1, Math.ceil(business.inputTarget));
       const missing = Math.max(0, target - (inventory.flour ?? 0) - incoming('flour'));
       // Installed local machinery is not proof that its inputs/output can meet

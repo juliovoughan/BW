@@ -1,6 +1,14 @@
 import type { WorldState } from '../model';
 import type { IndustryFacility, IndustryOffer, IndustryRecipe } from './model';
 
+/** The same physical target may be supplied by either freight ledger. */
+export function incomingIndustryGoods(world: WorldState, buyerId: string, goodId: string): number {
+  const local = Object.values(world.mobility?.shipments ?? {}).reduce((total, shipment) => total +
+    (shipment.toId === buyerId && shipment.goodId === goodId && shipment.status === 'in-transit' ? shipment.cargoQuantity : 0), 0);
+  return local + Object.values(world.transport?.orders ?? {}).reduce((total, order) => total +
+    (order.marketId === buyerId && order.goodId === goodId && order.direction === 'import' && order.status === 'in-transit' ? order.cargoQuantity : 0), 0);
+}
+
 /** Pure offer query. Prices and available stock are canonical; querying consumes no RNG. */
 export function industryOffers(world: WorldState, goodId: string): IndustryOffer[] {
   const state = world.industry;

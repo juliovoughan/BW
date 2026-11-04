@@ -66,6 +66,11 @@ export class FoodSupplyChainDiagnostics {
       const match = /^Purchase: ([^ ]+) ×(\d+) from /.exec(transaction.reason);
       if (match && (world.life!.goods[match[1]!]!.nutrition ?? 0) >= 10) {
         this.values.foodPurchases++; this.values.foodPurchaseUnits += Number(match[2]);
+        // A population meal can buy and consume in the same atomic proposal,
+        // leaving no intermediate positive inventory for this observer to see.
+        // The confirmed payment identifies a real acquisition at this instant.
+        const actorId = world.accounts[transaction.from]?.ownerId;
+        if (actorId && world.citizens[actorId] && !this.acquisitions.has(actorId)) this.acquisitions.set(actorId, transaction.at);
       }
     }
     this.transactionCursor = world.transactions.length;
