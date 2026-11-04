@@ -17,3 +17,4 @@ export * from './demography';
 export * from './industry';
 export * from './property';
 export * from './mobility';
+export * from './causal';

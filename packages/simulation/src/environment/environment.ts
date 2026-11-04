@@ -2,6 +2,7 @@ import type { EventBus, RandomStreams, Region, StateResolver, Tick, Weather, Wor
 import { calendarAt, seasonalTemperature } from './calendar';
 
 export interface EnvironmentContext {
+  causal?: Pick<import('../causal').CausalTurnScheduler, 'calendarAt'>;
   world: WorldState;
   rng: RandomStreams;
   scheduler: WorldScheduler;
@@ -108,7 +109,7 @@ export class EnvironmentEngine {
     const hours = elapsed / 60;
     const days = elapsed / 1440;
     const stream = `environment:${region.id}`;
-    const calendar = calendarAt(at);
+    const calendar = this.ctx.causal?.calendarAt(at) ?? calendarAt(at);
     const isCoastal = coastal(region);
     const activeStorm = region.weather.stormUntil > at;
     const atmosphereResponse = 1 - Math.exp(-hours / 6);

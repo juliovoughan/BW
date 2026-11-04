@@ -20,7 +20,7 @@ export function chooseBrain(citizen: Citizen, player: Position, now: number, dis
   return distance <= distances.individual ? 'individual' : distance <= distances.batch ? 'batch' : 'simple';
 }
 
-export interface SharedContext { region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean; socialActors?: SocietyState['actors']; socialCitizens?: WorldState['citizens']; isResident?: (id: string) => boolean; foodProductionOpportunity?: boolean }
+export interface SharedContext { region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean; socialActors?: SocietyState['actors']; socialCitizens?: WorldState['citizens']; isResident?: (id: string) => boolean; foodProductionOpportunity?: boolean; preparedFriendId?: string | null }
 export interface Intention { kind: Goal['kind'] | 'idle'; targetId?: string; priority: number; reason: string }
 
 export function regionalContext(world: WorldState, region: Region, candidates: readonly Citizen[]): SharedContext {
@@ -34,7 +34,7 @@ export function regionalContext(world: WorldState, region: Region, candidates: r
   };
 }
 
-function nearestFriend(citizen: Citizen, ctx: SharedContext): Citizen | undefined {
+export function findNearestFriend(citizen: Citizen, ctx: SharedContext): Citizen | undefined {
   let best: Citizen | undefined;
   let score = -Infinity;
   const knownContacts = ctx.socialActors?.[citizen.id]?.contacts;
@@ -53,6 +53,14 @@ function nearestFriend(citizen: Citizen, ctx: SharedContext): Citizen | undefine
     if (candidateScore > score) { best = candidate; score = candidateScore; }
   }
   return best;
+}
+
+function nearestFriend(citizen: Citizen, context: SharedContext): Citizen | undefined {
+  if (context.preparedFriendId !== undefined) {
+    const id = context.preparedFriendId;
+    return id ? context.socialCitizens?.[id] ?? context.socialCandidates.find(candidate => candidate.id === id) : undefined;
+  }
+  return findNearestFriend(citizen, context);
 }
 
 /** Shared full individual brain: scores personal needs, traits, goals, memory, risk and known relationships. */

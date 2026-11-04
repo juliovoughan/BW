@@ -6,7 +6,7 @@ import { planMeal, planWorkPayment } from '../economy';
 import { PopulationProfiler } from './profiling';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
-export interface PopulationOptions { brainDistances?: BrainDistances }
+export interface PopulationOptions { brainDistances?: BrainDistances; causal?: import('../causal').CausalTurnScheduler }
 const COHORT_SIZE = 128;
 const TASK_KIND = 'population.cohort';
 const round = (value: number) => Math.round(Math.max(0, Math.min(100, value)) * 1000) / 1000;
@@ -27,9 +27,11 @@ export class PopulationEngine {
   private readonly actorRegions = new Map<string, string>();
   private readonly regionCohorts = new Map<string, Map<string, number>>();
   private readonly brainDistances: Readonly<BrainDistances>;
+  private readonly causal?: import('../causal').CausalTurnScheduler;
 
   constructor(private readonly ctx: PopulationContext, options: PopulationOptions = {}) {
     this.brainDistances = Object.freeze({ ...(options.brainDistances ?? BRAIN_DISTANCE) });
+    this.causal = options.causal;
     validateBrainDistances(this.brainDistances);
     this.ids = Object.keys(ctx.world.citizens).sort((a,b) => Number(!!ctx.world.demography?.admissions?.[a]) - Number(!!ctx.world.demography?.admissions?.[b]) || (a < b ? -1 : a > b ? 1 : 0));
     for (const [index, id] of this.ids.entries()) {
@@ -200,18 +202,24 @@ export class PopulationEngine {
         this.profiling.finish('eligibility', eligibilityStart);
         continue;
       }
-      const contextStart = this.profiling.start();
-      let context = contexts.get(citizen.position.regionId);
-      if (!context) { context = this.contextFor(citizen.position.regionId); contexts.set(citizen.position.regionId, context); }
       const brain = chooseBrain(citizen, world.player.position, world.time, this.brainDistances);
-      this.profiling.finish('context', contextStart, brain);
-      const emergency = context.storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
+      const region = world.regions[citizen.position.regionId];
+      if (!region) throw new Error(`Population references unknown region ${citizen.position.regionId}`);
+      const storm = region.weather.condition === 'storm' || region.flood >= 0.6 || region.fire >= 0.25;
+      const emergency = storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
       const contract = world.life?.jobs[id];
       const jobChanged = !!world.life && (citizen.goals.some(goal => goal.kind === 'work' && goal.targetId !== contract?.workplaceId)
         || !!contract && !citizen.goals.some(goal => goal.kind === 'work'));
       const due = citizen.nextDecisionAt <= world.time || emergency || jobChanged;
       this.profiling.finish('eligibility', eligibilityStart, brain);
       if (brain === citizen.brain && !due) { nextAt = Math.min(nextAt, citizen.nextDecisionAt); continue; }
+      // Eligibility depends only on the actor and regional hazard flags. Prepare
+      // shared social/development context only when this cohort actually needs
+      // a decision, rather than at every unrelated actor wake-up.
+      const contextStart = this.profiling.start();
+      let context = contexts.get(citizen.position.regionId);
+      if (!context) { context = this.contextFor(citizen.position.regionId); contexts.set(citizen.position.regionId, context); }
+      this.profiling.finish('context', contextStart, brain);
       const updateStart = this.profiling.start();
       const patch: CitizenPatch = {};
       const commands: WorldCommand[] = [];
@@ -386,9 +394,12 @@ export class PopulationEngine {
   }
 
   private decide(citizen: Citizen, brain: BrainTier, context: SharedContext): Intention {
-    if (brain === 'individual') return this.individual.decide(citizen, context);
-    if (brain === 'batch') return this.collective.decide(citizen, context);
-    return this.simple.decide(citizen, context);
+    const execute = (preparedContext: SharedContext): Intention => {
+      if (brain === 'individual') return this.individual.decide(citizen, preparedContext);
+      if (brain === 'batch') return this.collective.decide(citizen, preparedContext);
+      return this.simple.decide(citizen, preparedContext);
+    };
+    return this.causal ? this.causal.decide(citizen, brain, context, execute) : execute(context);
   }
 
   private foodProductionOpportunity(citizen: Citizen, context: SharedContext): boolean {

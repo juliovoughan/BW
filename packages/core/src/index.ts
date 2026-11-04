@@ -23,3 +23,4 @@ export * from './property';
 export * from './mobility';
 export * from './memory/budget';
 export * from './storage/warm-archive';
+export * from './computational-cache';

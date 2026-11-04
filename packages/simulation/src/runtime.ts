@@ -1,6 +1,7 @@
 import { IndustryEngine } from './industry';
 import { PropertyEngine } from './property';
 import { MobilityEngine } from './mobility';
+import { CausalTurnScheduler, type CausalTurnOptions, type CausalPreparationOptions } from './causal';
 import { initializeIndustry, initializeProperty, initializeMobility, isInTransit, MemoryBudgetManager, WarmArchiveStore, jsonByteLength, type MemoryBudgetOptions, type WarmArchiveSelection, type JsonSink } from '@blackwater/core';
 import { writePortableSave } from '../../core/src/storage/portable';
 import { HistoryController } from './history';
@@ -31,7 +32,8 @@ import { TransportEngine, initializeTransport, initializeEconomicTransport } fro
 import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_METRES_PER_MINUTE } from './navigation';
 
 export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06';
-export interface SimulationOptions { memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
+export interface SimulationOptions { causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
+export interface SimulationRestoreOptions { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
   world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
@@ -48,6 +50,7 @@ function initializePhase06(world: WorldState): void {
 }
 
 export class Simulation {
+  readonly causal?: CausalTurnScheduler;
   readonly memory: MemoryBudgetManager;
   readonly industry?: IndustryEngine;
   readonly property?: PropertyEngine;
@@ -79,12 +82,21 @@ export class Simulation {
   private disposed = false;
   private writingCheckpoint = false;
 
-  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false, memoryBudget?: MemoryBudgetOptions) {
+  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false, memoryBudget?: MemoryBudgetOptions, causalOptions?: CausalTurnOptions) {
     this.memory = new MemoryBudgetManager(memoryBudget ?? { maxBytes: 1024 * 1024 * 1024, maxConcurrent: 1, maxQueued: 32 });
     if (this.memory.maxConcurrent !== 1) throw new Error('A simulation serializes persistence operations; maxConcurrent must be 1');
     this.resolver = new StateResolver(world, this.bus, () => !this.writingCheckpoint);
+    if (causalOptions) {
+      this.causal = new CausalTurnScheduler({ world, scheduler }, { ...causalOptions,
+        ...(world.simulationConfig?.brainDistances ? { brainDistances: world.simulationConfig.brainDistances } : {}) });
+      this.registerMemoryCache(this.causal, 'causal');
+      const cache = causalOptions.cache as (NonNullable<CausalTurnOptions['cache']> & { cacheBytes?: number; clearCache?: () => void }) | undefined;
+      if (cache && typeof cache.cacheBytes === 'number' && typeof cache.clearCache === 'function') {
+        this.registerMemoryCache({ get cacheBytes() { return cache.cacheBytes ?? 0; }, clearCache() { cache.clearCache!(); } }, 'computational');
+      }
+    }
     if (world.economics) this.urban = new UrbanContextIndex(world,this.bus);
-    const context = { world, rng, scheduler, resolver: this.resolver, bus: this.bus, urban: this.urban };
+    const context = { world, rng, scheduler, resolver: this.resolver, bus: this.bus, urban: this.urban, causal: this.causal };
     if (world.mobility) this.mobility = new MobilityEngine(context);
     if (world.industry) this.industry = new IndustryEngine(context);
     if (world.property) this.property = new PropertyEngine(context, {
@@ -93,7 +105,7 @@ export class Simulation {
       expand: (facility, project, units) => this.industry!.expand(facility, project, units),
     });
     this.environment = new EnvironmentEngine(context);
-    this.population = new PopulationEngine(context, { brainDistances: world.simulationConfig?.brainDistances });
+    this.population = new PopulationEngine(context, { brainDistances: world.simulationConfig?.brainDistances, causal: this.causal });
     this.narrative = new NarrativeEngine(context);
     this.economy = new EconomyEngine(context);
     this.employment = new EmploymentEngine(context);
@@ -128,15 +140,15 @@ export class Simulation {
     if (options.workload === 'phase05' || options.workload === 'phase06') initializePhase05(world);
     if (options.workload === 'phase06') initializePhase06(world);
     assertWorldIntegrity(world);
-    return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget);
+    return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal);
   }
 
-  static fromSave(save: SaveSnapshot, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions } = {}): Simulation {
+  static fromSave(save: SaveSnapshot, options: SimulationRestoreOptions = {}): Simulation {
     const copy = structuredClone(save);
     return Simulation.restoreOwned(copy,options);
   }
 
-  private static restoreOwned(copy: SaveSnapshot, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions }, allowCold = false): Simulation {
+  private static restoreOwned(copy: SaveSnapshot, options: SimulationRestoreOptions, allowCold = false): Simulation {
     if ((copy.world.coldHistory || copy.world.warmArchive) && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
     validateSave(copy);
     const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6 } as const;
@@ -153,15 +165,15 @@ export class Simulation {
     if (target === 'phase06' && !copy.world.industry) initializePhase06(copy.world);
     if (needsLifeMigration || target !== current) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
-    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial, options.memoryBudget);
+    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial, options.memoryBudget, options.causal);
   }
 
   /** Load into detached ownership without a second world clone. Dependencies are verified before activation. */
-  static async fromCheckpoint(store: CheckpointStore, slot: string, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions } = {}): Promise<Simulation | undefined> {
+  static async fromCheckpoint(store: CheckpointStore, slot: string, options: SimulationRestoreOptions = {}): Promise<Simulation | undefined> {
     const save = await store.load(slot); if (!save) return undefined;
     return Simulation.restoreStored(save, store, options);
   }
-  private static async restoreStored(save: SaveSnapshot, store: CheckpointStore, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions }): Promise<Simulation> {
+  private static async restoreStored(save: SaveSnapshot, store: CheckpointStore, options: SimulationRestoreOptions): Promise<Simulation> {
     const history = new ColdHistoryStore(store.storage, store.contentDigest, { maxPageBytes: save.world.coldHistory?.maxPageBytes ?? 262144 });
     const warm = new WarmArchiveStore(store.storage, store.contentDigest, { maxPageBytes: save.world.warmArchive?.maxPageBytes ?? 262144 });
     if (save.world.coldHistory) await history.validate(save.world);
@@ -261,7 +273,7 @@ export class Simulation {
     return this.persistenceOperation('journal-commit', store.checkpoints.maxSegmentBytes * 8 + store.checkpoints.maxManifestBytes * 2,
       async () => { await this.copyArchiveDependencies(store.checkpoints); return store.append(slot, transactionId, this.persistenceView()); });
   }
-  static async fromJournal(store: JournalStore, slot: string, options: { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions } = {}): Promise<Simulation | undefined> {
+  static async fromJournal(store: JournalStore, slot: string, options: SimulationRestoreOptions = {}): Promise<Simulation | undefined> {
     const save = await store.load(slot); if (!save) return undefined;
     return Simulation.restoreStored(save, store.checkpoints, options);
   }
@@ -270,6 +282,7 @@ export class Simulation {
     this.ensureActive();
     if (!Number.isSafeInteger(minutes) || minutes < 0) throw new RangeError('Advance requires nonnegative integer minutes.');
     if (this.advancing) throw new Error('Simulation advance cannot be nested.');
+    this.causal?.cancelPreparation();
     this.advancing = true;
     this.interruptReason = undefined;
     try {
@@ -279,6 +292,14 @@ export class Simulation {
         maxTasks: 1_000_000,
       });
     } finally { this.advancing = false; }
+  }
+
+  /** Optional cooperative work while the logical world remains at a confirmed boundary. */
+  async prepareCausalTurns(options: CausalPreparationOptions = {}) {
+    this.ensureActive();
+    if (!this.causal) throw new Error('Causal preparation is not enabled for this session.');
+    if (this.advancing || this.bus.isDispatching) throw new Error('Causal preparation requires a completed event boundary.');
+    return this.memory.run({ id: `causal:${++this.operationSequence}`, estimatedBytes: this.causal.estimatedPreparationBytes, signal: options.signal }, () => this.causal!.prepare(options));
   }
 
   movePlayer(destination: Position): { ok: boolean; reason?: string } {
@@ -354,6 +375,7 @@ export class Simulation {
 
   dispose(): void {
     if (this.disposed) return;
+    this.causal?.dispose();
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();
