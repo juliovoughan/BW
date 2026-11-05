@@ -12,7 +12,7 @@ import type { EnduranceBoundary, EnduranceManifest } from '../benchmark/phase07-
 import { assertConserved, conservedTotals, memorySample, sourceProvenance } from '../benchmark/phase05-common';
 import { mutableReportOutput } from '../report/mutable-output';
 
-const DRIVER_VERSION = 'food07-hourly-v1';
+const DRIVER_VERSION = 'food07-hourly-v2';
 const args = argumentsMap(), directory = args.get('directory');
 if (!directory) throw new Error('Use --directory ENDURANCE_RUN --prefix-day15 --minutes1440 --output FRESH_REPORT.');
 const runDirectory = resolve(directory), prefixDay = integerArgument(args, 'prefix-day', 15), minutes = integerArgument(args, 'minutes', 1440), interval = integerArgument(args, 'sample-minutes', 60);
@@ -108,6 +108,10 @@ try {
   await report('INCOMPLETE'); stage = 'load';
   sim = await Simulation.fromCheckpoint(store, boundary.slot); assert.ok(sim, 'Missing committed checkpoint');
   assert.equal(sim.world.time, targetTime); assert.equal(sim.world.revision, boundary.revision);
+  // A zero-minute readback must validate actual invariants too. Comparing the
+  // loaded state to itself would miss corruption of conserved initial totals.
+  assertWorldIntegrity(sim.world); assertConserved(sim.world, manifest.initialTotals); assert.deepEqual(sim.bus.errors, []);
+  verification.initialWorldIntegrity = true; verification.initialConservationAgainstManifest = true;
   const initialHash = createHash('sha256'); const initialBytes = await sim.exportSave({ write(chunk) { initialHash.update(chunk); } });
   initialPortableSha256 = initialHash.digest('hex');
   assert.equal(initialPortableSha256, boundary.portableSha256, 'Complete prefix hash differs after loading');
