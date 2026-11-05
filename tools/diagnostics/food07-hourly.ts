@@ -106,7 +106,7 @@ try {
     { cacheBytes: 0, maxSegmentBytes: manifest.config.segmentBytes });
   assert.equal(await store.storage.active(boundary.slot), boundary.commitId, 'The committed prefix checkpoint pointer differs');
   await report('INCOMPLETE'); stage = 'load';
-  sim = await Simulation.fromCheckpoint(store, boundary.slot); assert.ok(sim, 'Missing committed checkpoint');
+  sim = await Simulation.fromCheckpoint(store, boundary.slot); stage = 'invariants'; assert.ok(sim, 'Missing committed checkpoint');
   assert.equal(sim.world.time, targetTime); assert.equal(sim.world.revision, boundary.revision);
   // A zero-minute readback must validate actual invariants too. Comparing the
   // loaded state to itself would miss corruption of conserved initial totals.
@@ -117,7 +117,7 @@ try {
   assert.equal(initialPortableSha256, boundary.portableSha256, 'Complete prefix hash differs after loading');
   assert.equal(initialBytes.bytes, boundary.portableBytes);
   verification.initialPrefixHashMatches = true;
-  const initial = conservedTotals(sim.world); diagnostics = new FoodSupplyChainDiagnostics(sim.world, sim.bus);
+  const initial = conservedTotals(sim.world); stage = 'observe'; diagnostics = new FoodSupplyChainDiagnostics(sim.world, sim.bus);
   const sample = () => ({ food: diagnostics!.sample(), physical: physicalContext(sim!.world), pendingTasks: sim!.scheduler.pendingCount, memory: memorySample() });
   samples.push(sample()); await report('INCOMPLETE');
   for (let elapsed = 0; elapsed < minutes;) {
