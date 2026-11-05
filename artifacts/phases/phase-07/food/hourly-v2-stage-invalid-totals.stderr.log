@@ -1,0 +1,60 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Money or bread/flour/cargo/water conservation failed.
++ actual - expected
+... Skipped lines
+
+  {
+    foodEquivalents: 589,
+    industrialGoods: {
+      'construction-equipment': 1,
+      'industry-machine': 4,
+...
+    materials: 32,
++   moneyCents: 109128007,
+-   moneyCents: 109128008,
+    ovens: 9,
+    water: 222
+  }
+
+    at assertConserved (/workspace/blackwater-engine/tools/benchmark/phase05-common.ts:57:10)
+    at <anonymous> (/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts:113:36) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    moneyCents: 109128007,
+    foodEquivalents: 589,
+    water: 222,
+    ovens: 9,
+    materials: 32,
+    industrialGoods: {
+      'standing-grain': 10000,
+      wheat: 0,
+      'standing-timber': 5000,
+      'raw-timber': 0,
+      'industry-machine': 4,
+      'construction-equipment': 1
+    }
+  },
+  expected: {
+    moneyCents: 109128008,
+    foodEquivalents: 589,
+    water: 222,
+    ovens: 9,
+    materials: 32,
+    industrialGoods: {
+      'standing-grain': 10000,
+      wheat: 0,
+      'standing-timber': 5000,
+      'raw-timber': 0,
+      'industry-machine': 4,
+      'construction-equipment': 1
+    }
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

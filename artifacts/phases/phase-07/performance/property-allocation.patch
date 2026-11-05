@@ -1,0 +1,154 @@
+diff --git a/packages/core/src/property/resolver.ts b/packages/core/src/property/resolver.ts
+index 69e12df..f68265f 100644
+--- a/packages/core/src/property/resolver.ts
++++ b/packages/core/src/property/resolver.ts
+@@ -20,19 +20,31 @@ export class PropertyDraft {
+   private readonly newBuildings = new Set<string>();
+   private readonly profileHomes = new Map<string, string>();
+   private readonly touchedHomes = new Set<string>();
++  private readonly copiedCollections = new Set<'records' | 'leases' | 'plots' | 'projects'>();
+   constructor(private readonly host: Host) {}
+   profileHome(actorId: string): string | undefined { return this.profileHomes.get(actorId); }
+   private reservations(buildingId: string): readonly string[] { return this.host.housingReservations?.(buildingId) ?? this.host.world.demography?.housingReservations[buildingId] ?? []; }
+   private edit(): PropertyState {
+     const state = this.host.world.property; invariant(state, 'Property not initialized');
+-    return this.next ??= { ...state, records: { ...state.records }, leases: { ...state.leases },
+-      plots: { ...state.plots }, projects: { ...state.projects }, stats: { ...state.stats } };
++    return this.next ??= { ...state, stats: { ...state.stats } };
++  }
++  /** Copy the transaction's dictionary only when a command actually writes it.
++   * Full validation still runs before commit; a rejected proposal cannot mutate
++   * either the prior dictionary or any untouched canonical record.
++   */
++  private editCollection<K extends 'records' | 'leases' | 'plots' | 'projects'>(key: K): PropertyState[K] {
++    const state = this.edit();
++    if (!this.copiedCollections.has(key)) {
++      state[key] = { ...state[key] };
++      this.copiedCollections.add(key);
++    }
++    return state[key];
+   }
+   private transfer(from: string, to: string, amountCents: number, reason: string): void {
+     if (amountCents > 0 && from !== to) this.host.apply({ type: 'money.transfer', from, to, amountCents, reason });
+   }
+-  private endLease(state: PropertyState, l: PropertyLease): void {
+-    state.leases[l.id] = { ...l, status: 'ended', endedAt: this.host.world.time };
++  private endLease(l: PropertyLease): void {
++    this.editCollection('leases')[l.id] = { ...l, status: 'ended', endedAt: this.host.world.time };
+   }
+   private lease(state: PropertyState, actorId: string, buildingId: string): void {
+     const world = this.host.world, actor = this.host.actor(actorId), home = this.host.building(buildingId), r = state.records[buildingId];
+@@ -42,7 +54,7 @@ export class PropertyDraft {
+     const occupies = actorId === world.player.id ? world.life?.profiles[actorId]?.homeId === buildingId : home.residents.includes(actorId);
+     invariant(occupies, 'Lease requires actual occupancy');
+     const sequence = state.nextProjectSequence++, id = `lease:${buildingId}:${actorId}:${sequence}`;
+-    state.leases[id] = { id, buildingId, actorId, startedAt: world.time, nextDueAt: world.time + state.settings.rentPeriodMinutes,
++    this.editCollection('leases')[id] = { id, buildingId, actorId, startedAt: world.time, nextDueAt: world.time + state.settings.rentPeriodMinutes,
+       rentCents: r.rentCents, periodMinutes: state.settings.rentPeriodMinutes, arrearsCents: 0, totalPaidCents: 0, status: 'active' };
+   }
+   private prepareRate(p: PropertyProject): void {
+@@ -94,9 +106,9 @@ export class PropertyDraft {
+       const b: Building = { id, name: 'Nova residência Blackwater', kind: 'home', position: { ...plot.position },
+         capacity: 4, residents: [], employees: [], jobs: 0, ownerId: p.investorId, width: 42, height: 34, accountId };
+       this.host.stageBuilding(b, { id: accountId, ownerId: id, balanceCents: 0 }); this.newBuildings.add(id);
+-      state.records[id] = { buildingId: id, ownerId: p.investorId, ownerAccountId: p.investorAccountId,
++      this.editCollection('records')[id] = { buildingId: id, ownerId: p.investorId, ownerAccountId: p.investorAccountId,
+         valueCents: p.budgetCents, rentCents: state.settings.baseRentCents, condition: 1, lastReviewAt: world.time, listed: true };
+-      p.resultBuildingId = id; plot.buildingId = id; state.plots[plot.id] = plot;
++      p.resultBuildingId = id; plot.buildingId = id; this.editCollection('plots')[plot.id] = plot;
+     } else {
+       // Physical premises capacity is real; industry equipment is activated by the validated industry.expand receipt.
+       const target = this.host.building(p.targetBuildingId!); target.capacity += p.expansionUnits * 4;
+@@ -111,7 +123,7 @@ export class PropertyDraft {
+       for (const [id, old] of Object.entries(state.records)) {
+         const pressure = world.buildings[id]!.kind === 'home' ? housingPressure(world, world.buildings[id]!.position.regionId) : .75;
+         const change = pressure > .9 ? s.maxRentChange : pressure < .6 ? -s.maxRentChange : 0;
+-        state.records[id] = { ...old, valueCents: Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.round(old.valueCents * (1 + change)))), rentCents: Math.max(s.minRentCents, Math.min(s.maxRentCents, Math.round(old.rentCents * (1 + change)))), lastReviewAt: now };
++        this.editCollection('records')[id] = { ...old, valueCents: Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.round(old.valueCents * (1 + change)))), rentCents: Math.max(s.minRentCents, Math.min(s.maxRentCents, Math.round(old.rentCents * (1 + change)))), lastReviewAt: now };
+       }
+       // New rent prices apply to new leases, not retroactive unilateral contract changes.
+       state.nextReviewAt = now + s.reviewMinutes; return;
+@@ -124,21 +136,21 @@ export class PropertyDraft {
+       const resident = actor.id === world.player.id || (actor as Citizen).alive && isUrbanResident(world, actor.id) && world.buildings[old.buildingId]!.residents.includes(actor.id);
+       invariant(!resident || homeId !== old.buildingId, 'Occupied residence retains its lease');
+       // Outstanding debt remains on the ended lease and is never forgiven by relocation.
+-      this.endLease(state, old); return;
++      this.endLease(old); return;
+     }
+     if (command.type === 'property.collect') {
+       const old = state.leases[command.leaseId]; invariant(old?.status === 'active' && !old.externalExpenseId && old.nextDueAt <= now, 'Lease cannot be collected early, twice, or by two engines');
+       const actor = this.host.actor(old.actorId, false), alive = !('alive' in actor) || actor.alive;
+-      if (!alive || !isUrbanResident(world, actor.id)) { this.endLease(state, old); return; }
++      if (!alive || !isUrbanResident(world, actor.id)) { this.endLease(old); return; }
+       const currentHome = actor.id === world.player.id ? world.life!.profiles[actor.id]?.homeId : (actor as Citizen).homeId;
+-      if (currentHome !== old.buildingId) { this.endLease(state, old); return; }
++      if (currentHome !== old.buildingId) { this.endLease(old); return; }
+       const periods = Math.floor((now - old.nextDueAt) / old.periodMinutes) + 1, due = old.arrearsCents + periods * old.rentCents;
+       invariant(Number.isSafeInteger(due), 'Rent overflow');
+       const ownerAccount = state.records[old.buildingId]!.ownerAccountId;
+       const paid = actor.accountId === ownerAccount ? 0 : Math.min(due, this.host.account(actor.accountId).balanceCents);
+       const arrears = actor.accountId === ownerAccount ? 0 : due - paid;
+       this.transfer(actor.accountId, ownerAccount, paid, `Rent ${old.id}`);
+-      state.leases[old.id] = { ...old, totalPaidCents: old.totalPaidCents + paid, arrearsCents: arrears, nextDueAt: old.nextDueAt + periods * old.periodMinutes };
++      this.editCollection('leases')[old.id] = { ...old, totalPaidCents: old.totalPaidCents + paid, arrearsCents: arrears, nextDueAt: old.nextDueAt + periods * old.periodMinutes };
+       state.stats.rentPaidCents += paid; state.stats.arrearsCents += arrears - old.arrearsCents; return;
+     }
+     if (command.type === 'property.move') {
+@@ -151,7 +163,7 @@ export class PropertyDraft {
+       invariant(!old?.externalExpenseId, 'Legacy player rent must be settled by its existing contract before relocation');
+       const oldHomeId = actor.id === world.player.id ? world.life!.profiles[actor.id]?.homeId : (actor as Citizen).homeId;
+       invariant(oldHomeId !== target.id, 'Already resident at destination');
+-      if (old) this.endLease(state, old);
++      if (old) this.endLease(old);
+       if (oldHomeId && actor.id !== world.player.id) { const previous = this.host.building(oldHomeId); previous.residents = previous.residents.filter(id => id !== actor.id); this.touchedHomes.add(oldHomeId); }
+       if (actor.id !== world.player.id) { const c = this.host.citizen(actor.id); c.homeId = target.id; target.residents = [...target.residents, c.id]; c.nextDecisionAt = now; }
+       this.touchedHomes.add(target.id);
+@@ -164,7 +176,7 @@ export class PropertyDraft {
+       invariant(r && r.listed && command.buyerId !== r.ownerId && Number.isSafeInteger(command.priceCents) && command.priceCents >= r.valueCents, 'Invalid property sale');
+       const account = buyer?.accountId ?? 'treasury'; this.transfer(account, r.ownerAccountId, command.priceCents, `Property purchase ${r.buildingId}`);
+       this.host.building(r.buildingId).ownerId = command.buyerId; this.newBuildings.add(r.buildingId);
+-      state.records[r.buildingId] = { ...r, ownerId: command.buyerId, ownerAccountId: account }; state.stats.sales++; return;
++      this.editCollection('records')[r.buildingId] = { ...r, ownerId: command.buyerId, ownerAccountId: account }; state.stats.sales++; return;
+     }
+     if (command.type === 'property.start') {
+       const investor = command.investorId === 'world' ? undefined : this.host.actor(command.investorId), investorAccountId = investor?.accountId ?? 'treasury';
+@@ -188,11 +200,11 @@ export class PropertyDraft {
+         status: 'waiting-materials', startedAt: now, lastUpdateAt: now, nextUpdateAt: now + 1,
+         materialRequired: s.materialPerHome, reservedMaterial: 0, materialConsumed: 0, laborRequired: s.laborPerHome,
+         laborDone: 0, budgetCents: budget, paidCents: 0, workerIds: [], laborRate: 0, rateValidUntil: now };
+-      state.projects[id] = p; if (plot) state.plots[plot.id] = { ...plot, ownerId: command.investorId, projectId: id };
++      this.editCollection('projects')[id] = p; if (plot) this.editCollection('plots')[plot.id] = { ...plot, ownerId: command.investorId, projectId: id };
+       state.stats.projectsStarted++; return;
+     }
+     const old = state.projects[command.projectId]; invariant(old && !terminal(old), 'Construction already terminal or missing');
+-    const p = { ...old, workerIds: [...old.workerIds] }; state.projects[p.id] = p;
++    const p = { ...old, workerIds: [...old.workerIds] }; this.editCollection('projects')[p.id] = p;
+     if (command.type === 'property.cancel') {
+       invariant(command.reason.length > 0, 'Cancellation reason required');
+       this.settleProgress(state, p);
+@@ -200,14 +212,14 @@ export class PropertyDraft {
+       if (p.laborDone >= p.laborRequired) { this.finish(state, p); return; }
+       if (p.reservedMaterial) this.host.apply({ type: 'goods.adjust', ownerId: p.builderId, goodId: 'building-material', delta: p.reservedMaterial, reason: 'Unused project materials returned on cancellation' });
+       p.reservedMaterial = 0; p.status = 'cancelled'; p.blockedReason = command.reason; p.laborRate = 0;
+-      if (p.plotId) { const plot = { ...state.plots[p.plotId]! }; delete plot.projectId; state.plots[p.plotId] = plot; } return;
++      if (p.plotId) { const plot = { ...state.plots[p.plotId]! }; delete plot.projectId; this.editCollection('plots')[plot.id] = plot; } return;
+     }
+     this.settleProgress(state, p);
+     if (p.laborDone >= p.laborRequired) { this.finish(state, p); return; }
+     if (p.blockedSince !== undefined && now - p.blockedSince >= s.failureMinutes) {
+       p.status = 'failed'; p.laborRate = 0; state.stats.projectsFailed++;
+       if (p.reservedMaterial) { this.host.apply({ type: 'goods.adjust', ownerId: p.builderId, goodId: 'building-material', delta: p.reservedMaterial, reason: 'Unused failed-project material returned' }); p.reservedMaterial = 0; }
+-      if (p.plotId) { const plot = { ...state.plots[p.plotId]! }; delete plot.projectId; state.plots[p.plotId] = plot; } return;
++      if (p.plotId) { const plot = { ...state.plots[p.plotId]! }; delete plot.projectId; this.editCollection('plots')[plot.id] = plot; } return;
+     }
+     const available = world.life!.inventories[p.builderId]?.['building-material'] ?? 0, missing = p.materialRequired - p.reservedMaterial;
+     const reserve = Math.min(available, missing);
+@@ -221,7 +233,7 @@ export class PropertyDraft {
+   }
+   private leaseAfterMove(state: PropertyState, actorId: string, buildingId: string): void {
+     const now = this.host.world.time, id = `lease:${buildingId}:${actorId}:${state.nextProjectSequence++}`;
+-    state.leases[id] = { id, buildingId, actorId, startedAt: now, nextDueAt: now + state.settings.rentPeriodMinutes,
++    this.editCollection('leases')[id] = { id, buildingId, actorId, startedAt: now, nextDueAt: now + state.settings.rentPeriodMinutes,
+       rentCents: state.records[buildingId]!.rentCents, periodMinutes: state.settings.rentPeriodMinutes, arrearsCents: 0, totalPaidCents: 0, status: 'active' };
+   }
+   prepare(): void {

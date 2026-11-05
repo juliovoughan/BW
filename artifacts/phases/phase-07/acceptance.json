@@ -1,0 +1,95 @@
+{
+  "recordedAt": "2026-11-05T09:07:41.430972+00:00",
+  "runtimeSource": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "toolCommit": "32bcb3ed2b76426bac9c3fc8e5acdc6eec5ec0c9",
+  "globalChecks": {
+    "status": "PASSED",
+    "tests": 504,
+    "files": 68,
+    "ignored": 0,
+    "pipeline": "final-checks-v4.command.json"
+  },
+  "stages": [
+    {
+      "id": "07-A",
+      "status": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "economicRecovery": "PARCIAL",
+      "evidence": [
+        "food/corrected-economic-comparison.json",
+        "food/intervention-comparison.json",
+        "food/hourly-observer-purity.json"
+      ]
+    },
+    {
+      "id": "07-B",
+      "status": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "note": "Operational wall/CPU and statistical V8 attribution; remaining hot paths are measured, no general CPU/RSS reduction.",
+      "evidence": [
+        "performance/optimization-comparison.json",
+        "performance/corrected-single-owner-3000-1d-summary.json",
+        "endurance.json"
+      ]
+    },
+    {
+      "id": "07-C",
+      "status": [
+        "PROTOTIPO",
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "note": "Actual pure calendar/social/routine-intention reuse and two persistent disposable caches. CTS remains OFF; full autonomous planning and generic stochastic speculative commit are not implemented.",
+      "evidence": [
+        "cts/summary-cache-results-final.json",
+        "acceptance-audit.json",
+        "browser/corrected-cache-indexeddb.json"
+      ]
+    },
+    {
+      "id": "07-D",
+      "status": [
+        "PENDENTE"
+      ],
+      "note": "Optional adaptive horizons, parallel workers and energy policies were not implemented."
+    }
+  ],
+  "endurance": {
+    "status": "PASSED",
+    "current3000Days": 30,
+    "completeStateHash": "a228f0059849ac2667f9fcf7fc549df5b5cefddc72e6a2b8dad8eefaf51c7a8a",
+    "completePortableBytes": 227932365,
+    "finalReadback": "food/final-3000-30d-readback.json",
+    "continuousAndSplit300": "endurance/corrected-300-30d-continuity.json"
+  },
+  "day30EconomicSnapshot": {
+    "residents": 3000,
+    "hungerAtLeast90": 530,
+    "meanHunger": 76.63383166666661,
+    "produced": 174552,
+    "consumed": 175588,
+    "installedOvens": 23
+  },
+  "notRun": [
+    "3000 residents90days",
+    "CTS10000 benchmark",
+    "physicalAndroid"
+  ],
+  "audit": "acceptance-audit.json",
+  "limitations": [
+    "The read-only audit is a snapshot from before completion of the30-day run. Its run-status note is superseded by endurance.json; its implementation limits remain.",
+    "No guarantee of prosperity or absence of hunger. No general speedup or RSS reduction is claimed.",
+    "No new game UI, graphics, animation or mandatory service was introduced."
+  ]
+}

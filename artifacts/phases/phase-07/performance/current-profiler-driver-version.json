@@ -1,0 +1,66 @@
+{
+  "format": "blackwater-profiler-driver-provenance",
+  "version": 1,
+  "configurationVersion": "phase07-profile-v2",
+  "hashCapturedAt": "2026-11-04T20:57:59.816Z",
+  "runtime": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "files": [
+    {
+      "path": "tools/benchmark/phase07-profile.ts",
+      "bytes": 9928,
+      "sha256": "bf75e6b7504ebd6333699029ea00f1803075595858b08ce61f17627b81a3e232"
+    },
+    {
+      "path": "tools/benchmark/phase07-profile-common.ts",
+      "bytes": 11317,
+      "sha256": "5d2bb2ac5a814a33e801e856f3bfa5b6593c8076a1acf44160e550bfc4676ce6"
+    }
+  ],
+  "measurement": {
+    "report": "corrected-single-owner-3000-1d-profile.json",
+    "commandReport": "corrected-single-owner-3000-1d-profile.command.json",
+    "startedAt": "2026-11-04T20:52:46.245Z",
+    "endedAt": "2026-11-04T20:56:09.035Z",
+    "argv": [
+      "node",
+      "--import",
+      "tsx",
+      "tools/benchmark/phase07-profile.ts",
+      "--population",
+      "3000",
+      "--minutes",
+      "1440",
+      "--step",
+      "60",
+      "--seed",
+      "blackwater-phase07-profile-v1",
+      "--sample-cpu",
+      "true",
+      "--checkpoint",
+      "/workspace/blackwater07-corrected-single-owner-profile-3000",
+      "--output",
+      "artifacts/phases/phase-07/performance/corrected-single-owner-3000-1d-profile.json",
+      "--environment-note",
+      "Harness phase07-profile-v2 explicitly releases profiler and original engine references before checkpoint readback; unreachable heap can remain until ordinary GC. Runtime999fc2f/aa2463bf, AMD EPYC7763 host, contended with endurance and CTS jobs under two-core quota. One functional instrumented sample, not an acceleration comparison."
+    ],
+    "ownership": {
+      "profilerReleasedBeforeReadback": true,
+      "operationalEngineReleasedBeforeReadback": true
+    }
+  },
+  "unchangedSinceLaunch": {
+    "basis": "Owner attestation: after introducing let-profiler/release and config.v2 before launch, no edits were made to either driver file during this measurement.",
+    "cryptographicLaunchHashRecorded": false,
+    "note": "These exact-file SHA256 values were captured after successful completion, not falsely represented as pre-launch hashes."
+  },
+  "notes": [
+    "Runtime sourceProvenance excludes tools. Git runtime commit999fc2f alone does not reconstruct this v2 driver until its separate tool commit; use these file hashes and the final tool commit.",
+    "The driver releases profiler and original engine references before readback. Unreachable heap/buffers may remain until ordinary GC; no GC is forced.",
+    "V1 evidence remains preserved with its retained-reference caveat. No CPU or RSS improvement is inferred from a single contended sample."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "status": "INCOMPLETE",
+  "startedAt": "2026-11-04T20:52:48.437Z",
+  "source": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "config": {
+    "version": "phase07-profile-v2",
+    "population": 3000,
+    "minutes": 1440,
+    "step": 60,
+    "workload": "phase06",
+    "seed": "blackwater-phase07-profile-v1",
+    "instrument": true,
+    "sampleCpu": true,
+    "warmupMinutes": 240
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-engine/tools/benchmark/phase07-profile.ts",
+    "--population",
+    "3000",
+    "--minutes",
+    "1440",
+    "--step",
+    "60",
+    "--seed",
+    "blackwater-phase07-profile-v1",
+    "--sample-cpu",
+    "true",
+    "--checkpoint",
+    "/workspace/blackwater07-corrected-single-owner-profile-3000",
+    "--output",
+    "artifacts/phases/phase-07/performance/corrected-single-owner-3000-1d-profile.json",
+    "--environment-note",
+    "Harness phase07-profile-v2 explicitly releases profiler and original engine references before checkpoint readback; unreachable heap can remain until ordinary GC. Runtime999fc2f/aa2463bf, AMD EPYC7763 host, contended with endurance and CTS jobs under two-core quota. One functional instrumented sample, not an acceleration comparison."
+  ]
+}

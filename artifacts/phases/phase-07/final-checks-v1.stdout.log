@@ -1,0 +1,186 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run --reporter=default --reporter=json --outputFile=artifacts/phases/phase-07/vitest.json
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/autonomy.integration.test.ts (3 tests) 40679ms
+   ✓ persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save  37177ms
+   ✓ persistent utility goals and real career actions > retains suspended plans, rejects duplicate active goals, and archives goals on death without resurrecting routines  3463ms
+ ✓ tests/phase06-urban.integration.test.ts (3 tests) 46587ms
+   ✓ phase06 complete urban runtime > links autonomous labor, finite production, paid freight, rents and housing while preserving chunked save/load continuity  21085ms
+   ✓ phase06 complete urban runtime > invests autonomously in a real storage bottleneck and completes the productive building with paid labor and materials  12788ms
+   ✓ phase06 complete urban runtime > recovers real phase06 production, cargo and projects through copied cold/warm dependencies and a durable journal  12704ms
+ ✓ tests/industry06.test.ts (5 tests) 22120ms
+   ✓ phase06 productive sectors in the real simulation > validates external recipes and creates finite capital/reserves only on explicit upgrade  351ms
+   ✓ phase06 productive sectors in the real simulation > uses finite grain and timber, actual routine workers and paid local cargo without the player  14197ms
+   ✓ phase06 productive sectors in the real simulation > deduplicates procurement against goods in transit and keeps a purchase through save/load  7473ms
+ ✓ tests/simulation.test.ts (12 tests) 29911ms
+   ✓ Blackwater deterministic world integration > generates coherent adult housing, jobs, manual citizens and independent brains  805ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  7393ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  6706ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  3163ms
+   ✓ Blackwater deterministic world integration > does not pay or run a dead citizen and retains biography and pending consequences  2217ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  8021ms
+   ✓ Blackwater deterministic world integration > fast forward stops at an interruption and does not skip the rest of the queue  776ms
+   ✓ Blackwater deterministic world integration > a player interaction promotes a distant procedural brain while retaining identity and goals  439ms
+ ✓ tests/cold-history-completion.test.ts (6 tests) 11767ms
+   ✓ operational cold history with complete reconstructible financial ledger > actually releases NPC ledger records from the live world, preserves order, and leaves all future rules identical  5071ms
+   ✓ operational cold history with complete reconstructible financial ledger > carries cold dependencies into a different checkpoint adapter and restores the real runtime with a bound store  2404ms
+   ✓ operational cold history with complete reconstructible financial ledger > persists custom read budgets so a valid large cold page can be restored automatically  1200ms
+   ✓ operational cold history with complete reconstructible financial ledger > preserves an active player wage challenge across eviction and its later purchase/completion  503ms
+   ✓ operational cold history with complete reconstructible financial ledger > retains every hot record when writing or verifying a cold page fails and never applies a stale or forged plan  1223ms
+   ✓ operational cold history with complete reconstructible financial ledger > refuses missing/corrupt external history before checkpoint activation into a runtime and checks identifier high watermarks  1354ms
+ ✓ tests/immigration-completion.test.ts (10 tests) 11687ms
+   ✓ new adult immigration through the real runtime > activates immigration for an old save explicitly and rejects invalid policy atomically  749ms
+   ✓ new adult immigration through the real runtime > preserves exact future decisions, money, identity and new-actor cohorts across a save during transit  2708ms
+   ✓ new adult immigration through the real runtime > releases reservations when an incoming adult dies, without resurrection or a failing arrival task  852ms
+   ✓ new adult immigration through the real runtime > arrives safely housed if a genuine employer closes during the incoming journey  397ms
+   ✓ new adult immigration through the real runtime > keeps a live-admitted adult in development and autonomy cohorts across long-term reload  6299ms
+ ❯ tests/endurance07.test.ts (9 tests | 1 failed) 21939ms
+   × Phase07 explicit resumable endurance runner > produces identical complete state across real process restarts and preserves attempt evidence 6852ms
+     → Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node --import /workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs /workspace/blackwater-engine/tools/benchmark/phase07-endurance.ts --directory /tmp/blackwater-endurance07-Mpbl3b --resume true
+
+Worker stdout:
+{"status":"FAILED_RUNTIME","manifest":{"format":"blackwater-endurance","version":1,"runId":"ac537224-278f-4cd2-89b0-d1dccd40221b","createdAt":"2026-11-04T09:30:09.256Z","updatedAt":"2026-11-04T09:30:10.524Z","config":{"seed":"phase07-endurance-real-runtime","population":8,"workload":"phase04","durationMinutes":120,"blockMinutes":60,"turnMinutes":30,"segmentBytes":524288},"source":{"commit":"eab3a2beafdcf211650bea4d35ec7594099b6ae0","runtimeDirty":true,"runtimeSha256":"7060353eea76365a2d042853ffdcea37481e35888bef7433fa7d8a2041dae425","fingerprintFiles":173},"initialTotals":{"moneyCents":109562977,"foodEquivalents":1558,"water":530},"startTime":420,"targetTime":540,"initialSha256":"fc4c4c07bd0b6b376d2e40a6bbf3720adf1735945a707b2f82a12e4b9d2a0ee7","boundary":{"index":1,"slot":"b1-0d6f0256-934c-40e1-ae3d-32f2f6f29f4c","commitId":"0b578f734108593757c454241242e929aa655d2d088e4ffc2e3231765fa4fd8d","time":480,"revision":90,"portableSha256":"6138790abb66ea87175822e654f3d944e9edb8126202fd22a98c060258b35ae8","portableBytes":53157,"confirmedAt":"2026-11-04T09:30:10.520Z"},"status":"INCOMPLETE","lastAttemptId":"0d6f0256-934c-40e1-ae3d-32f2f6f29f4c","completedMinutes":60,"completedDays":0.041666666666666664},"attemptId":"b9a02d5e-4f19-448a-80f2-8d4030b4d02c","directory":"/tmp/blackwater-endurance07-Mpbl3b","failure":{"name":"Error","message":"Runtime source fingerprint changed; refusing to reinterpret a historical workload","stack":"Error: Runtime source fingerprint changed; refusing to reinterpret a historical workload\n    at runEndurance07 (/workspace/blackwater-engine/tools/benchmark/phase07-endurance.ts:182:73)\n    at async endurance07Cli (/workspace/blackwater-engine/tools/benchmark/phase07-endurance.ts:311:20)\n    at async <anonymous> (/workspace/blackwater-engine/tools/benchmark/phase07-endurance.ts:322:85)"},"stopReason":"This attempt did not complete; last confirmed boundary remains the recovery point"}
+
+Worker stderr:
+
+   ✓ Phase07 explicit resumable endurance runner > retains the prior manifest through orphan checkpoint writes and incomplete attempts  2176ms
+   ✓ Phase07 explicit resumable endurance runner > refuses workload/source changes without overwriting confirmed progress  904ms
+   ✓ Phase07 explicit resumable endurance runner > detects complete-state checksum corruption without advancing the selected checkpoint  875ms
+   ✓ Phase07 explicit resumable endurance runner > distinguishes cooperative timeout, caller cancellation and tests not run  1597ms
+   ✓ Phase07 explicit resumable endurance runner > collects optional profiling without changing the canonical final hash  1690ms
+   ✓ Phase07 explicit resumable endurance runner > recovers a reused Linux PID lock while refusing a live owner  334ms
+   ✓ Phase07 explicit resumable endurance runner > reports corrupt resume as integrity failure even when the confirmed manifest is retained  5268ms
+   ✓ Phase07 explicit resumable endurance runner > supervises a proved hard deadline without labelling an unstarted worker as an engine failure  2241ms
+ ✓ tests/economic-scenarios05.test.ts (3 tests) 21493ms
+   ✓ reusable economic scenarios in the complete runtime > establishes severe constraints without deleting cash or goods and lets the real economy respond  8366ms
+   ✓ reusable economic scenarios in the complete runtime > paid departure of real productive workers changes regional labor, urban demand and housing without removing identities  1826ms
+   ✓ reusable economic scenarios in the complete runtime > preserves real paid cargo, market decisions and migration when an interrupted route passes through JSON save/load  11299ms
+ ✓ tests/logistics05.test.ts (5 tests) 16382ms
+   ✓ phase05 economic freight through the existing transport runtime > quotes without mutation, shares finite route capacity across goods and rejects raw over-capacity or underpriced cargo atomically  367ms
+   ✓ phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery  15818ms
+ ✓ tests/society.integration.test.ts (8 tests) 17575ms
+   ✓ autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input  11503ms
+   ✓ autonomous society in the real runtime > preserves exact social state after chunked time and JSON restoration, with pure detached inspection  4798ms
+   ✓ autonomous society in the real runtime > preserves the complete social and personal state when the observer moves across cognitive boundaries  899ms
+ ✓ tests/integration07-cache-continuity.test.ts (5 tests) 6402ms
+   ✓ phase07 real runtime canonical continuity with persistent disposable computations > matches the original scheduler after one or many preparations, disk reopen, complete deletion and corruption  4106ms
+   ✓ phase07 real runtime canonical continuity with persistent disposable computations > keeps checkpoint and journal recovery independent of both caches and cache cleanup  666ms
+   ✓ phase07 real runtime canonical continuity with persistent disposable computations > preserves a manual save and its future after cache-only disk files are removed in a different session  702ms
+   ✓ phase07 real runtime canonical continuity with persistent disposable computations > keeps save/load and arbitrarily divided advances equivalent while preparing between boundaries  753ms
+ ✓ tests/demography05.test.ts (8 tests) 11774ms
+   ✓ real demographic transactions and inactive exterior citizens > releases jobs/housing, pays fares, preserves identity/social state and resumes a return trip after save/load  2060ms
+   ✓ real demographic transactions and inactive exterior citizens > retains prepared food, partial reading practice and expenses across interrupted object actions and return  532ms
+   ✓ real demographic transactions and inactive exterior citizens > allows a persistent resource-constrained crisis to trigger departures while an unaffordable mover remains trapped  8012ms
+   ✓ real demographic transactions and inactive exterior citizens > can lose essential productive labor and worsen food availability despite fewer consumers  614ms
+ ✓ tests/environment-trade.integration.test.ts (2 tests) 8399ms
+   ✓ environment, persistent freight and local economy integration > automatically replenishes a depleted bakery, delays its cargo during a real storm, and resumes deliveries and production after loading  8325ms
+ ✓ tests/persistence-completion.integration.test.ts (2 tests) 7732ms
+   ✓ durable batches with external cold history and adult admissions > keeps the complete future identical across eviction, journal replay, consolidation and portable export  7515ms
+ ✓ tests/property06.test.ts (12 tests) 4511ms
+   ✓ Phase06 property and real construction > cancels ended rent immediately when a citizen departs without an active construction project  909ms
+   ✓ Phase06 property and real construction > preserves historical ended-rent and cancelled-project tasks on load and future save/load continuity  899ms
+   ✓ Phase06 property and real construction > ends departed occupancy and gives a returning adult one fresh lease through the runtime  2033ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 5829ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  5027ms
+ ✓ tests/storage05.test.ts (16 tests) 3453ms
+   ✓ bounded streaming and transactional segmented checkpoints > persists the live engine through a guarded checkpoint and restores owned records without exposing a mutable view  690ms
+   ✓ bounded streaming and transactional segmented checkpoints > round-trips all runtime data and reuses unchanged immutable pages without changing the source  491ms
+   ✓ bounded streaming and transactional segmented checkpoints > writes real filesystem checkpoints and atomic legacy streaming files with abort recovery  343ms
+   ✓ bounded streaming and transactional segmented checkpoints > admits only one competing activation and fails controlled when manifest budget is insufficient  345ms
+   ✓ bounded streaming and transactional segmented checkpoints > recovers a dead filesystem writer lock without allowing two stale-lock recoverers to commit  548ms
+ ✓ tests/development.integration.test.ts (5 tests) 5624ms
+   ✓ character development through the complete simulation > requires seven distinct reading days for curiosity while every actual minute trains study  1050ms
+   ✓ character development through the complete simulation > builds local reliability slowly, loses it on voluntary abandonment, and recovers through three new days  1569ms
+   ✓ character development through the complete simulation > unlocks qualified employment through real paid practice and retains learned skills and contracts after disuse  2703ms
+ ✓ tests/life.test.ts (16 tests) 4035ms
+   ✓ timed usable objects and actual livelihood > save/load midway through rest has identical outcome and no duplicate completion  970ms
+   ✓ timed usable objects and actual livelihood > retains unpaid recurring expenses without creating negative money  1374ms
+ ✓ tests/protected-state05.test.ts (3 tests) 4261ms
+   ✓ Phase05 transactional boundaries for inactive citizens > reconstructs social candidate membership identically after early IDs emigrate  2806ms
+   ✓ Phase05 transactional boundaries for inactive citizens > settles actual accrued wages before death and retains the estate debt when company cash is insufficient  1200ms
+ ✓ tests/journal-completion.test.ts (14 tests) 3972ms
+   ✓ confirmed state journal and exact replay receipts > recovers complete engine state from deltas, then preserves future consequences without retaining another live world  1494ms
+   ✓ confirmed state journal and exact replay receipts > replays actual metadata patches even if the derived latest checkpoint manifest has disappeared  353ms
+   ✓ confirmed state journal and exact replay receipts > uses the real filesystem adapter for journal pages, records and atomic pointers  504ms
+ ✓ packages/core/src/compaction/compaction.test.ts (2 tests) 3052ms
+   ✓ lossless persistence compaction in the real runtime > preserves pending tasks, every receipt and all future consequences through load and duplicate retries  2890ms
+ ✓ tests/cache07.test.ts (17 tests) 1134ms
+   ✓ Phase07 disposable persistent computational caches > reuses persisted Turn and World computations in an independent Node process  924ms
+ ✓ tests/mobility06.test.ts (11 tests) 2595ms
+   ✓ phase06 persistent regional mobility through the real resolver and scheduler > uses real NPC routines and keeps detailed journey effects equivalent after save/load and chunked advance  1725ms
+ ✓ tests/checkpoint06.test.ts (6 tests) 1693ms
+   ✓ bounded native streaming subtrees > serializes bounded subtrees without allowing a save-sized native stringify  303ms
+   ✓ selective checkpoint subtree hydration > reads a real citizen from one epoch with far fewer bytes than a whole save and detaches the result  1099ms
+ ✓ tests/warm06.test.ts (5 tests) 2278ms
+   ✓ safe selective warm archives beyond the financial ledger > produces the same future consequences as a fully hot save under the real scheduler and brains  1672ms
+ ✓ tests/checkpoint-performance.test.ts (5 tests) 829ms
+   ✓ bounded native JSON encoding and allocation-free token UTF8 > matches native JSON and exact byte boundaries across every UTF16 code unit  539ms
+ ✓ tests/memory05.test.ts (3 tests) 1257ms
+   ✓ document-sized allocation-free JSON byte counting > measures actual saves exactly without changing world, scheduler or RNG  1244ms
+ ✓ tests/decision-boundary05.test.ts (2 tests) 2279ms
+   ✓ preserves future state when saved immediately after an autonomous staff decision  1282ms
+   ✓ preserves future state immediately after a funded hire replaces a real vacant worker slot  993ms
+ ✓ tests/runtime-memory06.test.ts (6 tests) 1126ms
+   ✓ operational runtime memory budgets and complete persistence > queues concurrent checkpoints before pausing the world, preserves rollback and admits them one at a time  300ms
+   ✓ operational runtime memory budgets and complete persistence > persists warm and cold dependencies through checkpoint, journal, portable export and further autonomous time  551ms
+ ✓ tests/canonical-save.test.ts (1 test) 1788ms
+   ✓ streamed complete-save verification > matches the complete native normalized JSON for compacted and unpacked worlds without modifying either input  1781ms
+ ✓ tests/food07.test.ts (8 tests) 1179ms
+   ✓ Phase07 food supply and consumption contracts > A: recovers funded food production through finite paid imports despite an installed local industry  321ms
+   ✓ Phase07 food supply and consumption contracts > F: an acquired meal is consumed once at its scheduled boundary and observer reads do not change the future  375ms
+ ✓ tests/economy05.test.ts (10 tests) 1100ms
+   ✓ Phase05 real time/labor/resource economic contracts > produces elapsed labor capacity rather than per-update batches, and does not produce without workers  339ms
+ ✓ tests/cts07.test.ts (18 tests) 695ms
+   ✓ Phase07 experimental causal preparation above the ordinary scheduler > reuses decisions through the integrated real Simulation without replacing the scheduler  309ms
+ ✓ tests/causal07.test.ts (7 tests) 702ms
+   ✓ phase07 causal observations in the full Simulation runtime > does not broadcast a sold-out shop during preparation, then learns from a real failed local purchase exactly once  434ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 600ms
+ ✓ tests/portable06.test.ts (5 tests) 530ms
+   ✓ portable streaming across hot, warm and cold persistence > writes exact native JSON while directly substituting archived fields without cloning or full ledger hydration  385ms
+ ✓ packages/simulation/src/population/profiling.test.ts (2 tests) 1108ms
+   ✓ population diagnostics and brain configuration > measures real decisions by brain without changing state, RNG or scheduler and returns detached inspection  1098ms
+ ✓ tests/urban-index05.test.ts (1 test) 911ms
+   ✓ rebuilds the same macro/household projections after real moves, jobs, departures and deaths without changing canonical state  909ms
+ ✓ tests/property07-performance.test.ts (5 tests) 697ms
+ ✓ tests/report.test.ts (9 tests) 484ms
+   ✓ faithful phase reporting > extracts both real historical phases from Git including all preserved reports  347ms
+ ✓ tests/industry-invalidation06.test.ts (5 tests) 384ms
+ ✓ tests/profile07.test.ts (3 tests) 583ms
+   ✓ Phase07 operational performance instrumentation > leaves the complete confirmed world, RNG and scheduler identical and restores hooks  568ms
+ ✓ packages/simulation/src/ecology/ecology.test.ts (3 tests) 296ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 830ms
+ ✓ tests/reporting-followups.test.ts (2 tests) 119ms
+ ✓ packages/content/src/content.test.ts (16 tests) 199ms
+ ✓ packages/simulation/src/transport/transport.test.ts (5 tests) 202ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 192ms
+ ✓ packages/core/src/scheduler.test.ts (31 tests) 213ms
+ ✓ packages/core/src/events.test.ts (2 tests) 188ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 129ms
+ ✓ tests/numeric-store06.test.ts (5 tests) 134ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 129ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 161ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 95ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 102ms
+ ✓ tests/reporting-phase06.test.ts (4 tests) 103ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 116ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 76ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 32ms
+ ✓ packages/simulation/src/population/spatial-index.test.ts (3 tests) 33ms
+ ✓ tests/memory-budget06.test.ts (5 tests) 27ms
+ ✓ packages/core/src/compaction/receipts.test.ts (2 tests) 10ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 77ms
+
+ Test Files  1 failed | 64 passed (65)
+      Tests  1 failed | 471 passed (472)
+   Start at  09:27:02
+   Duration  454.59s (transform 6.12s, setup 0ms, collect 69.05s, tests 336.60s, environment 84ms, prepare 15.14s)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-07/vitest.json

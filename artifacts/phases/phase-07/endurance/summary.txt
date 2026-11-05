@@ -1,0 +1,46 @@
+BLACKWATER ENGINE — RESISTÊNCIA FASE07
+Registo UTC: 2026-11-05T09:05:48.519388+00:00
+Estado da revisão corrigida: PASSED
+Fonte: 999fc2f6b5c69a83e038f9db24b10b02cd78aae1
+RuntimeSHA256: aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe
+
+REVISÃO CORRIGIDA
+corrected-300-30d: PASSED; 30/30.0 dias confirmados; tempo lógico 43620.
+Save: 16148939 bytes; SHA256 41bbc020429d8dad47983915502949b55041e18c009b7433aaa2479cde08a7e9.
+Tentativa 61d98ab7-6123-4369-9cff-c3aa5c436c76: INCOMPLETE; parede192016.207 ms; CPU 74262.509 ms; RSS máximo 435089408 bytes.
+Tentativa 54c8fea9-bc95-431a-9795-fab555b53bfb: PASSED; parede246585.727 ms; CPU 91743.293 ms; RSS máximo 465432576 bytes.
+corrected-300-30d-continuous: PASSED; 30/30.0 dias confirmados; tempo lógico 43620.
+Save: 16148939 bytes; SHA256 41bbc020429d8dad47983915502949b55041e18c009b7433aaa2479cde08a7e9.
+Tentativa be7a1f33-22ba-427f-aaa1-cf3bdd95334c: PASSED; parede411697.682 ms; CPU 166846.850 ms; RSS máximo 457129984 bytes.
+corrected-3000-30d: PASSED; 30/30.0 dias confirmados; tempo lógico 43620.
+Save: 227932365 bytes; SHA256 a228f0059849ac2667f9fcf7fc549df5b5cefddc72e6a2b8dad8eefaf51c7a8a.
+Tentativa ac380af4-18d3-4dcf-8e14-395bf922f577: INCOMPLETE; parede2449224.929 ms; CPU 1573253.701 ms; RSS máximo 2242732032 bytes.
+Tentativa 306eaef6-e76a-44ca-bd9f-3ce243d71dda: PASSED; parede1666878.042 ms; CPU 1758653.241 ms; RSS máximo 2574516224 bytes.
+corrected-10000-1d: PASSED; 1/1.0 dias confirmados; tempo lógico 1860.
+Save: 86306496 bytes; SHA256 0d4f45b2a6c8d9568b114750e05ae1b13424db651426428012c26c8d1bea1f29.
+Tentativa a6dd3235-ce3f-42f2-b8ac-13ead2794083: PASSED; parede1472902.980 ms; CPU 715358.941 ms; RSS máximo 1839939584 bytes.
+
+CONTINUIDADE
+300 / 30 dias: execução contínua e 15 dias + retoma de 15 dias possuem 31 hashes diários completos idênticos.
+Não são hashes de subconjuntos normalizados. Cada caminho foi validado independentemente.
+
+HISTÓRICO DO CANDIDATO 788eb2b
+TIMED_OUT: Configured wall budget reached at a cooperative boundary; progress retained
+
+FAILED_RUNTIME: This attempt did not complete; last confirmed boundary remains the recovery point
+{'name': 'SchedulerLoopError', 'message': 'More than 10000 tasks at logical minute 1860', 'stack': 'SchedulerLoopError: More than 10000 tasks at logical minute 1860\n    at WorldScheduler.advanceTo (/workspace/blackwater-phase07-final/packages/core/src/scheduler.ts:266:53)\n    at Simulation.advance (/workspace/blackwater-phase07-final/packages/simulation/src/runtime.ts:289:29)\n    at runEndurance07 (/workspace/blackwater-phase07-final/tools/benchmark/phase07-endurance.ts:235:60)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:502:9)\n    at async endurance07Cli (/workspace/blackwater-phase07-final/tools/benchmark/phase07-endurance.ts:311:20)\n    at async <anonymous> (/workspace/blackwater-phase07-final/tools/benchmark/phase07-endurance.ts:322:85)'}
+O checkpoint confirmado permaneceu recuperável após a exceção. A revisão999 admite o lote finito legítimo sem desativar proteção de loops.
+
+NÃO EXECUTADO
+3.000 / 90 dias: NOT_RUN. Não classificado como falha da engine.
+
+LIMITES
+No completed-run status is inferred from a checkpoint prefix. Manifest durationMinutes denotes target; completedDays is confirmed duration.
+A timeout, an actual runtime exception and an incomplete attempt are distinct; unknown interruption causes are not inferred asOOM or external cancellation.
+Canonical state, RNG, full integrity and resource conservation are checked by the real runner at committed boundaries. Complete portable hashes include scheduler and histories.
+Timings include driver hashing/checkpoints/validation and concurrent host load; stages and scheduler inclusive metrics overlap. No general acceleration or RSS reduction is inferred.
+Evidence copies contain small progress/attempt/controller metadata. Heavy durable checkpoints remain at the absolute runDirectory paths until separately exported. Restoring requires its checkpoint segments/manifests/slot pointer plusprogress/config and the same runtime source.
+No execution continues automatically after the runner process exits. Resume is explicit.
+
+RELATÓRIOS
+../endurance.json contém todos os parâmetros, fontes, hashes, resultados diários e índice SHA256 dos metadados brutos.

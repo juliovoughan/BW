@@ -1,0 +1,58 @@
+{
+  "status": "TESTADO",
+  "recordedAt": "2026-11-04T09:17:20.722Z",
+  "scope": "Integração causal, CTS, caches descartáveis e persistência canónica",
+  "tests": {
+    "passed": 12,
+    "failed": 0,
+    "files": 2,
+    "command": [
+      "npx",
+      "vitest",
+      "run",
+      "tests/causal07.test.ts",
+      "tests/integration07-cache-continuity.test.ts",
+      "--reporter=json",
+      "--outputFile=artifacts/phases/phase-07/integrity/final-eight-cache-modes-vitest.json"
+    ],
+    "exitCode": 0,
+    "durationMs": 11776.795765,
+    "raw": "final-eight-cache-modes-vitest.json"
+  },
+  "typecheck": {
+    "exitCode": 0,
+    "raw": "typecheck-resumed.command.json",
+    "note": "Typecheck executado durante desenvolvimento; não substitui validação final do coordenador."
+  },
+  "runtimeWorkload": {
+    "workload": "phase06",
+    "seed": "phase07-continuity-integration-v1",
+    "population": 8,
+    "minutes": 240
+  },
+  "cacheModes": [
+    "CTS em memória, preparação única",
+    "CTS em memória, preparações repetidas",
+    "Apenas Turn Cache persistida",
+    "Apenas World Cache persistida",
+    "Ambas as caches persistidas",
+    "Encerramento e nova sessão com reutilização em disco",
+    "Eliminação completa em disco",
+    "Segmentos corrompidos e fallback"
+  ],
+  "assertions": [
+    "Todos os oito modos igualam o SHA-256 portátil completo do scheduler original, RNG, scheduler, conhecimento e memórias.",
+    "Preparar repetidamente não altera tempo, revisão, RNG ou estado canónico.",
+    "Reabrir lê entradas reais do disco; segmentos corrompidos são detetados.",
+    "Eliminar caches não altera manual save, checkpoint ou journal nem consequências futuras.",
+    "Avanço contínuo, dividido e com save/load mantêm estado final idêntico.",
+    "Memory Budget contabiliza ambas as camadas quentes e pode reclamar cálculos pendentes sem alterar o mundo.",
+    "Último pão, crença falsa, rota interrompida, concorrência, informação transmitida e mudança distante são verificados com motores reais."
+  ],
+  "limitations": [
+    "O teste de continuidade cobre 8 cidadãos e 240 minutos; não substitui resistência com milhares de habitantes.",
+    "O CTS prepara rotinas existentes e contextos sociais; estes testes não demonstram planeamento autónomo novo baseado em crenças sobre stock.",
+    "O encerramento persistente é explícito: await cache.flush()/close(); Simulation.dispose() é síncrono.",
+    "Limites de memória são bytes declarados e não medições de RSS."
+  ]
+}

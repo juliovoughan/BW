@@ -1,0 +1,16 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+tests/cts07-shelter.test.ts(85,63): error TS2345: Argument of type 'Mock<(context: { isWorkTime: boolean; serviceLevel: number; communicationLevel: number; selfReliable: boolean; shelteredAtHome: boolean; hasOwnedMeal: boolean; region: Region; minuteOfDay: number; ... 9 more ...; preparedFriendId?: string | ... 1 more ... | undefined; }) => Intention>' is not assignable to parameter of type '(context: SharedContext) => Intention'.
+  Types of parameters 'context' and 'context' are incompatible.
+    Type 'SharedContext' is not assignable to type '{ isWorkTime: boolean; serviceLevel: number; communicationLevel: number; selfReliable: boolean; shelteredAtHome: boolean; hasOwnedMeal: boolean; region: Region; minuteOfDay: number; ... 9 more ...; preparedFriendId?: string | null; }'.
+      Types of property 'serviceLevel' are incompatible.
+        Type 'number | undefined' is not assignable to type 'number'.
+          Type 'undefined' is not assignable to type 'number'.
+tests/cts07-shelter.test.ts(93,69): error TS2345: Argument of type 'Mock<(context: { isWorkTime: boolean; serviceLevel: number; communicationLevel: number; selfReliable: boolean; shelteredAtHome: boolean; hasOwnedMeal: boolean; region: Region; minuteOfDay: number; ... 9 more ...; preparedFriendId?: string | ... 1 more ... | undefined; }) => Intention>' is not assignable to parameter of type '(context: SharedContext) => Intention'.
+  Types of parameters 'context' and 'context' are incompatible.
+    Type 'SharedContext' is not assignable to type '{ isWorkTime: boolean; serviceLevel: number; communicationLevel: number; selfReliable: boolean; shelteredAtHome: boolean; hasOwnedMeal: boolean; region: Region; minuteOfDay: number; ... 9 more ...; preparedFriendId?: string | null; }'.
+      Types of property 'serviceLevel' are incompatible.
+        Type 'number | undefined' is not assignable to type 'number'.
+          Type 'undefined' is not assignable to type 'number'.

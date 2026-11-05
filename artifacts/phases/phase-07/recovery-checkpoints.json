@@ -1,0 +1,97 @@
+{
+  "recordedAt": "2026-11-05T09:03:48.160556+00:00",
+  "scope": "Latest confirmed self-contained checkpoint only for each corrected run. Earlier block metadata is retained; their historical checkpoint slots/blobs are not included. No computational cache required.",
+  "runs": [
+    {
+      "run": "corrected-300-30d",
+      "source": {
+        "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+        "runtimeDirty": false,
+        "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+        "fingerprintFiles": 174
+      },
+      "completedDays": 30,
+      "boundary": {
+        "index": 30,
+        "slot": "b30-54c8fea9-bc95-431a-9795-fab555b53bfb",
+        "commitId": "056e21f5536d434f8d5078f22afb40c205f4a006752b31d618b249d0372cb15a",
+        "time": 43620,
+        "revision": 735597,
+        "portableSha256": "41bbc020429d8dad47983915502949b55041e18c009b7433aaa2479cde08a7e9",
+        "portableBytes": 16148939,
+        "confirmedAt": "2026-11-04T20:49:25.019Z"
+      },
+      "checkpointFiles": 579,
+      "verifiedBlobBytes": 16214712,
+      "manifestSha256": "056e21f5536d434f8d5078f22afb40c205f4a006752b31d618b249d0372cb15a",
+      "progressSha256": "635a40d8860a47f7bc9cfb2dd57d8564d63da7c6eb9971eb40e9830167b0c6f6"
+    },
+    {
+      "run": "corrected-10000-1d",
+      "source": {
+        "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+        "runtimeDirty": false,
+        "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+        "fingerprintFiles": 174
+      },
+      "completedDays": 1,
+      "boundary": {
+        "index": 6,
+        "slot": "b6-a6dd3235-ce3f-42f2-b8ac-13ead2794083",
+        "commitId": "7c69131fc57325efa934ad5502cd3d584122da45cc98ce357b95b1ff58080a26",
+        "time": 1860,
+        "revision": 611285,
+        "portableSha256": "0d4f45b2a6c8d9568b114750e05ae1b13424db651426428012c26c8d1bea1f29",
+        "portableBytes": 86306496,
+        "confirmedAt": "2026-11-04T21:06:39.423Z"
+      },
+      "checkpointFiles": 1555,
+      "verifiedBlobBytes": 86483723,
+      "manifestSha256": "7c69131fc57325efa934ad5502cd3d584122da45cc98ce357b95b1ff58080a26",
+      "progressSha256": "69d4bc8fcb387f8dcbbfeb7f1902b41996c4b7b09f66f1cb77883430931e7be6"
+    },
+    {
+      "run": "corrected-3000-30d",
+      "source": {
+        "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+        "runtimeDirty": false,
+        "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+        "fingerprintFiles": 174
+      },
+      "completedDays": 30,
+      "boundary": {
+        "index": 30,
+        "slot": "b30-306eaef6-e76a-44ca-bd9f-3ce243d71dda",
+        "commitId": "30bc7f525588f27bc7375a92bbe01225d53b6f1c6b0adb2369911881bd3e8e7b",
+        "time": 43620,
+        "revision": 7058154,
+        "portableSha256": "a228f0059849ac2667f9fcf7fc549df5b5cefddc72e6a2b8dad8eefaf51c7a8a",
+        "portableBytes": 227932365,
+        "confirmedAt": "2026-11-05T09:03:19.470Z"
+      },
+      "checkpointFiles": 8675,
+      "verifiedBlobBytes": 228913679,
+      "manifestSha256": "30bc7f525588f27bc7375a92bbe01225d53b6f1c6b0adb2369911881bd3e8e7b",
+      "progressSha256": "23903a85dbce6ebc609304b167c2ec8427905d62939107eeaa7147a91d9937f0"
+    }
+  ],
+  "recovery": [
+    "Extract archive into a writable directory. Use current engine source with runtimeSHA aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe and npm ci.",
+    "npm run test:phase07-endurance -- --directory EXTRACTED/corrected-3000-30d --inspect true",
+    "npm run test:phase07-endurance -- --directory EXTRACTED/corrected-3000-30d --resume true",
+    "Completed runs remain completed; do not edit configuration to extend measurements. For another workload create a separate run. To explore this exact state, load the selected checkpoint via Simulation.fromCheckpoint with512KiBsegments."
+  ],
+  "archive": {
+    "workspacePath": "/workspace/blackwater-phase07-recovery.tar.gz",
+    "sha256": "7141a3ab076592bb085387dcb71554e633a9cde615d51f0a75c91c3c43fd4f30",
+    "bytes": 26614338
+  },
+  "note": "Archive is a separate downloadable workspace artifact, not a dependency of engine saves or tests.",
+  "archiveVerification": {
+    "at": "2026-11-05T09:04:37.911270+00:00",
+    "verifiedContentAddressedArchiveMembers": 10806,
+    "verifiedBytes": 331612114,
+    "status": "PASSED",
+    "note": "Streaming re-read of every regular content-addressed member; tar hardlinks reference earlier identical content. No engine or alternate world was loaded."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "status": "INCOMPLETE",
+  "startedAt": "2026-11-04T20:46:06.409Z",
+  "source": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "config": {
+    "version": "phase07-profile-v1",
+    "population": 3000,
+    "minutes": 1440,
+    "step": 60,
+    "workload": "phase06",
+    "seed": "blackwater-phase07-profile-v1",
+    "instrument": true,
+    "sampleCpu": true,
+    "warmupMinutes": 240
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-phase07-corrected/tools/benchmark/phase07-profile.ts",
+    "--population",
+    "3000",
+    "--minutes",
+    "1440",
+    "--step",
+    "60",
+    "--seed",
+    "blackwater-phase07-profile-v1",
+    "--sample-cpu",
+    "true",
+    "--checkpoint",
+    "/workspace/blackwater07-corrected-profile-3000",
+    "--output",
+    "/workspace/blackwater-engine/artifacts/phases/phase-07/performance/corrected-3000-1d-profile.json",
+    "--environment-note",
+    "Corrected frozen source999fc2f on the same AMD EPYC7763 host epoch; concurrent endurance and CTS tests contend for two-core quota. Sheltered basic-needs execution and finite scheduler burst guard change physical outcomes, so this single instrumented sample is not an optimisation-speed comparison with source788eb2b or phase06."
+  ]
+}

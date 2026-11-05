@@ -1,0 +1,22 @@
+FASE07 — REGRESSÕES, TENTATIVAS E LIMITES
+
+Verificação final:504/504 em68ficheiros; TypeScript, conteúdo e build aprovados. Todos os resultados anteriores estão preservados.
+
+- Baseline limpo4a80606:398/398 em57ficheiros. Primeiras tentativas com alterações concorrentes e ferramentas copiadas incompatíveis não são apresentadas como baseline imutável.
+- Reprodução original: mundo completo e RNG coincidem com checkpoint histórico. As16tarefas futuras de rendas já encerradas foram explicadas pela correção7559bea; não se normalizou o mundo para fabricar igualdade.
+- Uma reprodução inicial ficou incompleta após reinício sem prova de OOM/timeout. O runner retomável voltou a completar15dias; desaparecimento de processo não determina a causa.
+- Observador alimentar inicial contava água como alimento; bruto preservado. Versão final exige nutrição>=10 e reconhece aquisição+consumo atómicos com latênciazero.
+- Correções reais: bloqueio circular de materiais de expansão, imports pagos impedidos pela presença de indústria, deduplicação de cargas locais/exteriores. Não foram criados alimentos, dinheiro ou redução gratuita de necessidades.
+- Controlo claro/tempestade demonstrou que adultos abrigados não comiam pão próprio nem descansavam. Corrigido pelos três cérebros e ações existentes; não se permite compra remota durante abrigo.
+- Candidato788 stress10000: primeira tentativa TIMED_OUT com21hconfirmadas; retoma FAILED_RUNTIME por SchedulerLoopError>10000tarefas no minuto1860. Checkpoint anterior recuperável. Revisão999 aceita lotes finitos e continua a recusar loops; novo10000/1dia PASSED.
+- Pipeline final-v1:471/472, recusa correta de fonte alterada durante subprocessos. Final-v2:474/474. Final-v3:503/504, teste de deadline real10ms vulnerável à carga do host. Relógio do host controlado conserva as mesmas assertivas e fallback; final-v4:504/504.
+- Profiler instrumentado v1 retinha referência ao mundo original no readback. A ferramenta v2 liberta hooks/profiler/mundo antes de carregar; medições antigas preservadas e picoRSS posterior não melhorou.
+- Otimizações não demonstram aceleração geral: contexto isolado piorou100NPCs; passagem única piorou ligeiramente1000; amostras/outliers preservados. Não se retirou validação global nem se adotou SoA/cópia seletiva canónica.
+- CTS corrigido: todos84gruposN5 de tratamento mostraram mediana de CPUtotal superior ao controlo. Mantido opcional/OFF. 1084comparações canónicas exatas entre revisões/workloads equivalentes, sem pooling de CPU.
+- Novo ambiente retomouNov5; resultadosNov3/4/5 permanecem nos seus epochs/hardware/fontes. Cenários distintos não entram numa única mediana.
+- Run300/30 contínuo vsretoma:31hashes completos iguais. Run3000/30 tem verificações/checkpoints diários e readback final; não se afirma ter sido comparado a uma segunda execução contínua3000/30.
+- 3000/90dias, CTS10000 e Android físico:NOT_RUN. Não são falhas da engine.
+
+O controlo negativo do diagnóstico v2 recusa um manifesto com total inicial deliberadamente alterado e classifica FAILED_INTEGRITY; é uma fixture inválida esperada, não uma falha do estado original.
+
+O registo inicial detalhado está em checks-attempts/regressions-2026-11-04T14-46.txt. Relatórios brutos de tentativas falhadas permanecem no diretório da fase.

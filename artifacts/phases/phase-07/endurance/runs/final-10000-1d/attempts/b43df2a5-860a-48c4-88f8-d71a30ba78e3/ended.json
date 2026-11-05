@@ -1,0 +1,66 @@
+{
+  "status": "FAILED_RUNTIME",
+  "stopReason": "This attempt did not complete; last confirmed boundary remains the recovery point",
+  "failure": {
+    "name": "SchedulerLoopError",
+    "message": "More than 10000 tasks at logical minute 1860",
+    "stack": "SchedulerLoopError: More than 10000 tasks at logical minute 1860\n    at WorldScheduler.advanceTo (/workspace/blackwater-phase07-final/packages/core/src/scheduler.ts:266:53)\n    at Simulation.advance (/workspace/blackwater-phase07-final/packages/simulation/src/runtime.ts:289:29)\n    at runEndurance07 (/workspace/blackwater-phase07-final/tools/benchmark/phase07-endurance.ts:235:60)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:502:9)\n    at async endurance07Cli (/workspace/blackwater-phase07-final/tools/benchmark/phase07-endurance.ts:311:20)\n    at async <anonymous> (/workspace/blackwater-phase07-final/tools/benchmark/phase07-endurance.ts:322:85)"
+  },
+  "startedAt": "2026-11-04T15:05:01.545Z",
+  "endedAt": "2026-11-04T15:09:29.214Z",
+  "elapsedMs": 267668.41404500004,
+  "processCpu": {
+    "userMs": 154686.441,
+    "systemMs": 11857.68,
+    "totalMs": 166544.121
+  },
+  "blocksConfirmedThisAttempt": 0,
+  "boundary": {
+    "index": 6,
+    "slot": "b6-83b9ef6e-37f7-4da9-bc4b-40740689eb42",
+    "commitId": "712cf69fc97056b47018911f2ea6f94cc8f27681c5f54e76302034598dedd3b1",
+    "time": 1680,
+    "revision": 520184,
+    "portableSha256": "277393b224f04107bda3ac17b51c7b8be6e0314bba30aa84c10e631ddcafd3e7",
+    "portableBytes": 79743361,
+    "confirmedAt": "2026-11-04T14:55:23.102Z"
+  },
+  "stages": {
+    "advanceMs": 14856.479039999998,
+    "validationMs": 0,
+    "checkpointMs": 0,
+    "hashAndExportMs": 4893.495761999999,
+    "sourceGuardMs": 0,
+    "metadataMs": 0
+  },
+  "gc": {
+    "count": 444,
+    "durationMs": 5968.615656036884,
+    "maxPauseMs": 223.02701700106263
+  },
+  "turns": {
+    "count": 2,
+    "meanMs": 7428.239519999999,
+    "medianMs": 7941.468648999999,
+    "p95Ms": 7941.468648999999,
+    "maxMs": 7941.468648999999
+  },
+  "memory": {
+    "atMs": 268492.975885,
+    "rss": 339873792,
+    "heapTotal": 280457216,
+    "heapUsed": 207225184,
+    "external": 3873030,
+    "arrayBuffers": 1193071,
+    "heapLimit": 2348810240,
+    "availableHeap": 2139460720
+  },
+  "processMaxRssBytes": 1178394624,
+  "limitations": [
+    "Wall budget is cooperative and may overrun by one logical chunk plus the final checkpoint.",
+    "A process killed without a recorded signal or fatal diagnostic leaves an incomplete attempt; no OOM or external cause is inferred.",
+    "Detailed scheduler and population timings overlap; they are inclusive and must not be summed.",
+    "Checkpoints are retained for recovery; this tool does not garbage-collect historical checkpoint blobs.",
+    "No work continues after this process exits."
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "status": "PASSED",
+  "workloadVersion": "phase07-cts-v2",
+  "source": {
+    "commit": "788eb2bbe77f8d81a74f933a45b92737c135f21f",
+    "runtimeDirty": false,
+    "runtimeSha256": "11189d4eea83333b922ef00192949741c0e2a707fe4f241142006e065bfafb8f",
+    "fingerprintFiles": 173
+  },
+  "seed": "phase07-cts-comparison-v1",
+  "population": 1000,
+  "mode": "original",
+  "intervention": true,
+  "minutes": 120,
+  "waitBudgetMs": 64,
+  "warmup": {
+    "population": 100,
+    "minutes": 60,
+    "wallMs": 502.86171,
+    "cpuMs": 357.903
+  },
+  "wholeProcess": {
+    "wallMs": 5392.2560570000005,
+    "cpuMs": 4435.539
+  },
+  "preparationOperationBudget": 128,
+  "horizons": 1,
+  "initialAt": 420,
+  "finalAt": 540,
+  "pendingTasks": 1070,
+  "elapsedMs": 4713.462018,
+  "throughSimulationWallMs": 4186.540953,
+  "throughSimulationCpuMs": 3591.887,
+  "totalCpuMs": 4028.984,
+  "actionLatenciesMs": [
+    808.7605249999997,
+    1263.2489769999997,
+    1630.4993060000002,
+    215.4773269999996
+  ],
+  "latency": {
+    "medianMs": 1263.2489769999997,
+    "p95Ms": 1630.4993060000002,
+    "maxMs": 1630.4993060000002
+  },
+  "preparations": [],
+  "cacheTotalIo": {
+    "bytesRead": 0,
+    "bytesWritten": 0,
+    "segmentWrites": 0
+  },
+  "canonicalSha256": "340044911294bc82e9bd5f456d2f4f5c82c6d096ac64f3fb42e953779aafc15a",
+  "portableBytes": 5462709,
+  "budget": {
+    "maxBytes": 1073741824,
+    "maxConcurrent": 1,
+    "maxQueued": 32,
+    "active": 0,
+    "queued": 0,
+    "reservedBytes": 0,
+    "cacheBytes": 0,
+    "peakReservedBytes": 131072,
+    "peakAccountedBytes": 131072,
+    "peakActive": 1,
+    "peakQueued": 0,
+    "requested": 1,
+    "started": 1,
+    "completed": 1,
+    "rejected": 0,
+    "cancelled": 0,
+    "failedOperations": 0,
+    "reclaimCalls": 0,
+    "reclaimFailures": 0,
+    "reclaimedBytes": 0,
+    "queue": []
+  },
+  "harness": {
+    "validationMs": 47.722453000000314,
+    "finalFlushMs": 0.004168000000390748,
+    "exportAndHashMs": 372.08122900000035
+  },
+  "gc": {
+    "count": 28,
+    "durationMs": 141.54369299858809,
+    "maxPauseMs": 12.923699997365475
+  },
+  "memorySamples": [
+    {
+      "atMs": 1432.414371,
+      "rss": 103342080,
+      "heapTotal": 60166144,
+      "heapUsed": 31264912,
+      "external": 3893651,
+      "arrayBuffers": 1258191,
+      "heapLimit": 2348810240,
+      "availableHeap": 2317507400
+    },
+    {
+      "atMs": 2508.853572,
+      "rss": 158339072,
+      "heapTotal": 114167808,
+      "heapUsed": 52445256,
+      "external": 3893691,
+      "arrayBuffers": 1258191,
+      "heapLimit": 2348810240,
+      "availableHeap": 2296321512
+    },
+    {
+      "atMs": 3772.181887,
+      "rss": 237797376,
+      "heapTotal": 193335296,
+      "heapUsed": 91595408,
+      "external": 3893691,
+      "arrayBuffers": 1258191,
+      "heapLimit": 2348810240,
+      "availableHeap": 2257168192
+    },
+    {
+      "atMs": 5402.828119,
+      "rss": 259166208,
+      "heapTotal": 211161088,
+      "heapUsed": 63299800,
+      "external": 3828155,
+      "arrayBuffers": 1192655,
+      "heapLimit": 2348810240,
+      "availableHeap": 2285456560
+    },
+    {
+      "atMs": 5618.396346,
+      "rss": 257609728,
+      "heapTotal": 211161088,
+      "heapUsed": 96547320,
+      "external": 3828155,
+      "arrayBuffers": 1192655,
+      "heapLimit": 2348810240,
+      "availableHeap": 2252211864
+    },
+    {
+      "atMs": 6041.618207,
+      "rss": 263417856,
+      "heapTotal": 212471808,
+      "heapUsed": 117628032,
+      "external": 7891181,
+      "arrayBuffers": 5225474,
+      "heapLimit": 2348810240,
+      "availableHeap": 2231118736
+    }
+  ],
+  "processMaxRssBytes": 270172160,
+  "limits": [
+    "Preparation wait is an explicit wall-time ceiling, not an artificial sleep. Actual completed operations and elapsed time are recorded.",
+    "One live operational world per worker. Reopening reconstructs the identical initial scenario after releasing the first engine; no future world clones.",
+    "The local cognitive intervention has a separate original-scheduler control. Its hash is never compared to a workload without the same intervention.",
+    "Initialisation, first-session preparation, final cache flush and export are included in total workload CPU. A separate in-process JIT warmup and source inspection precede measurement and are included in wholeProcess CPU/RSS.",
+    "Perceived action latency excludes preparation and final persistence. Warmup repetitions and the internal warmup of every worker are reported separately.",
+    "Endpoint heap samples are not certified instantaneous peaks. OS maxRSS covers the entire worker. No forced GC."
+  ]
+}

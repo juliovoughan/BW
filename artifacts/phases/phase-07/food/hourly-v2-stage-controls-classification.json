@@ -1,0 +1,24 @@
+{
+  "status": "PASSED",
+  "recordedAt": "2026-11-05T08:49:41.592089+00:00",
+  "scenario": "Zero-minute readback validates conserved baseline and labels deliberately invalid metadata asFAILED_INTEGRITY",
+  "driver": {
+    "version": "food07-hourly-v2",
+    "sha256": "6787866e21b7c08c2a7c07e2296285f775f12d3f6c1b991b85a72be1227820ac",
+    "source": "/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts"
+  },
+  "expectedCommandExitCode": 1,
+  "actualCommandExitCode": 1,
+  "actualDiagnosticStatus": "FAILED_INTEGRITY",
+  "failure": {
+    "stage": "invariants",
+    "name": "AssertionError",
+    "message": "Money or bread/flour/cargo/water conservation failed.\n+ actual - expected\n... Skipped lines\n\n  {\n    foodEquivalents: 589,\n    industrialGoods: {\n      'construction-equipment': 1,\n      'industry-machine': 4,\n...\n    materials: 32,\n+   moneyCents: 109128007,\n-   moneyCents: 109128008,\n    ovens: 9,\n    water: 222\n  }\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Money or bread/flour/cargo/water conservation failed.\n+ actual - expected\n... Skipped lines\n\n  {\n    foodEquivalents: 589,\n    industrialGoods: {\n      'construction-equipment': 1,\n      'industry-machine': 4,\n...\n    materials: 32,\n+   moneyCents: 109128007,\n-   moneyCents: 109128008,\n    ovens: 9,\n    water: 222\n  }\n\n    at assertConserved (/workspace/blackwater-engine/tools/benchmark/phase05-common.ts:57:10)\n    at <anonymous> (/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts:113:36)"
+  },
+  "fixture": "food/hourly-v2-invalid-totals-fixture.json",
+  "positiveReport": "food/hourly-v2-stage-smoke-3-0minutes.json",
+  "negativeReport": "food/hourly-v2-stage-invalid-totals.json",
+  "rawCommand": "food/hourly-v2-stage-invalid-totals.command.json",
+  "limitation": "The invalid accounting metadata is a separate copy. Expected guard refusal is not a failure of the original engine scenario. Previous reports with earlier driverSHA remain unchanged."
+}

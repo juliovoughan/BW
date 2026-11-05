@@ -1,0 +1,65 @@
+{
+  "status": "PASSED",
+  "recordedAt": "2026-11-05T08:38:23.607658+00:00",
+  "scenario": "Hourly food observer vs separately resumed conventional real endurance runner",
+  "source": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "seed": "phase06-endurance-v1",
+  "workload": "phase06",
+  "population": 3000,
+  "startTime": 22020,
+  "finalAt": 23460,
+  "durationMinutes": 1440,
+  "sampleMinutes": 60,
+  "initialPortableSha256": "6281dd0a84537ff55f1983b2569173ee9552968986a901883a41febbf533e9df",
+  "observer": {
+    "status": "PASSED",
+    "driver": {
+      "version": "food07-hourly-v1",
+      "sha256": "8fe4f4ce7978eacf9ca66b4fdcc87fa19294759e855a444abf8c4ca82074d680",
+      "source": "/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts"
+    },
+    "sourceReport": "food/hourly-corrected-after15.json",
+    "sourceReportSha256": "e35ae1b76d7c84178d7b4aef7310bb26c5d0d85f2874ba13e915a96cc27ca0b5",
+    "finalPortableSha256": "1dcc4b92865284027e27b813346fa507390ec3fa0793219479b71aa5b16ff9e0",
+    "completeLogicalBytes": 135281351,
+    "verification": {
+      "initialPrefixHashMatches": true,
+      "sourceUnchanged": true,
+      "conservationAndIntegrityEveryStep": true
+    }
+  },
+  "normalRunner": {
+    "sourceBlockPath": "/workspace/blackwater07-runs/corrected-3000-30d/attempts/306eaef6-e76a-44ca-bd9f-3ce243d71dda/block-0000016.json",
+    "preservedEvidence": "food/hourly-normal-block16.json",
+    "blockEvidenceSha256": "3b28d3c08e2cd6aa1bec45d7574c543bad5a1c1cddd5c90fc8c4fdf087291c29",
+    "boundary": {
+      "index": 16,
+      "slot": "b16-306eaef6-e76a-44ca-bd9f-3ce243d71dda",
+      "commitId": "5be05b9b16c21006c15b19538c3139fcde8ee065b18819c28df83296c23633c4",
+      "time": 23460,
+      "revision": 3723482,
+      "portableSha256": "1dcc4b92865284027e27b813346fa507390ec3fa0793219479b71aa5b16ff9e0",
+      "portableBytes": 135281351,
+      "confirmedAt": "2026-11-05T08:37:25.768Z"
+    }
+  },
+  "assertions": {
+    "sameRuntimeSource": true,
+    "sameInitialCompleteState": true,
+    "sameDurationAndCommands": true,
+    "completeFinalPortableSha256Equal": true,
+    "completeFinalPortableByteLengthEqual": true,
+    "observerDoesNotChangeCanonicalFuture": true
+  },
+  "limitations": [
+    "Two sequential executions from the same committed day15 state; no parallel predictive world clones or character knowledge injection.",
+    "Proof compares the entire portable state including scheduler, canonical RNG, histories and accounting. It does not normalize or exclude diagnostic-sensitive fields.",
+    "This verifies observer purity for this concrete1-day trajectory; it does not prove that hourly observations establish economic causality.",
+    "Observer report is preserved unchanged with its original PENDING_REFERENCE annotation; this separate proof supplies the later normal reference."
+  ]
+}

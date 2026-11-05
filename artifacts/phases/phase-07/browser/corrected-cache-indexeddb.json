@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-05T08:39:19.866Z",
+  "status": "PASSED",
+  "engineOnly": true,
+  "browser": "154.0.8037.57",
+  "checks": [
+    "Real Phase06 CTS preparation leaves world, RNG and pending scheduler unchanged",
+    "Independent IndexedDB manual save is created before confirmed simulation advances",
+    "A fresh browser document reuses Turn Cache and World Cache from real IndexedDB",
+    "An independent save branch sharing the database cannot reuse incompatible entries",
+    "Corrupted IndexedDB segments are detected and discarded without touching manual saves",
+    "Cancelled cache writes leave previously committed IndexedDB bytes intact",
+    "Deleting both persistent caches preserves an autonomous save and its exact future world, RNG and scheduler",
+    "IndexedDB cache quotas bound hot payloads, pending writes and both disk namespaces"
+  ],
+  "errors": [],
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-phase07-corrected/tests/cache07-browser.ts"
+  ],
+  "node": "v24.19.0",
+  "measurements": {
+    "initialBytesWritten": 23310,
+    "initialDiskBytes": {
+      "turn": 11411,
+      "world": 11899
+    },
+    "final": {
+      "hits": 2,
+      "hotHits": 0,
+      "diskHits": 2,
+      "misses": 65,
+      "bytesRead": 23022,
+      "bytesWritten": 1639,
+      "segmentWrites": 2,
+      "corruptSegments": 1,
+      "storageErrors": 0,
+      "droppedEntries": 11,
+      "evictedEntries": 24,
+      "evictedSegments": 0,
+      "hotBytes": 326,
+      "pendingWriteBytes": 0,
+      "queuedOperations": 0,
+      "diskBytes": {
+        "turn": 819,
+        "world": 820
+      },
+      "diskScanned": true,
+      "generation": 3
+    }
+  },
+  "limitations": [
+    "Headless Chromium on Linux; Android hardware was not measured.",
+    "Document reload and transactional IndexedDB are verified; physical power-loss durability is not promised.",
+    "Small functional population, not a browser performance or long-duration benchmark. No game interface was loaded or changed."
+  ]
+}

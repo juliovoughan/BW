@@ -1,0 +1,84 @@
+{
+  "status": "INCOMPLETE",
+  "stage": "load",
+  "at": "2026-11-05T08:48:18.744Z",
+  "source": {
+    "commit": "56976c82a7ac0c9df196dcb055e1d7ca661dff7a",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "driver": {
+    "version": "food07-hourly-v2",
+    "sha256": "946daef98703671bcb4d683966e82755fe500f5b12f28c3e5ba6c7d0f31bd53d",
+    "source": "/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts",
+    "--directory",
+    "/workspace/blackwater07-runs/hourly-v2-corrupt-initial-totals",
+    "--prefix-day",
+    "2",
+    "--minutes",
+    "0",
+    "--sample-minutes",
+    "60",
+    "--output",
+    "artifacts/phases/phase-07/food/hourly-v2-invalid-totals.json"
+  ],
+  "runDirectory": "/workspace/blackwater07-runs/hourly-v2-corrupt-initial-totals",
+  "prefixDay": 2,
+  "requestedMinutes": 0,
+  "sampleMinutes": 60,
+  "boundary": {
+    "index": 2,
+    "slot": "b2-fc15a1e4-ec84-44c2-8546-cd4dc6a004b6",
+    "commitId": "c68661c5c3313422331574eb85e2cb652866ce9a37b299a0ab9fdc346c40f5c6",
+    "time": 3300,
+    "revision": 2281,
+    "portableSha256": "0cd1674a63161d95315c70c420084b65b1352b52d9f33a083cfd6c26315f3216",
+    "portableBytes": 82355,
+    "confirmedAt": "2026-11-04T20:56:25.643Z"
+  },
+  "elapsedMs": 125.71214199999997,
+  "cpuMs": 109.576,
+  "initialMemory": {
+    "atMs": 669.392338,
+    "rss": 74993664,
+    "heapTotal": 53874688,
+    "heapUsed": 23782304,
+    "external": 5170782,
+    "arrayBuffers": 2535322,
+    "heapLimit": 2348810240,
+    "availableHeap": 2325001008
+  },
+  "currentMemory": {
+    "atMs": 729.075115,
+    "rss": 80236544,
+    "heapTotal": 55353344,
+    "heapUsed": 28614328,
+    "external": 5311452,
+    "arrayBuffers": 2645745,
+    "heapLimit": 2348810240,
+    "availableHeap": 2320005040
+  },
+  "processMaxRssBytes": 80236544,
+  "verification": {},
+  "samples": [],
+  "limitations": [
+    "A single operational world is loaded after the endurance controller stops. No parallel future worlds or canonical predictions are created.",
+    "Weather, stock, affordability and indoor-shelter counts are operator diagnostics. They are never injected into character knowledge, beliefs, plans or RNG.",
+    "Canonical stored hunger and elapsed-needs diagnostic projections are different and are reported separately.",
+    "FoodSupplyChainDiagnostics hungryWithFood uses its meal-need threshold55; physical.hungry* fields use canonical stored hunger>=90.",
+    "Snapshots every hour cannot identify the exact minute of an unobserved transition or prove a cause from correlation alone.",
+    "The complete final SHA256 must be compared to the matching boundary of a separately resumed normal runner to demonstrate observer purity.",
+    "Timing includes full integrity checks, observations, hashing and I/O. It is not comparable to a bare simulation benchmark."
+  ],
+  "failure": {
+    "stage": "load",
+    "name": "AssertionError",
+    "message": "Money or bread/flour/cargo/water conservation failed.\n+ actual - expected\n... Skipped lines\n\n  {\n    foodEquivalents: 589,\n    industrialGoods: {\n      'construction-equipment': 1,\n      'industry-machine': 4,\n...\n    materials: 32,\n+   moneyCents: 109128007,\n-   moneyCents: 109128008,\n    ovens: 9,\n    water: 222\n  }\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Money or bread/flour/cargo/water conservation failed.\n+ actual - expected\n... Skipped lines\n\n  {\n    foodEquivalents: 589,\n    industrialGoods: {\n      'construction-equipment': 1,\n      'industry-machine': 4,\n...\n    materials: 32,\n+   moneyCents: 109128007,\n-   moneyCents: 109128008,\n    ovens: 9,\n    water: 222\n  }\n\n    at assertConserved (/workspace/blackwater-engine/tools/benchmark/phase05-common.ts:57:10)\n    at <anonymous> (/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts:113:36)"
+  }
+}

@@ -1,0 +1,40 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run --run tests/food07.test.ts --reporter=json --outputFile=/workspace/blackwater-engine/artifacts/phases/phase-07/food/isolated-stage07a-tests.json
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-07/food/isolated-stage07a-tests.json
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Phase06 industry catalog validated: 4 recipes and 6 extra goods.
+Phase05 economic catalog validated: 3 extra goods and capacity/business settings.
+Ecology/freight schemas validated: 2 species; freight configuration v1.
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 979 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                               1.26 kB │ gzip:   0.71 kB
+../../dist/assets/index-BCCdfYE3.css               19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-D2uLlZxm.js                0.90 kB │ gzip:   0.48 kB
+../../dist/assets/getTexelRangeRects-DxWKlQUq.js   11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-BG-ntUfx.js         15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-BJ26x0f9.js       17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-CI9W3IA8.js           43.93 kB │ gzip:  11.39 kB
+../../dist/assets/RenderTargetSystem-86HiBEg6.js   53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-CUjFFora.js       55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-T3H2P5-X.js        73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-Cr34RRTD.js               925.07 kB │ gzip: 279.06 kB
+✓ built in 22.50s

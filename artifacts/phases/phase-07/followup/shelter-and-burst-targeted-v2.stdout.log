@@ -1,0 +1,38 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/cts07-shelter.test.ts (8 tests) 651ms
+ ✓ tests/cts07.test.ts (18 tests) 175ms
+ ❯ tests/hazard07.test.ts (18 tests | 1 failed) 244ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows actual owned food consumption for 'individual', manual=true 80ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows actual owned food consumption for 'individual', manual=false 15ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows actual owned food consumption for 'batch', manual=false 16ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows actual owned food consumption for 'simple', manual=false 10ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows real sleep while sheltered for 'individual', manual=true 10ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows real sleep while sheltered for 'individual', manual=false 10ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows real sleep while sheltered for 'batch', manual=false 12ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > allows real sleep while sheltered for 'simple', manual=false 9ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > cannot create or remotely purchase a sheltered meal without owned food for 'individual' 9ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > cannot create or remotely purchase a sheltered meal without owned food for 'individual' 8ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > cannot create or remotely purchase a sheltered meal without owned food for 'batch' 8ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > cannot create or remotely purchase a sheltered meal without owned food for 'simple' 7ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > finishes an indoor eating action through storm updates without interrupting its resources 7ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > does not turn a pending indoor meal into a remote market purchase if its pantry is empty 5ms
+   × Phase07 basic needs inside an existing safe storm shelter > keeps the original hazard response when the roof is not physically safe: {"outside":true} 12ms
+     → expected [ 'walking', 'sheltering' ] to include 'idle'
+   ✓ Phase07 basic needs inside an existing safe storm shelter > keeps the original hazard response when the roof is not physically safe: {"flood":0.6} 5ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > keeps the original hazard response when the roof is not physically safe: {"fire":0.25} 5ms
+   ✓ Phase07 basic needs inside an existing safe storm shelter > retains the earlier workload rules until the mobility-based shelter contract is enabled 8ms
+ ✓ tests/scheduler07-burst.test.ts (2 tests) 295ms
+ ✓ packages/core/src/scheduler.test.ts (31 tests) 61ms
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 76 passed (77)
+   Start at  20:31:14
+   Duration  4.77s (transform 1.00s, setup 0ms, collect 2.35s, tests 1.43s, environment 1ms, prepare 318ms)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-07/followup/shelter-and-burst-targeted-v2.json

@@ -1,6 +1,6 @@
 # Blackwater Engine — changelog resumido
 
-Código final da Fase 06: `7559bea`. As fases anteriores conservam os seus commits e evidências originais.
+Runtime final da Fase 07: `999fc2f`. As fases anteriores conservam os seus commits e evidências originais.
 
 Este resumo é uma versão leve para leitura. O relatório integral reúne os logs e dados originais e pode ser demasiado grande para abrir na interface. Os relatórios históricos originais foram preservados; o TXT consolidado atualizado está no [ZIP completo](artifacts/changelog-completo.zip).
 
@@ -83,7 +83,7 @@ Ver [APIs e comandos](docs/PHASE05_COMPLETION.md) e [medições completas](BENCH
 
 O ZIP contém o TXT completo, este resumo e instruções. Extraia o ZIP antes de abrir o TXT num editor local. Os logs das fases antigas e das tentativas falhadas permanecem incluídos.
 
-SHA256 do TXT integral: `b3883c4d84f93cfd91e3eb4b1436549a82b44d2f0882928e4a287778f24d5e68`.
+SHA256 do TXT integral no ZIP: `9abe1c6942fc0a0f88496b094e8f774b612534a337aa0063d1e0945483fc5753`.
 
 ## Fase 06 — Memória, indústria, propriedades e mobilidade
 
@@ -101,3 +101,18 @@ Testes: **398/398 aprovados**, em 57 ficheiros; TypeScript, conteúdo e build ap
 **Limites importantes:** 2.670/2.856 residentes com fome ≥90 no snapshot final do ensaio maior; resposta alimentar ainda parcial. 10.000 excedeu 600 s e ficou incompleto. 3.000/30 e /90 dias não foram executados. SoA e cópia seletiva ficaram como experiências rejeitadas para integração. A redução de atualizações não demonstrou ganho de tempo geral nem redução geral de RSS.
 
 Código: `87eda19` → `48e4efd` → `7559bea`. Detalhes: [resumo da fase](artifacts/phases/phase-06/phase-summary.md), [benchmarks](BENCHMARKS.md), [relatórios completos](artifacts/phases/phase-06/verification-summary.json).
+
+## Fase 07 — Recuperação económica, CTS e caches persistentes
+
+Testes: **504/504 em 68 ficheiros**; TypeScript, conteúdo e build aprovados. Chromium: **8 verificações IndexedDB + 7 desktop/móvel**, sem criar nova UI.
+
+- Diagnóstico real da crise alimentar e correções de materiais, imports pagos finitos, frete e necessidades em abrigo seguro.
+- Dia 15 comparável: fome ≥90 de 2.670/2.856 (93,49%) para 213/2.968 (7,18%). Recuperação parcial, sem garantia de prosperidade.
+- Runner retomável, checkpoints confirmados, hashes completos e classificação de tentativas. 300/30 dias contínuo e retomado com 31 hashes iguais; 3.000/30 dias e 10.000/1 dia concluídos, com readback final.
+- CTS experimental e Turn/World Cache persistentes, limitadas e descartáveis. Apagar as caches não altera o mundo nos workloads testados.
+- 1.084 comparações canónicas exatas; CPU piorou nas medições repetidas. CTS permanece **desligado por padrão**; não se declara ganho geral de CPU/RSS.
+- Planos completos, decisões aleatórias preparadas genéricas, 3.000/90 dias e Android real continuam pendentes.
+
+A falha anterior de 10.000 por limite de tarefas e os resultados desfavoráveis permanecem nos relatórios. Ver [TXT leve desta fase](CHANGELOG_FASE_07.txt), [resumo técnico](docs/PHASE07.md) e [evidências](artifacts/phases/phase-07/phase-summary.md).
+
+O ficheiro raiz `CHANGELOG_E_TESTES.txt` é um índice leve. Todos os dados de testes das fases e complementos estão no TXT integral dentro do [ZIP completo](artifacts/changelog-completo.zip); extraia-o para abrir num editor local. Os relatórios históricos originais também permanecem no repositório.

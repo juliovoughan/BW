@@ -1,0 +1,15 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/hazard07.test.ts > Phase07 basic needs inside an existing safe storm shelter > keeps the original hazard response when the roof is not physically safe: {"outside":true}
+AssertionError: expected [ 'walking', 'sheltering' ] to include 'idle'
+ ❯ tests/hazard07.test.ts:90:41
+     88|       expect(shelterContext(h.world, h.actor()).shelteredAtHome).toBe(…
+     89|       h.advance(0);
+     90|       expect(['walking', 'sheltering']).toContain(h.actor().activity.k…
+       |                                         ^
+     91|       expect(h.world.life!.stats.consumed).toBe(0);
+     92|     } finally { h.dispose(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,634 @@
+{
+  "status": "PASSED",
+  "stopReason": "Entire configured logical duration confirmed and verified",
+  "startedAt": "2026-11-04T14:34:38.105Z",
+  "endedAt": "2026-11-04T14:36:54.304Z",
+  "elapsedMs": 136199.184366,
+  "processCpu": {
+    "userMs": 81398.857,
+    "systemMs": 3321.653,
+    "totalMs": 84720.51
+  },
+  "blocksConfirmedThisAttempt": 15,
+  "boundary": {
+    "index": 30,
+    "slot": "b30-44dc2dd3-b174-4490-aa4b-a2a35033cdee",
+    "commitId": "7ae69b0f10e00d8b7fe7ad9100681949c6e36f82759a27f135688d62ca547018",
+    "time": 43620,
+    "revision": 735605,
+    "portableSha256": "ce435e5de23c2f22f38777c9426b7c0bbd6dcc9cc2e9221c8955d95dce059574",
+    "portableBytes": 16105076,
+    "confirmedAt": "2026-11-04T14:36:54.262Z"
+  },
+  "stages": {
+    "advanceMs": 78370.06473600016,
+    "validationMs": 2162.210340999989,
+    "checkpointMs": 38081.22796300001,
+    "hashAndExportMs": 14572.61386099999,
+    "sourceGuardMs": 1087.4451250000166,
+    "metadataMs": 82.78037700002642
+  },
+  "gc": {
+    "count": 470,
+    "durationMs": 2529.1237839870155,
+    "maxPauseMs": 77.12329899892211
+  },
+  "operationalProfile": {
+    "phases": {
+      "engine.advance": {
+        "calls": 360,
+        "wallMs": 78281.63013700007,
+        "cpuMs": 50771.648000000016,
+        "maxWallMs": 807.6528159999998
+      }
+    },
+    "operationCounts": {
+      "population.regionalContextBuilds": 56213,
+      "population.foodProductionQueries": 136313,
+      "population.simple.decisions": 85826,
+      "population.individual.decisions": 28262,
+      "population.collective.decisions": 22225
+    },
+    "resolver": {
+      "property": {
+        "calls": 7900,
+        "inclusiveWallMs": 3282.923969000536,
+        "nestedWallMs": 5.266245999979219,
+        "exclusiveWallMs": 3277.657723000557,
+        "maxWallMs": 38.94656699999905,
+        "proposals": 7900,
+        "accepted": 7900,
+        "rejected": 0,
+        "commands": {
+          "property.review": 15,
+          "property.tick": 3376,
+          "property.collect": 4500,
+          "property.start": 5,
+          "job.assign": 4,
+          "citizen.update": 4
+        }
+      },
+      "industry": {
+        "calls": 11660,
+        "inclusiveWallMs": 1049.4896249997291,
+        "nestedWallMs": 44.59162100002595,
+        "exclusiveWallMs": 1004.8980039997032,
+        "maxWallMs": 37.91516999999931,
+        "proposals": 11660,
+        "accepted": 11660,
+        "rejected": 0,
+        "commands": {
+          "industry.review": 360,
+          "industry.demand": 186,
+          "industry.tick": 10866,
+          "mobility.ship": 243,
+          "industry.expand": 5
+        }
+      },
+      "economy-live": {
+        "calls": 7282,
+        "inclusiveWallMs": 487.9263209997189,
+        "nestedWallMs": 2.5924809999924037,
+        "exclusiveWallMs": 485.3338399997265,
+        "maxWallMs": 38.772579999997106,
+        "proposals": 7282,
+        "accepted": 7282,
+        "rejected": 0,
+        "commands": {
+          "economic.review": 75,
+          "economic.tick": 7192,
+          "economic.entry-check": 15
+        }
+      },
+      "population": {
+        "calls": 316401,
+        "inclusiveWallMs": 35280.90940099984,
+        "nestedWallMs": 650.0063059994332,
+        "exclusiveWallMs": 34630.90309500041,
+        "maxWallMs": 63.00276600000507,
+        "proposals": 316401,
+        "accepted": 316401,
+        "rejected": 0,
+        "commands": {
+          "citizen.update": 280977,
+          "stats.add": 44513,
+          "economic.purchase": 9163,
+          "economic.consume": 9203,
+          "relationship.change": 1599,
+          "development.record": 33466,
+          "mobility.travel": 4096,
+          "money.transfer": 9089,
+          "life.stats": 9089,
+          "economic.payroll": 581
+        }
+      },
+      "player-needs": {
+        "calls": 1440,
+        "inclusiveWallMs": 120.26888500016958,
+        "nestedWallMs": 0,
+        "exclusiveWallMs": 120.26888500016958,
+        "maxWallMs": 32.6099089999916,
+        "proposals": 1440,
+        "accepted": 1440,
+        "rejected": 0,
+        "commands": {
+          "player.needs": 1440
+        }
+      },
+      "environment": {
+        "calls": 1143,
+        "inclusiveWallMs": 715.6946049999283,
+        "nestedWallMs": 166.77695000002132,
+        "exclusiveWallMs": 548.917654999907,
+        "maxWallMs": 35.5892840000015,
+        "proposals": 1143,
+        "accepted": 1143,
+        "rejected": 0,
+        "commands": {
+          "region.update": 1143,
+          "log.add": 4
+        }
+      },
+      "transport": {
+        "calls": 340,
+        "inclusiveWallMs": 138.7614199999225,
+        "nestedWallMs": 40.82249300005242,
+        "exclusiveWallMs": 97.93892699987009,
+        "maxWallMs": 37.238274000003,
+        "proposals": 340,
+        "accepted": 340,
+        "rejected": 0,
+        "commands": {
+          "transport.external-prices": 120,
+          "transport.order": 50,
+          "transport.dispatch": 120,
+          "transport.arrive": 50
+        }
+      },
+      "development": {
+        "calls": 5061,
+        "inclusiveWallMs": 2606.657928000027,
+        "nestedWallMs": 46.09864400006609,
+        "exclusiveWallMs": 2560.559283999961,
+        "maxWallMs": 44.3857339999995,
+        "proposals": 5061,
+        "accepted": 5061,
+        "rejected": 0,
+        "commands": {
+          "development.actor": 27543,
+          "development.consume": 4980,
+          "development.stats": 6823,
+          "development.social": 1268
+        }
+      },
+      "mobility": {
+        "calls": 4572,
+        "inclusiveWallMs": 3035.9566029997463,
+        "nestedWallMs": 838.478100999806,
+        "exclusiveWallMs": 2197.4785019999404,
+        "maxWallMs": 44.07595399999991,
+        "proposals": 4572,
+        "accepted": 4572,
+        "rejected": 0,
+        "commands": {
+          "mobility.arrive": 4339,
+          "mobility.progress": 144,
+          "mobility.delay": 89
+        }
+      },
+      "ecology": {
+        "calls": 233,
+        "inclusiveWallMs": 50.38071900002524,
+        "nestedWallMs": 0,
+        "exclusiveWallMs": 50.38071900002524,
+        "maxWallMs": 28.66183599999931,
+        "proposals": 233,
+        "accepted": 233,
+        "rejected": 0,
+        "commands": {
+          "ecology.update": 233
+        }
+      },
+      "society": {
+        "calls": 6467,
+        "inclusiveWallMs": 4280.981383000479,
+        "nestedWallMs": 23.917080000039277,
+        "exclusiveWallMs": 4257.064303000439,
+        "maxWallMs": 57.10998599999584,
+        "proposals": 6467,
+        "accepted": 6467,
+        "rejected": 0,
+        "commands": {
+          "social.encounter": 6467,
+          "development.record": 12934
+        }
+      },
+      "employment": {
+        "calls": 21,
+        "inclusiveWallMs": 4.128989000015281,
+        "nestedWallMs": 0,
+        "exclusiveWallMs": 4.128989000015281,
+        "maxWallMs": 0.9072610000002896,
+        "proposals": 21,
+        "accepted": 21,
+        "rejected": 0,
+        "commands": {
+          "expense.update": 15,
+          "life.stats": 15,
+          "log.add": 21,
+          "citizen.update": 6,
+          "job.assign": 6
+        }
+      },
+      "demography": {
+        "calls": 15,
+        "inclusiveWallMs": 16.386370999993233,
+        "nestedWallMs": 0,
+        "exclusiveWallMs": 16.386370999993233,
+        "maxWallMs": 8.235571000001073,
+        "proposals": 15,
+        "accepted": 15,
+        "rejected": 0,
+        "commands": {
+          "demography.assess": 15
+        }
+      }
+    },
+    "events": {
+      "world.changed": 362535,
+      "entity.moved": 4240,
+      "weather.changed": 145,
+      "simulation.interrupt": 3
+    },
+    "population": {
+      "enabled": true,
+      "operations": {
+        "eligibility": {
+          "count": 3814872,
+          "totalMs": 8073.618242006078,
+          "maxMs": 66.20117300000857
+        },
+        "context": {
+          "count": 280977,
+          "totalMs": 2654.0816369969825,
+          "maxMs": 39.89152699999977
+        },
+        "needs": {
+          "count": 280977,
+          "totalMs": 285.3165210002617,
+          "maxMs": 32.57999100000234
+        },
+        "state": {
+          "count": 280977,
+          "totalMs": 2207.876664999117,
+          "maxMs": 51.036998999996285
+        },
+        "skills": {
+          "count": 280977,
+          "totalMs": 1573.8860760026178,
+          "maxMs": 37.338472999996156
+        },
+        "scheduling": {
+          "count": 280977,
+          "totalMs": 197.10135199819115,
+          "maxMs": 37.2843040000007
+        },
+        "consequences": {
+          "count": 280977,
+          "totalMs": 35223.12213399963,
+          "maxMs": 63.008156999989296
+        },
+        "cohort": {
+          "count": 35622,
+          "totalMs": 56390.44979799942,
+          "maxMs": 106.26217500001076
+        },
+        "social": {
+          "count": 136313,
+          "totalMs": 30.69340100035788,
+          "maxMs": 2.522027999999409
+        },
+        "utility": {
+          "count": 136313,
+          "totalMs": 1342.994972999294,
+          "maxMs": 34.07551299999977
+        },
+        "planning": {
+          "count": 136313,
+          "totalMs": 156.8958760002638,
+          "maxMs": 28.602450999998837
+        }
+      },
+      "brains": {
+        "individual": {
+          "eligibility": {
+            "count": 979420,
+            "totalMs": 2102.764486001901,
+            "maxMs": 66.20117300000857
+          },
+          "context": {
+            "count": 100782,
+            "totalMs": 1060.3080300004099,
+            "maxMs": 36.62054699999862
+          },
+          "needs": {
+            "count": 100782,
+            "totalMs": 129.699279998395,
+            "maxMs": 32.57821600000898
+          },
+          "state": {
+            "count": 100782,
+            "totalMs": 767.54962799745,
+            "maxMs": 35.94953600000008
+          },
+          "skills": {
+            "count": 100782,
+            "totalMs": 604.443912997639,
+            "maxMs": 36.58483999999589
+          },
+          "social": {
+            "count": 28262,
+            "totalMs": 8.591071000430475,
+            "maxMs": 1.0481349999972736
+          },
+          "utility": {
+            "count": 28262,
+            "totalMs": 795.1688539996444,
+            "maxMs": 33.12420800000018
+          },
+          "planning": {
+            "count": 28262,
+            "totalMs": 26.553933998297907,
+            "maxMs": 2.1601099999970756
+          },
+          "scheduling": {
+            "count": 100782,
+            "totalMs": 101.63390999937474,
+            "maxMs": 36.60423499999888
+          },
+          "consequences": {
+            "count": 100782,
+            "totalMs": 12130.165111001736,
+            "maxMs": 45.06647800000064
+          }
+        },
+        "batch": {
+          "eligibility": {
+            "count": 752986,
+            "totalMs": 1565.0513000008268,
+            "maxMs": 48.049081000001024
+          },
+          "context": {
+            "count": 37297,
+            "totalMs": 552.3023119987238,
+            "maxMs": 36.66516400000546
+          },
+          "needs": {
+            "count": 37297,
+            "totalMs": 68.61893800016969,
+            "maxMs": 32.57999100000234
+          },
+          "state": {
+            "count": 37297,
+            "totalMs": 381.2950010003815,
+            "maxMs": 36.611439000000246
+          },
+          "skills": {
+            "count": 37297,
+            "totalMs": 288.95778300242046,
+            "maxMs": 37.338472999996156
+          },
+          "scheduling": {
+            "count": 37297,
+            "totalMs": 12.513545000154863,
+            "maxMs": 0.31193399999756366
+          },
+          "consequences": {
+            "count": 37297,
+            "totalMs": 6411.507049000757,
+            "maxMs": 63.008156999989296
+          },
+          "social": {
+            "count": 22225,
+            "totalMs": 5.09680800112983,
+            "maxMs": 0.2908649999881163
+          },
+          "utility": {
+            "count": 22225,
+            "totalMs": 413.3522629995982,
+            "maxMs": 34.07551299999977
+          },
+          "planning": {
+            "count": 22225,
+            "totalMs": 22.354331000663024,
+            "maxMs": 1.9044710000016494
+          }
+        },
+        "simple": {
+          "eligibility": {
+            "count": 2082466,
+            "totalMs": 4405.80245600335,
+            "maxMs": 41.53760399999737
+          },
+          "context": {
+            "count": 142898,
+            "totalMs": 1041.4712949978489,
+            "maxMs": 39.89152699999977
+          },
+          "needs": {
+            "count": 142898,
+            "totalMs": 86.99830300169697,
+            "maxMs": 1.8600469999983034
+          },
+          "state": {
+            "count": 142898,
+            "totalMs": 1059.0320360012856,
+            "maxMs": 51.036998999996285
+          },
+          "skills": {
+            "count": 142898,
+            "totalMs": 680.4843800025583,
+            "maxMs": 33.96437899999728
+          },
+          "scheduling": {
+            "count": 142898,
+            "totalMs": 82.95389699866155,
+            "maxMs": 37.2843040000007
+          },
+          "consequences": {
+            "count": 142898,
+            "totalMs": 16681.449973997132,
+            "maxMs": 51.23366800000076
+          },
+          "social": {
+            "count": 85826,
+            "totalMs": 17.005521998797576,
+            "maxMs": 2.522027999999409
+          },
+          "utility": {
+            "count": 85826,
+            "totalMs": 134.47385600005146,
+            "maxMs": 32.56314699999348
+          },
+          "planning": {
+            "count": 85826,
+            "totalMs": 107.98761100130287,
+            "maxMs": 28.602450999998837
+          }
+        }
+      },
+      "actors": {}
+    },
+    "scheduler": {
+      "scheduled": 62281,
+      "executed": 61641,
+      "cancelled": 6,
+      "rescheduled": 52456,
+      "maxQueue": 404,
+      "byKind": {
+        "property.review": {
+          "count": 15,
+          "totalMs": 40.10871300000554,
+          "maxMs": 7.801545999995142
+        },
+        "industry.review": {
+          "count": 360,
+          "totalMs": 528.7032160000472,
+          "maxMs": 40.17048700000032
+        },
+        "economic.business": {
+          "count": 75,
+          "totalMs": 58.79673400001093,
+          "maxMs": 4.4402850000042235
+        },
+        "population.cohort": {
+          "count": 35622,
+          "totalMs": 57964.84911799878,
+          "maxMs": 106.3622619999951
+        },
+        "player.needs": {
+          "count": 1440,
+          "totalMs": 117.60210199991707,
+          "maxMs": 32.62696999999753
+        },
+        "environment.update": {
+          "count": 1143,
+          "totalMs": 785.6404289999955,
+          "maxMs": 35.615531999996165
+        },
+        "economy.market": {
+          "count": 3674,
+          "totalMs": 300.1091210003706,
+          "maxMs": 36.97376500000246
+        },
+        "transport.reorder": {
+          "count": 120,
+          "totalMs": 139.40739899993196,
+          "maxMs": 38.416041999997105
+        },
+        "property.project": {
+          "count": 274,
+          "totalMs": 81.82495000006156,
+          "maxMs": 3.9760950000054436
+        },
+        "industry.production": {
+          "count": 3100,
+          "totalMs": 395.21193900031494,
+          "maxMs": 37.765479000000596
+        },
+        "society.region": {
+          "count": 1152,
+          "totalMs": 5222.517510999823,
+          "maxMs": 142.21171499999764
+        },
+        "development.process": {
+          "count": 4980,
+          "totalMs": 4635.337356999713,
+          "maxMs": 47.21829400000024
+        },
+        "mobility.person": {
+          "count": 4240,
+          "totalMs": 2803.1502250002404,
+          "maxMs": 44.15587299999606
+        },
+        "narrative.scan": {
+          "count": 204,
+          "totalMs": 5.323383000010381,
+          "maxMs": 0.3453370000001996
+        },
+        "ecology.update": {
+          "count": 233,
+          "totalMs": 71.45473999997057,
+          "maxMs": 28.793762999994215
+        },
+        "transport.delivery": {
+          "count": 50,
+          "totalMs": 53.64223499999753,
+          "maxMs": 28.995848999998998
+        },
+        "mobility.cargo": {
+          "count": 332,
+          "totalMs": 351.0679729999374,
+          "maxMs": 37.32179700000415
+        },
+        "development.decay": {
+          "count": 82,
+          "totalMs": 350.9667329999911,
+          "maxMs": 49.856620000000476
+        },
+        "property.rent": {
+          "count": 4500,
+          "totalMs": 2107.5868790001423,
+          "maxMs": 38.95846000000165
+        },
+        "economy.expense": {
+          "count": 15,
+          "totalMs": 4.161777999961487,
+          "maxMs": 2.018653999999515
+        },
+        "demography.review": {
+          "count": 15,
+          "totalMs": 98.33631799998147,
+          "maxMs": 38.456646000006
+        },
+        "economic.entry": {
+          "count": 15,
+          "totalMs": 9.65528099999392,
+          "maxMs": 5.508546999999453
+        }
+      }
+    },
+    "caveats": [
+      "Scheduler kind wall costs contain resolver and subscriber work; these categories overlap and must not be added.",
+      "Resolver costs include synchronous event subscribers. Exclusive costs subtract nested resolver calls, not arbitrary listener computation.",
+      "Per-phase CPU is process.cpuUsage; per-subsystem CPU is available through separately sampled V8 profiles. Profiling overhead is included.",
+      "Maximum scheduler costs and maximum queue size are process-lifetime maxima; counts and cumulative wall times are deltas since attachment.",
+      "Population actor-level profiling is active but actor histories are omitted from this summary."
+    ]
+  },
+  "turns": {
+    "count": 360,
+    "meanMs": 217.69462426666712,
+    "medianMs": 192.53037300000142,
+    "p95Ms": 444.31203800000367,
+    "maxMs": 807.6832630000008
+  },
+  "memory": {
+    "atMs": 137099.684974,
+    "rss": 448192512,
+    "heapTotal": 305356800,
+    "heapUsed": 86900128,
+    "external": 4871728,
+    "arrayBuffers": 2196493,
+    "heapLimit": 2348810240,
+    "availableHeap": 2260766560
+  },
+  "processMaxRssBytes": 454569984,
+  "limitations": [
+    "Wall budget is cooperative and may overrun by one logical chunk plus the final checkpoint.",
+    "A process killed without a recorded signal or fatal diagnostic leaves an incomplete attempt; no OOM or external cause is inferred.",
+    "Detailed scheduler and population timings overlap; they are inclusive and must not be summed.",
+    "Checkpoints are retained for recovery; this tool does not garbage-collect historical checkpoint blobs.",
+    "No work continues after this process exits."
+  ]
+}

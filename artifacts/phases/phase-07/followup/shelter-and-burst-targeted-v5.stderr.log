@@ -1,0 +1,22 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/scheduler07-burst.test.ts > phase07 runtime scheduler finite bursts and actual recurrence guards > honors a caller-specified strict guard and keeps unexecuted tasks recoverable
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ tests/scheduler07-burst.test.ts:57:25
+     55|     try {
+     56|       expect(() => simulation.advance(1, { interruptible: false, maxSa…
+     57|       expect(completed).toBe(3);
+       |                         ^
+     58|       expect(simulation.scheduler.hasTask('strict:7')).toBe(true);
+     59|       simulation.advance(0, { interruptible: false });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

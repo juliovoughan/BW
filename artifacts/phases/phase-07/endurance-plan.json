@@ -1,0 +1,32 @@
+{
+  "format": "blackwater-phase07-endurance-plan",
+  "version": 1,
+  "createdAt": "2026-11-04",
+  "scope": "Ensaios das regras finais integradas da Fase 07; a reprodução congelada da Fase 06 é uma experiência separada.",
+  "workload": "phase06",
+  "seed": "phase06-endurance-v1",
+  "blockMinutes": 1440,
+  "turnMinutes": 60,
+  "status": "NOT_RUN",
+  "scenarios": [
+    { "population": 300, "days": 30, "priority": 1, "status": "NOT_RUN", "directory": "/workspace/blackwater07-runs/300-30d" },
+    { "population": 3000, "days": 15, "priority": 2, "status": "NOT_RUN", "directory": "/workspace/blackwater07-runs/3000-15d" },
+    { "population": 3000, "days": 30, "priority": 3, "status": "NOT_RUN", "directory": "/workspace/blackwater07-runs/3000-30d" },
+    { "population": 3000, "days": 90, "priority": 4, "status": "NOT_RUN", "directory": "/workspace/blackwater07-runs/3000-90d" },
+    { "population": 10000, "days": 1, "priority": 5, "status": "NOT_RUN", "directory": "/workspace/blackwater07-runs/10000-1d" }
+  ],
+  "functionalVerification": {
+    "status": "PASSED",
+    "passedTests": 9,
+    "totalTests": 9,
+    "report": "endurance/runner-tests-hardened-03.json",
+    "commandReport": "endurance/runner-tests-hardened-03.command.json",
+    "note": "Testes funcionais reais de recuperação; não equivalem a ensaios prolongados das populações acima."
+  },
+  "limitations": [
+    "O coordenador deve atualizar cada cenário com a fonte congelada, comandos, tentativas, checkpoint confirmado e resultados efetivamente observados.",
+    "Nenhum cenário não executado deve ser classificado como falha da engine.",
+    "Retoma explícita; não há promessa de execução automática após encerramento do ambiente.",
+    "Limpeza automática de blobs históricos dos checkpoints não implementada."
+  ]
+}

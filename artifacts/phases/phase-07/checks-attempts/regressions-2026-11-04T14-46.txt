@@ -1,0 +1,20 @@
+FASE 07 — TENTATIVAS, REGRESSÕES E LIMITES
+
+Verificação final atual: 474/474 testes, typecheck, validação de conteúdo e build aprovados.
+As tentativas abaixo foram preservadas; não representam falhas silenciosamente eliminadas.
+
+1. Baseline inicial durante alterações concorrentes: 398 antigos passaram e um teste novo leu a classe de scheduler carregada antes da sua edição. O baseline limpo foi repetido num worktree 4a80606:398/398,57ficheiros,tipos/conteúdo/build aprovados.
+2. Primeiros worktrees de diagnóstico continham ferramentas novas incompatíveis com exports antigos. Falhas de typecheck/collection foram preservadas; o baseline limpo não incluiu essas cópias de ferramentas.
+3. A primeira reprodução3000/15 foi interrompida após um dia confirmado nos logs; não há prova de OOM, timeout ou exceção da engine. INCOMPLETE. Nova reprodução retomável completou15dias.
+4. Reprodução15dias: mundo inteiro eRNG idênticos ao checkpoint histórico; somente16tarefas futuras de leases já encerrados estão ausentes, em conformidade com a correção7559bea. Diferença4128bytes, sem normalizar o mundo. Ver baseline/raw-checkpoint-diff*.json.
+5. Observador alimentar inicial contava água(nutrição2) como alimento. Artefacto original mantido e identificado; observações v2 usam bens com nutrição>=10. A versão final mede também compras/refeições atómicas com latência0.
+6. Controlos causais anteriores às correções mostraram o bloqueio circular de materiais e imports pagos desativados. Farinha paga aumentou consumo20,2%, mas não curou fome ao amanhecer. Não se ocultou esse resultado.
+7. Foram corrigidos dois cenários de teste: um sobrescrevia uma viagem ainda ativa; outro exigia carga local apesar de já existir encomenda exterior válida. As assertivas físicas finais foram preservadas.
+8. CTS: corrigidos orçamento que impedia a última operação admitida, índice de invalidação que só representava o último horizonte e trabalho social não utilizado pelo cérebro simples.18testes finais aprovados.
+9. BCCS: reforçados buffers pendentes concorrentes, fila de manutenção, limites de leitura e encerramento com fila de um slot.17testes Node e8checks IndexedDB aprovados.
+10. Pipeline final-v1:471/472, única falha foi recusa correta de retoma após mudar a impressão digital do runtime entre subprocessos. Final-v2 em fonte congelada:474/474. Não foi enfraquecida a verificação de fonte.
+11. A otimização isolada de contexto piorou CPU em100NPCs; a validação em passagem única piorou ligeiramente em1000. Todos os N5/outliers foram preservados. Não há ganho geral deCPU/RSS certificado.
+12. Hardware mudou deIntel8573C paraAMD7763 durante retoma do ambiente. Amostras desses períodos não são misturadas. Custos inclusivos por motor e resolver sobrepõem-se.
+13. Ensaios prolongados e matrizes ainda ativos são INCOMPLETE até relatório final; alvos não lançados são NOT_RUN. Retoma é explícita e exige a mesma fonte/configuração.
+
+Atualizado em 2026-11-04T14:46:34.563097+00:00

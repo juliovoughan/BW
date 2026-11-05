@@ -1,0 +1,18 @@
+{
+  "status": "PASSED",
+  "recordedAt": "2026-11-05T08:48:39.206877+00:00",
+  "scenario": "Zero-minute readback rejects an initial accounting baseline changed by1cent",
+  "expectedCommandExitCode": 1,
+  "actualCommandExitCode": 1,
+  "actualDiagnosticStatus": "INCOMPLETE",
+  "failure": {
+    "stage": "load",
+    "name": "AssertionError",
+    "message": "Money or bread/flour/cargo/water conservation failed.\n+ actual - expected\n... Skipped lines\n\n  {\n    foodEquivalents: 589,\n    industrialGoods: {\n      'construction-equipment': 1,\n      'industry-machine': 4,\n...\n    materials: 32,\n+   moneyCents: 109128007,\n-   moneyCents: 109128008,\n    ovens: 9,\n    water: 222\n  }\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Money or bread/flour/cargo/water conservation failed.\n+ actual - expected\n... Skipped lines\n\n  {\n    foodEquivalents: 589,\n    industrialGoods: {\n      'construction-equipment': 1,\n      'industry-machine': 4,\n...\n    materials: 32,\n+   moneyCents: 109128007,\n-   moneyCents: 109128008,\n    ovens: 9,\n    water: 222\n  }\n\n    at assertConserved (/workspace/blackwater-engine/tools/benchmark/phase05-common.ts:57:10)\n    at <anonymous> (/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts:113:36)"
+  },
+  "fixture": "food/hourly-v2-invalid-totals-fixture.json",
+  "rawReport": "food/hourly-v2-invalid-totals.json",
+  "rawCommand": "food/hourly-v2-invalid-totals.command.json",
+  "limitation": "The intentionally invalid metadata is a separate copy. The canonical checkpoint, original run and previous reports were not modified. This expected refusal is not a runtime failure of the original engine scenario."
+}

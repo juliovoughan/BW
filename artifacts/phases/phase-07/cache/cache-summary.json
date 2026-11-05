@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-04T09:25:43.842Z",
+  "status": "IMPLEMENTADO_E_TESTADO",
+  "node": {
+    "tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "elapsedMs": 7579.4831859999995,
+    "report": "node-tests-shutdown-final.json"
+  },
+  "indexedDB": {
+    "checks": 8,
+    "status": "PASSED",
+    "browser": "154.0.8037.57",
+    "report": "indexeddb-browser-reservations-final.json"
+  },
+  "implemented": [
+    "Two separate disposable persistent namespaces",
+    "Memory, Node and IndexedDB adapters",
+    "Bounded encoded hot, queued and pending write accounting",
+    "Backpressure, configurable disk quotas and segment sizes",
+    "Lineage/schema/rules/configuration/source/component isolation",
+    "Checksummed segments, partial-write rejection, explicit abandoned-temp recovery",
+    "Manual/scoped/all-identity cleanup and safe active-session generation invalidation",
+    "Fallback when storage or hashing is unavailable",
+    "Normal close drains admitted work and preserves persisted entries"
+  ],
+  "verified": [
+    "Two independent Node processes reuse both stores",
+    "Fresh Chromium document reload reuses both stores",
+    "Deleting both stores preserves real Phase06 manual save and exact90minute future world/RNG/scheduler",
+    "Corruption/oversized pages are removed safely",
+    "Queued writes obey byte budget before asynchronous hashing finishes"
+  ],
+  "limitations": [
+    "Encoded byte accounting is not a V8/RSS hard limit; DTO and allocator overhead remain",
+    "Disk eviction follows bounded staging flushes; disposable staging bytes can temporarily exceed retained-size quotas",
+    "Lineage identity is supplied by the host; display name or seed alone is insufficient",
+    "Chromium/Linux tested, no Android hardware or physical power-loss claims",
+    "No general CPU/RSS speedup is claimed"
+  ],
+  "preservedFailures": [
+    "node-tests-reservations-attempt1.json",
+    "node-tests-reservations-attempt2.json"
+  ],
+  "failureExplanation": "The original disk-eviction workload relied on every sequential put being admitted. After strict admission was added, fewer writes reached disk and did not force eviction. The disk scenario now flushes each batch and retains the eviction assertion; a separate24concurrentwrite test verifies bounded admission."
+}

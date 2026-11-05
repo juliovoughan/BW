@@ -1,0 +1,23 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/cts07-shelter.test.ts (8 tests) 659ms
+ ❯ tests/scheduler07-burst.test.ts (3 tests | 1 failed) 836ms
+   ✓ phase07 runtime scheduler finite bursts and actual recurrence guards > executes a finite burst of twelve thousand distinct tasks without classifying it as an infinite loop 195ms
+   ✓ phase07 runtime scheduler finite bursts and actual recurrence guards > still bounds a real task that perpetually reschedules itself at the same instant  624ms
+   × phase07 runtime scheduler finite bursts and actual recurrence guards > honors a caller-specified strict guard and keeps unexecuted tasks recoverable 15ms
+     → expected +0 to be 3 // Object.is equality
+ ✓ tests/hazard07.test.ts (19 tests) 244ms
+ ✓ tests/cts07.test.ts (18 tests) 182ms
+ ✓ packages/core/src/scheduler.test.ts (31 tests) 69ms
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 78 passed (79)
+   Start at  20:37:04
+   Duration  5.25s (transform 961ms, setup 0ms, collect 2.26s, tests 1.99s, environment 1ms, prepare 301ms)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-07/followup/shelter-and-burst-targeted-v5.json

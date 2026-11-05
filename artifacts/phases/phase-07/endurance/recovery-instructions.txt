@@ -1,0 +1,38 @@
+BLACKWATER ENGINE — RETOMA DOS ENSAIOS DA FASE07
+
+Os JSONs neste arquivo são evidências de execução. Não substituem os checkpoints.
+Os estados duráveis reais desta sessão estão em:
+  /workspace/blackwater07-runs/corrected-300-30d
+  /workspace/blackwater07-runs/corrected-300-30d-continuous
+  /workspace/blackwater07-runs/corrected-3000-30d
+  /workspace/blackwater07-runs/corrected-10000-1d
+
+Uma cópia de recuperação deve conservar progress.json, attempts e controllers,
+bem como checkpoints/slots, checkpoints/manifests e todos os blobs referidos
+pelo checkpoint confirmado. A opção simples e segura é copiar o diretório
+inteiro depois de o runner terminar. Não copiar um run.lock ativo para um novo
+processo. Conservar também a fonte exata e package-lock.json.
+
+O relatório atual inclui a SHA256 do estado portátil inteiro e o commit da
+última revisão congelada. A identidade do estado não é apenas seed ou nome.
+
+Exemplo, a partir da fonte com o mesmo runtimeSHA256:
+  npm ci
+  npm run test:phase07-endurance -- --directory /caminho/para/copia --inspect true
+  npm run test:phase07-endurance -- --directory /caminho/para/copia --resume true
+
+Não alterar seed, população, workload ou duração na retoma. A ferramenta recusa
+fonte/configuração incompatível em vez de alterar o checkpoint confirmado.
+
+As páginas destes ensaios usam segmentBytes524288. A própria retoma lê essa
+configuração do manifesto; leituras diretas por CheckpointStore devem respeitar
+o mesmo maxSegmentBytes. Uma tentativa incompleta conserva o último limite
+confirmado; o comando de retoma cria outra tentativa sem apagar os logs antigos.
+
+Uma execução já PASSED não requer retoma para ser válida. O alvo3000/90dias é
+NOT_RUN e exigiria outro cenário explicitamente configurado; não foi concluído
+por existir um prefixo de15ou30dias.
+
+O runner não continua automaticamente quando o processo/ambiente encerra.
+O armazenamento da máquina precisa persistir ou ser exportado para outra
+sessão. Nem a Turn Cache nem a World Cache são necessárias para esta retoma.

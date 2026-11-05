@@ -1,0 +1,18 @@
+{
+  "status": "MEASUREMENT_LIMITATION",
+  "at": "2026-11-04T20:52:37.803Z",
+  "affectedHarness": "phase07-profile-v1 with instrument=true and checkpoint readback",
+  "affectedReports": [
+    "final-3000-1d-profile.json",
+    "corrected-3000-1d-profile.json"
+  ],
+  "cause": "The profiler held a readonly simulation reference and the module kept const profiler alive after detach, while loading the checkpoint replacement.",
+  "impact": "Full-lifetime RSS/heap peaks may include the disposed but still referenced world beside the loaded world. They are not certified single-world resident-memory peaks.",
+  "unaffected": [
+    "Engine advance CPU/wall and V8 samples occur before checkpoint load.",
+    "Canonical state hashes and checkpoint-equivalence checks remain valid.",
+    "N5 optimisation comparison workers explicitly used instrument=false and never instantiated the retaining profiler."
+  ],
+  "correction": "phase07-profile-v2 releases the profiler variable after detach before disposal/readback, records derived ownership flags and guards the load. No forced GC. Separate new measurement; all v1 evidence retained.",
+  "gcScope": "GC observer summaries span the entire worker including warmup and persistence; they overlap CPU/wall measurements and are not additive."
+}

@@ -1,0 +1,26 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/cts07.test.ts > Phase07 experimental causal preparation above the ordinary scheduler > bounds waits for an unresponsive optional cache and retains a synchronous conventional fallback
+AssertionError: expected { status: 'BUDGET_EXHAUSTED', …(7) } to match object { status: 'BUDGET_EXHAUSTED', …(1) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "operations": 1,
++   "operations": 2,
+    "status": "BUDGET_EXHAUSTED",
+  }
+
+ ❯ tests/cts07.test.ts:163:51
+    161|     const observed = observingCache(); observed.cache.get = async () =…
+    162|     const h = harness({ cache: observed.cache }), before = h.save();
+    163|     expect(await h.causal.prepare({ maxMs: 10 })).toMatchObject({ stat…
+       |                                                   ^
+    164|     expect(h.causal.metrics().storageTimeouts).toBe(1); expect(h.save(…
+    165|     const citizen = h.world.citizens.alice!, context = h.context(), br…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

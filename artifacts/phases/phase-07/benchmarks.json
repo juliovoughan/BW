@@ -1,0 +1,209 @@
+{
+  "recordedAt": "2026-11-05T09:07:41.430972+00:00",
+  "status": "OBSERVED_RESULTS",
+  "runtimeSource": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "methodology": [
+    "Source, workload, population, repetition, intervention and host epochs remain separate.",
+    "Optimization comparisons use the original workload and exact full-state hash equality.",
+    "CTS percent overhead is calculated per matched repetition before group medians.",
+    "CTS matrices force persistMinimumCostMs=0 to exercise all admitted writes; API default is0.05ms. These are separate from the default OFF configuration.",
+    "Long-run controller wall time includes validation, hashing, checkpoints and contention; it is not a per-engine isolated CPU benchmark."
+  ],
+  "optimization": "performance/optimization-comparison.json",
+  "validationComparison": "performance/validation-comparison.json",
+  "profiler": {
+    "report": "performance/corrected-single-owner-3000-1d-summary.json",
+    "source": {
+      "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+      "runtimeDirty": false,
+      "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+      "fingerprintFiles": 174
+    },
+    "engine": {
+      "processCpuMs": 74395.312,
+      "wallMs": 170711.102242,
+      "turnMeanMs": 7095.063054249999,
+      "turnMedianMs": 5123.619833999997,
+      "turnP95Ms": 23186.350498,
+      "turnMaxMs": 35281.42458599998
+    },
+    "memory": {
+      "sampled": {
+        "heapUsed": 366309600,
+        "heapTotal": 673853440,
+        "rss": 774213632,
+        "external": 9011290,
+        "arrayBuffers": 6361280
+      },
+      "processMaxRssBytes": 786063360
+    },
+    "checkpoint": {
+      "directory": "/workspace/blackwater07-corrected-single-owner-profile-3000",
+      "writeMs": 10913.531965000002,
+      "loadMs": 3883.4497070000216,
+      "bytes": 25797198,
+      "equivalent": true
+    }
+  },
+  "cts": {
+    "report": "cts/summary-cache-results-final.json",
+    "rawEvidence": {
+      "workers": 1404,
+      "passedWorkers": 1404,
+      "measuredWorkers": 1176,
+      "warmupWorkers": 228,
+      "bytesCopied": 8909003,
+      "indexFile": "cts/summary-cache-results-final-workers-index.json"
+    },
+    "determinism": {
+      "comparableWorkers": 1404,
+      "matchingWorkers": 1404,
+      "selfControlRows": 320,
+      "treatmentComparisons": 1084,
+      "matchingTreatments": 1084,
+      "measuredTreatmentComparisons": 908,
+      "matchingMeasuredTreatments": 908,
+      "mismatches": [],
+      "missingControls": []
+    },
+    "findings": [
+      {
+        "dataset": "candidate",
+        "source": {
+          "commit": "788eb2bbe77f8d81a74f933a45b92737c135f21f",
+          "runtimeDirty": false,
+          "runtimeSha256": "11189d4eea83333b922ef00192949741c0e2a707fe4f241142006e065bfafb8f",
+          "fingerprintFiles": 173
+        },
+        "parentStatus": "PASSED",
+        "nonOriginalGroupsWithAtLeastFiveMeasurements": 84,
+        "groupsWithPositiveMedianCpuOverhead": 84,
+        "rangeOfGroupMedianCpuOverheadPercent": {
+          "min": 4.734327689040274,
+          "max": 89.2943928113103
+        },
+        "groupsWithPositiveMedianActionLatencyOverhead": 78,
+        "rangeOfGroupMedianActionLatencyOverheadPercent": {
+          "min": -11.219805744012445,
+          "max": 89.67041197718872
+        },
+        "maximumMedianScoringReuseFraction": 0.00980392156862745,
+        "note": "Descriptive count and range of separate group medians, not pooled observations, a significance test or a general speedup estimate."
+      },
+      {
+        "dataset": "corrected",
+        "source": {
+          "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+          "runtimeDirty": false,
+          "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+          "fingerprintFiles": 174
+        },
+        "parentStatus": "PASSED",
+        "nonOriginalGroupsWithAtLeastFiveMeasurements": 84,
+        "groupsWithPositiveMedianCpuOverhead": 84,
+        "rangeOfGroupMedianCpuOverheadPercent": {
+          "min": 6.338378860658378,
+          "max": 74.88806114177635
+        },
+        "groupsWithPositiveMedianActionLatencyOverhead": 78,
+        "rangeOfGroupMedianActionLatencyOverheadPercent": {
+          "min": -21.66106275559443,
+          "max": 61.84626596430467
+        },
+        "maximumMedianScoringReuseFraction": 0.01715686274509804,
+        "note": "Descriptive count and range of separate group medians, not pooled observations, a significance test or a general speedup estimate."
+      },
+      {
+        "dataset": "large",
+        "source": {
+          "commit": "788eb2bbe77f8d81a74f933a45b92737c135f21f",
+          "runtimeDirty": false,
+          "runtimeSha256": "11189d4eea83333b922ef00192949741c0e2a707fe4f241142006e065bfafb8f",
+          "fingerprintFiles": 173
+        },
+        "parentStatus": "PASSED",
+        "nonOriginalGroupsWithAtLeastFiveMeasurements": 0,
+        "groupsWithPositiveMedianCpuOverhead": 0,
+        "rangeOfGroupMedianCpuOverheadPercent": null,
+        "groupsWithPositiveMedianActionLatencyOverhead": 0,
+        "rangeOfGroupMedianActionLatencyOverheadPercent": null,
+        "note": "Descriptive count and range of separate group medians, not pooled observations, a significance test or a general speedup estimate."
+      },
+      {
+        "dataset": "horizon",
+        "source": {
+          "commit": "788eb2bbe77f8d81a74f933a45b92737c135f21f",
+          "runtimeDirty": false,
+          "runtimeSha256": "11189d4eea83333b922ef00192949741c0e2a707fe4f241142006e065bfafb8f",
+          "fingerprintFiles": 173
+        },
+        "parentStatus": "PASSED",
+        "nonOriginalGroupsWithAtLeastFiveMeasurements": 4,
+        "groupsWithPositiveMedianCpuOverhead": 4,
+        "rangeOfGroupMedianCpuOverheadPercent": {
+          "min": 7.227609124404677,
+          "max": 38.14854862822001
+        },
+        "groupsWithPositiveMedianActionLatencyOverhead": 3,
+        "rangeOfGroupMedianActionLatencyOverheadPercent": {
+          "min": -3.875708829471347,
+          "max": 28.829389175701014
+        },
+        "maximumMedianScoringReuseFraction": 0.0024509803921568627,
+        "note": "Descriptive count and range of separate group medians, not pooled observations, a significance test or a general speedup estimate."
+      },
+      {
+        "dataset": "corrected-large",
+        "source": {
+          "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+          "runtimeDirty": false,
+          "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+          "fingerprintFiles": 174
+        },
+        "parentStatus": "PASSED",
+        "nonOriginalGroupsWithAtLeastFiveMeasurements": 0,
+        "groupsWithPositiveMedianCpuOverhead": 0,
+        "rangeOfGroupMedianCpuOverheadPercent": null,
+        "groupsWithPositiveMedianActionLatencyOverhead": 0,
+        "rangeOfGroupMedianActionLatencyOverheadPercent": null,
+        "note": "Descriptive count and range of separate group medians, not pooled observations, a significance test or a general speedup estimate."
+      },
+      {
+        "dataset": "corrected-horizon",
+        "source": {
+          "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+          "runtimeDirty": false,
+          "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+          "fingerprintFiles": 174
+        },
+        "parentStatus": "PASSED",
+        "nonOriginalGroupsWithAtLeastFiveMeasurements": 4,
+        "groupsWithPositiveMedianCpuOverhead": 4,
+        "rangeOfGroupMedianCpuOverheadPercent": {
+          "min": 19.981098121464,
+          "max": 51.26888569542083
+        },
+        "groupsWithPositiveMedianActionLatencyOverhead": 4,
+        "rangeOfGroupMedianActionLatencyOverheadPercent": {
+          "min": 20.940248245585668,
+          "max": 39.06776516957855
+        },
+        "maximumMedianScoringReuseFraction": 0.004901960784313725,
+        "note": "Descriptive count and range of separate group medians, not pooled observations, a significance test or a general speedup estimate."
+      }
+    ],
+    "recommendation": "OFF by default; current repeated workload costs more CPU. No performance result is pooled across revisions."
+  },
+  "endurance": "endurance.json",
+  "food": "food/corrected-economic-comparison.json",
+  "limits": [
+    "RSS remains an OS observed lifetime high watermark, not a certified live heap or Android target.",
+    "Profiler v1 retained a reference at readback; v2 releases it. Both versions and the unfavorable RSS result are preserved.",
+    "No GC is forced as an engine mechanism."
+  ]
+}

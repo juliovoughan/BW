@@ -1,0 +1,39 @@
+{
+  "status": "INCOMPLETE",
+  "startedAt": "2026-11-03T22:12:11.462Z",
+  "source": {
+    "commit": "4a80606304693ec3e03fcd0ade41da14e95eb88e",
+    "runtimeDirty": true,
+    "runtimeSha256": "dcab14e470b1ba45d87a6d56be2a96fc7837f8688526cf397ad551b79433c7fa",
+    "fingerprintFiles": 162
+  },
+  "config": {
+    "version": "phase07-profile-v1",
+    "population": 100,
+    "minutes": 1440,
+    "step": 60,
+    "workload": "phase06",
+    "seed": "blackwater-phase07-profile-v1",
+    "instrument": true,
+    "sampleCpu": true,
+    "warmupMinutes": 240
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-phase07-context-experiment/tools/benchmark/phase07-profile.ts",
+    "--population",
+    "100",
+    "--minutes",
+    "1440",
+    "--step",
+    "60",
+    "--sample-cpu",
+    "true",
+    "--warmup-minutes",
+    "240",
+    "--output",
+    "/workspace/blackwater-engine/artifacts/phases/phase-07/performance/context-only-100-1d-profile.json",
+    "--environment-note",
+    "Contended host. Frozen4a80606 plus ONLY deferred regionalcontext construction. This verifies exactcanonical equivalence and counts; timings are diagnostic, not isolated speed comparison."
+  ]
+}

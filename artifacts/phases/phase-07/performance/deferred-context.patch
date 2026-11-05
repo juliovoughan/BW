@@ -1,0 +1,30 @@
+diff --git a/packages/simulation/src/population/engine.ts b/packages/simulation/src/population/engine.ts
+index 5cb639c..c2b1bfa 100644
+--- a/packages/simulation/src/population/engine.ts
++++ b/packages/simulation/src/population/engine.ts
+@@ -200,18 +200,20 @@ export class PopulationEngine {
+         this.profiling.finish('eligibility', eligibilityStart);
+         continue;
+       }
+-      const contextStart = this.profiling.start();
+-      let context = contexts.get(citizen.position.regionId);
+-      if (!context) { context = this.contextFor(citizen.position.regionId); contexts.set(citizen.position.regionId, context); }
+       const brain = chooseBrain(citizen, world.player.position, world.time, this.brainDistances);
+-      this.profiling.finish('context', contextStart, brain);
+-      const emergency = context.storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
++      const region = world.regions[citizen.position.regionId]!;
++      const storm = region.weather.condition === 'storm' || region.flood >= 0.6 || region.fire >= 0.25;
++      const emergency = storm && citizen.activity.kind !== 'sheltering' && citizen.activity.kind !== 'sleeping' && !(citizen.activity.kind === 'walking' && citizen.activity.targetId === citizen.homeId);
+       const contract = world.life?.jobs[id];
+       const jobChanged = !!world.life && (citizen.goals.some(goal => goal.kind === 'work' && goal.targetId !== contract?.workplaceId)
+         || !!contract && !citizen.goals.some(goal => goal.kind === 'work'));
+       const due = citizen.nextDecisionAt <= world.time || emergency || jobChanged;
+       this.profiling.finish('eligibility', eligibilityStart, brain);
+       if (brain === citizen.brain && !due) { nextAt = Math.min(nextAt, citizen.nextDecisionAt); continue; }
++      const contextStart = this.profiling.start();
++      let context = contexts.get(citizen.position.regionId);
++      if (!context) { context = this.contextFor(citizen.position.regionId); contexts.set(citizen.position.regionId, context); }
++      this.profiling.finish('context', contextStart, brain);
+       const updateStart = this.profiling.start();
+       const patch: CitizenPatch = {};
+       const commands: WorldCommand[] = [];

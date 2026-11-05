@@ -1,0 +1,74 @@
+{
+  "status": "PASSED",
+  "recordedAt": "2026-11-05T09:05:26.538631+00:00",
+  "scenario": "Complete corrected3000/30days durable checkpoint recovery without logical advance",
+  "engineSource": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "readbackHostSource": {
+    "commit": "32bcb3ed2b76426bac9c3fc8e5acdc6eec5ec0c9",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "configuration": {
+    "seed": "phase06-endurance-v1",
+    "population": 3000,
+    "workload": "phase06",
+    "durationMinutes": 43200,
+    "blockMinutes": 1440,
+    "turnMinutes": 60,
+    "segmentBytes": 524288
+  },
+  "boundary": {
+    "index": 30,
+    "slot": "b30-306eaef6-e76a-44ca-bd9f-3ce243d71dda",
+    "commitId": "30bc7f525588f27bc7375a92bbe01225d53b6f1c6b0adb2369911881bd3e8e7b",
+    "time": 43620,
+    "revision": 7058154,
+    "portableSha256": "a228f0059849ac2667f9fcf7fc549df5b5cefddc72e6a2b8dad8eefaf51c7a8a",
+    "portableBytes": 227932365,
+    "confirmedAt": "2026-11-05T09:03:19.470Z"
+  },
+  "readback": {
+    "report": "food/final-3000-30d-readback.json",
+    "reportSha256": "f2be5fe1434df3c7dd72039740d163193621562caa5f04b3bf38ae07bada5e1f",
+    "commandRecord": "food/final-3000-30d-readback.command.json",
+    "driver": {
+      "version": "food07-hourly-v2",
+      "sha256": "6787866e21b7c08c2a7c07e2296285f775f12d3f6c1b991b85a72be1227820ac",
+      "source": "/workspace/blackwater-engine/tools/diagnostics/food07-hourly.ts"
+    },
+    "zeroMinutesAdvanced": true,
+    "verification": {
+      "initialWorldIntegrity": true,
+      "initialConservationAgainstManifest": true,
+      "initialPrefixHashMatches": true,
+      "sourceUnchanged": true,
+      "conservationAndIntegrityEveryStep": true
+    },
+    "initialPortableSha256": "a228f0059849ac2667f9fcf7fc549df5b5cefddc72e6a2b8dad8eefaf51c7a8a",
+    "finalPortableSha256": "a228f0059849ac2667f9fcf7fc549df5b5cefddc72e6a2b8dad8eefaf51c7a8a",
+    "portableBytes": 227932365,
+    "finalAt": 43620
+  },
+  "assertions": {
+    "runnerConfirmedAll30Days": true,
+    "all31DailyCompleteStateHashesRecorded": true,
+    "completeFinalHashMatchesDurableCheckpointReadback": true,
+    "completeFinalBytesMatch": true,
+    "worldIntegrityValidatedOnLoad": true,
+    "conservationValidatedAgainstOriginalDay0ManifestTotals": true,
+    "noCanonicalTimeRngOrSchedulerAdvance": true,
+    "noOtherOperationalWorldLoadedDuringReadback": true
+  },
+  "limitations": [
+    "The3000population trajectory explicitly restarts afterday15. It is not a separately executed continuous3000/30comparison. That stronger continuous/split comparison was executed for300/30 and has31exact matching daily hashes.",
+    "The zero-minute readback proves exact reconstruction and validates original conserved totals. It does not add another day of endurance.",
+    "Runtime999 and readback host may have different Git commits due tool/doc-only changes; their exact canonical runtime fingerprint is identical.",
+    "Raw readback carries its generic PENDING_REFERENCE field; this separate proof compares it with the already committed final reference without rewriting raw evidence."
+  ]
+}

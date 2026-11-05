@@ -1,0 +1,39 @@
+{
+  "status": "INCOMPLETE",
+  "startedAt": "2026-11-04T14:32:00.059Z",
+  "source": {
+    "commit": "788eb2bbe77f8d81a74f933a45b92737c135f21f",
+    "runtimeDirty": false,
+    "runtimeSha256": "11189d4eea83333b922ef00192949741c0e2a707fe4f241142006e065bfafb8f",
+    "fingerprintFiles": 173
+  },
+  "config": {
+    "version": "phase07-profile-v1",
+    "population": 3000,
+    "minutes": 1440,
+    "step": 60,
+    "workload": "phase06",
+    "seed": "blackwater-phase07-profile-v1",
+    "instrument": true,
+    "sampleCpu": true,
+    "warmupMinutes": 240
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-phase07-final/tools/benchmark/phase07-profile.ts",
+    "--population",
+    "3000",
+    "--minutes",
+    "1440",
+    "--step",
+    "60",
+    "--sample-cpu",
+    "true",
+    "--checkpoint",
+    "/workspace/blackwater07-final-profile-3000",
+    "--output",
+    "/workspace/blackwater-engine/artifacts/phases/phase-07/performance/final-3000-1d-profile.json",
+    "--environment-note",
+    "Final source788eb2b on AMD EPYC7763 host; concurrent endurance and CTS tests may contend for two-core quota. Expanded corrected-food workload differs from phase06 reference, so timings do not prove optimisation speedup."
+  ]
+}

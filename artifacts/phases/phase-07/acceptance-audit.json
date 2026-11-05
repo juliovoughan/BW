@@ -1,0 +1,356 @@
+{
+  "format": "blackwater-phase07-acceptance-audit",
+  "version": 1,
+  "recordedAt": "2026-11-05T08:38:22.306401+00:00",
+  "scope": "Targeted read-only source/test/evidence audit. Existing captured test runs were inspected; this audit did not execute new tests or benchmarks. Only these new audit report files were written.",
+  "runtimeSource": {
+    "commit": "999fc2f6b5c69a83e038f9db24b10b02cd78aae1",
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe"
+  },
+  "toolSource": "56976c82a7ac0c9df196dcb055e1d7ca661dff7a",
+  "globalChecks": {
+    "status": "PASSED",
+    "tests": 504,
+    "passed": 504,
+    "failed": 0,
+    "files": 68,
+    "commandExitCode": 0,
+    "endedAt": "2026-11-04T21:07:14.710Z"
+  },
+  "assessment": "NO_CONCRETE_SAFETY_DEFECT_FOUND_IN_TARGETED_REVIEW",
+  "blockingFindings": [],
+  "requirements": [
+    {
+      "id": "baseline-and-regression",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "Clean Phase06 baseline:398tests/57files. Final global pipeline:504passed/504tests,68files, zero skipped; typecheck,content validation andbuild exit0."
+      ],
+      "evidence": [
+        "baseline/clean-restart/",
+        "final-checks-v4.command.json",
+        "vitest.json",
+        "checks.log"
+      ],
+      "limits": [
+        "These are captured executions, not a promise that future source revisions pass."
+      ]
+    },
+    {
+      "id": "food-causal-diagnostics",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "FoodSupplyChainDiagnostics observes existing primary/industrial/retail/cargo/household/labor states without RNG or canonical effects. Historical crisis is reproduced with matching seed/workload/initial complete hash.",
+        "Controlled material-only and paid-flour-only interventions distinguish procurement and input constraints; paid flour alone increases meals but does not cure next-morning hunger.",
+        "Safe-home storm controls expose a separate real eating/rest scheduling defect across all three brains and manual/procedural individual actors."
+      ],
+      "evidence": [
+        "food/corrected-economic-comparison.json",
+        "food/intervention-comparison.json",
+        "food/historical-readback-v2.json",
+        "food/hazard-owned-food-control.json",
+        "food/hazard-owned-food-corrected.json",
+        "tests/food07.test.ts",
+        "tests/hazard07.test.ts"
+      ],
+      "limits": [
+        "Daily snapshots bound scarcity onset but do not identify an exact first minute. Regional and hourly diagnostics are separate experiments. Agriculture remains the simplified existing finite-resource model."
+      ]
+    },
+    {
+      "id": "food-conservative-recovery",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "findings": [
+        "Real paid finite imports coexist with local industry; both local and exterior incoming cargo are deducted before procurement/forecasting. Expansion can procure materials before a project exists, retaining real equipment/material/funding checks.",
+        "Sheltered actors may consume owned food or rest in physically safe homes, with real temporal actions and no remote storm purchase.",
+        "At matching day15:baseline2670/2856hunger>=90 versus corrected213/2968; production20648->81348, consumption30368->84857, installed ovens5->22."
+      ],
+      "evidence": [
+        "food/corrected-economic-comparison.json",
+        "food/final-food-guards-v6.json",
+        "tests/food07.test.ts",
+        "tests/cts07-shelter.test.ts"
+      ],
+      "limits": [
+        "Recovery is partial. Positive comparison does not guarantee prosperity, eliminate insolvency/emigration, or establish the contribution of each fix to the entire city."
+      ]
+    },
+    {
+      "id": "operational-profiler",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "findings": [
+        "Profiler records processCPU and wall phases, per-kind scheduler costs, resolver source/commands and nested wall costs, population operation/brain counts, events and queue metrics. Driver records GC, RSS/heap/external/ArrayBuffers, complete export/hash/checkpoint/readback timing.",
+        "Instrumented profilev2 releases profiler and original engine before loading its checkpoint; full final hash is preserved."
+      ],
+      "evidence": [
+        "performance/corrected-single-owner-3000-1d-profile.json",
+        "performance/corrected-single-owner-3000-1d-summary.json",
+        "performance/profiler-v1-readback-limitation.json",
+        "tests/profile07.test.ts",
+        "tools/benchmark/phase07-profile-common.ts"
+      ],
+      "limits": [
+        "Per-subsystem V8 self-time is a statistical wall-time attribution, not exact CPU allocation. Inclusive costs overlap. Endpoint heap samples are not instantaneous peaks. Earlier v1 readback ownership defect remains disclosed."
+      ]
+    },
+    {
+      "id": "measured-optimizations",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "Regional preparation is deferred until needed; lazy property dictionary copying and a single mandatory validation traversal retain canonical state and rollback checks.",
+        "Comparable N5 measurements retain unfavorable results and matching complete hashes/RNG/scheduler; no general CPU or RSS gain is established."
+      ],
+      "evidence": [
+        "performance/optimization-comparison.json",
+        "performance/validation-comparison.json",
+        "performance/context-count-comparison.json",
+        "tests/property07-performance.test.ts"
+      ],
+      "limits": [
+        "Repeated full property validation/lease-copying remain meaningful scaling bottlenecks. No depth/interval reduction or abandoned SoA technique was required."
+      ]
+    },
+    {
+      "id": "resumable-endurance",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "Runner persists fsynced checkpoints and commits progress only after durable block confirmation; records source fingerprint/config/seed, complete hash and immutable attempts.",
+        "Supervisor distinguishes proven deadline/OOM/signal evidence from unknown interruption; source/config mismatch is refused and last confirmed point remains recoverable.",
+        "Corrected300/30 continuous and process-resumed trajectories have31identical daily full hashes. Corrected10000/1day completed; prior candidate timeout and subsequent genuine scheduler runtime exception remain separate."
+      ],
+      "evidence": [
+        "endurance.json",
+        "endurance/corrected-300-30d-continuity.json",
+        "tests/endurance07.test.ts",
+        "tests/scheduler07-burst.test.ts"
+      ],
+      "limits": [
+        "3k/30 status must be read from final endurance report; it was still in progress at this audit. 3k/90 isNOT_RUN. Explicit resume is required after environment closure. Historical checkpoint blobs are not garbage-collected automatically."
+      ]
+    },
+    {
+      "id": "cts-real-preparation",
+      "classification": [
+        "PROTOTIPO",
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "findings": [
+        "Optional CTS layers over existing scheduler and genuinely reuses pure routine-brain scoring, social-partner selection and event-time calendars at normal execution points.",
+        "One to three distinct logical event boundaries, configurable preparation order/actor priority, bounded operations/time/resident records, cancellation, macrotask yielding and conventional fallback are implemented.",
+        "Preparation leaves world/time/RNG/scheduler byte-identical, including repeated preparation and interrupted optional I/O."
+      ],
+      "evidence": [
+        "packages/simulation/src/causal/scheduler.ts",
+        "packages/simulation/src/runtime.ts",
+        "tests/cts07.test.ts",
+        "tests/integration07-cache-continuity.test.ts",
+        "cts/corrected-repeated-matrix.json"
+      ],
+      "limits": [
+        "No speculative transactions, complete future worlds, fullAutonomyplanner, economic projections or pathfinding integration are implemented. Host calls preparation explicitly; CTS isOFF bydefault."
+      ]
+    },
+    {
+      "id": "causal-knowledge-and-invalidation",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "findings": [
+        "Exact per-operation input proofs prevent stale prepared scores from being committed; compact locator collisions produce misses. Cognitive and physical dependency semantics are separate.",
+        "Last bread, delayed real conversation, blocked route, distorted belief, competing purchases and unrelated regional price changes have real resolver/engine tests. Local physical stockout can create private witnessed knowledge without remote broadcast."
+      ],
+      "evidence": [
+        "packages/simulation/src/causal/dependencies.ts",
+        "packages/simulation/src/causal/fingerprint.ts",
+        "tests/causal07.test.ts",
+        "tests/cts07.test.ts"
+      ],
+      "limits": [
+        "This is an operation-level fingerprint implementation plus dependency-validation contract, not universal resolver-maintained component revision counters. Existing regional retail/perception abstractions are not a complete line-of-sight or communication-channel simulation."
+      ]
+    },
+    {
+      "id": "speculative-rng",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO",
+        "PARCIAL"
+      ],
+      "findings": [
+        "Current prepared calculations are pure and do not draw RNG. A private snapshot helper reproduces stream sequences without advancing canonical streams; canonical RNG streams are unchanged."
+      ],
+      "evidence": [
+        "packages/simulation/src/causal/scheduler.ts",
+        "tests/cts07.test.ts",
+        "tests/integration07-cache-continuity.test.ts"
+      ],
+      "limits": [
+        "Generic speculative stochastic decisions with a later canonical draw/commit protocol are not implemented. The current limited deterministic operations do not need that protocol."
+      ]
+    },
+    {
+      "id": "two-persistent-computational-caches",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "Turn andWorld namespaces persist independently overNode close/reopen, independentNode processes andIndexedDB document reload. Canonical saves/journal/checkpoints use separate storage.",
+        "Entries have world/branch/schema/rules/config identity, logical operation/source/dependencies, bounded segments and digest validation; corrupt/incomplete/incompatible entries are discardable misses."
+      ],
+      "evidence": [
+        "packages/core/src/computational-cache/",
+        "tools/storage/cache-node.ts",
+        "tests/cache07.test.ts",
+        "tests/cache07-browser.ts",
+        "tests/integration07-cache-continuity.test.ts"
+      ],
+      "limits": [
+        "World/branch identity and normal shutdown flush/close are host responsibilities; no game save-manager UI was added. Future nativeAndroid adapter is a contract, not a shipped native implementation."
+      ]
+    },
+    {
+      "id": "cache-budget-and-reclamation",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "Independent turn/world disk quotas plus hot/pending/entry/segment/queue/age budgets; selective namespace/world/version/dependency/history pruning and manual full cleanup.",
+        "Explicit stats,budget,clear,validate,rebuild APIs; clear generation prevents stale in-flight reads from republishing cleared data. Storage/hash errors fall back to disposable hot state or conventional recomputation.",
+        "MemoryBudget accounts both declared CTS andBCCS resident buffers and can reclaim them before other operations."
+      ],
+      "evidence": [
+        "packages/core/src/computational-cache/system.ts",
+        "packages/core/src/computational-cache/types.ts",
+        "tests/cache07.test.ts",
+        "tests/integration07-cache-continuity.test.ts"
+      ],
+      "limits": [
+        "Declared cache bytes bound owned payloads, notV8 heap/RSS; deletion does not forceGC. Native battery/thermal policy and automatic measured horizon adaptation are not implemented."
+      ]
+    },
+    {
+      "id": "canonical-durable-independence",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "Manual save,checkpoint andjournal recover without either computational cache. Deleting or corrupting caches and reopening leads to the exact same canonical future/RNG/scheduler under equivalent commands.",
+        "Save format and canonicalRNG architecture were not replaced; existing migration/persistence tests remain in the final global suite."
+      ],
+      "evidence": [
+        "tests/integration07-cache-continuity.test.ts",
+        "tests/cts07-shelter.test.ts",
+        "tests/cache07.test.ts",
+        "vitest.json"
+      ],
+      "limits": [
+        "No claim is made that caches or a journal are interchangeable; confirmed history remains canonical/durable data."
+      ]
+    },
+    {
+      "id": "cts-benchmark-honesty",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "All eight modes plus an original-mode intervention control are measured with explicit preparation ceilings; data include CPU,latency,prepared/reused/invalidated work,I/O,RSS,heap andGC.",
+        "Corrected999 completed648workers including540measured/108warmup for100,300,1000; source/driver versions and internal/repetition warmups are separate. Full canonical hash equivalence is checked per comparable pair."
+      ],
+      "evidence": [
+        "cts/corrected-repeated-matrix.json",
+        "tools/benchmark/phase07-cts.ts",
+        "tools/report/phase07-cache-results.ts"
+      ],
+      "limits": [
+        "At this audit, latest-source large3k/H3 followups were in progress. Current CTS adds CPU and has low scoring reuse; keep defaultOFF, with no claim of general latency/CPU/RAM improvement. CTS10k and realAndroid performance areNOT_RUN."
+      ]
+    },
+    {
+      "id": "engine-only-scope",
+      "classification": [
+        "IMPLEMENTADO",
+        "TESTADO"
+      ],
+      "findings": [
+        "Phase07 introduces headless APIs/tools/tests and no new game graphics or productUI; the existing Pixi prototype remains available."
+      ],
+      "evidence": [
+        "git log 4a80606..56976c8",
+        "browser/",
+        "README.md"
+      ],
+      "limits": [
+        "RealAndroid hardware remainsNOT_RUN. Browser checks are functional small-population checks, not long-run browser/mobile performance claims."
+      ]
+    }
+  ],
+  "snapshotOnly": {
+    "foodComparisonStatus": "PASSED",
+    "foodConclusion": {
+      "classification": "RECOVERY_PARTIAL",
+      "oldDay15": {
+        "residents": 2856,
+        "hungerAtLeast90": 2670,
+        "meanHunger": 98.6996411064426,
+        "producedUnits": 20648,
+        "consumedUnits": 30368,
+        "installedOvens": 5
+      },
+      "newDay15": {
+        "residents": 2968,
+        "hungerAtLeast90": 213,
+        "meanHunger": 69.12977257412408,
+        "producedUnits": 81348,
+        "consumedUnits": 84857,
+        "installedOvens": 22
+      },
+      "note": "PASSED certifies comparability and the verified day15 prefix, not guaranteed prosperity or absence of hungry residents at other times."
+    },
+    "enduranceStatus": "INCOMPLETE",
+    "latestCtsMatrixStatus": "PASSED",
+    "latestCtsMatrixRows": 648
+  },
+  "remaining": {
+    "PENDENTE": [
+      "Complete currently running3000/30 and final evidence consolidation.",
+      "Package/archive immutable evidence and accessibleTXT changelog."
+    ],
+    "NAO_INICIADO": [
+      "Optional3000/90 endurance and CTS10000 benchmark.",
+      "NativeAndroid adapter/device certification, optional worker/thermal policies, generic stochastic CTS commit protocol."
+    ]
+  },
+  "limits": [
+    "Absence of a concrete defect in a targeted review is not a formal proof of all engine behavior.",
+    "Status of ongoing work is a timestamped snapshot; final endurance/cache reports are authoritative for later completions.",
+    "ClassificationPARCIAL describes deliberate implemented scope or incomplete empirical validation, not a claim that an interface-only module is operational."
+  ]
+}
