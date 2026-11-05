@@ -4,6 +4,24 @@ Protótipo original de uma engine de simulação persistente, determinística e 
 
 O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo completo descrito na visão de longo prazo.
 
+## Fase 07: diagnóstico, resistência e preparação causal
+
+Esta fase trabalha exclusivamente na engine. Corrige bloqueios de abastecimento pago, aquisição de materiais, refeições/descanso em abrigo e rajadas finitas de tarefas. Acrescenta diagnóstico alimentar, profiling por subsistema, ensaios retomáveis e CTS experimental com Turn Cache e World Cache persistentes e descartáveis. O scheduler convencional é o caminho por omissão. O [estado verificado da Fase 07](docs/PHASE07.md) distingue implementação, resultados e limitações; contratos em [CTS07](docs/CTS07.md), [FOOD07](docs/FOOD07.md) e [ENDURANCE07](docs/ENDURANCE07.md).
+
+A validação final passou **504 testes em 68 ficheiros**, TypeScript, validação de conteúdo e build. Os ensaios corrigidos concluíram **300 habitantes/30 dias**, com 31 hashes diários idênticos entre execução contínua e retoma, **3.000/30 dias** e **10.000/um dia**. No dia 15 comparável, 213 dos 2.968 residentes tinham fome ≥90 às 07:00, contra 2.670/2.856 na reprodução anterior. No dia 30 corrigido foram 530/3.000 (17,67%); houve também uma recaída para 1.762/2.984 no dia 23. É recuperação parcial e oscilante, sem prova de equilíbrio sustentado ou ausência de fome noutras horas.
+
+O CTS preservou os estados nos workloads comparados, mas as medições repetidas mostram custo adicional de CPU e pouca reutilização. Permanece **opcional e desligado por padrão**; não há alegação de aceleração geral ou redução geral de RSS.
+
+```sh
+npm run diagnose:food -- --population 300 --minutes 1440 --sample-minutes 60 --output artifacts/runs/phase-07/food.json
+npm run profile:phase07 -- --population 300 --minutes 1440 --output artifacts/runs/phase-07/profile.json
+npm run test:phase07-endurance -- --directory /tmp/blackwater07-300 --population 300 --days 30 --max-blocks 1
+npm run test:phase07-endurance -- --directory /tmp/blackwater07-300 --resume true
+npm run benchmark:cts -- --populations 100 --wait-budgets 0,8,32 --repetitions 5 --warmups 1 --output artifacts/runs/phase-07/cts.json
+```
+
+A retoma é explícita e exige a mesma configuração e fonte do runtime. Um ensaio incompleto mantém o último checkpoint confirmado e as métricas de todas as tentativas. Nada continua a executar depois de o processo ou o ambiente ser encerrado. As caches são independentes dos saves e do journal; apagá-las obriga apenas a recalcular trabalho.
+
 ## Fase 06: engine e ferramentas headless
 
 O workload **`phase06`** acrescenta produção multissetorial, habitação/construção e mobilidade regional à simulação existente. Ativação explícita: os defaults do protótipo e os saves anteriores conservam as suas regras. Não foram acrescentados ecrãs ou controlos do jogo nesta fase.

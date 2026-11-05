@@ -290,3 +290,85 @@ A recuperação curta adicional comparou três trajetórias de 14 horas em 3.000
 **Limite económico importante:** no snapshot das 07:00 do dia 15, 2.670 dos 2.856 residentes tinham fome ≥90/100, média 98,70; ocorreram 144 partidas. Conservação e persistência passaram, mas a cidade não está economicamente equilibrada. A resposta ao défice produtivo/alimentar, o acesso e a coordenação com importações pagas são prioridades de expansão. Não se adicionou comida ou dinheiro para alterar esses resultados.
 
 3.000/30 dias e 3.000/90 dias permanecem não executados. Os resultados completos estão em [endurance.json](artifacts/phases/phase-06/endurance.json), [recovery-3000-short.json](artifacts/phases/phase-06/recovery-3000-short.json) e [storage-metrics.json](artifacts/phases/phase-06/storage-metrics.json). Bytes lógicos, bytes de ficheiros e blocos alocados são separados. Diretórios com versões históricas/journal não são comparados a um único checkpoint como se tivessem a mesma retenção.
+
+## Fase 07 — comparações controladas de cálculos equivalentes
+
+O ambiente reiniciou entre tentativas: Intel Xeon 8573C no primeiro período e AMD EPYC 7763 no segundo, mantendo quota de dois CPUs, 8 GiB e Node 24.19. Não se combinam estes períodos numa mediana. Os relatórios `environment.json` e `environment-after-restart.json` preservam as configurações observadas.
+
+No segundo período foram medidos processos independentes, com um aquecimento e cinco repetições por variante/população. Cada amostra executou o mesmo dia lógico, seed, workload congelado da Fase 06 e comandos em blocos de 60 minutos. A ordem das variantes roda entre repetições. Hashes completos iniciais/finais, RNG, scheduler e bytes portáteis coincidem; não se normalizaram campos. A resposta alimentar nova é uma alteração comportamental e fica fora desta comparação de otimizações.
+
+| População | CPU mediana original | Só contexto adiado | Contexto + cópia de tabelas tocadas |
+| ---: | ---: | ---: | ---: |
+| 100 | 1.741,543 ms | 1.887,307 ms | 1.648,893 ms |
+| 300 | 4.397,637 ms | 4.411,772 ms | 4.359,703 ms |
+| 1.000 | 16.660,556 ms | 16.429,300 ms | 16.241,253 ms |
+
+O contexto isolado ficou pior em 100 NPCs e praticamente empatou em 300. Uma contagem separada comprovou 4.550→1.446 construções de contexto em 100 NPCs, com exatamente as mesmas 2.471 decisões; isso representa menos construções, **não uma aceleração de CPU de 68%**. O diagnóstico anterior de 90.785 operações referia-se a consultas por cidadão, não à construção de 90.785 contextos.
+
+A validação integral de propriedade permaneceu ativa. Uma segunda experiência comparou a variante com cópia apenas das tabelas tocadas com a mesma variante acumulando totais durante as travessias obrigatórias:
+
+| População | CPU mediana antes | CPU mediana com uma travessia |
+| ---: | ---: | ---: |
+| 300 | 4.714,255 ms | 4.349,018 ms |
+| 1.000 | 16.626,647 ms | 16.788,981 ms |
+
+Também aqui existe um resultado desfavorável em 1.000. Os intervalos, máximos, p95 dos turnos, RSS e GC estão em [optimization-comparison.json](artifacts/phases/phase-07/performance/optimization-comparison.json) e [validation-comparison.json](artifacts/phases/phase-07/performance/validation-comparison.json). Outras tarefas disputavam a quota de CPU: CPU do processo e tempo de parede foram separados, a contenção foi declarada e nenhum outlier foi eliminado. Estes dados não demonstram aceleração geral nem redução geral de RSS.
+
+O profiling V8 e os custos por scheduler/resolver/cérebro são observacionais. Categorias inclusivas sobrepõem-se e não devem ser somadas. Serialização, validação, checkpoint, load e instrumentação do controlador são registados separadamente do avanço lógico. Os ensaios CTS distinguem preparação, latência após confirmação, CPU total, dependências, I/O e memória quente; a reabertura inclui o custo da primeira sessão.
+
+Os resultados de resistência e alimentação da Fase 07 ficam no seu próprio diretório de evidências. Um prefixo confirmado ou uma tentativa incompleta não é um ensaio de duração total concluído. Os resultados históricos acima permanecem históricos.
+
+## Fase 07 — revisão corrigida e custo observado
+
+O runtime corrigido é `999fc2f`, impressão digital `aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe`. O commit posterior `56976c8` altera ferramentas de relatório/profiling e um relógio de teste; não altera esse runtime. A reprodução alimentar usa seed `phase06-endurance-v1`, workload `phase06`, os mesmos 3.000 cidadãos iniciais, hash inicial completo e avanços de 60 minutos. O alvo novo de 30 dias tem um prefixo diretamente comparável de 15 dias; os resultados de durações distintas não são misturados.
+
+| Indicador no dia 15, às 07:00 | Reprodução anterior | Revisão corrigida |
+| --- | ---: | ---: |
+| Residentes | 2.856 | 2.968 |
+| Fome armazenada ≥90 | 2.670 (93,49%) | 213 (7,18%) |
+| Fome média | 98,70 | 69,13 |
+| Pão produzido acumulado | 20.648 | 81.348 |
+| Consumos acumulados (`life.stats.consumed`) | 30.368 | 84.857 |
+| Fornos instalados | 5 | 22 |
+
+Os dados completos e os 16 pares diários, incluindo o estado inicial, estão em [corrected-economic-comparison.json](artifacts/phases/phase-07/food/corrected-economic-comparison.json). A recuperação é parcial e não monótona: um snapshot às 07:00 não caracteriza todas as horas do dia. O resultado depende de importações pagas finitas, investimento, logística e trabalho real. As intervenções controladas anteriores, incluindo o aumento de consumo que não melhorou fome, permanecem em [FOOD07](docs/FOOD07.md). Um ensaio separado alterou apenas o clima e demonstrou o bloqueio indevido de comer/dormir em abrigo; as regras corrigidas não criam refeições ou dinheiro.
+
+### Perfil instrumentado de 3.000 habitantes por um dia
+
+A ferramenta `phase07-profile-v2`, no AMD EPYC 7763 com quota de dois CPUs e concorrência declarada, mediu **74,40 s de CPU** e **170,71 s de parede** no avanço. O p95 dos 24 avanços horários foi 23,19 s; o máximo, 35,28 s. São quantis de turnos de uma amostra, não cinco repetições independentes. O maior RSS do processo foi **749,65 MiB**, incluindo aquecimento, verificação e persistência; não demonstra redução de RSS.
+
+O save completo de **25.797.198 bytes** manteve o hash após checkpoint e load. A gravação levou 10,91 s e o load 3,88 s; validação e exportação são custos separados do avanço. O controlador liberta profiler e engine antes do readback; os perfis v1 permanecem com a ressalva de que retinham uma referência ao primeiro runtime. Não houve GC forçado. Relatório: [corrected-single-owner-3000-1d-summary.json](artifacts/phases/phase-07/performance/corrected-single-owner-3000-1d-summary.json).
+
+A amostragem continua a apontar validação integral de contratos de propriedade repetida em cobranças individuais, sincronização ampla de propriedade, cópias e commits de mobilidade/coortes. As tabelas tocadas são copiadas de forma mais estreita, mas a validação integral permanece. Custos estatísticos de parede, CPU do processo e tempos inclusivos do resolver/scheduler não podem ser somados.
+
+### CTS e duas caches
+
+A matriz corrigida `phase07-cts-v3` concluiu **648 processos**, incluindo 108 repetições de aquecimento e **540 medições**, para 100/300/1.000 habitantes, esperas máximas de 0/4/16/64 ms e um horizonte. Cada processo aquece também outro mundo de 100 habitantes por 60 minutos, liberta-o e executa o workload medido de 120 minutos, com quatro ações de 30 minutos. São oito modos e um controlo adicional com a mesma intervenção local. As versões anteriores `788eb2b`/v2 permanecem separadas, incluindo os seus resultados desfavoráveis.
+
+Os **84 grupos de tratamento com cinco medições** tiveram mediana positiva das diferenças relativas de CPU total contra o controlo da mesma repetição: **+6,34% a +74,89%**. Em **78/84**, essa mediana das diferenças relativas também foi positiva para a soma das latências após confirmar as ações. São comparações pareadas antes de calcular a mediana, não razões entre medianas independentes. A maior mediana da fração de intenções reutilizadas, sobre reutilizadas mais recalculadas, foi **1,72%**. Todos os pares comparáveis conservaram o hash canónico completo. A correção não implica vantagem de desempenho: o CTS fica **desligado por padrão**. Fonte completa: [corrected-repeated-matrix.json](artifacts/phases/phase-07/cts/corrected-repeated-matrix.json); as medições de outros horizontes/populações têm os seus próprios parâmetros e não entram nestas percentagens.
+
+O teto de espera é orçamento real, sem dormir artificialmente. Preparação, dependências, I/O, encerramento e trabalho descartado contam para CPU total; a latência pós-confirmação exclui o tempo de preparar. A reabertura inclui o custo da primeira sessão. Os relatórios conservam p95, máximos, memória, GC, bytes e custos por etapa; uma melhoria isolada de latência não certifica CPU ou RAM menores.
+
+A comparação corrigida de três horizontes mediu quatro grupos com cinco repetições, em 100/300 habitantes, espera de 16 ms e modos memória/ambas contra o scheduler original. As medianas das diferenças relativas pareadas de CPU total foram **+19,98% a +51,27%**; os quatro grupos também pioraram a soma das latências. A maior fração mediana de intenções reutilizadas foi **0,49%**. Aumentar o horizonte não melhorou estes cenários. A matriz adicional corrigida de 3.000 concluiu os 18 processos dos oito modos e controlo com intervenção, mas tem uma única medição por configuração e não fornece medianas de cinco repetições.
+
+O [relatório CTS final](artifacts/phases/phase-07/cts/summary-cache-results-final.txt) preserva **1.404 ficheiros de workers**, dos quais 1.176 medições e 228 aquecimentos, separados por fonte, versão de ferramenta e configuração. Houve **1.084 comparações tratamento/controlo com hash exato**, incluindo 908 medidas, sem divergências. Estes totais incluem versões anteriores; não constituem uma série única de desempenho. Os ficheiros brutos e respetivos hashes ficam no índice do relatório.
+
+### Resistência corrigida
+
+| Cenário | Estado efetivamente confirmado |
+| --- | --- |
+| 300 habitantes / 30 dias | PASSED; execução contínua e 15 dias + retoma têm os mesmos 31 hashes diários completos. |
+| 3.000 / 15 dias | Prefixo concluído e verificado; hash `6281dd0a84537ff55f1983b2569173ee9552968986a901883a41febbf533e9df`. |
+| 3.000 / 30 dias | PASSED, com retoma explícita aos 15 dias; hash `a228f0059849ac2667f9fcf7fc549df5b5cefddc72e6a2b8dad8eefaf51c7a8a`, 227.932.365 bytes. |
+| 10.000 / um dia | PASSED; hash `0d4f45b2a6c8d9568b114750e05ae1b13424db651426428012c26c8d1bea1f29`, 86.306.496 bytes. |
+| 3.000 / 90 dias | NOT_RUN. |
+
+O candidato anterior `788eb2b` de 10.000 atingiu primeiro o orçamento de parede e, numa retoma explícita, falhou com `SchedulerLoopError` numa rajada finita de rendas. São **TIMED_OUT** e **FAILED_RUNTIME** de tentativas diferentes; não foram OOM. A revisão corrigida concluiu o dia, preservando a proteção contra loops genuínos. Diretórios de tentativas, versões e comandos estão em [endurance](artifacts/phases/phase-07/endurance). O [resumo da fase](docs/PHASE07.md) identifica as limitações restantes.
+
+O ensaio corrigido de 3.000 concluiu os 30 dias em 5 de novembro de 2026, às 09:03:19 UTC, no minuto lógico 43.620. No fim havia 3.000 residentes, 530 com fome ≥90 (17,67%) e média 76,63; estavam instalados 23 fornos, com 18 expansões concluídas, 174.552 unidades produzidas e 175.588 consumidas acumuladas. O dia 23 tinha registado 1.762/2.984 com fome ≥90 (59,05%). A série completa é mantida: o resultado melhor do dia 15 não demonstra recuperação sustentada, e o indicador diário não caracteriza todas as horas. A fila final tinha 3.109 tarefas. O período de 30 dias não tem controlo antigo equivalente de 30 dias; só o prefixo de 15 entra na comparação antes/depois.
+
+Os 31 limites confirmados, incluindo o inicial, passaram integridade e conservação. A leitura final noutro processo reproduziu exatamente o SHA e os 227.932.365 bytes e verificou conservação contra os totais originais, não apenas contra o mundo acabado de carregar. É uma execução retomada e uma recuperação final; **não** uma segunda execução contínua completa de 3.000 por 30 dias. Prova: [corrected-3000-30d-recovery.json](artifacts/phases/phase-07/endurance/corrected-3000-30d-recovery.json).
+
+Nos limites observados a fila variou entre 3.075 e 3.115 tarefas, mas o save cresceu de 13,4 a 227,9 MB, cerca de 17 vezes. O maior RSS observado no processo foi **2.574.516.224 bytes (2.455,25 MiB)**. O estado histórico e os checkpoints retidos continuam a crescer; fila limitada e buffers de I/O controlados não demonstram memória residente limitada. Não existe recolha automática geral de blobs históricos. Os detalhes e tentativas estão em [endurance.json](artifacts/phases/phase-07/endurance.json).
+
+As matrizes CTS acima fixaram `persistMinimumCostMs: 0` para exercitar persistência de todos os cálculos admitidos. O padrão da API é 0,05 ms; a configuração medida fica identificada no código versionado do driver. Estes resultados não são uma certificação do desempenho de outra política de persistência. O custo adicional também aparece nos modos sem disco.

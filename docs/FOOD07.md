@@ -36,7 +36,7 @@ A farinha paga aumentou os consumos em 266 unidades, aproximadamente 20,2%, mas 
 
 `IndustryEngine.supplyFoodBusinesses` procura materiais antes de uma expansão quando há procura acima da capacidade e um forno real, disponível ou em trânsito. O projeto reserva os materiais entregues através do resolvedor existente. Não são encomendados materiais adicionais apenas porque a construção já começou.
 
-`TransportEngine.reorderEconomic` permite novamente compras pagas de farinha, pão e materiais com indústria instalada. O objetivo desconta o stock, a carga local em trânsito e as encomendas exteriores, reduzindo duplicações. Mantêm-se preços, viabilidade, fundos, reservas exteriores finitas, capacidade de rota, atrasos e pagamentos à contraparte exterior. A indústria local recebe encomendas pelas regras existentes; não recebe proteção que garanta vendas ou solvência.
+`TransportEngine.reorderEconomic` permite novamente compras pagas de farinha, pão e materiais com indústria instalada. O objetivo desconta o stock, a carga local em trânsito e as encomendas exteriores, reduzindo duplicações. O mesmo cálculo `incomingIndustryGoods` é utilizado pela aquisição local e pela previsão de procura industrial: uma encomenda exterior já paga também preenche o objetivo local, sem gerar outra carga ou procura fictícia. Mantêm-se preços, viabilidade, fundos, reservas exteriores finitas, capacidade de rota, atrasos e pagamentos à contraparte exterior. A indústria local recebe encomendas pelas regras existentes; não recebe proteção que garanta vendas ou solvência.
 
 Uma tentativa de compra sem stock pode criar uma observação social apenas para quem se encontra fisicamente próximo do estabelecimento aberto. Uma consulta remota não atualiza o conhecimento; o esgotamento de stock não altera automaticamente crenças ou objetivos distantes. As transações continuam a verificar os recursos reais no instante da execução.
 
@@ -44,7 +44,7 @@ Não há reposição gratuita, redução de fome sem consumo, perdão de dívida
 
 ## Validação executada
 
-`tests/food07.test.ts` contém oito testes: recuperação financiada com farinha exterior; esgotamento real de recursos; bloqueio logístico; consumidor sem dinheiro perante stock existente; adultos atribuídos a trabalho não alimentar; compra seguida de refeição temporal sem consumo antecipado; materiais locais entregues antes de existir um projeto; e deduplicação da reposição exterior perante carga local paga.
+`tests/food07.test.ts` contém dez testes: recuperação financiada com farinha exterior; esgotamento real de recursos; bloqueio logístico; consumidor sem dinheiro perante stock existente; adultos atribuídos a trabalho não alimentar; compra seguida de refeição temporal sem consumo antecipado; materiais locais entregues antes de existir um projeto; deduplicação da reposição exterior perante carga local paga; deduplicação local e previsão industrial perante carga exterior; e medição de latência zero quando a aquisição e o consumo acontecem na mesma transação confirmada.
 
 A simulação e o observador produzem estados finais idênticos no teste da refeição. São usados o scheduler, resolvedor, economia e transporte reais. As condições iniciais controladas dos testes são explicitamente diferentes da cidade histórica e não são regras de reabastecimento do runtime.
 
@@ -55,6 +55,8 @@ npx vitest run tests/food07.test.ts tests/industry06.test.ts tests/economy05.tes
 ```
 
 Resultado: **28 testes aprovados, zero falhas**. As tentativas anteriores, incluindo três falhas esperadas antes das correções e um erro corrigido no cenário de teste que sobrescrevia uma viagem em curso, permanecem nos relatórios. O typecheck também foi executado e aprovado antes desta regressão. A validação global da fase é reportada pelo coordenador.
+
+Após a proteção final contra a duplicação no sentido exterior→local e a medição de aquisição atómica, o typecheck e os **15 testes de alimentação e indústria** passaram em `final-food-guards-v6.json`. O observador identifica a compra pelo pagamento canónico, mesmo quando a compra e o consumo deixam o inventário individual com a mesma quantidade inicial. Isto corrige a instrumentação; não aplica qualquer consequência adicional.
 
 ## Ferramentas e limites
 
@@ -71,6 +73,8 @@ node --import tsx tools/diagnostics/food07-interventions.ts --checkpoint-store /
 
 O observador não altera RNG, tempo lógico, estado ou scheduler. Retém um pequeno registo por cidadão e métricas agregadas; não copia mundos para prever o futuro. Os tempos e intervalos do ensaio são declarados no relatório. O diagnóstico passa a registar hashes portáteis iniciais e finais e verifica alterações do código no disco; uma fonte alterada deixa o ensaio `INCOMPLETE`, sem ser classificada como falha da engine.
 
-O ensaio exploratório `recovery-from-historical-5d.json` iniciou antes dessa última instrumentação do controlador. Deve ser acompanhado do seu contexto de execução e não tratado como certificação da revisão final de código. A nova execução congelada do cenário original, os resultados de resistência e a confirmação de recuperação completa são apresentados separadamente quando terminarem.
+O ensaio exploratório `recovery-from-historical-5d.json` iniciou antes dessa última instrumentação do controlador e antes da proteção final de encomendas no sentido exterior→local. Concluiu cinco dias adicionais: 14.434 refeições, 6.021 unidades de farinha exterior pagas, dez expansões concluídas, fornos de 5 para 15 e trabalhadores alimentares de 10 para 24. Os residentes passaram de 2.856 para 2.776. A fome armazenada ≥90 passou de 2.670 para 1.504 e a projeção de 2.674 para 1.533; continua uma crise grave, pelo que o resultado é **recuperação parcial**.
+
+Esse ensaio deve ser acompanhado de `recovery-from-historical-5d.context.json` e não tratado como certificação da revisão final de código. A nova execução congelada do cenário original, os resultados de resistência e a confirmação de recuperação completa são apresentados separadamente quando terminarem.
 
 Continuam a existir simplificações: retalho NPC no mesmo território usa o acesso regional preexistente; produção agrícola não modela parcelas sazonais completas; capacidade adicional demora revisões, compra, entrega e instalação; não foi implementado um equilíbrio económico garantido. O CTS não transforma consultas à verdade objetiva em conhecimento individual.

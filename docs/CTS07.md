@@ -83,3 +83,7 @@ npm test -- tests/cts07.test.ts tests/cache07.test.ts tests/causal07.test.ts tes
 O benchmark lança processos separados e conserva aquecimentos, repetições, comandos, hashes completos e resultados desfavoráveis. O modo com invalidação tem controlo convencional com a mesma alteração local. O teto de espera é explícito e o trabalho efetivamente concluído é registado. Comparar latência após confirmação com CPU total, preparação, dependências, I/O e memória; uma redução de latência não demonstra aceleração geral.
 
 Os testes de continuidade usam mundos pequenos para tornar a comparação integral exata praticável. Não substituem os ensaios prolongados. O CTS permanece opt-in até existir evidência de benefício nos workloads representativos.
+
+### Política medida de persistência
+
+As matrizes capturadas usam `persistMinimumCostMs: 0` para exercer explicitamente as escritas e comparar os namespaces de disco, incluindo cálculos baratos. O padrão da API é 0,05 ms e pode dispensar essas escritas; o CTS continua desligado por omissão. Os números das matrizes pertencem à configuração medida, não certificam o custo da configuração padrão ou uma política otimizada de retenção. Mesmo o modo somente em memória tem custos de preparação, prova de entradas e resultados descartados. Priorizar operações caras e estáveis permanece trabalho futuro.
