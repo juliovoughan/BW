@@ -38,6 +38,18 @@ export interface EnduranceOptions {
   /** A proven signal receipt, supplied by the CLI handler. Unproven interruption remains INCOMPLETE. */
   interruptionEvidence?: () => { signal: string; receivedAt: string } | undefined;
   profilePopulation?: boolean; onProgress?: (manifest: Readonly<EnduranceManifest>) => void;
+  /** Optional read-only audit hooks. Never serialized into a canonical save. */
+  diagnostics?: EnduranceDiagnostics;
+  /** Audit-only boundary policy; normal Phase07 invocations retain their existing behavior. */
+  alignBlocksToStart?: boolean;
+}
+export interface EnduranceDiagnostics {
+  stage?(name: string, edge: 'before' | 'after'): void;
+  start?(sim: Simulation, context: { directory: string; attemptId: string; config: Configuration; previous?: EnduranceManifest }): void | Promise<void>;
+  turn?(sim: Simulation, detail: { from: number; to: number; wallMs: number; cpu: { userMs: number; systemMs: number; totalMs: number } }): void | Promise<void>;
+  /** Runs before progress selects the checkpoint, so diagnostic sidecars can be committed first. */
+  boundary?(sim: Simulation, boundary: EnduranceBoundary, detail: unknown): void | Promise<void>;
+  close?(): void | Promise<void>;
 }
 export interface EnduranceResult {
   status: EnduranceStatus; manifest?: EnduranceManifest; attemptId: string; directory: string;
@@ -146,7 +158,7 @@ function errorStatus(error: unknown): EnduranceStatus {
 }
 function errorReport(error: unknown) { return { name: error instanceof Error ? error.name : 'Error', message: error instanceof Error ? error.message : String(error), ...(error instanceof Error && error.stack ? { stack: error.stack } : {}) }; }
 const cpuMilliseconds = (usage: NodeJS.CpuUsage) => ({ userMs: usage.user / 1000, systemMs: usage.system / 1000, totalMs: (usage.user + usage.system) / 1000 });
-const costs = () => ({ advanceMs: 0, validationMs: 0, checkpointMs: 0, hashAndExportMs: 0, sourceGuardMs: 0, metadataMs: 0 });
+const costs = () => ({ advanceMs: 0, validationMs: 0, checkpointMs: 0, hashAndExportMs: 0, sourceGuardMs: 0, metadataMs: 0, diagnosticsMs: 0 });
 
 /** One live world, explicit recovery, no automatic work after the process exits.
  * Checkpoints are immutable and selected by a separately committed manifest. A
@@ -165,7 +177,8 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
   let stopReason = 'not started', status: EnduranceStatus = 'NOT_RUN', failure: ReturnType<typeof errorReport> | undefined;
   const stages = costs();
   const recordCost = async <T>(key: keyof ReturnType<typeof costs>, action: () => Promise<T>) => {
-    const at = performance.now(); try { return await action(); } finally { stages[key] += performance.now() - at; }
+    const at = performance.now(); options.diagnostics?.stage?.(key, 'before');
+    try { return await action(); } finally { stages[key] += performance.now() - at; options.diagnostics?.stage?.(key, 'after'); }
   };
   try {
     const source = await sourceProvenance();
@@ -183,8 +196,10 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
       config = manifest.config; initial = manifest.initialTotals;
       checkpoint = new CheckpointStore(adapter, nodeSha256, { cacheBytes: 0, maxSegmentBytes: config.segmentBytes });
       if (await adapter.active(manifest.boundary.slot) !== manifest.boundary.commitId) throw new IntegrityFailure('Confirmed checkpoint pointer is missing or changed');
-      const loadAt = performance.now(); sim = await Simulation.fromCheckpoint(checkpoint, manifest.boundary.slot);
-      await syncedJson(join(attemptDirectory, 'load.json'), { elapsedMs: performance.now() - loadAt, boundary: manifest.boundary, memory: memorySample() }, true);
+      const loadAt = performance.now(), memoryBefore = memorySample(); options.diagnostics?.stage?.('load', 'before');
+      try { sim = await Simulation.fromCheckpoint(checkpoint, manifest.boundary.slot); }
+      finally { options.diagnostics?.stage?.('load', 'after'); }
+      await syncedJson(join(attemptDirectory, 'load.json'), { elapsedMs: performance.now() - loadAt, boundary: manifest.boundary, memoryBefore, memory: memorySample() }, true);
       if (!sim || sim.world.time !== manifest.boundary.time || sim.world.revision !== manifest.boundary.revision) throw new IntegrityFailure('Loaded checkpoint epoch differs from confirmed progress');
       integrity(sim, initial); const loaded = await recordCost('hashAndExportMs', () => digest(sim!));
       if (loaded.portableSha256 !== manifest.boundary.portableSha256 || loaded.portableBytes !== manifest.boundary.portableBytes) throw new IntegrityFailure('Complete loaded state differs from confirmed progress SHA256');
@@ -195,12 +210,15 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
       initial = conservedTotals(sim.world); integrity(sim, initial);
       await syncedJson(join(attemptDirectory, 'initialization.json'), { elapsedMs: performance.now() - at, memory: memorySample() }, true);
     }
+    await options.diagnostics?.start?.(sim, { directory, attemptId, config, ...(manifest ? { previous: structuredClone(manifest) } : {}) });
     const assertSource = async () => recordCost('sourceGuardMs', async () => {
       if ((await sourceProvenance()).runtimeSha256 !== source.runtimeSha256) throw new Error('Runtime source changed during this attempt; last confirmed checkpoint retained');
     });
     const commitBoundary = async (index: number) => {
       const current = sim!;
-      const validationAt = performance.now(); integrity(current, initial); stages.validationMs += performance.now() - validationAt;
+      const validationAt = performance.now(); options.diagnostics?.stage?.('validation', 'before');
+      try { integrity(current, initial); }
+      finally { stages.validationMs += performance.now() - validationAt; options.diagnostics?.stage?.('validation', 'after'); }
       await assertSource();
       const state = await recordCost('hashAndExportMs', () => digest(current));
       const slot = `b${index}-${attemptId}`;
@@ -218,6 +236,7 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
         deterministicStats: { ...current.world.stats }, memoryBudget: current.memory.inspect() };
       await recordCost('metadataMs', async () => {
         await syncedJson(join(attemptDirectory, `block-${String(index).padStart(7, '0')}.json`), detail, true);
+        await recordCost('diagnosticsMs', async () => { await options.diagnostics?.boundary?.(current, boundary, detail); });
         await syncedJson(path, next);
       });
       manifest = next; writableManifest = true; options.onProgress?.(structuredClone(manifest));
@@ -227,15 +246,22 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
     if (options.profilePopulation) profiler = new EngineProfiler07(sim);
     while (sim.world.time < manifest!.targetTime && blocks < (options.maxBlocks ?? Infinity)) {
       if (options.signal?.aborted || (options.budgetMs !== undefined && performance.now() - started >= options.budgetMs)) break;
-      const blockTarget = Math.min(manifest!.targetTime, sim.world.time + config.blockMinutes), turns: { from: number; to: number; wallMs: number; cpu: ReturnType<typeof cpuMilliseconds> }[] = [];
+      const nextBlock = options.alignBlocksToStart
+        ? manifest!.startTime + (Math.floor((sim.world.time - manifest!.startTime) / config.blockMinutes) + 1) * config.blockMinutes
+        : sim.world.time + config.blockMinutes;
+      const blockTarget = Math.min(manifest!.targetTime, nextBlock), turns: { from: number; to: number; wallMs: number; cpu: ReturnType<typeof cpuMilliseconds> }[] = [];
       while (sim.world.time < blockTarget) {
         if (options.signal?.aborted || (options.budgetMs !== undefined && performance.now() - started >= options.budgetMs)) break;
         const before = sim.world.time, at = performance.now(), cpu = process.cpuUsage();
         const n = Math.min(config.turnMinutes, blockTarget - before);
-        if (profiler) profiler.measureAdvance(n); else sim.advance(n, { interruptible: false });
+        options.diagnostics?.stage?.('advance', 'before');
+        try { if (profiler) profiler.measureAdvance(n); else sim.advance(n, { interruptible: false }); }
+        finally { options.diagnostics?.stage?.('advance', 'after'); }
         const elapsed = performance.now() - at; stages.advanceMs += elapsed;
         if (sim.world.time !== before + n) throw new IntegrityFailure('Logical advance did not reach the requested boundary');
-        turns.push({ from: before, to: sim.world.time, wallMs: elapsed, cpu: cpuMilliseconds(process.cpuUsage(cpu)) }); turnTimes.push(elapsed);
+        const turn = { from: before, to: sim.world.time, wallMs: elapsed, cpu: cpuMilliseconds(process.cpuUsage(cpu)) };
+        turns.push(turn); turnTimes.push(elapsed);
+        await recordCost('diagnosticsMs', async () => { await options.diagnostics?.turn?.(sim!, turn); });
         // Give signal handlers and the GC observer a chance between logical chunks.
         await new Promise<void>(done => setImmediate(done));
       }
@@ -260,6 +286,8 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
     // failure after activation can update its status, never its confirmed boundary.
     if (manifest && writableManifest) { manifest = { ...manifest, status, lastAttemptId: attemptId, updatedAt: new Date().toISOString() }; await syncedJson(join(directory, 'progress.json'), manifest); }
   } finally {
+    try { await options.diagnostics?.close?.(); }
+    catch (error) { status = 'FAILED_RUNTIME'; stopReason = 'Diagnostic finalization failed; confirmed engine state retained'; failure = errorReport(error); }
     const operationalProfile = profiler?.readSummary(); profiler?.detach(); sim?.dispose(); await new Promise<void>(done => setImmediate(done));
     turnTimes.sort((a, b) => a - b);
     try {
