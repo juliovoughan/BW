@@ -110,3 +110,18 @@ Prioridade imediata após a Fase 06: investigar o défice alimentar observado em
 Verificação final: **504/504 testes em 68 ficheiros**, tipos, conteúdo e build aprovados. Os ensaios corrigidos de **300/30 dias, 3.000/30 dias e 10.000/um dia passaram**; os 31 hashes diários de 300 coincidem entre execução contínua e retoma. A cidade de 3.000 terminou com 530 residentes com fome ≥90 (17,67%), após uma recaída a 1.762/2.984 no dia 23. A resposta alimentar continua parcial e não é uma recuperação sustentada certificada. 3.000/90 dias não foi executado. Estes resultados não certificam Android real nem crescimento ilimitado do histórico.
 
 Prioridade seguinte: usar os relatórios de alimentação e resistência para distinguir capacidade, trabalho e acesso de defeitos de agendamento. Manter o CTS opt-in até a relação entre CPU total, latência e I/O justificar um default diferente. Não extrapolar a certificação dos mundos pequenos dos testes para milhares de cidadãos durante meses.
+
+## Fase 08 — auditoria concluída; prioridades para a Fase 09
+
+**AUDITADO:** 3.000 cidadãos por 60 dias; 61 fronteiras, 1.441 leituras horárias, seis processos e 40 casos longitudinais. Integridade e conservação nas fronteiras; recuperação final e replays 10→11/50→51 exatos. Nenhuma mecânica, balanceamento ou interface nova.
+
+As prioridades seguintes são recomendações, ainda não implementadas:
+
+1. Preservar as provas integrais de saves, RNG, scheduler, dinheiro e bens antes de qualquer alteração.
+2. Reduzir custo/pico de checkpoint e exportação, e estudar consolidação segura do ledger e dos 3,14 milhões de recibos; não apagar deduplicação ou memória relevante.
+3. Investigar adaptação/backoff e objetivos perante compra repetidamente impossível, usando os casos monetários observados, sem criar recursos gratuitos ou forçar sobrevivência.
+4. Distinguir acesso físico sob inundação, reservas domésticas e horários de conclusão de refeições; não alterar prioridades globais por um snapshot matinal.
+5. Localizar cópias/validações em população, deslocações e rendas com workloads equivalentes. O perfil isolado aponta validação de propriedades; não retirar validação de estado não tocado.
+6. Adiar novas mecânicas, expansão de população, mortalidade adicional e CTS como default até tratar riscos medidos.
+
+Limites: horas produtivas por unidade e motivos de cada intenção não foram registados integralmente; disco físico foi medido após o ensaio; journal/BCCS prolongados e Android real não foram medidos. Os relatórios distinguem esses limites dos 60 dias efetivamente concluídos. Ver `artifacts/phases/phase-08/report-07-recommendations.md`.

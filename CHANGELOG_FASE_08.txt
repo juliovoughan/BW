@@ -1,0 +1,66 @@
+BLACKWATER ENGINE — FASE 08
+Auditoria de 3.000 habitantes durante 60 dias lógicos completos
+
+RESULTADO
+60/60 dias confirmados em 5 de novembro de 2026.
+População inicial/final: 3.000 / 3.000.
+61 fronteiras diárias; 1.441 leituras horárias; 40 cidadãos acompanhados.
+Nenhuma nova mecânica, balanceamento, prioridade, RNG ou regra de produção.
+Runtime de referência: 999fc2f; ferramentas do percurso: 04a7b56.
+
+VERIFICAÇÕES
+Baseline limpo: 504/504 testes, 68 ficheiros, tipos/conteúdo/build aprovados.
+Final: 517/517 testes, 73 ficheiros, tipos/conteúdo/build aprovados.
+Restauração final exata e continuações 10→11 e 50→51 exatas, com RNG e scheduler incluídos.
+Primeiros 31 hashes completos iguais ao percurso anterior da Fase 07.
+Sem violação das invariantes nos pontos verificados; não é prova de ausência geral de bugs.
+
+PRINCIPAIS RESULTADOS
+CPU das tentativas: 137,11 minutos. Parede ativa: 127,09 minutos.
+Avanço lógico instrumentado: cerca de 77,04 minutos de CPU.
+Pico RSS lifetime: 5.001,95 MiB, com heap declarado de 5 GiB e container de 8 GiB.
+Save portátil: 13.403.060 → 370.947.442 bytes (27,68 vezes).
+Ledger + recibos: 85,82% dos bytes atribuídos a páginas finais.
+1.007.214 transações; 3.144.528 recibos; 3.001 atores de desenvolvimento incluindo jogador.
+O custo de persistência cresce muito mais do que a CPU de avanço. Não há prova suficiente de leak.
+
+FOME E COMPORTAMENTO
+A fome combina oferta inicial, acesso físico, sono/horários e falta de dinheiro.
+Fim às 07:00: 645/3.000 com fome >=90, média armazenada 79,44.
+Nos 59 pares 07h→08h comparáveis: média de críticos 749,71→177,39.
+Há privação persistente: npc-00213 ficou 36,83 dias sem refeição confirmada, com 1.780 tentativas falhadas e caixa zero.
+Trabalho não foi a causa dominante observada. Eating representa ação temporal pendente, não prova de consumo.
+Os contextos podem sobrepor-se; não são percentagens causais exclusivas.
+
+LIMITES
+Os trabalhadores foram reconstruídos às 07:00, não durante todas as horas produtivas.
+Disco físico foi medido depois do ensaio; não há série física diária retroativa.
+Journal/arquivo frio/BCCS não estavam ativos no percurso padrão. CTS permaneceu desligado.
+Replays e controlo CTS curtos são medições separadas, não somadas aos 60 dias.
+Android real e perfil de heap/native não foram executados. Nenhuma mortalidade por fome foi acrescentada.
+
+RELATÓRIOS
+artifacts/phases/phase-08/report-01-executive.md
+artifacts/phases/phase-08/report-02-timeline.md
+artifacts/phases/phase-08/report-03-routines.md
+artifacts/phases/phase-08/report-04-performance.md
+artifacts/phases/phase-08/report-05-memory.md
+artifacts/phases/phase-08/report-06-anomalies.md
+artifacts/phases/phase-08/report-07-recommendations.md
+Índice: docs/PHASE08.md. Gráficos: artifacts/phases/phase-08/plots/.
+Dados completos desta auditoria: artifacts/phase-08-audit.zip.
+Dados brutos em JSONL.gz e JSON/CSV, com hashes. Saves não são incorporados neste changelog.
+Histórico das fases 01–07: artifacts/changelog-completo.zip (preservado).
+
+PRÓXIMA FASE — RECOMENDAÇÕES, NÃO IMPLEMENTADAS
+1. Proteger integridade, idempotência e compatibilidade dos saves.
+2. Reduzir custo/pico de checkpoint e exportação; consolidar história apenas com provas de equivalência.
+3. Investigar repetição sem meios financeiros e acesso sob perigo, sem oferecer recursos gratuitos.
+4. Localizar CPU em validação, população, deslocações e rendas antes de aumentar a complexidade.
+
+EXECUTAR
+npm ci
+npm run check
+NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/audit/phase08-run.ts --directory artifacts/runs/phase-08/new-audit --population 3000 --days 60 --workload phase06 --seed phase06-endurance-v1 --max-blocks 10
+NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/audit/phase08-run.ts --directory artifacts/runs/phase-08/new-audit --resume true --max-blocks 10
+A continuação só acontece enquanto o processo está ativo; retoma futura é explícita e exige a mesma fonte/configuração.

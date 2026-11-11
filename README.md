@@ -4,6 +4,27 @@ Protótipo original de uma engine de simulação persistente, determinística e 
 
 O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo completo descrito na visão de longo prazo.
 
+## Fase 08: auditoria de 3.000 habitantes durante 60 dias
+
+A auditoria concluiu **60/60 dias lógicos**, mantendo o runtime da Fase 07 (`999fc2f`, impressão digital `aa2463bf…d2abe`). Não acrescentou mecânicas nem alterou necessidades, salários, preços, RNG, cérebros ou produção. O ensaio usou a seed `phase06-endurance-v1`, workload `phase06`, CTS desligado e seis processos sequenciais de dez dias.
+
+Foram preservados **61 hashes diários**, **1.441 leituras horárias** e o acompanhamento de 40 cidadãos. Restauração final e continuações dos checkpoints **10→11 e 50→51** reproduziram os hashes completos. Os primeiros 31 limites também coincidem com a execução anterior da Fase 07.
+
+A fome combina oferta inicial, acesso sob inundação, horários e privação monetária persistente. Alguns cidadãos renovam tentativas de comer sem dinheiro durante semanas. No fim, há 645/3.000 residentes com fome ≥90 às 07:00; esse snapshot não descreve todas as horas do dia. Não se certifica vida normal para todos.
+
+O percurso registou 137,11 min de CPU e 127,09 min de parede nas tentativas, RSS máximo 5.001,95 MiB e crescimento do save de 13,4 para 370,9 MB. Checkpoints/exportação e o ledger/recibos são as prioridades de escala. Os dados não demonstram uma fuga geral de memória. O processo usou heap declarado de 5 GiB num container de 8 GiB; não é um teste Android.
+
+Ler o [índice da auditoria](docs/PHASE08.md), os [sete relatórios](artifacts/phases/phase-08/report-01-executive.md) e o [protocolo](docs/PHASE08_PROTOCOL.md). Os dados brutos são JSONL comprimidos com hashes, separados dos resumos; nenhum save gigante é incorporado no changelog.
+
+```sh
+# Novo ensaio; usar um diretório novo e manter fonte/configuração para retomar.
+NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/audit/phase08-run.ts --directory artifacts/runs/phase-08/audit60 --population 3000 --days 60 --workload phase06 --seed phase06-endurance-v1 --max-blocks 10
+NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/audit/phase08-run.ts --directory artifacts/runs/phase-08/audit60 --resume true --max-blocks 10
+node --import tsx tools/audit/phase08-report.ts --directory artifacts/runs/phase-08/audit60 --reports artifacts/runs/phase-08/reports
+```
+
+O runner não continua quando o seu processo ou o ambiente encerram. Um ensaio já concluído permanece concluído; não editar o seu manifesto para simular outra duração. Journal e BCCS não são instanciados pelo percurso padrão; operações não ativas não são apresentadas como benchmarks de custo zero.
+
 ## Fase 07: diagnóstico, resistência e preparação causal
 
 Esta fase trabalha exclusivamente na engine. Corrige bloqueios de abastecimento pago, aquisição de materiais, refeições/descanso em abrigo e rajadas finitas de tarefas. Acrescenta diagnóstico alimentar, profiling por subsistema, ensaios retomáveis e CTS experimental com Turn Cache e World Cache persistentes e descartáveis. O scheduler convencional é o caminho por omissão. O [estado verificado da Fase 07](docs/PHASE07.md) distingue implementação, resultados e limitações; contratos em [CTS07](docs/CTS07.md), [FOOD07](docs/FOOD07.md) e [ENDURANCE07](docs/ENDURANCE07.md).

@@ -372,3 +372,27 @@ Os 31 limites confirmados, incluindo o inicial, passaram integridade e conserva�
 Nos limites observados a fila variou entre 3.075 e 3.115 tarefas, mas o save cresceu de 13,4 a 227,9 MB, cerca de 17 vezes. O maior RSS observado no processo foi **2.574.516.224 bytes (2.455,25 MiB)**. O estado histórico e os checkpoints retidos continuam a crescer; fila limitada e buffers de I/O controlados não demonstram memória residente limitada. Não existe recolha automática geral de blobs históricos. Os detalhes e tentativas estão em [endurance.json](artifacts/phases/phase-07/endurance.json).
 
 As matrizes CTS acima fixaram `persistMinimumCostMs: 0` para exercitar persistência de todos os cálculos admitidos. O padrão da API é 0,05 ms; a configuração medida fica identificada no código versionado do driver. Estes resultados não são uma certificação do desempenho de outra política de persistência. O custo adicional também aparece nos modos sem disco.
+
+## Fase 08 — auditoria prolongada, sem novas regras
+
+Execução principal em 5 de novembro de 2026, ferramentas `04a7b56`, runtime com hash idêntico a `999fc2f`, Node 24.19.0, quota de 2 CPUs, container de 8 GiB e heap declarado de 5 GiB. Seed `phase06-endurance-v1`, workload `phase06`, CTS/BCCS/journal não ativos. Os controlos e análises posteriores de 10/11 de novembro pertencem a outros epochs e não entram nas medianas ou totais do principal.
+
+| Medida principal | Resultado |
+|---|---:|
+| Dias completos / população inicial e final | 60 / 3.000 e 3.000 |
+| Fronteiras / leituras horárias | 61 / 1.441 |
+| CPU user+system das tentativas | 137,11 min |
+| Parede ativa das tentativas | 127,09 min |
+| Avanço instrumentado CPU / parede | 77,04 / 72,19 min |
+| Checkpoint CPU / parede | 40,55 / 36,36 min |
+| Hash/exportação CPU / parede | 13,36 / 13,01 min |
+| RSS máximo lifetime | 5.001,95 MiB |
+| Save portátil inicial / final | 13.403.060 / 370.947.442 bytes |
+
+A CPU de avanço 51–60 aumentou 1,95% face a 1–10, sem uma curva monotónica simples, e o trabalho efetivo mudou. O tempo total das tentativas quase duplicou entre essas janelas, principalmente em persistência. Síncronos de observação estão incluídos no avanço; o contador de diagnóstico externo não mede todo o overhead. Custos inclusivos por tarefa/resolver não se somam como CPU exclusiva.
+
+O checkpoint final contém 1.007.214 transações e 3.144.528 recibos de desenvolvimento, mantendo 3.001 atores de desenvolvimento (incluindo jogador). Ledger e recibos representam 85,82% dos bytes atribuídos a páginas. Atores não duplicados não demonstram ausência geral de leak; não houve perfil de heap/native ou GC forçado.
+
+A leitura física pós-ensaio encontrou cerca de 3,09 GB alocados pelo filesystem no store, com 61 manifests e páginas partilhadas. Não existe uma série física diária retroativa. Restauração final e continuações de checkpoints 10→11 e 50→51 coincidiram integralmente com o percurso principal. Um replay com V8 aponta validação de propriedades/cópias; é diagnóstico isolado, não uma segunda medição comparável dos 60 dias.
+
+Dados completos, p95/p99, máximos, GC, custos por cérebro e limites: `artifacts/phases/phase-08/performance-analysis.md`, `persistence-analysis.md`, `report-04-performance.md` e `report-05-memory.md`. Gráficos exportáveis em `artifacts/phases/phase-08/plots/`.

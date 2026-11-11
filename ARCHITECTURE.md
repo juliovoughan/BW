@@ -171,3 +171,11 @@ Na camada de mobilidade, `shelterContext` reconhece o próprio domicílio seguro
 O `WorldScheduler` conserva os limites explícitos da biblioteca. `Simulation.advance` adapta o teto por instante ao tamanho da fila pendente, com mínimo de 10.000 e máximo de um milhão, preservando o limite global e uma opção estrita do chamador. Isto permite uma cobrança finita de rendas de uma cidade grande; um callback que se reagenda indefinidamente no mesmo instante continua limitado. Nenhum motor ou cidadão recebe intervalos maiores para poupar trabalho.
 
 O profiler do controlador liberta as suas referências ao runtime antes de carregar o checkpoint para comparação. Isso evita manter dois mundos alcançáveis durante o readback; não obriga o V8 a devolver RSS imediatamente. Perfis anteriores ficam preservados com a ressalva da ferramenta v1, separados da ferramenta `phase07-profile-v2`.
+
+## Observação da Fase 08
+
+A engine mantém o mesmo estado/scheduler/resolver/RNG da Fase 07. As alterações desta fase estão em ferramentas e testes. `EnduranceDiagnostics` acrescenta callbacks opcionais ao runner headless, sem serializar métricas no save. O observador de necessidades mantém contadores próprios, dados horários e 40 identidades determinísticas; o profiler limita buffers e separa fases/CPU de tempos de parede sobrepostos dos motores.
+
+Um sidecar diagnóstico identificado pelo commit do checkpoint é sincronizado antes de `progress.json` selecionar a nova fronteira. A retoma recupera apenas esse estado e a cadeia confirmada; linhas de tentativas não confirmadas não contam nos relatórios. Fronteiras do audit runner permanecem alinhadas ao instante inicial, inclusive após uma paragem parcial. Checkpoints existentes são segmentados e partilham páginas imutáveis. Não existe uma segunda arquitetura temporal ou um mundo especulativo nesta auditoria.
+
+O coletor e os gráficos leem JSONL/JSONL.gz sem hidratar mundos. Reconstruções industriais/imobiliárias usam `CheckpointStore.readPath`; contagens de ledger/recibos usam páginas verificadas uma a uma. Replays isolados carregam um único mundo, validam os hashes completos e libertam hooks antes do encerramento. A configuração normal não ativa journal, arquivo frio, CTS ou BCCS. Ver `docs/PHASE08_PROTOCOL.md` e os limites dos relatórios.

@@ -77,3 +77,13 @@
 ### Relatórios acessíveis da Fase 07
 
 O TXT consolidado integral ultrapassa 100 MiB com as evidências desta fase. Para permitir abrir o changelog na interface e manter os blobs individuais adequados ao repositório, o ficheiro raiz `CHANGELOG_E_TESTES.txt` passa a ser um índice leve com os totais e ligações. O TXT integral de todas as fases permanece dentro de `artifacts/changelog-completo.zip`, com hash próprio; os relatórios históricos originais não são alterados. `CHANGELOG_FASE_07.txt` contém o resumo desta fase. A ferramenta de consolidação continua a produzir o TXT completo num destino explícito com `--output`.
+
+## Fase 08 — decisões do protocolo de auditoria
+
+- Preservar o runtime `999fc2f` por hash de conteúdo, sem corrigir comportamentos durante a medição. Ferramentas congeladas em `04a7b56`; novos utilitários pós-ensaio não mudam os dados originais.
+- Usar o runner retomável existente, avanços de 60 minutos e checkpoints segmentados diários. Seis processos de dez dias limitam a dependência de uma sessão; não se afirma um teste de retenção num único processo de 60 dias. Há hashes diários completos e partilha física de páginas, não 61 saves JSON autónomos no disco.
+- Declarar `--max-old-space-size=5120` num container de 8 GiB antes de começar. É orçamento de processo, não mudança de regras ou certificação móvel. Comparações entre fases/hardware não ocultam essa configuração.
+- Não ativar journal/arquivo frio/CTS/BCCS no principal, preservando o caminho padrão. Os seus custos prolongados ficam não medidos quando não ativos; um controlo CTS curto é separado.
+- Distinguir fome armazenada, projeção e endpoints horários de fisiologia contínua. A compra pode ser regional e atómica com consumo no fim da ação; inventário zero não prova falha. Contextos sobrepostos não são parcelas causais exclusivas.
+- Manter evidências anteriores e separar sete relatórios legíveis, JSON/CSV derivados e JSONL.gz originais com SHA256. A Fase 08 não regenera um TXT monolítico com todos os dados nem incorpora checkpoints no changelog. O ZIP integral das fases 01–07 permanece histórico; a auditoria tem pacote próprio.
+- Não chamar crescimento de RSS de leak sem prova de retenção. O ledger e recibos são estado canónico; qualquer consolidação futura deverá preservar idempotência, consequências e compatibilidade.
