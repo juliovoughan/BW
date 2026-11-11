@@ -1,0 +1,251 @@
+{
+  "version": "phase08-independent-review-v1",
+  "recordedAt": "2026-11-11T13:12:49.293686+00:00",
+  "status": "REVIEW_PASSED_WITH_DOCUMENTED_LIMITS",
+  "scope": "Independent read-only scientific consistency review; no engine execution, edits or additional worlds. The two files of this review are the only writes.",
+  "coreRuntimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+  "coreSourceDiffAgainst999fc2f": [],
+  "mainConclusion": "The sixty-day run is completed and has exact recovery evidence. Results do not establish prosperity, universal behavior quality, leak absence, or Android feasibility.",
+  "verifiedCounts": {
+    "days": 60,
+    "dailyBoundaries": 61,
+    "hourlyEndpoints": 1441,
+    "trackedActors": 40,
+    "canonicalPrefixMatches": 31,
+    "baselinePassedTests": 504,
+    "finalSuite": "Not claimed by this review; consult root final-checks and final vitest report."
+  },
+  "criteria": [
+    {
+      "id": "engine-original",
+      "status": "MET",
+      "evidence": [
+        "run-manifest.json",
+        "prefix-equivalence.json"
+      ],
+      "assessment": "Runtime AA idêntico à referência999fc2f; nenhuma alteração em packages/apps no diff Git. As extensões são ferramentas, testes e observação."
+    },
+    {
+      "id": "sixty-days",
+      "status": "MET",
+      "evidence": [
+        "endurance-status.json",
+        "daily-metrics.json"
+      ],
+      "assessment": "86.400 minutos lógicos confirmados, 60 dias completos, seis invocações sequenciais de10dias; não é uma única vida de processo60dias."
+    },
+    {
+      "id": "daily-hourly-data",
+      "status": "MET",
+      "evidence": [
+        "daily-metrics.json",
+        "hourly-needs.csv",
+        "behavior-analysis.json"
+      ],
+      "assessment": "61 fronteiras incluindo início e1.441 leituras horárias incluindo início; não há substituição do alvo por30dias."
+    },
+    {
+      "id": "cpu-memory",
+      "status": "MET_WITH_LIMITS",
+      "evidence": [
+        "performance-analysis.json",
+        "persistence-analysis.json"
+      ],
+      "assessment": "CPU user/system exata por intervalos do processo; custos de tarefas/subsistemas são parede inclusiva. RSS é máximo SO e amostras; não existe prova geral de leak ou perfil Android."
+    },
+    {
+      "id": "data-growth",
+      "status": "MET",
+      "evidence": [
+        "persistence-analysis.json"
+      ],
+      "assessment": "13.403.060→370.947.442 bytes. Ledger e recibos development ocupam85,82% das páginas; ledger+life inteiro é outra categoria(~86,9%). Contagens por páginas verificadas não mostram duplicação de atores."
+    },
+    {
+      "id": "economic-audit",
+      "status": "MET_WITH_LIMITS",
+      "evidence": [
+        "domain-metrics.json",
+        "domain-analysis.md",
+        "daily-metrics.json"
+      ],
+      "assessment": "Indústria, stocks, receitas, habitação, contratos e transportes reconstruídos em61checkpoints. Presença laboral às07:00 não mede utilização ou horas produtivas durante todo o dia."
+    },
+    {
+      "id": "routines",
+      "status": "MET_WITH_LIMITS",
+      "evidence": [
+        "behavior-analysis.json",
+        "behavior-cases.json"
+      ],
+      "assessment": "Dados sustentam mecanismos combinados: stock/acesso/flood/rotinas noturnas e privação monetária persistente. As categorias sobrepõem-se.40casos são amostra determinística não probabilística; motivos de intenções de rotina não persistidos permanecem não medidos."
+    },
+    {
+      "id": "integrity-recovery",
+      "status": "MET",
+      "evidence": [
+        "final60-readback.json",
+        "recovery-10-to-11.json",
+        "recovery-50-to-51.json",
+        "prefix-equivalence.json"
+      ],
+      "assessment": "Readback final exato;10→11 e50→51 repetem hashes e bytes integrais do percurso, incluindo RNG/scheduler e conservação;31fronteiras anteriores coincidem com a Fase07. Não é prova formal de todas as sequências ou segunda execução contínua60dias."
+    },
+    {
+      "id": "journal-caches",
+      "status": "AUDITED_INACTIVE",
+      "evidence": [
+        "run-manifest.json",
+        "report-05-memory.md"
+      ],
+      "assessment": "Journal, arquivo frio e BCCS não foram instanciados no percurso principal. Não se apresentam entradas/latências zero como uma otimização executada. O pequeno CTS é controlo separado e não altera o principal."
+    },
+    {
+      "id": "anomalies",
+      "status": "MET_WITH_LIMITS",
+      "evidence": [
+        "behavior-analysis.md",
+        "performance-analysis.md",
+        "report-06-anomalies.md"
+      ],
+      "assessment": "Privação/retries e persistência caros são problemas observados; fome e crescimento não são automaticamente bugs de integridade. Nenhuma corrupção, duplicação ou quebra de determinismo foi confirmada neste conjunto."
+    },
+    {
+      "id": "physical-storage",
+      "status": "PARTIAL_MEASUREMENT",
+      "evidence": [
+        "persistence-analysis.json",
+        "storage-footprint-current.jsonl"
+      ],
+      "assessment": "Tamanho e partilha físicos foram medidos em10Nov. Não existe histórico físico por dia e não se retrodata essa recolha."
+    },
+    {
+      "id": "reports-recommendations",
+      "status": "MET",
+      "evidence": [
+        "report-01-executive.md",
+        "report-07-recommendations.md"
+      ],
+      "assessment": "Os sete relatórios atuais integram as análises específicas, domínios, casos, perfis e provas de recuperação. As recomendações incluem problema, causa provável, benefício, risco, esforço e prioridade; não foram implementadas."
+    },
+    {
+      "id": "historical-preservation",
+      "status": "MET",
+      "evidence": [
+        "prefix-equivalence.json"
+      ],
+      "assessment": "Sem alterações Git a packages/apps da referência; os arquivos históricos das fases01–07 não foram modificados por esta revisão. Root fará verificação de manifestos no encerramento."
+    },
+    {
+      "id": "future-work-not-implemented",
+      "status": "MET",
+      "evidence": [
+        "report-07-recommendations.md"
+      ],
+      "assessment": "Nenhuma recomendação foi implementada por este revisor. Novas mecânicas, balanceamento, RNG, cérebros e CTS padrão permaneceram fora do escopo."
+    }
+  ],
+  "findings": [
+    {
+      "id": "REVIEW08-01",
+      "severity": "BAIXO",
+      "category": "derived statistics",
+      "status": "RESOLVED",
+      "finding": "Report derived medians originally used upper-middle order statistic while performance-analysis used average of two central values. Both are valid conventions but values differed under the same label.",
+      "example": {
+        "window": "1–10",
+        "upperMiddleTurnMs": 2240.540381,
+        "ordinaryMedianTurnMs": 2236.303627
+      },
+      "resolution": "Gerador e derivados regenerados com mediana ordinária para q=.5. Conferência independente:2236.3036269999993ms de turno e72565.282ms de dia na janela1–10, iguais à análise especializada. P95/P99 mantêm estatística de ordem documentada. Raw não alterado."
+    },
+    {
+      "id": "REVIEW08-02",
+      "severity": "BAIXO",
+      "category": "metadata housekeeping",
+      "status": "RESOLVED",
+      "finding": "The launch run-manifest snapshot still says RUNNING while durable progress and end status sayPASSED. Preserve the launch snapshot and link or record final status to prevent confusion.",
+      "resolution": "Coordinator preserved exact launchsnapshot asrun-manifest-launch.json andupdatedrun-manifest.json toPASSED withfinalboundary; endurance-status hasallfourrecoveryprooflinks."
+    },
+    {
+      "id": "REVIEW08-03",
+      "severity": "MÉDIO",
+      "category": "report completeness",
+      "status": "RESOLVED",
+      "finding": "Initial seven templates were too generic despite rich specialized analyses. Finisher is integrating detailed mechanisms, domain data, anomalies and prioritized recommendations. Final report files must supersede those templates before sealing.",
+      "resolution": "Foram lidos os relatórios regenerados de11Nov: executivo específico; análises completas em3–5; casos/contexto/evidências no6; sete categorias priorizadas com causas/riscos/benefícios/esforço no7."
+    }
+  ],
+  "blockingEngineFindings": [],
+  "notMeasuredOrNotRun": [
+    "productive-hour staffing/utilization throughout60days",
+    "exact persisted routine-intention reasons",
+    "historical daily physical disk usage",
+    "exact exclusive CPU attribution to every subsystem",
+    "Android physical hardware",
+    "every possible save/load or external command sequence"
+  ],
+  "inputEvidence": [
+    {
+      "path": "baseline.json",
+      "bytes": 1401,
+      "sha256": "10d981197382748618512105546ce1d1c97cb414f62fd3f8110c7c8d607db406"
+    },
+    {
+      "path": "prefix-equivalence.json",
+      "bytes": 24600,
+      "sha256": "5b90f8e7b6c08a83cbdb9aa68ae85a1dda829fbdd06d8b8c2c4c8b9ca3809dac"
+    },
+    {
+      "path": "behavior-analysis.json",
+      "bytes": 36948,
+      "sha256": "3229244b3a3a61c4256f7f31ba852e21da44481c6aa696a4d65bc0ac4163b715"
+    },
+    {
+      "path": "behavior-cases.json",
+      "bytes": 121978,
+      "sha256": "584829f92a733aa5a4936d9c0495bef01d7c031ffb6ecf354d729c71e1fa7f55"
+    },
+    {
+      "path": "performance-analysis.json",
+      "bytes": 108260,
+      "sha256": "c7e7021fa3c997819837a9a3c29f240d2b63889f98fdda19d6fc29793e52cdaa"
+    },
+    {
+      "path": "persistence-analysis.json",
+      "bytes": 59846,
+      "sha256": "feb2a9137166000cc1c15b1da54761fc94f745397cfb52690b5c82259d7a5593"
+    },
+    {
+      "path": "domain-metrics.json",
+      "bytes": 3555193,
+      "sha256": "ad0ec2d6351c0846dba38f2bf05bd81c6c48e60e5750af10186c356ed94dd718"
+    },
+    {
+      "path": "recovery-10-to-11.json",
+      "bytes": 62818,
+      "sha256": "52c6489061433618522b42ead0c2514af6faff8ab6dfe83189a0b4f699091ccf"
+    },
+    {
+      "path": "recovery-50-to-51.json",
+      "bytes": 90408,
+      "sha256": "12e6ce9f49810222468d84dd5ba0406e035722dd276fba8344ecbc0f2eb3edab"
+    },
+    {
+      "path": "final60-readback.json",
+      "bytes": 54015,
+      "sha256": "f241a00a1641b01f2978d1235a67cc4c9f7dd245e62ba57fb337cdba0500b030"
+    }
+  ],
+  "additionalChecks": {
+    "ctsPairedCpuPercentIndependentlyRecomputed": {
+      "wait0MemoryMedian": 0.6227663953275897,
+      "wait0BothMedian": 31.73416032353382,
+      "wait16MemoryMedian": 12.066397257442606,
+      "wait16BothMedian": 46.7696368235236
+    },
+    "ctsInterpretation": "Ratios são pareados por repetição antes da mediana, por isso diferem legitimamente da razão das medianas; não se certifica ganho.",
+    "v8SamplingScopeCheckedAgainstToolSource": "Loop de avanço e yields; carga, validações e exports fora da amostragem. Categorias são atribuição heurística de self-time amostrado, não CPU exata dos60dias.",
+    "remainingBlockers": []
+  }
+}

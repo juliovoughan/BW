@@ -1,0 +1,65 @@
+{
+  "recordedAt": "2026-11-11T13:15:46.893484+00:00",
+  "python": "3.12.14",
+  "matplotlib": "3.10.8",
+  "auditStatus": "PASSED",
+  "completedDays": 60,
+  "confirmedDailyPoints": 61,
+  "hourlyPoints": 1441,
+  "plotter": {
+    "path": "tools/audit/phase08-plots.py",
+    "sha256": "573a5f3a9d5658a4236a28751b99d1f3ce83f8bbabb83d3bd338ed51fc7f63eb"
+  },
+  "inputs": [
+    {
+      "path": "daily-metrics.csv",
+      "sha256": "6e4b545f4f098500217b101977bddb1ae2f6fcaa9e65bba174b022e85e05a219"
+    },
+    {
+      "path": "hourly-needs.csv",
+      "sha256": "cdaa873ecabdfddb38d28809f19395c7a5d2df0b0376b4edb380c82aed09f5ad"
+    },
+    {
+      "path": "audit-summary.json",
+      "sha256": "d583e1e324da88153ead596c358ed86fc240010ab142a340de358dbeea8c7ffe"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "plots/population-food.png",
+      "bytes": 267462,
+      "sha256": "734555296507a436c8419cabcd22cc1e8cfe3d02b22988ccea18622516843c90"
+    },
+    {
+      "path": "plots/population-food.svg",
+      "bytes": 47924,
+      "sha256": "d01073dfc0154ed70144594855125b2f2cf762519bfeb5600be99914f57c769f"
+    },
+    {
+      "path": "plots/performance-memory.png",
+      "bytes": 300452,
+      "sha256": "061963919990927bb0a710a85f4606de228f8cb8ca61e585ce045feab3b7b17d"
+    },
+    {
+      "path": "plots/performance-memory.svg",
+      "bytes": 47787,
+      "sha256": "fb76733bdd50190ade10dff3fdd4b25d97f42fb18fbd342e2ef3fd2b2911e63b"
+    },
+    {
+      "path": "plots/hourly-needs-activities.png",
+      "bytes": 302245,
+      "sha256": "8eb74cd60bd5b8f288570f82b2e3aa44978add9e2bd464e2f7b11d36c27aea9e"
+    },
+    {
+      "path": "plots/hourly-needs-activities.svg",
+      "bytes": 65148,
+      "sha256": "9c22807fb658df5326650e2cca209db84648ec556d88ab9f0c1df9f9763b87e4"
+    }
+  ],
+  "limitations": [
+    "Only committed daily/hourly points supplied by the report collector are plotted.",
+    "Lines guide the eye; they are not an unobserved continuous simulation trace.",
+    "Daily food flow differences are shown only for adjacent confirmed days. Missing time observations break trace lines.",
+    "RSS is sampled. CPU and wall are different. No future days are filled with zeros."
+  ]
+}

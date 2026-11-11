@@ -1,0 +1,57 @@
+{
+  "controllerId": "2da09786-ef10-40da-a877-f963a486a24d",
+  "status": "INCOMPLETE",
+  "basis": "Worker exited normally; status follows its recorded attempt result or confirmed manifest",
+  "startedAt": "2026-11-05T13:49:01.954Z",
+  "endedAt": "2026-11-05T14:04:46.943Z",
+  "elapsedMs": 944988.347816,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--import",
+    "/workspace/blackwater-phase08-run/node_modules/tsx/dist/loader.mjs",
+    "/workspace/blackwater-phase08-run/tools/audit/phase08-run.ts",
+    "--directory",
+    "/workspace/blackwater08-runs/main-3000-60d",
+    "--max-blocks",
+    "10",
+    "--sample-size",
+    "40",
+    "--memory-interval-ms",
+    "1000",
+    "--resume",
+    "true"
+  ],
+  "cwd": "/workspace/blackwater-phase08-run",
+  "hardTimeoutMs": 10800000,
+  "killGraceMs": 60000,
+  "exitCode": 0,
+  "signal": null,
+  "stdoutPath": "/workspace/blackwater08-runs/main-3000-60d/controllers/2da09786-ef10-40da-a877-f963a486a24d.stdout.log",
+  "stderrPath": "/workspace/blackwater08-runs/main-3000-60d/controllers/2da09786-ef10-40da-a877-f963a486a24d.stderr.log",
+  "attemptResult": {
+    "status": "INCOMPLETE",
+    "attemptId": "0ca09386-d9c5-4fed-815c-636d9a684b4c",
+    "directory": "/workspace/blackwater08-runs/main-3000-60d",
+    "stopReason": "Invocation block limit reached; explicit resume required"
+  },
+  "confirmedBoundary": {
+    "index": 20,
+    "slot": "b20-0ca09386-d9c5-4fed-815c-636d9a684b4c",
+    "commitId": "9b0dec0487b365b2569b173deaabf0f23ae3259c5f83c628e32ec68502780a20",
+    "time": 29220,
+    "revision": 4567473,
+    "portableSha256": "b9c5c20bdc0b47132a4a890ba5b282a22c19119829887a900b8ed536b7c25b7a",
+    "portableBytes": 162174924,
+    "confirmedAt": "2026-11-05T14:04:46.676Z"
+  },
+  "configuredWorkload": {
+    "seed": "phase06-endurance-v1",
+    "population": 3000,
+    "workload": "phase06",
+    "durationMinutes": 86400,
+    "blockMinutes": 1440,
+    "turnMinutes": 60,
+    "segmentBytes": 524288
+  },
+  "note": "This controller does not rewrite a progress manifest. Explicit resume verifies the last manifest-confirmed checkpoint. SIGKILL alone never establishes OOM. A failed controller itself may leave only worker partial evidence."
+}

@@ -1,0 +1,33 @@
+{
+  "recordedAt": "2026-11-05T10:16:14.198415+00:00",
+  "sourceCommit": "ceb126419a051572b68b45de7091ff9667ecf180",
+  "operationalEngineCommit": "999fc2f",
+  "toolsReferenceCommit": "56976c8",
+  "tests": {
+    "total": 504,
+    "passed": 504,
+    "failed": 0,
+    "files": 68
+  },
+  "pipeline": {
+    "command": "bash -c npm run typecheck && npm test -- --reporter=default --reporter=json --outputFile=/workspace/blackwater-engine/artifacts/phases/phase-08/baseline/vitest.json && npm run validate:content && npm run build",
+    "argv": [
+      "bash",
+      "-c",
+      "npm run typecheck && npm test -- --reporter=default --reporter=json --outputFile=/workspace/blackwater-engine/artifacts/phases/phase-08/baseline/vitest.json && npm run validate:content && npm run build"
+    ],
+    "cwd": "/workspace/blackwater-phase08-baseline",
+    "startedAt": "2026-11-05T10:08:37.027Z",
+    "endedAt": "2026-11-05T10:11:05.671Z",
+    "durationMs": 148642.345795,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutFile": "clean-baseline.stdout.log",
+    "stderrFile": "clean-baseline.stderr.log"
+  },
+  "classification": "PASSED",
+  "notes": [
+    "Clean detached worktree; new Phase08 instrumentation is not included in these historical-suite counts.",
+    "An initial exec request used the not-yet-created worktree path and never started a process. It is a tool setup NOT_RUN, not an engine failure."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "recordedAt": "2026-11-05T13:36:04.990878+00:00",
+  "status": "RUNNING",
+  "source": {
+    "commit": "04a7b56feadc9d8e0d5e594e7664e7f194bafab4",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "operationalReferenceCommit": "999fc2f",
+  "baselineRepositoryCommit": "ceb1264",
+  "auditToolCommit": "04a7b56",
+  "runDirectory": "/workspace/blackwater08-runs/main-3000-60d",
+  "runId": "8fdd88de-8c63-49f7-b13a-d30144f810af",
+  "createdAt": "2026-11-05T13:34:35.781Z",
+  "configuration": {
+    "seed": "phase06-endurance-v1",
+    "population": 3000,
+    "workload": "phase06",
+    "durationMinutes": 86400,
+    "blockMinutes": 1440,
+    "turnMinutes": 60,
+    "segmentBytes": 524288
+  },
+  "initialCanonicalSha256": "6609f7ab821a92274d030b86ee6afcb49754385419d5b823862b35ea68183fe0",
+  "historicalInitialCanonicalSha256": "6609f7ab821a92274d030b86ee6afcb49754385419d5b823862b35ea68183fe0",
+  "initialHashMatchesHistorical": true,
+  "auditConfiguration": {
+    "version": "phase08-audit-v1",
+    "sampleSize": 40,
+    "hourMinutes": 60,
+    "memorySampleIntervalMs": 1000,
+    "alignedDailyBoundaries": true,
+    "canonicalCtsEnabled": false,
+    "computationalCachesInstantiated": false,
+    "journalInstantiated": false,
+    "instrumentation": {
+      "tools/audit/phase08-run.ts": "96c5d446c5de74a81a753460449c6c81714c165e45fc85c85e14c49a3593d0ce",
+      "tools/audit/phase08-observer.ts": "931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7",
+      "tools/audit/phase08-profiler.ts": "e3c11ebd3858566002189ea157715c2fcc2fc9c7fd06a81fe99b1c80ac5ab649",
+      "tools/benchmark/phase07-endurance.ts": "bcef6feffdf8424cc67b0be4703e9f07f9369c1d7d6282a1d610ccbfc5199435"
+    },
+    "nodeOptions": "--max-old-space-size=5120",
+    "heapLimitBytes": 5570035712
+  },
+  "startTime": 420,
+  "targetTime": 86820,
+  "supervision": {
+    "blocksPerProcess": 10,
+    "hardTimeoutMsPerInvocation": 10800000,
+    "killGraceMs": 60000,
+    "sixSequentialInvocationsOnlyWhileLauncherExists": true
+  },
+  "diskAvailableBytesAtLaunch": 25193680896,
+  "resumeCommand": "cd /workspace/blackwater-phase08-run && NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/benchmark/phase07-endurance-supervisor.ts --worker-script phase08 --directory /workspace/blackwater08-runs/main-3000-60d --resume true --max-blocks 10 --sample-size 40 --memory-interval-ms 1000 --hard-timeout-ms 10800000 --kill-grace-ms 60000",
+  "limits": [
+    "One operational world at a time in the main runner. No engine semantic changes.",
+    "Checkpoint pages deduplicate immutable blobs; daily logical hashes are not standalone JSON saves.",
+    "Only the last progress-manifest boundary and matching observer sidecar are confirmed after an interruption.",
+    "No automatic resumption is promised when the launcher or development environment exits."
+  ]
+}

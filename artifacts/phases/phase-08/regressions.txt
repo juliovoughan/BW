@@ -1,0 +1,21 @@
+FASE 08 — TENTATIVAS, LIMITES E VERIFICAÇÃO
+
+O ensaio principal confirmou 60/60 dias, sem erro de runtime, integridade, OOM ou timeout nos seis controladores. As primeiras cinco invocações terminaram INCOMPLETE por limite explícito de dez blocos e foram retomadas. O último PASSED certifica os 60 dias, não apenas o alvo configurado.
+
+Baseline congelado ceb1264: 504/504 testes em 68 ficheiros, tipos/conteúdo/build aprovados. Verificação final: 517/517 em 73 ficheiros, tipos/conteúdo/build aprovados. Nenhum teste antigo foi eliminado ou enfraquecido.
+
+Tentativas das ferramentas preservadas:
+- O primeiro pedido de exec do baseline usou um worktree ainda não criado e não iniciou processo: NOT_RUN, não falha da engine. Após criar o worktree, o baseline passou.
+- instrumentation-checks/v2: erros TypeScript durante a construção da observação (union present, import sem uso, campos interval inferidos). Foram corrigidas anotações/imports; v3 aprovou os 17 casos direcionados, sem mudança de regras.
+- recovery-tool-checks-v2: typecheck apanhou phase08-domains durante edição concorrente. V3 aprovou tipos e dois testes reais; os replays grandes 10→11 e 50→51 passaram depois.
+- Havia convenções diferentes nas medianas derivadas de tempos. O coletor foi alinhado com a mediana usual, média dos dois centrais quando aplicável; percentis mantêm a definição por ordem. O observador congelado de fome conserva a mediana superior documentada. Nenhum dado original foi reescrito.
+- O coletor prefere JSONL simples se também houver a cópia gzip, evitando duplicação. A reanálise do pacote comprimido reproduziu exatamente as 61 linhas diárias e os indicadores centrais.
+
+Recuperação:
+- Restauração final sem avanço: SHA256 8bafafcc58bd69511573486ff0e5fbf171ee5b5711b53fdf1b93d85f24e3c19d e 370.947.442 bytes idênticos, com integridade e conservação contra o manifesto original.
+- Continuações 10→11 e 50→51: hashes/bytes completos exatos, incluindo RNG, scheduler e recibos. Não se normalizaram campos para aprovar igualdade.
+- Prefixo 0→30: 31 fronteiras iguais às da Fase 07. É comparação canónica, não comparação de performance entre epochs/configurações de heap.
+
+Limites: não houve perfil heap/native ou Android real; horas produtivas completas e motivos de todas as intenções não foram persistidos; disco físico diário retroativo não foi medido; journal/BCCS estavam inativos no principal. Fome, insolvência e repetição sem progresso não demonstram, por si, duplicação ou falha técnica. Não houve GC forçado, compactação ou correção de balanceamento para aprovar o cenário.
+
+Datas reais: principal em 5 de novembro; análises/probes em 10/11 de novembro, separados. O ambiente reaberto encontrou o percurso concluído. Não se promete continuação automática fora do processo.
