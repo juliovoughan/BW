@@ -19,6 +19,8 @@ type Totals = ReturnType<typeof conservedTotals>;
 interface Configuration {
   seed: string; population: number; workload: SimulationWorkload;
   durationMinutes: number; blockMinutes: number; turnMinutes: number; segmentBytes: number;
+  /** Absent in historical workloads; only explicit Phase09 choices are persisted. */
+  recovery?: boolean;
 }
 export interface EnduranceBoundary {
   index: number; slot: string; commitId: string; time: number; revision: number;
@@ -32,6 +34,7 @@ export interface EnduranceManifest {
 }
 export interface EnduranceOptions {
   directory: string; resume?: boolean; seed?: string; population?: number; workload?: SimulationWorkload;
+  recovery?: boolean;
   durationMinutes?: number; blockMinutes?: number; turnMinutes?: number; segmentBytes?: number;
   /** Limits this invocation only; neither setting changes the persisted workload. */
   maxBlocks?: number; budgetMs?: number; signal?: AbortSignal;
@@ -58,15 +61,17 @@ export interface EnduranceResult {
 class IntegrityFailure extends Error { override name = 'EnduranceIntegrityError'; }
 
 const hashPattern = /^[a-f0-9]{64}$/;
-const workloads: readonly SimulationWorkload[] = ['phase03', 'phase04', 'phase05', 'phase06'];
+const workloads: readonly SimulationWorkload[] = ['phase03', 'phase04', 'phase05', 'phase06', 'phase09'];
 function positive(value: number, label: string): void { if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${label} must be a positive safe integer`); }
 function nonnegative(value: number | undefined, label: string): void { if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) throw new Error(`${label} must be a nonnegative safe integer`); }
 function configuration(options: Partial<Configuration>): Configuration {
   const config: Configuration = { seed: options.seed ?? 'phase06-endurance-v1', population: options.population ?? 300,
     workload: options.workload ?? 'phase06', durationMinutes: options.durationMinutes ?? 30 * 1440,
-    blockMinutes: options.blockMinutes ?? 1440, turnMinutes: options.turnMinutes ?? 60, segmentBytes: options.segmentBytes ?? 524288 };
+    blockMinutes: options.blockMinutes ?? 1440, turnMinutes: options.turnMinutes ?? 60, segmentBytes: options.segmentBytes ?? 524288,
+    ...(options.recovery !== undefined ? { recovery: options.recovery } : {}) };
   for (const key of ['population', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes'] as const) positive(config[key], key);
   if (!config.seed || !workloads.includes(config.workload) || config.segmentBytes < 1024 || config.segmentBytes > 64 * 1024 * 1024) throw new Error('Invalid endurance seed, workload or segment budget');
+  if (config.recovery !== undefined && typeof config.recovery !== 'boolean') throw new Error('Invalid recovery configuration');
   return config;
 }
 async function optionalJson<T>(path: string): Promise<T | undefined> {
@@ -138,7 +143,7 @@ function validateManifest(value: EnduranceManifest): void {
     || !/^[a-zA-Z0-9_-]{1,80}$/.test(value.boundary.slot) || !ENDURANCE_STATUSES.includes(value.status)) throw new Error('Invalid endurance checkpoint reference');
 }
 function assertResumeOptions(options: EnduranceOptions, config: Configuration): void {
-  for (const key of ['seed', 'population', 'workload', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes'] as const) {
+  for (const key of ['seed', 'population', 'workload', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes', 'recovery'] as const) {
     if (options[key] !== undefined && options[key] !== config[key]) throw new Error(`Resume configuration mismatch: ${key}; start a separate run for another workload`);
   }
 }
@@ -206,7 +211,8 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
       writableManifest = true;
     } else {
       config = configuration(options); checkpoint = new CheckpointStore(adapter, nodeSha256, { cacheBytes: 0, maxSegmentBytes: config.segmentBytes });
-      const at = performance.now(); sim = createSimulation({ seed: config.seed, population: config.population, workload: config.workload });
+      const at = performance.now(); sim = createSimulation({ seed: config.seed, population: config.population, workload: config.workload,
+        ...(config.recovery !== undefined ? { recovery: config.recovery } : {}) });
       initial = conservedTotals(sim.world); integrity(sim, initial);
       await syncedJson(join(attemptDirectory, 'initialization.json'), { elapsedMs: performance.now() - at, memory: memorySample() }, true);
     }
@@ -329,6 +335,7 @@ export async function endurance07Cli(argv = process.argv.slice(2)): Promise<Endu
   if (args.get('inspect') === 'true') { const result = await inspectEndurance07(directory); console.log(JSON.stringify(result)); return { status: result.status, manifest: result.manifest, directory: resolve(directory), attemptId: '', stopReason: 'Inspection only' }; }
   const requestedWorkload = args.get('workload');
   if (requestedWorkload && !workloads.includes(requestedWorkload as SimulationWorkload)) throw new Error('Unsupported endurance workload');
+  if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw new Error('--recovery must be true or false');
   const controller = new AbortController(); let interruption: { signal: string; receivedAt: string } | undefined;
   const signal = (name: string) => { interruption = { signal: name, receivedAt: new Date().toISOString() }; controller.abort(new Error(`Received ${name}`)); };
   const sigint = () => signal('SIGINT'), sigterm = () => signal('SIGTERM');
@@ -338,6 +345,7 @@ export async function endurance07Cli(argv = process.argv.slice(2)): Promise<Endu
     if (args.has('minutes') && args.has('days')) throw new Error('Choose --minutes or --days');
     const result = await runEndurance07({ directory, resume: args.get('resume') === 'true', seed: args.get('seed'), population: integerOption('population'),
       workload: requestedWorkload as SimulationWorkload | undefined, durationMinutes: args.has('days') ? integerArgument(args, 'days', 0) * 1440 : integerOption('minutes'),
+      ...(args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {}),
       blockMinutes: integerOption('block-minutes'), turnMinutes: integerOption('turn-minutes'), segmentBytes: integerOption('segment-bytes'),
       maxBlocks: integerOption('max-blocks'), budgetMs: integerOption('budget-ms'), profilePopulation: args.get('profile-population') === 'true',
       signal: controller.signal, interruptionEvidence: () => interruption,

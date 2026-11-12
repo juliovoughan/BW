@@ -15,6 +15,9 @@ export const CTS_BENCHMARK_MODES = ['original', 'memory', 'turn', 'world', 'both
 type Mode = typeof CTS_BENCHMARK_MODES[number];
 const args = argumentsMap();
 const workerMode = args.get('worker');
+const workloadArgument = args.get('workload') ?? 'phase06';
+if (workloadArgument !== 'phase06' && workloadArgument !== 'phase09') throw Error('CTS benchmark workload must be phase06 or phase09');
+const workload: 'phase06' | 'phase09' = workloadArgument;
 const list = (key: string, fallback: string): number[] => (args.get(key) ?? fallback).split(',').map(value => {
   const number = Number(value); if (!Number.isSafeInteger(number) || number < 0) throw Error(`Invalid ${key}`); return number;
 });
@@ -39,14 +42,14 @@ async function worker(mode: Mode) {
   const gc = observeGc(), samples = [memorySample()], totals: Record<string, number> = {};
   const seed = 'phase07-cts-comparison-v1';
   const identity = { worldId: `cts-experiment:${population}`, branchId: 'fixed-initial-scenario', schemaVersion: 1,
-    rulesVersion: source.runtimeSha256, configurationHash: createHash('sha256').update(JSON.stringify({ seed, population, workload: 'phase06' })).digest('hex') };
+    rulesVersion: source.runtimeSha256, configurationHash: createHash('sha256').update(JSON.stringify({ seed, population, workload })).digest('hex') };
   let cache: ComputationalCacheSystem | undefined;
   const makeCache = () => new ComputationalCacheSystem(new NodeComputationalCacheStorage(directory), identity,
     { turnDiskBytes: mode === 'world' ? 0 : 8 * 1024 * 1024, worldDiskBytes: mode === 'turn' ? 0 : 32 * 1024 * 1024,
       hotBytes: 512 * 1024, pendingWriteBytes: 256 * 1024 }, nodeCacheSha256);
   const disk = !['original', 'memory'].includes(mode);
   if (disk) cache = makeCache();
-  const makeSimulation = () => createSimulation({ seed, population, workload: 'phase06',
+  const makeSimulation = () => createSimulation({ seed, population, workload,
     ...(mode === 'original' ? {} : { causal: { cache, horizons: horizons as 1 | 2 | 3, maxOperations: operations,
       maxResidentBytes: 512 * 1024, persistMinimumCostMs: 0 } }) });
   let sim: Simulation | undefined = makeSimulation();
@@ -95,7 +98,7 @@ async function worker(mode: Mode) {
   await new Promise<void>(done => setImmediate(done));
   const totalCpu = process.cpuUsage(cpuStarted), wholeProcessCpu = process.cpuUsage(processCpuStarted), latency = [...actionLatencies].sort((a, b) => a - b);
   assert.equal((await sourceProvenance()).runtimeSha256, source.runtimeSha256, 'Source changed during CTS benchmark');
-  const report = { status: 'PASSED', workloadVersion: 'phase07-cts-v3', source, seed, population, mode, intervention, minutes, waitBudgetMs: waitMs,
+  const report = { status: 'PASSED', workloadVersion: 'phase07-cts-v4', workload, source, seed, population, mode, intervention, minutes, waitBudgetMs: waitMs,
     internalWarmup: { population: 100, minutes: warmupMinutes, wallMs: warmupMs, cpuMs: (warmupCost.user + warmupCost.system) / 1000 },
     wholeProcess: { wallMs: performance.now() - processStarted, cpuMs: (wholeProcessCpu.user + wholeProcessCpu.system) / 1000 },
     preparationOperationBudget: operations, horizons, initialAt, finalAt: initialAt + minutes, pendingTasks,
@@ -141,7 +144,7 @@ if (workerMode) {
       const command = ['--import', 'tsx', fileURLToPath(import.meta.url), '--worker', scenario.mode, '--population', String(population), '--wait-ms', String(wait),
         '--intervention', String(scenario.intervention), '--directory', cacheDirectory, '--output', destination,
         '--minutes', args.get('minutes') ?? '120', '--horizons', args.get('horizons') ?? '1', '--operations', args.get('operations') ?? '128',
-        '--warmup-minutes', args.get('warmup-minutes') ?? '60'];
+        '--warmup-minutes', args.get('warmup-minutes') ?? '60', '--workload', workload];
       const startedAt = new Date().toISOString(), at = performance.now(), child = spawn(process.execPath, command, { stdio: ['ignore', 'inherit', 'inherit'] });
       const result = await new Promise<{ code: number | null; signal: string | null }>((done, reject) => { child.on('error', reject); child.on('close', (code, signal) => done({ code, signal })); });
       executions.push({ command: [process.execPath, ...command], startedAt, elapsedMs: performance.now() - at, ...result });
@@ -167,7 +170,7 @@ if (workerMode) {
       totalCpuMs: { median: quantile(cpu, .5), min: cpu[0], max: cpu.at(-1) },
       actionP95MedianMs: quantile(rows.map(row => Number((row.latency as { p95Ms: number }).p95Ms)).sort((a, b) => a - b), .5) });
   }
-  await writeFile(output, `${JSON.stringify({ status: 'PASSED', workloadVersion: 'phase07-cts-v3', source, at: new Date().toISOString(), populations, waits, repetitions, warmups, modes, cases,
+  await writeFile(output, `${JSON.stringify({ status: 'PASSED', workloadVersion: 'phase07-cts-v4', workload, source, at: new Date().toISOString(), populations, waits, repetitions, warmups, modes, cases,
     command: [process.execPath, ...process.argv.slice(1)], summaries, executions, reports,
     limitations: ['Report identifies all warmups separately; no result or outlier is discarded.', 'Runtime and contention affect timings; compare only these identical source/workload/configuration groups.',
       'CTS remains experimental; lower action latency does not imply lower total CPU or RSS.', 'Unrequested populations, wait budgets and repetitions are NOT_RUN, never inferred from these measurements.'] }, null, 2)}\n`, { flag: 'wx' });

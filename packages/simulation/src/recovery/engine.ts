@@ -1,0 +1,206 @@
+import {
+  isInTransit, isUrbanResident, mayRetryRecoveryAction, planRecovery, reactivateRecovery, recordRecoveryFailure,
+  type ActionFailure, type RecoveryActionKind, type RecoveryActor, type RecoveryContext, type RecoveryResult, type RecoveryStats,
+  type ScheduledTask, type TaskOutcome, type WorldCommand,
+} from '@blackwater/core';
+import type { EngineContext } from '../context';
+import { createRecoveryContext } from './context';
+import { executeRecoveryRoute, type RecoveryActionServices } from './actions';
+
+const KIND = 'recovery.cohort';
+const BUCKETS = 32;
+const bucket = (id: string): number => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h % BUCKETS; };
+const active = (actor: RecoveryActor): boolean => !actor.subgoals.length || actor.subgoals.some(goal => goal.status !== 'completed' && goal.status !== 'abandoned');
+
+/** Recovery follows actual failure. Utility AI and all physical services remain
+ * authoritative. Derived cohorts/profile data can be rebuilt without RNG. */
+export class AdaptiveRecoveryEngine {
+  private readonly cohorts = new Map<number, Set<string>>();
+  private readonly subscriptions: (() => void)[] = [];
+  private readonly processing = new Set<string>();
+  private installed = false;
+  private decisionMs = 0;
+  private maxDecisionMs = 0;
+  private executions = 0;
+  private readonly unpaid = new Map<string, number>();
+  constructor(private readonly ctx: EngineContext, private readonly services: RecoveryActionServices) {}
+  get enabled(): boolean { return this.ctx.world.recovery?.settings.enabled ?? false; }
+  actor(id: string): RecoveryActor | undefined {
+    const actor = this.ctx.world.recovery?.actors[id]; return actor ? structuredClone(actor) : undefined;
+  }
+  metrics() {
+    const state = this.ctx.world.recovery;
+    return { enabled: this.enabled, actors: Object.keys(state?.actors ?? {}).length, ...(state?.stats ?? {}),
+      decisionMs: this.decisionMs, maxDecisionMs: this.maxDecisionMs, executions: this.executions,
+      scheduledCohorts: [...this.cohorts.keys()].filter(key => this.ctx.scheduler.getTask(this.taskId(key))).length };
+  }
+  private context(id: string, failure?: ActionFailure, actor = this.ctx.world.recovery?.actors[id]): RecoveryContext | undefined {
+    return createRecoveryContext(this.ctx.world, id, failure, {
+      rememberedOptions: actor?.subgoals.flatMap(goal => goal.route ? [goal.route] : []),
+      maxOptions: this.ctx.world.recovery?.settings.maxOptions,
+    });
+  }
+  /** Commands let a failed routine and its recovery memory commit atomically. */
+  failureCommands(failure: ActionFailure, previous?: RecoveryActor): WorldCommand[] {
+    if (!this.enabled || failure.level < 4) return [];
+    const state = this.ctx.world.recovery!, context = this.context(failure.actorId, failure);
+    if (!context) return [];
+    const result = recordRecoveryFailure(previous ?? state.actors[failure.actorId], failure, context, state.settings);
+    return result?.changed ? this.commands(result) : [];
+  }
+  recordFailure(failure: ActionFailure): boolean {
+    const commands = this.failureCommands(failure); if (!commands.length) return false;
+    this.commit(commands); return true;
+  }
+  /** Only a real consumed meal can finish food recovery. */
+  mealCompletedCommands(id: string): WorldCommand[] { return this.actionCompletedCommands(id, 'eat'); }
+  actionCompletedCommands(id: string, action: RecoveryActionKind): WorldCommand[] {
+    const actor = this.ctx.world.recovery?.actors[id];
+    if (!this.enabled || !actor || !active(actor) || (actor.objective ?? actor.failures.at(-1))?.action !== action) return [];
+    const next = structuredClone(actor), now = this.ctx.world.time;
+    for (const goal of next.subgoals) { goal.status = goal.purpose === 'income' && !this.ctx.world.life?.jobs[id] ? 'abandoned' : 'completed'; goal.updatedAt = now; goal.reason = `The real ${action} action succeeded; its recovery objective is resolved.`; }
+    next.updatedAt = now; next.nextAt = now;
+    // A failure recorded before its first planning task has no subgoals yet.
+    if (!next.subgoals.length) next.subgoals.push({ id: `${next.failures.at(-1)!.id}:resolved`, horizon: 'immediate', purpose: action === 'eat' ? 'food' : action === 'income' ? 'income' : action === 'travel' ? 'travel' : action === 'rest' ? 'rest' : 'safety', status: 'completed', reason: `The real ${action} action succeeded.`, createdAt: now, updatedAt: now, retryAt: now });
+    return [{ type: 'recovery.actor', actor: next }, { type: 'recovery.stats', key: 'completed', delta: 1 }];
+  }
+  mayAttemptMeal(id: string, staged?: RecoveryActor): boolean {
+    const actor = staged ?? this.ctx.world.recovery?.actors[id];
+    if (!this.enabled || !actor || !active(actor)) return true;
+    const context = this.context(id, undefined, actor); return !context || mayRetryRecoveryAction(actor, context, 'eat');
+  }
+  mayAttemptTravel(id: string, targetId?: string): boolean {
+    const actor = this.ctx.world.recovery?.actors[id];
+    if (!this.enabled || !actor || !active(actor)) return true;
+    const context = this.context(id); return !context || mayRetryRecoveryAction(actor, context, 'travel', targetId);
+  }
+  install(): void {
+    if (this.installed || !this.ctx.world.recovery) return;
+    this.installed = true;
+    const { world, scheduler, bus } = this.ctx;
+    scheduler.register(KIND, task => this.enabled ? this.run(task) : undefined);
+    if (!this.enabled) return;
+    for (const id of Object.keys(world.life?.jobs ?? {})) this.unpaid.set(id, this.unpaidAmount(id));
+    for (const id of Object.keys(world.recovery!.actors).sort()) this.join(id);
+    for (const key of this.cohorts.keys()) this.schedule(key);
+    this.subscriptions.push(bus.on('world.changed', event => {
+      if (event.commands.includes('recovery.actor')) {
+        for (const id of event.actorIds ?? []) if (world.recovery!.actors[id]) { this.join(id); this.schedule(bucket(id)); }
+      }
+      if (event.source === 'recovery') return;
+      if (event.commands.includes('economic.payroll')) for (const id of event.actorIds ?? []) this.observePayroll(id);
+      if (!event.commands.some(command => ['money.transfer', 'goods.adjust', 'economic.purchase', 'economic.payroll', 'economic.tick', 'job.assign', 'social.encounter', 'social.fact', 'social.discover-job', 'social.advice', 'action.finish', 'demography.arrive'].includes(command))) return;
+      for (const id of event.actorIds ?? []) this.wake(id);
+    }));
+    this.subscriptions.push(bus.on('entity.moved', event => {
+      const actor = world.recovery!.actors[event.actorId], objective = actor?.objective ?? actor?.failures.at(-1);
+      const destination = objective?.targetId ? world.buildings[objective.targetId]?.position : undefined;
+      if (objective?.action === 'travel' && destination && event.to.regionId === destination.regionId && Math.hypot(event.to.x - destination.x, event.to.y - destination.y) <= 80) {
+        const commands = this.actionCompletedCommands(event.actorId, 'travel'); if (commands.length) this.commit(commands);
+      } else this.wake(event.actorId);
+    }));
+    this.subscriptions.push(bus.on('weather.changed', event => {
+      for (const [id, actor] of Object.entries(world.recovery!.actors)) if (world.citizens[id]?.position.regionId === event.regionId && actor.failures.at(-1)?.blocker === 'safety') this.wake(id);
+    }));
+    this.subscriptions.push(bus.on('citizen.died', event => this.schedule(bucket(event.citizenId))));
+  }
+  dispose(): void { for (const unsubscribe of this.subscriptions.splice(0)) unsubscribe(); this.installed = false; }
+  private unpaidAmount(id: string): number {
+    const { world } = this.ctx, contract = world.life?.jobs[id];
+    return contract ? world.economics?.businesses[contract.workplaceId]?.wageArrears[id] ?? 0 : 0;
+  }
+  private observePayroll(id: string): void {
+    if (!this.runnable(id)) return;
+    const { world } = this.ctx, before = this.unpaid.get(id) ?? 0, after = this.unpaidAmount(id);
+    this.unpaid.set(id, after);
+    const actor = world.recovery!.actors[id];
+    if (after > before && (before === 0 || !actor || !active(actor))) {
+      this.recordFailure({ id: `${id}:unpaid:${world.time}:${after}`, actorId: id, at: world.time, action: 'income', level: 4, priority: 'HIGH',
+        trueReason: 'PAYMENT_UNPAID', perceivedReason: 'PAYMENT_UNPAID', observableByActor: true,
+        ...(world.life?.jobs[id] ? { perceivedTargetId: world.life.jobs[id]!.workplaceId } : {}),
+        ...(actor && active(actor) ? { sourceGoalId: actor.objective?.id ?? actor.failures.at(-1)!.id } : {}),
+      });
+    } else if (before > 0 && after === 0) {
+      const commands = this.actionCompletedCommands(id, 'income'); if (commands.length) this.commit(commands);
+    }
+  }
+  private commands(result: RecoveryResult): WorldCommand[] {
+    return [{ type: 'recovery.actor', actor: result.actor }, ...Object.entries(result.stats).filter(([, value]) => value).map(([key, delta]) => ({ type: 'recovery.stats' as const, key: key as keyof RecoveryStats, delta: delta! }))];
+  }
+  private commit(commands: WorldCommand[]): void {
+    const { world, resolver } = this.ctx;
+    const result = resolver.resolve([{ id: `recovery:${world.time}:${world.revision}`, source: 'recovery', priority: 65, commands }]);
+    if (result.rejected.length) throw new Error(`Recovery transaction rejected: ${result.rejected[0]!.reason}`);
+  }
+  private join(id: string): void { const key = bucket(id), ids = this.cohorts.get(key) ?? new Set<string>(); ids.add(id); this.cohorts.set(key, ids); }
+  private taskId(key: number): string { return `recovery:${String(key).padStart(2, '0')}`; }
+  private runnable(id: string): boolean { const { world } = this.ctx; return !!world.citizens[id]?.alive && isUrbanResident(world, id); }
+  private next(key: number): number | undefined {
+    let at = Infinity;
+    for (const id of this.cohorts.get(key) ?? []) { const actor = this.ctx.world.recovery!.actors[id]; if (actor && this.runnable(id) && active(actor)) at = Math.min(at, actor.nextAt); }
+    return Number.isFinite(at) ? at : undefined;
+  }
+  private schedule(key: number): void {
+    if (!this.installed) return;
+    const { scheduler, world } = this.ctx, id = this.taskId(key), next = this.next(key), task = scheduler.getTask(id);
+    if (next === undefined) { if (task) scheduler.cancel(id); return; }
+    const dueAt = Math.max(world.time + 1, next);
+    if (task) { if (task.dueAt !== dueAt) scheduler.reschedule(id, dueAt); }
+    else scheduler.schedule({ id, kind: KIND, dueAt, priority: 65, payload: key, maxInterval: Number.MAX_SAFE_INTEGER, estimatedCost: this.cohorts.get(key)?.size ?? 1 });
+  }
+  private wake(id: string): void {
+    const state = this.ctx.world.recovery!, actor = state.actors[id];
+    if (!actor || !this.runnable(id) || !active(actor) || this.processing.has(id)) return;
+    const context = this.context(id); if (!context) return;
+    const result = reactivateRecovery(actor, context, state.settings);
+    if (result.changed) { this.commit(this.commands(result)); this.schedule(bucket(id)); }
+  }
+  private run(task: Readonly<ScheduledTask>): TaskOutcome | void {
+    if (typeof task.payload !== 'number' || !Number.isInteger(task.payload) || task.payload < 0 || task.payload >= BUCKETS) throw new Error('Invalid recovery cohort');
+    const { world } = this.ctx;
+    for (const id of [...(this.cohorts.get(task.payload) ?? [])].sort()) {
+      const actor = world.recovery!.actors[id]; if (!actor || actor.nextAt > world.time || !this.runnable(id) || !active(actor)) continue;
+      this.processing.add(id); const start = performance.now();
+      try { this.update(id); } finally {
+        const elapsed = performance.now() - start; this.decisionMs += elapsed; this.maxDecisionMs = Math.max(this.maxDecisionMs, elapsed); this.processing.delete(id);
+      }
+    }
+    const next = this.next(task.payload); if (next !== undefined) return { nextAt: Math.max(world.time + 1, next) };
+  }
+  private update(id: string): void {
+    const { world } = this.ctx, citizen = world.citizens[id]!, original = world.recovery!.actors[id]!, now = world.time;
+    const ongoing = world.life?.activeActions[id]?.endsAt ?? (isInTransit(world, id) ? world.mobility!.journeys[id]!.eta : citizen.activity.kind !== 'idle' && citizen.activity.until > now ? citizen.activity.until : undefined);
+    if (ongoing !== undefined) {
+      this.commit([{ type: 'recovery.actor', actor: { ...original, updatedAt: now, nextAt: Math.max(now + 1, ongoing + 1) } }]); return;
+    }
+    const context = this.context(id); if (!context) return;
+    const plan = planRecovery(original, context, world.recovery!.settings);
+    if (!plan.changed) return;
+    const selected = plan.actor.subgoals.find(goal => goal.status === 'ready' && goal.route) ?? plan.actor.subgoals.find(goal => goal.status === 'waiting' && goal.purpose === 'income' && goal.route) ?? plan.actor.subgoals.find(goal => goal.status === 'waiting' && goal.route);
+    if (selected?.route) {
+      const execution = executeRecoveryRoute(this.ctx, id, selected.route, this.services); this.executions++;
+      plan.actor.nextAt = Math.max(now + 1, execution.nextAt);
+      selected.retryAt = plan.actor.nextAt; selected.updatedAt = now; selected.reason = execution.reason ?? selected.reason;
+      if (execution.state === 'completed') selected.status = 'completed';
+      if (execution.state === 'started') selected.status = 'waiting';
+      if (!execution.ok) {
+        selected.status = 'blocked';
+        const failure: ActionFailure = { id: `${id}:recovery:${selected.route.id}:${now}`, actorId: id, at: now,
+          action: execution.failedAction ?? (selected.purpose === 'food' ? 'eat' : selected.purpose === 'income' ? 'income' : 'travel'),
+          level: execution.failedLevel ?? (selected.purpose === 'food' ? 5 : 4), priority: selected.purpose === 'food' && citizen.needs.hunger >= 90 ? 'CRITICAL' : 'HIGH',
+          sourceGoalId: selected.id,
+          trueReason: execution.failureReason ?? 'UNKNOWN_FAILURE', perceivedReason: execution.failureReason ?? 'UNKNOWN_FAILURE', observableByActor: true,
+          ...(selected.route.targetId ? { perceivedTargetId: selected.route.targetId } : {}),
+        };
+        const failed = recordRecoveryFailure(plan.actor, failure, this.context(id, failure, plan.actor)!, world.recovery!.settings);
+        if (failed?.changed) {
+          plan.actor = failed.actor;
+          for (const [key, value] of Object.entries(failed.stats)) plan.stats[key as keyof RecoveryStats] = (plan.stats[key as keyof RecoveryStats] ?? 0) + value!;
+          // Reconsider bounded alternatives; the denied target keeps its backoff.
+          plan.actor.nextAt = now + 1;
+        }
+      }
+      this.commit([...execution.commands, ...this.commands(plan)]);
+    } else this.commit(this.commands(plan));
+  }
+}

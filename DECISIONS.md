@@ -87,3 +87,14 @@ O TXT consolidado integral ultrapassa 100 MiB com as evidências desta fase. Par
 - Distinguir fome armazenada, projeção e endpoints horários de fisiologia contínua. A compra pode ser regional e atómica com consumo no fim da ação; inventário zero não prova falha. Contextos sobrepostos não são parcelas causais exclusivas.
 - Manter evidências anteriores e separar sete relatórios legíveis, JSON/CSV derivados e JSONL.gz originais com SHA256. A Fase 08 não regenera um TXT monolítico com todos os dados nem incorpora checkpoints no changelog. O ZIP integral das fases 01–07 permanece histórico; a auditoria tem pacote próprio.
 - Não chamar crescimento de RSS de leak sem prova de retenção. O ledger e recibos são estado canónico; qualquer consolidação futura deverá preservar idempotência, consequências e compatibilidade.
+
+## Fase 09 — decisões do Adaptive Recovery Planner
+
+- Usar a escala explícita do utilizador: níveis 1–3 excluídos; 4/5 elegíveis. Urgência HIGH/CRITICAL orienta a recuperação dentro desse âmbito. Não converter importância social em risco vital implicitamente.
+- Manter a decisão normal na Utility AI e reagir depois de uma falha observada. Retirar apenas a opção que continua impossível; substituir tudo por idle foi rejeitado porque impedia ganhar rendimento legítimo.
+- Persistir um objetivo original compacto separado das últimas seis falhas. Uma deslocação/contratação recusada é um pré-requisito falhado, não uma razão para apagar a necessidade vital. Tentar outra oportunidade conhecida pode ocorrer no minuto seguinte; o alvo recusado conserva o próprio backoff.
+- Separar motivos técnicos de informação percebida. Códigos técnicos não entram na memória cognitiva; consultas de contexto não leem factos não recebidos nem finanças de empregadores. Salário prometido em atraso é uma reivindicação própria observada.
+- Usar orçamentos determinísticos de nós/profundidade/tempo lógico. Prazos de CPU em milissegundos não mudam resultados em máquinas diferentes. Não acrescentar RNG só para desempatar opções.
+- Preservar ações temporais, dinheiro, bens, salário e segurança física. Não inventar ajuda material, crédito ou roubo. Casa acessível para descanso exige chegada a quatro metros e abrigo seguro; comer fora durante perigo não é uma rota de recuperação fictícia.
+- Evoluir por componente opcional versão 1. O modo antigo permanece disponível; saves anteriores só recebem ARP por opção explícita. Sistemas urbanos pré-Fase06 exigem upgrade de workload explícito.
+- Rejeitar a integração incondicional das experiências de alocações em propriedades e de persistência: ganhos locais/3.000 não foram uniformes entre populações e RAM. Preservar patches e medições desfavoráveis; não apagar recibos financeiros ou de aprendizagem para fabricar redução de tamanho.

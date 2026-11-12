@@ -36,6 +36,7 @@ export class LifeDraft {
     if (changes?.has(id)) return old;
     const copy = structuredClone(old); this.set(key, id, copy); return copy;
   }
+  changedInventoryOwners(): Iterable<string> { return this.changes.get('inventories')?.keys() ?? []; }
   inventory(id: string): Readonly<Record<string, number>> | undefined { return this.get('inventories', id); }
   private actor(id: string): Player | Citizen { return this.host.actor(id); }
   apply(command: LifeCommand): void {

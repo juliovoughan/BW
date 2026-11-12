@@ -1,0 +1,44 @@
+diff --git a/packages/core/src/property/validation.ts b/packages/core/src/property/validation.ts
+index e87cb22..1909e06 100644
+--- a/packages/core/src/property/validation.ts
++++ b/packages/core/src/property/validation.ts
+@@ -12,7 +12,8 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
+   for (const key of ['reviewMinutes', 'constructionTickMinutes', 'rentPeriodMinutes', 'baseRentCents', 'minRentCents', 'maxRentCents', 'materialPerHome', 'laborPerHome', 'constructionRateCents', 'projectBudgetCents', 'failureMinutes'] as const)
+     invariant(integer(s[key], 1), `Invalid property setting ${key}`);
+   invariant(s.maxRentChange >= 0 && s.maxRentChange <= 1 && s.minRentCents <= s.baseRentCents && s.baseRentCents <= s.maxRentCents && typeof s.enableAutonomousConstruction === 'boolean', 'Invalid rent/construction policy');
+-  for (const [id, r] of Object.entries(state.records)) {
++  for (const id of Object.keys(state.records)) {
++    const r = state.records[id]!;
+     invariant(id === r.buildingId && (world.buildings[id] || pendingBuildings.has(id)), 'Property must reference real premises');
+     invariant(world.accounts[r.ownerAccountId] && (r.ownerId === 'world' || r.ownerId === world.player.id || world.citizens[r.ownerId]), 'Property owner missing');
+     invariant(integer(r.valueCents, 1) && integer(r.rentCents, 1) && r.condition >= 0 && r.condition <= 1 && integer(r.lastReviewAt) && r.lastReviewAt <= world.time && typeof r.listed === 'boolean', 'Invalid property valuation');
+@@ -20,7 +21,8 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
+   }
+   const active = new Set<string>();
+   let arrearsCents = 0, rentPaidCents = 0;
+-  for (const [id, l] of Object.entries(state.leases)) {
++  for (const id of Object.keys(state.leases)) {
++    const l = state.leases[id]!;
+     invariant(id === l.id && state.records[l.buildingId] && world.buildings[l.buildingId]?.kind === 'home' && (l.actorId === world.player.id || world.citizens[l.actorId]), 'Lease reference missing');
+     invariant(['active', 'ended'].includes(l.status) && integer(l.startedAt) && integer(l.nextDueAt) && integer(l.rentCents, 1)
+       && integer(l.periodMinutes, 1) && integer(l.arrearsCents) && integer(l.totalPaidCents), 'Invalid lease ledger');
+@@ -37,7 +39,8 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
+     // array and rescanning every receipt for each individual rent collection.
+     if (!l.externalExpenseId) { arrearsCents += l.arrearsCents; rentPaidCents += l.totalPaidCents; }
+   }
+-  for (const [id, p] of Object.entries(state.plots)) {
++  for (const id of Object.keys(state.plots)) {
++    const p = state.plots[id]!;
+     invariant(p.id === id && (p.ownerId === 'world' || p.ownerId === world.player.id || world.citizens[p.ownerId]) && integer(p.priceCents), 'Invalid plot'); validatePosition(p.position, world);
+     if (p.projectId) invariant(state.projects[p.projectId]?.plotId === id, 'Plot reservation lost its project');
+     if (p.buildingId) invariant(world.buildings[p.buildingId] || pendingBuildings.has(p.buildingId), 'Plot completed building missing');
+@@ -45,7 +48,8 @@ export function validatePropertyState(state: PropertyState, world: WorldState, p
+   const builders = new Set<string>();
+   let projectsStarted = 0, projectsCompleted = 0, projectsFailed = 0;
+   let constructionPaidCents = 0, laborMinutes = 0, materialsConsumed = 0;
+-  for (const [id, p] of Object.entries(state.projects)) {
++  for (const id of Object.keys(state.projects)) {
++    const p = state.projects[id]!;
+     invariant(id === p.id && ['housing', 'productive'].includes(p.kind) && ['waiting-materials', 'building', 'blocked', 'completed', 'cancelled', 'failed'].includes(p.status), 'Invalid project');
+     invariant(world.accounts[p.investorAccountId] && world.buildings[p.builderId], 'Project participants missing');
+     for (const key of ['startedAt', 'lastUpdateAt', 'nextUpdateAt', 'materialRequired', 'reservedMaterial', 'materialConsumed', 'laborRequired', 'laborDone', 'budgetCents', 'paidCents', 'rateValidUntil', 'laborRate', 'expansionUnits'] as const)

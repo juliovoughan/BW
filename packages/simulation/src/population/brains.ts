@@ -20,7 +20,7 @@ export function chooseBrain(citizen: Citizen, player: Position, now: number, dis
   return distance <= distances.individual ? 'individual' : distance <= distances.batch ? 'batch' : 'simple';
 }
 
-export interface SharedContext { region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean; socialActors?: SocietyState['actors']; socialCitizens?: WorldState['citizens']; isResident?: (id: string) => boolean; foodProductionOpportunity?: boolean; preparedFriendId?: string | null; shelteredAtHome?: boolean; hasOwnedMeal?: boolean }
+export interface SharedContext { blockedMeal?: boolean; region: Region; minuteOfDay: number; hour: number; isWorkTime: boolean; isNight: boolean; storm: boolean; socialCandidates: readonly Citizen[]; reliableCandidates?: Readonly<Record<string, boolean>>; serviceLevel?: number; communicationLevel?: number; selfReliable?: boolean; socialActors?: SocietyState['actors']; socialCitizens?: WorldState['citizens']; isResident?: (id: string) => boolean; foodProductionOpportunity?: boolean; preparedFriendId?: string | null; shelteredAtHome?: boolean; hasOwnedMeal?: boolean }
 export interface Intention { kind: Goal['kind'] | 'idle'; targetId?: string; priority: number; reason: string }
 
 export function regionalContext(world: WorldState, region: Region, candidates: readonly Citizen[]): SharedContext {
@@ -72,7 +72,7 @@ export class IndividualBrain {
     const goals = (kind: Goal['kind']) => Math.max(0, ...citizen.goals.filter(g => g.kind === kind).map(g => g.priority));
     const options: Intention[] = [
       { kind: 'rest', targetId: citizen.homeId, priority: (100 - citizen.needs.energy) * (citizen.needs.energy < 40 ? 2 : 0.35) + (ctx.isNight ? 90 : 0) + goals('rest') * 0.1, reason: 'sleep and energy' },
-      { kind: 'eat', targetId: citizen.homeId, priority: protectedStorm && !ctx.hasOwnedMeal ? -100 : (citizen.needs.hunger > 55 ? citizen.needs.hunger * 1.5 : 5) + goals('eat') * 0.1, reason: 'hunger' },
+      { kind: 'eat', targetId: citizen.homeId, priority: ctx.blockedMeal || protectedStorm && !ctx.hasOwnedMeal ? -100 : (citizen.needs.hunger > 55 ? citizen.needs.hunger * 1.5 : 5) + goals('eat') * 0.1, reason: 'hunger' },
       { kind: 'shelter', targetId: citizen.homeId, priority: protectedStorm ? 40 : ctx.storm ? 240 - citizen.personality.courage * 0.5 + (recentAlarm ? 15 : 0) : -100, reason: 'regional hazard' },
       { kind: 'socialize', ...(friend ? { targetId: friend.id } : {}), priority: !protectedStorm && friend && !ctx.isNight ? (100 - citizen.needs.social) * (0.8 + citizen.personality.sociability / 100) + goals('socialize') * 0.1 + (ctx.communicationLevel ?? 0) * 0.3 : -100, reason: 'companionship and relationships' },
       { kind: 'work', ...(citizen.workplaceId ? { targetId: citizen.workplaceId } : {}), priority: !protectedStorm && ctx.isWorkTime && citizen.workplaceId ? 92 + citizen.personality.diligence * 0.35 + goals('work') * 0.1 + (ctx.serviceLevel ?? 0) * 0.5 : -100, reason: 'scheduled employment' },
@@ -88,13 +88,13 @@ export class CollectiveFullBrain {
   decide(citizen: Citizen, ctx: SharedContext): Intention {
     if (ctx.storm && ctx.shelteredAtHome) {
       if (ctx.isNight || citizen.needs.energy < 28) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'sleep inside the existing safe shelter' };
-      if (ctx.hasOwnedMeal && citizen.needs.hunger > 72) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'owned meal inside the existing safe shelter' };
+      if (!ctx.blockedMeal && ctx.hasOwnedMeal && citizen.needs.hunger > 72) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'owned meal inside the existing safe shelter' };
       return { kind: 'shelter', targetId: citizen.homeId, priority: 100, reason: 'remain in the existing safe shelter' };
     }
     if (ctx.storm) return { kind: 'shelter', targetId: citizen.homeId, priority: 200, reason: 'shared regional hazard' };
     if (ctx.isNight || citizen.needs.energy < 28) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'sleep schedule' };
     if (ctx.foodProductionOpportunity && citizen.workplaceId) return { kind: 'work', targetId: citizen.workplaceId, priority: 130, reason: 'Produce scarce food using the existing employment and workplace.' };
-    if (citizen.needs.hunger > 72) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'meal' };
+    if (!ctx.blockedMeal && citizen.needs.hunger > 72) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'meal' };
     if (ctx.isWorkTime && citizen.workplaceId) return { kind: 'work', targetId: citizen.workplaceId, priority: 100, reason: 'individual employment' };
     const friend = nearestFriend(citizen, ctx);
     if (friend && citizen.needs.social < 58 + citizen.personality.sociability * 0.1 + (ctx.communicationLevel ?? 0) * 0.2) return { kind: 'socialize', targetId: friend.id, priority: 70, reason: 'local social opportunity' };
@@ -107,13 +107,13 @@ export class CollectiveSimpleBrain {
   decide(citizen: Citizen, ctx: SharedContext): Intention {
     if (ctx.storm && ctx.shelteredAtHome) {
       if (ctx.isNight || citizen.needs.energy < 25) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'essential sleep inside the existing safe shelter' };
-      if (ctx.hasOwnedMeal && citizen.needs.hunger > 75) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'owned meal inside the existing safe shelter' };
+      if (!ctx.blockedMeal && ctx.hasOwnedMeal && citizen.needs.hunger > 75) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'owned meal inside the existing safe shelter' };
       return { kind: 'shelter', targetId: citizen.homeId, priority: 100, reason: 'remain in the existing safe shelter' };
     }
     if (ctx.storm) return { kind: 'shelter', targetId: citizen.homeId, priority: 200, reason: 'hazard routine' };
     if (ctx.isNight || citizen.needs.energy < 25) return { kind: 'rest', targetId: citizen.homeId, priority: 120, reason: 'essential sleep' };
     if (ctx.foodProductionOpportunity && citizen.workplaceId) return { kind: 'work', targetId: citizen.workplaceId, priority: 130, reason: 'Essential short food-production shift.' };
-    if (citizen.needs.hunger > 75) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'essential meal' };
+    if (!ctx.blockedMeal && citizen.needs.hunger > 75) return { kind: 'eat', targetId: citizen.homeId, priority: 110, reason: 'essential meal' };
     if (ctx.isWorkTime && citizen.workplaceId) return { kind: 'work', targetId: citizen.workplaceId, priority: 100, reason: 'work timetable' };
     if (citizen.needs.social < 35 + (ctx.selfReliable ? 3 : 0) + Math.min(2, (ctx.communicationLevel ?? 0) / 5)) return { kind: 'socialize', priority: 50, reason: 'household companionship' };
     return { kind: 'idle', priority: 30, reason: 'coarse routine' };

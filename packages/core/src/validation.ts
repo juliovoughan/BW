@@ -1,3 +1,4 @@
+import { assertRecoveryIntegrity } from './recovery/validation';
 import { assertWarmArchiveIntegrity } from './storage/warm-archive';
 import { assertIndustryIntegrity } from './industry';
 import { assertPropertyIntegrity } from './property';
@@ -181,15 +182,17 @@ export function assertWorldIntegrity(world: WorldState): void {
   for (const value of Object.values(world.narrative.flags)) invariant(typeof value === 'boolean', 'Narrative flag must be boolean');
   invariant(world.stats && typeof world.stats === 'object', 'World stats missing');
   for (const key of ['brainTransitions', 'decisions', 'events', 'wagesPaidCents'] as const) invariant(Number.isSafeInteger(world.stats[key]) && world.stats[key] >= 0, 'Stats must be nonnegative integers');
+  assertRecoveryIntegrity(world);
   assertIndustryIntegrity(world); assertPropertyIntegrity(world); assertMobilityIntegrity(world);
   assertLifeIntegrity(world);
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
   if (world.simulationConfig) {
-    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
+    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
     if (world.simulationConfig.workload !== 'phase04') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
-    if (world.simulationConfig.workload === 'phase06') invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
+    if ((world.simulationConfig.workload === 'phase06' || world.simulationConfig.workload === 'phase09')) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
+    if (world.simulationConfig.workload === 'phase09') invariant(world.recovery, 'Phase09 requires versioned recovery settings');
     const distances = world.simulationConfig.brainDistances;
     if (distances) {
       for (const value of Object.values(distances)) invariant(Number.isFinite(value) && value >= 0, 'Invalid brain distance');

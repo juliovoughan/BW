@@ -4,6 +4,20 @@ Protótipo original de uma engine de simulação persistente, determinística e 
 
 O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo completo descrito na visão de longo prazo.
 
+## Fase 09: recuperação após falhas importantes
+
+O workload explícito `phase09` acrescenta o Adaptive Recovery Planner aos sistemas urbanos da Fase 06/07. O ARP só é elegível para ações **4 — importantes** e **5 — vitais**: não planeia recuperação de ações fúteis nem de conversas opcionais ou socialmente importantes (níveis 1–3). Usa falhas observadas, informação própria e oportunidades conhecidas; compras, viagens, contratos, trabalho e refeições continuam a usar os serviços reais e o resolvedor.
+
+A recuperação mantém um objetivo original compacto, memória limitada de falhas e backoff por condição/alvo. Bloquear uma compra impossível não impede trabalhar ou descansar. O ARP não concede recursos, garante emprego ou elimina fome. Os [contratos e limites](docs/recovery.md), o [índice da fase](PHASE09.md) e as [evidências](artifacts/phases/phase-09/phase-summary.md) distinguem implementação, testes, experiências rejeitadas e ensaios efetivamente concluídos.
+
+```sh
+# Execução urbana e recuperação; sem renderização.
+NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/benchmark/phase09-run.ts --directory artifacts/runs/phase-09/example --population 3000 --days 30 --seed phase06-endurance-v1 --max-blocks 1
+NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/benchmark/phase09-run.ts --directory artifacts/runs/phase-09/example --resume true --max-blocks 7
+```
+
+Saves antigos não recebem ARP implicitamente. Para um save urbano `phase06`, usar `Simulation.fromSave(save, { recovery: true })`; para workloads mais antigos, pedir explicitamente `{ workload: 'phase09', recovery: true }`. A migração atua na cópia carregada, com componente `recovery.version: 1`; o envelope portátil mantém compatibilidade. CTS continua desligado por padrão. Esta fase não acrescenta interface, arte ou novas mecânicas económicas.
+
 ## Fase 08: auditoria de 3.000 habitantes durante 60 dias
 
 A auditoria concluiu **60/60 dias lógicos**, mantendo o runtime da Fase 07 (`999fc2f`, impressão digital `aa2463bf…d2abe`). Não acrescentou mecânicas nem alterou necessidades, salários, preços, RNG, cérebros ou produção. O ensaio usou a seed `phase06-endurance-v1`, workload `phase06`, CTS desligado e seis processos sequenciais de dez dias.

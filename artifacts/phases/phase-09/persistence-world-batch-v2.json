@@ -1,0 +1,421 @@
+{
+  "status": "PASSED",
+  "createdAt": "2026-11-11T18:27:35.403Z",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater09-persistence-batch-candidate/tools/benchmark/phase09-persistence.ts",
+    "--mode",
+    "world",
+    "--population",
+    "100",
+    "--minutes",
+    "1440",
+    "--repeats",
+    "5",
+    "--output",
+    "/workspace/blackwater-engine/artifacts/phases/phase-09/persistence-world-batch-v2.json"
+  ],
+  "config": {
+    "version": "phase09-persistence-v2",
+    "mode": "world",
+    "repeats": 5,
+    "loops": 30,
+    "pageLimit": 64,
+    "maxSegmentBytes": 524288,
+    "streamPages": false,
+    "path": "world.life.development.receipts",
+    "population": 100,
+    "minutes": 1440,
+    "seed": "phase09-persistence-v1"
+  },
+  "source": {
+    "commit": "ef6cc74f097b6f6a8e7077cbebede247de873f6d",
+    "runtimeDirty": true,
+    "runtimeSha256": "2cc4a339b0aa11cd6ea52c0173a2ef3805b13ca3668ba384d8af61e6fc44320a",
+    "fingerprintFiles": 174
+  },
+  "codeHashes": {
+    "packages/core/src/storage/stream.ts": "a0281bd8be17494887018ef96a5e32dc342ad837d14548d6ec1238f52b1691e5",
+    "packages/core/src/storage/checkpoint.ts": "1fa9c95a3cc8e8500b438835bcbcf9005e30914a8f431256e368da151a519918",
+    "tools/benchmark/phase09-persistence.ts": "50852826f807f941acbd7d88abf5fd54e8e374eb9600e30e0a1f512859ff1fb4"
+  },
+  "input": {
+    "at": 1860,
+    "citizens": 100
+  },
+  "summary": {
+    "checkpoint-memory": {
+      "wallMedianMs": 195.4941520000002,
+      "wallMinMs": 105.32834300000013,
+      "wallMaxMs": 345.36685599999964,
+      "cpuMedianMs": 90.295,
+      "cpuMinMs": 79.62400000000001,
+      "cpuMaxMs": 105.243,
+      "bytes": 842928,
+      "hash": "4484964bdadbb2354c83f738ed5100091bc49b8a062033bbd2def78ada4228fc"
+    },
+    "portable-stream": {
+      "wallMedianMs": 108.72402899999997,
+      "wallMinMs": 48.77454200000011,
+      "wallMaxMs": 181.40104599999995,
+      "cpuMedianMs": 51.338,
+      "cpuMinMs": 48.868,
+      "cpuMaxMs": 89.824,
+      "bytes": 842244,
+      "hash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861"
+    }
+  },
+  "samples": [
+    {
+      "operation": "checkpoint-memory",
+      "wallMs": 105.32834300000013,
+      "cpuUserMs": 76.528,
+      "cpuSystemMs": 15.677,
+      "memoryBefore": {
+        "atMs": 5955.698063,
+        "rss": 173498368,
+        "heapTotal": 107614208,
+        "heapUsed": 56729272,
+        "external": 6496251,
+        "arrayBuffers": 3854401,
+        "heapLimit": 2348810240,
+        "availableHeap": 2292034216
+      },
+      "memoryAfter": {
+        "atMs": 6061.176068,
+        "rss": 178610176,
+        "heapTotal": 109117440,
+        "heapUsed": 61271216,
+        "external": 7278925,
+        "arrayBuffers": 4637035,
+        "heapLimit": 2348810240,
+        "availableHeap": 2286255440
+      },
+      "bytes": 842928,
+      "hash": "4484964bdadbb2354c83f738ed5100091bc49b8a062033bbd2def78ada4228fc",
+      "extra": {
+        "canonicalHash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861",
+        "canonicalBytes": 842244,
+        "writtenSegments": 4,
+        "reusedSegments": 0
+      }
+    },
+    {
+      "operation": "portable-stream",
+      "wallMs": 108.72402899999997,
+      "cpuUserMs": 89.824,
+      "cpuSystemMs": 0,
+      "memoryBefore": {
+        "atMs": 6070.815721,
+        "rss": 178610176,
+        "heapTotal": 109117440,
+        "heapUsed": 61563888,
+        "external": 7278925,
+        "arrayBuffers": 4637035,
+        "heapLimit": 2348810240,
+        "availableHeap": 2285962768
+      },
+      "memoryAfter": {
+        "atMs": 6179.629713,
+        "rss": 177590272,
+        "heapTotal": 108138496,
+        "heapUsed": 41011400,
+        "external": 5535417,
+        "arrayBuffers": 2893527,
+        "heapLimit": 2348810240,
+        "availableHeap": 2300101240
+      },
+      "bytes": 842244,
+      "hash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861"
+    },
+    {
+      "operation": "checkpoint-memory",
+      "wallMs": 276.86744699999963,
+      "cpuUserMs": 72.084,
+      "cpuSystemMs": 7.54,
+      "memoryBefore": {
+        "atMs": 6180.394169,
+        "rss": 177590272,
+        "heapTotal": 108138496,
+        "heapUsed": 41057112,
+        "external": 5535417,
+        "arrayBuffers": 2893527,
+        "heapLimit": 2348810240,
+        "availableHeap": 2300055528
+      },
+      "memoryAfter": {
+        "atMs": 6457.35151,
+        "rss": 178769920,
+        "heapTotal": 109379584,
+        "heapUsed": 41049328,
+        "external": 6493679,
+        "arrayBuffers": 3851789,
+        "heapLimit": 2348810240,
+        "availableHeap": 2306487960
+      },
+      "bytes": 842928,
+      "hash": "4484964bdadbb2354c83f738ed5100091bc49b8a062033bbd2def78ada4228fc",
+      "extra": {
+        "canonicalHash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861",
+        "canonicalBytes": 842244,
+        "writtenSegments": 4,
+        "reusedSegments": 0
+      }
+    },
+    {
+      "operation": "portable-stream",
+      "wallMs": 181.40104599999995,
+      "cpuUserMs": 49.446,
+      "cpuSystemMs": 0,
+      "memoryBefore": {
+        "atMs": 6457.67466,
+        "rss": 178769920,
+        "heapTotal": 109379584,
+        "heapUsed": 41065792,
+        "external": 6493679,
+        "arrayBuffers": 3851789,
+        "heapLimit": 2348810240,
+        "availableHeap": 2306471496
+      },
+      "memoryAfter": {
+        "atMs": 6639.168173,
+        "rss": 178900992,
+        "heapTotal": 109379584,
+        "heapUsed": 55085224,
+        "external": 7352307,
+        "arrayBuffers": 4710417,
+        "heapLimit": 2348810240,
+        "availableHeap": 2292451864
+      },
+      "bytes": 842244,
+      "hash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861"
+    },
+    {
+      "operation": "checkpoint-memory",
+      "wallMs": 345.36685599999964,
+      "cpuUserMs": 91.066,
+      "cpuSystemMs": 14.177,
+      "memoryBefore": {
+        "atMs": 6639.655407,
+        "rss": 178900992,
+        "heapTotal": 109379584,
+        "heapUsed": 55098480,
+        "external": 7352307,
+        "arrayBuffers": 4710417,
+        "heapLimit": 2348810240,
+        "availableHeap": 2292438376
+      },
+      "memoryAfter": {
+        "atMs": 6985.250622,
+        "rss": 178847744,
+        "heapTotal": 109379584,
+        "heapUsed": 53930872,
+        "external": 7336607,
+        "arrayBuffers": 4694717,
+        "heapLimit": 2348810240,
+        "availableHeap": 2293605120
+      },
+      "bytes": 842928,
+      "hash": "4484964bdadbb2354c83f738ed5100091bc49b8a062033bbd2def78ada4228fc",
+      "extra": {
+        "canonicalHash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861",
+        "canonicalBytes": 842244,
+        "writtenSegments": 4,
+        "reusedSegments": 0
+      }
+    },
+    {
+      "operation": "portable-stream",
+      "wallMs": 165.23729000000003,
+      "cpuUserMs": 51.338,
+      "cpuSystemMs": 0,
+      "memoryBefore": {
+        "atMs": 6985.607633,
+        "rss": 178847744,
+        "heapTotal": 109379584,
+        "heapUsed": 53946072,
+        "external": 7336607,
+        "arrayBuffers": 4694717,
+        "heapLimit": 2348810240,
+        "availableHeap": 2293589632
+      },
+      "memoryAfter": {
+        "atMs": 7150.951401,
+        "rss": 177766400,
+        "heapTotal": 108400640,
+        "heapUsed": 33303704,
+        "external": 5837654,
+        "arrayBuffers": 3195764,
+        "heapLimit": 2348810240,
+        "availableHeap": 2315472624
+      },
+      "bytes": 842244,
+      "hash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861"
+    },
+    {
+      "operation": "checkpoint-memory",
+      "wallMs": 195.4941520000002,
+      "cpuUserMs": 80.888,
+      "cpuSystemMs": 0,
+      "memoryBefore": {
+        "atMs": 7151.362332,
+        "rss": 177766400,
+        "heapTotal": 108400640,
+        "heapUsed": 33321904,
+        "external": 5837654,
+        "arrayBuffers": 3195764,
+        "heapLimit": 2348810240,
+        "availableHeap": 2315454424
+      },
+      "memoryAfter": {
+        "atMs": 7346.960618,
+        "rss": 177930240,
+        "heapTotal": 108761088,
+        "heapUsed": 32392264,
+        "external": 6897037,
+        "arrayBuffers": 4255147,
+        "heapLimit": 2348810240,
+        "availableHeap": 2316023544
+      },
+      "bytes": 842928,
+      "hash": "4484964bdadbb2354c83f738ed5100091bc49b8a062033bbd2def78ada4228fc",
+      "extra": {
+        "canonicalHash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861",
+        "canonicalBytes": 842244,
+        "writtenSegments": 4,
+        "reusedSegments": 0
+      }
+    },
+    {
+      "operation": "portable-stream",
+      "wallMs": 48.77454200000011,
+      "cpuUserMs": 48.868,
+      "cpuSystemMs": 0,
+      "memoryBefore": {
+        "atMs": 7347.310017,
+        "rss": 177930240,
+        "heapTotal": 108761088,
+        "heapUsed": 32407648,
+        "external": 6897037,
+        "arrayBuffers": 4255147,
+        "heapLimit": 2348810240,
+        "availableHeap": 2316008160
+      },
+      "memoryAfter": {
+        "atMs": 7396.174543,
+        "rss": 178061312,
+        "heapTotal": 108761088,
+        "heapUsed": 46420088,
+        "external": 7755665,
+        "arrayBuffers": 5113775,
+        "heapLimit": 2348810240,
+        "availableHeap": 2301995560
+      },
+      "bytes": 842244,
+      "hash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861"
+    },
+    {
+      "operation": "checkpoint-memory",
+      "wallMs": 165.0090199999995,
+      "cpuUserMs": 90.295,
+      "cpuSystemMs": 0,
+      "memoryBefore": {
+        "atMs": 7396.328953,
+        "rss": 178061312,
+        "heapTotal": 108761088,
+        "heapUsed": 46424488,
+        "external": 7755665,
+        "arrayBuffers": 5113775,
+        "heapLimit": 2348810240,
+        "availableHeap": 2301991160
+      },
+      "memoryAfter": {
+        "atMs": 7561.918876,
+        "rss": 178987008,
+        "heapTotal": 109641728,
+        "heapUsed": 46149432,
+        "external": 7336588,
+        "arrayBuffers": 4694698,
+        "heapLimit": 2348810240,
+        "availableHeap": 2301384720
+      },
+      "bytes": 842928,
+      "hash": "4484964bdadbb2354c83f738ed5100091bc49b8a062033bbd2def78ada4228fc",
+      "extra": {
+        "canonicalHash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861",
+        "canonicalBytes": 842244,
+        "writtenSegments": 4,
+        "reusedSegments": 0
+      }
+    },
+    {
+      "operation": "portable-stream",
+      "wallMs": 82.4836490000007,
+      "cpuUserMs": 55.453,
+      "cpuSystemMs": 0,
+      "memoryBefore": {
+        "atMs": 7563.900761,
+        "rss": 178987008,
+        "heapTotal": 109641728,
+        "heapUsed": 46170784,
+        "external": 7336588,
+        "arrayBuffers": 4694698,
+        "heapLimit": 2348810240,
+        "availableHeap": 2301363368
+      },
+      "memoryAfter": {
+        "atMs": 7646.613159,
+        "rss": 179118080,
+        "heapTotal": 109641728,
+        "heapUsed": 60198000,
+        "external": 8195216,
+        "arrayBuffers": 5553326,
+        "heapLimit": 2348810240,
+        "availableHeap": 2287336072
+      },
+      "bytes": 842244,
+      "hash": "7082af7f1c1f6e4c00c5fa8942aa90beacccc00740ab0654b6501c7bc91f8861"
+    }
+  ],
+  "process": {
+    "resourceUsage": {
+      "userCPUTime": 5098875,
+      "systemCPUTime": 636211,
+      "maxRSS": 174920,
+      "sharedMemorySize": 0,
+      "unsharedDataSize": 0,
+      "unsharedStackSize": 0,
+      "minorPageFault": 70544,
+      "majorPageFault": 0,
+      "swappedOut": 0,
+      "fsRead": 0,
+      "fsWrite": 0,
+      "ipcSent": 0,
+      "ipcReceived": 0,
+      "signalsCount": 0,
+      "voluntaryContextSwitches": 3764,
+      "involuntaryContextSwitches": 3061
+    },
+    "memory": {
+      "atMs": 7649.233723,
+      "rss": 178147328,
+      "heapTotal": 108400640,
+      "heapUsed": 31466584,
+      "external": 8195216,
+      "arrayBuffers": 3008880,
+      "heapLimit": 2348810240,
+      "availableHeap": 2317308384
+    },
+    "gc": {
+      "count": 33,
+      "durationMs": 204.43611200898886,
+      "maxPauseMs": 32.88137900084257
+    }
+  },
+  "limitations": [
+    "Sequential repeated operations in one process; fresh-process measurements are separate reports.",
+    "Page mode isolates real checkpoint-page encoding, not total checkpoint CPU.",
+    "Memory store excludes durable filesystem costs. Process maxRSS includes workload setup and warm-up; endpoint samples may miss short synchronous peaks.",
+    "No forced GC. Existing public mutable-state validation remains enabled. No history or receipt is removed."
+  ]
+}

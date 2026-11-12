@@ -8,7 +8,9 @@ import { argumentsMap, integerArgument } from './arguments';
 
 const args = argumentsMap();
 const workload = args.get('workload');
-if (workload !== undefined && workload !== 'phase03' && workload !== 'phase04' && workload !== 'phase05' && workload !== 'phase06') throw new Error('--workload must be phase03, phase04, phase05 or phase06.');
+if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw new Error('--recovery must be true or false');
+const recovery = args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {};
+if (workload !== undefined && workload !== 'phase03' && workload !== 'phase04' && workload !== 'phase05' && workload !== 'phase06' && workload !== 'phase09') throw new Error('--workload must be phase03, phase04, phase05, phase06 or phase09.');
 if ((args.has('load') || args.has('load-checkpoint') || args.has('load-journal')) && (args.has('scenario') || args.has('challenge'))) throw new Error('A loaded character cannot be recreated.');
 const creation = args.has('challenge') ? creationOptionsSchema.parse({ mode: 'challenge', challengeId: args.get('challenge') })
   : ['scenario', 'name', 'trait', 'gender'].some(key => args.has(key)) ? creationOptionsSchema.parse({
@@ -25,10 +27,10 @@ const journalStore = args.has('journal-store') ? journalAt(args.get('journal-sto
 const loadJournal = args.has('load-journal') ? journalAt(args.get('load-journal')!) : undefined;
 const slot=args.get('slot')??'main';
 const memoryBudget = args.has('memory-budget-mb') ? { maxBytes: integerArgument(args,'memory-budget-mb',1024) * 1024 * 1024 } : undefined;
-const simulation = loadJournal ? await Simulation.fromJournal(loadJournal,slot,{workload,memoryBudget})
-  : loadCheckpoint ? await Simulation.fromCheckpoint(loadCheckpoint,slot,{workload,memoryBudget})
-  : args.has('load') ? Simulation.fromSave(parseSave(await readFile(args.get('load')!,'utf8')),{workload,memoryBudget})
-  : createSimulation({seed:args.get('seed')??'blackwater-headless',population:integerArgument(args,'population',100),creation,workload,memoryBudget});
+const simulation = loadJournal ? await Simulation.fromJournal(loadJournal,slot,{workload,memoryBudget,...recovery})
+  : loadCheckpoint ? await Simulation.fromCheckpoint(loadCheckpoint,slot,{workload,memoryBudget,...recovery})
+  : args.has('load') ? Simulation.fromSave(parseSave(await readFile(args.get('load')!,'utf8')),{workload,memoryBudget,...recovery})
+  : createSimulation({seed:args.get('seed')??'blackwater-headless',population:integerArgument(args,'population',100),creation,workload,memoryBudget,...recovery});
 if (!simulation) throw new Error('Persistence slot does not exist.');
 if (args.has('cold-store')) await simulation.useHistoryStore(new ColdHistoryStore(new NodeCheckpointStorage(args.get('cold-store')!),nodeSha256));
 if (args.has('archive-history') && !simulation.history) {
@@ -89,6 +91,7 @@ console.log(JSON.stringify({
   alive: Object.values(simulation.world.citizens).filter(c => c.alive).length,
   urban: simulation.urban?.city(),
   clock: calendarAt(simulation.world.time), advance, elapsedMs, durabilityMs, batches,
+  ...(simulation.world.recovery ? { recovery: simulation.recovery.metrics() } : {}),
   brains: simulation.population.brainCounts(), stats: simulation.world.stats,
   player: { ...simulation.world.player, profile: simulation.world.life?.profiles[simulation.world.player.id], goods: simulation.world.life?.inventories[simulation.world.player.id], job: simulation.world.life?.jobs[simulation.world.player.id] },
   life: { stats: simulation.world.life?.stats, challenge: simulation.challenges.status(), expenses: simulation.world.life?.expenses },

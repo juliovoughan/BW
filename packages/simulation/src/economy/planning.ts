@@ -1,4 +1,5 @@
-import { isUrbanResident, type LifeResult, type Needs, type WorldCommand, type WorldState } from '@blackwater/core';
+import { isInTransit, isUrbanResident, type LifeResult, type Needs, type WorldCommand, type WorldState } from '@blackwater/core';
+import type { FailureReason } from '../../../core/src/recovery/model';
 
 export function actorFor(world: WorldState, id: string) {
   if (id === world.player.id) return world.player;
@@ -17,26 +18,42 @@ export function needCommand(world: WorldState, actorId: string, needs: Needs): W
   return actorId === world.player.id ? { type: 'player.needs', needs } : { type: 'citizen.update', citizenId: actorId, patch: { needs } };
 }
 
-export interface TradePlan extends LifeResult { commands: WorldCommand[] }
+export interface TradeFailure {
+  trueReason: FailureReason;
+  perceivedReason: FailureReason;
+  observableByActor: boolean;
+  perceivedTargetId?: string;
+}
+export interface TradePlan extends LifeResult { commands: WorldCommand[]; failure?: TradeFailure }
 export function planPurchase(world: WorldState, actorId: string, buildingId: string, goodId: string, quantity: number): TradePlan {
   const life = world.life, actor = actorFor(world, actorId), building = world.buildings[buildingId];
-  const fail = (reason: string): TradePlan => ({ ok: false, reason, commands: [] });
-  if (!life || !actor || !building || !life.markets[buildingId]) return fail('Unknown living actor or market.');
-  if (life.activeActions[actorId]) return fail('Actor is busy.');
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1000) return fail('Quantity must be an integer between 1 and 1000.');
-  if (!life.goods[goodId]) return fail('Unknown good.');
-  if (!isMarketOpen(world, buildingId)) return fail('Market is closed.');
+  const fail = (reason: string, trueReason: FailureReason, privateObservation = false): TradePlan => {
+    const visible = !!actor && !!building && actor.position.regionId === building.position.regionId
+      && Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) <= (world.society?.settings.interactionRadius ?? 80)
+      && !isInTransit(world, actorId) && !life?.activeActions[actorId]
+      && world.citizens[actorId]?.activity.kind !== 'sleeping';
+    const observableByActor = visible || privateObservation;
+    return { ok: false, reason, commands: [], failure: {
+      trueReason, perceivedReason: observableByActor ? trueReason : 'UNKNOWN_FAILURE', observableByActor,
+      ...(visible ? { perceivedTargetId: buildingId } : {}),
+    } };
+  };
+  if (!life || !actor || !building || !life.markets[buildingId]) return fail('Unknown living actor or market.', 'TARGET_UNAVAILABLE');
+  if (life.activeActions[actorId]) return fail('Actor is busy.', 'RESOURCE_RESERVED', true);
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1000) return fail('Quantity must be an integer between 1 and 1000.', 'PRECONDITION_CHANGED', true);
+  if (!life.goods[goodId]) return fail('Unknown good.', 'PRECONDITION_CHANGED', true);
+  if (!isMarketOpen(world, buildingId)) return fail('Market is closed.', 'SHOP_CLOSED');
   if (actorId === world.player.id) {
     const dx = Math.max(0, Math.abs(actor.position.x - building.position.x) - building.width / 2);
     const dy = Math.max(0, Math.abs(actor.position.y - building.position.y) - building.height / 2);
-    if (actor.position.regionId !== building.position.regionId || Math.hypot(dx, dy) > 80) return fail('Approach the market (80m).');
-  } else if (actor.position.regionId !== building.position.regionId) return fail('NPC market must be in the same region.');
-  if ((life.inventories[buildingId]?.[goodId] ?? 0) < quantity) return fail('Out of stock.');
+    if (actor.position.regionId !== building.position.regionId || Math.hypot(dx, dy) > 80) return fail('Approach the market (80m).', 'ACCESS_DENIED', true);
+  } else if (actor.position.regionId !== building.position.regionId) return fail('NPC market must be in the same region.', 'ACCESS_DENIED', true);
+  if ((life.inventories[buildingId]?.[goodId] ?? 0) < quantity) return fail('Out of stock.', 'ITEM_UNAVAILABLE');
   const price = life.markets[buildingId]!.prices[goodId];
-  if (!Number.isSafeInteger(price) || price! < 1 || !Number.isSafeInteger(price! * quantity)) return fail('Invalid market price.');
+  if (!Number.isSafeInteger(price) || price! < 1 || !Number.isSafeInteger(price! * quantity)) return fail('Invalid market price.', 'PRECONDITION_CHANGED');
   const total = price! * quantity;
-  if ((world.accounts[actor.accountId]?.balanceCents ?? 0) < total) return fail('Insufficient funds.');
-  if (actor.accountId === building.accountId) return fail('Cannot trade with the same account.');
+  if ((world.accounts[actor.accountId]?.balanceCents ?? 0) < total) return fail('Insufficient funds.', 'INSUFFICIENT_FUNDS', (world.accounts[actor.accountId]?.balanceCents ?? 0) === 0);
+  if (actor.accountId === building.accountId) return fail('Cannot trade with the same account.', 'ACCESS_DENIED', true);
   if (world.economics?.businesses[buildingId]) return { ok: true, commands: [{ type: 'economic.purchase', actorId, businessId: buildingId, goodId, quantity, sequence: world.economics.businesses[buildingId]!.saleSequence }] };
   return { ok: true, commands: [
     { type: 'money.transfer', from: actor.accountId, to: building.accountId, amountCents: total, reason: `Purchase: ${goodId} ×${quantity} from ${building.id}` },

@@ -1,0 +1,229 @@
+{
+  "formatVersion": 1,
+  "scope": "Catálogo dos contratos ARP da Fase 09; existência do código não prova ligação automática de todos os serviços.",
+  "eligibility": {
+    "allowedActionLevels": [
+      4,
+      5
+    ],
+    "excludedActionLevels": [
+      1,
+      2,
+      3
+    ],
+    "eligibleUrgencies": [
+      "HIGH",
+      "CRITICAL"
+    ],
+    "excludedEvenIfCritical": "Níveis 1–3 não criam memória, plano ou tarefa ARP."
+  },
+  "structuredFailure": {
+    "identity": [
+      "id",
+      "actorId",
+      "at",
+      "action",
+      "level",
+      "priority"
+    ],
+    "diagnosticOnly": [
+      "trueReason"
+    ],
+    "cognitiveInputs": [
+      "perceivedReason",
+      "observableByActor",
+      "perceivedTargetId",
+      "sourceGoalId"
+    ],
+    "rule": "Não persistir trueReason na memória cognitiva; se não observado, usar UNKNOWN_FAILURE e omitir destino oculto."
+  },
+  "classification": {
+    "TRANSIENT": "Pode mudar num intervalo curto; backoff limitado.",
+    "ALTERNATIVE_AVAILABLE": "Avaliar outra opção conhecida.",
+    "STRUCTURAL": "Manter bloqueio enquanto requisito essencial não mudar."
+  },
+  "failureReasons": [
+    {
+      "code": "INSUFFICIENT_FUNDS",
+      "retryClass": "STRUCTURAL",
+      "blocker": "employment / unpaid-work / money",
+      "perception": "Estado da própria caixa e preço conhecido; desemprego não é presumido quando existe contrato.",
+      "response": "Comida própria, oferta conhecida mais barata, emprego conhecido ou pagamento realmente pendente."
+    },
+    {
+      "code": "PAYMENT_UNPAID",
+      "retryClass": "STRUCTURAL",
+      "blocker": "unpaid-work",
+      "perception": "Novo crédito salarial em atraso só depois de trabalho e payroll reais; não deriva do saldo secreto do empregador.",
+      "response": "Preservar o crédito e o objetivo correspondente, aguardar pagamento real sem criar dinheiro."
+    },
+    {
+      "code": "ITEM_UNAVAILABLE",
+      "retryClass": "ALTERNATIVE_AVAILABLE",
+      "blocker": "supply",
+      "perception": "Stock só conhecido por observação ou mensagem válida; pesquisa global não revela escassez ao cidadão.",
+      "response": "Procurar oferta alternativa conhecida; tentativa física volta a validar stock."
+    },
+    {
+      "code": "SHOP_CLOSED",
+      "retryClass": "TRANSIENT",
+      "blocker": "opening-hours",
+      "perception": "Abertura observada localmente ou informação anteriormente conhecida.",
+      "response": "Outra fonte conhecida ou espera pelo horário de abertura."
+    },
+    {
+      "code": "ROUTE_BLOCKED",
+      "retryClass": "TRANSIENT",
+      "blocker": "route",
+      "perception": "Recusa da tentativa real de viagem ou canal explícito de informação.",
+      "response": "Espera limitada; uso de rotas alternativas continua dependente da mobilidade existente."
+    },
+    {
+      "code": "TARGET_UNAVAILABLE",
+      "retryClass": "TRANSIENT",
+      "blocker": "unknown",
+      "perception": "Desaparecimento só pode ser percebido através de tentativa ou observação válida.",
+      "response": "Reavaliar opções conhecidas; sem inventar destino."
+    },
+    {
+      "code": "NO_CAPACITY",
+      "retryClass": "TRANSIENT",
+      "blocker": "capacity",
+      "perception": "Resposta real de candidatura/serviço; não é pesquisa remota de vagas globais.",
+      "response": "Backoff e alternativas conhecidas."
+    },
+    {
+      "code": "NO_KNOWN_PROVIDER",
+      "retryClass": "STRUCTURAL",
+      "blocker": "supply",
+      "perception": "Ausência de fornecedor no conhecimento disponível, diferente de ausência global de fornecedor.",
+      "response": "Conservar bloqueio até nova informação ou mudança local."
+    },
+    {
+      "code": "EMPLOYMENT_REQUIRED",
+      "retryClass": "STRUCTURAL",
+      "blocker": "employment",
+      "perception": "O cidadão conhece a existência ou falta do próprio contrato.",
+      "response": "Procurar candidatura conhecida sem criar vaga."
+    },
+    {
+      "code": "RESOURCE_RESERVED",
+      "retryClass": "TRANSIENT",
+      "blocker": "capacity",
+      "perception": "O próprio recurso/ação está ocupado ou a tentativa real informa reserva.",
+      "response": "Preservar ação em curso e usar backoff curto."
+    },
+    {
+      "code": "ACCESS_DENIED",
+      "retryClass": "STRUCTURAL",
+      "blocker": "access",
+      "perception": "Negação física ou condição pessoal conhecida.",
+      "response": "Não contornar acesso nem teletransportar."
+    },
+    {
+      "code": "WEATHER_UNSAFE",
+      "retryClass": "TRANSIENT",
+      "blocker": "safety",
+      "perception": "Condição ambiental local observável ou informação recebida.",
+      "response": "Abrigo/descanso permitido ou espera segura; nenhum efeito climático forçado."
+    },
+    {
+      "code": "ACTION_INTERRUPTED",
+      "retryClass": "TRANSIENT",
+      "blocker": "unknown",
+      "perception": "Interrupção observada da própria ação.",
+      "response": "Reavaliar no scheduler normal, sem duplicar consumo ou pagamento."
+    },
+    {
+      "code": "PRECONDITION_CHANGED",
+      "retryClass": "TRANSIENT",
+      "blocker": "unknown",
+      "perception": "Condição observada no momento da execução.",
+      "response": "Backoff e revalidação física."
+    },
+    {
+      "code": "UNKNOWN_FAILURE",
+      "retryClass": "TRANSIENT",
+      "blocker": "unknown",
+      "perception": "Fallback quando a razão técnica não é observável.",
+      "response": "Não corrigir crenças com acesso à verdade global."
+    }
+  ],
+  "entryPoints": [
+    {
+      "entry": "PopulationEngine: completed unsuccessful meal",
+      "action": "eat",
+      "level": 5,
+      "status": "IMPLEMENTADO",
+      "note": "Hook automático real, memória partilha transação da rotina."
+    },
+    {
+      "entry": "PopulationEngine: actual refused routine journey",
+      "action": "travel",
+      "level": 4,
+      "status": "IMPLEMENTADO / TESTADO",
+      "note": "O planner de mobilidade recusou a operação real; a mesma condição conhecida não é martelada antes do backoff."
+    },
+    {
+      "entry": "AdaptiveRecoveryEngine: economic.payroll observation",
+      "action": "income",
+      "level": 4,
+      "status": "IMPLEMENTADO / TESTADO",
+      "note": "PAYMENT_UNPAID observado após incremento real da própria dívida salarial; sem inferência a partir da caixa empresarial."
+    },
+    {
+      "entry": "planPurchase",
+      "action": "eat when essential / otherwise caller classification",
+      "status": "IMPLEMENTADO",
+      "note": "TradeFailure contém trueReason/perceivedReason; retorno estruturado não dispara ARP por si."
+    },
+    {
+      "entry": "executeRecoveryRoute",
+      "actions": [
+        "eat",
+        "rest",
+        "travel",
+        "income"
+      ],
+      "levels": [
+        4,
+        5
+      ],
+      "status": "IMPLEMENTADO",
+      "note": "Falha real da subação de uma recuperação existente pode gerar novo registo; semântica do serviço anterior permanece."
+    },
+    {
+      "entry": "AdaptiveRecoveryEngine.recordFailure",
+      "levels": [
+        4,
+        5
+      ],
+      "status": "IMPLEMENTADO",
+      "note": "API explícita para integrações; não implica hooks automáticos em todas as ações."
+    }
+  ],
+  "limits": {
+    "unsupportedActions": "Não há medicina/higiene/crime novos só porque exemplos cabem no nível 5 ou 4.",
+    "employmentFailureAdapter": "Serviço antigo ainda fornece texto; classificação central converte respostas existentes em códigos.",
+    "noSyntheticSolutions": [
+      "free food",
+      "free money",
+      "forced jobs",
+      "teleportation",
+      "invented aid",
+      "invented loans",
+      "invented theft"
+    ]
+  },
+  "rootContinuity": {
+    "objective": "Um objetivo raiz compacto persiste através de falhas secundárias e poda das seis falhas recentes.",
+    "condition": "Assinatura percebida compacta com16 dígitos hexadecimais, sem acesso a causa global oculta.",
+    "completion": "Só sucesso da ação correspondente encerra o objetivo.",
+    "alternatives": "Alvo recusado mantém backoff; outro alvo conhecido pode ser planeado no minuto lógico seguinte."
+  },
+  "physicalGuards": [
+    "Refeição em perigo ambiental exige abrigo real.",
+    "Descansar em casa exige aproximação física de4m e abrigo seguro.",
+    "Compra/consumo/candidatura/viagem continuam sujeitos ao resolvedor e serviços reais."
+  ]
+}

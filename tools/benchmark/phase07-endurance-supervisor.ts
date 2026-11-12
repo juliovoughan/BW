@@ -17,14 +17,14 @@ const args = argumentsMap(), directory = args.get('directory');
 if (!directory) throw new Error('Usage: phase07-endurance-supervisor.ts --directory path [endurance options] [--hard-timeout-ms 600000 --kill-grace-ms 30000]');
 const hardTimeout = args.has('hard-timeout-ms') ? integerArgument(args, 'hard-timeout-ms', 0) : undefined;
 const workerScript = args.get('worker-script') ?? 'phase07';
-if (!['phase07', 'phase08'].includes(workerScript)) throw new Error('Unsupported endurance worker script');
+if (!['phase07', 'phase08', 'phase09'].includes(workerScript)) throw new Error('Unsupported endurance worker script');
 const killGrace = integerArgument(args, 'kill-grace-ms', 30000), controllerId = randomUUID();
 const reportPath = await mutableReportOutput(join(directory, 'controllers', `${controllerId}.json`));
 await mkdir(dirname(reportPath), { recursive: true });
 const startedAt = new Date().toISOString(), start = performance.now(), childArguments: string[] = [];
 for (const [name, value] of args) if (name !== 'hard-timeout-ms' && name !== 'kill-grace-ms' && name !== 'worker-script') childArguments.push(`--${name}`, value);
 const command = [process.execPath, '--import', fileURLToPath(new URL('../../node_modules/tsx/dist/loader.mjs', import.meta.url)),
-  fileURLToPath(new URL(workerScript === 'phase08' ? '../audit/phase08-run.ts' : './phase07-endurance.ts', import.meta.url)), ...childArguments];
+  fileURLToPath(new URL(workerScript === 'phase08' ? '../audit/phase08-run.ts' : workerScript === 'phase09' ? './phase09-run.ts' : './phase07-endurance.ts', import.meta.url)), ...childArguments];
 const stdoutPath = reportPath.replace(/\.json$/, '.stdout.log'), stderrPath = reportPath.replace(/\.json$/, '.stderr.log');
 const stdout = createWriteStream(stdoutPath, { flags: 'wx' }), stderr = createWriteStream(stderrPath, { flags: 'wx' });
 const child = spawn(command[0]!, command.slice(1), { stdio: ['ignore', 'pipe', 'pipe'] });

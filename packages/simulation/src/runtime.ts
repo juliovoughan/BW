@@ -1,3 +1,5 @@
+import { AdaptiveRecoveryEngine } from './recovery/engine';
+import { createRecoveryState } from '@blackwater/core';
 import { IndustryEngine } from './industry';
 import { PropertyEngine } from './property';
 import { MobilityEngine } from './mobility';
@@ -31,9 +33,9 @@ import { EcologicalEngine, initializeEcology } from './ecology';
 import { TransportEngine, initializeTransport, initializeEconomicTransport } from './transport';
 import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_METRES_PER_MINUTE } from './navigation';
 
-export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06';
-export interface SimulationOptions { causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
-export interface SimulationRestoreOptions { workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions }
+export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06' | 'phase09';
+export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
+export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
   world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
@@ -50,6 +52,7 @@ function initializePhase06(world: WorldState): void {
 }
 
 export class Simulation {
+  readonly recovery: AdaptiveRecoveryEngine;
   readonly causal?: CausalTurnScheduler;
   readonly memory: MemoryBudgetManager;
   readonly industry?: IndustryEngine;
@@ -83,6 +86,7 @@ export class Simulation {
   private writingCheckpoint = false;
 
   private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false, memoryBudget?: MemoryBudgetOptions, causalOptions?: CausalTurnOptions) {
+    if (world.recovery?.settings.enabled && (!world.mobility || !world.economics || !world.society)) throw new Error('Adaptive recovery requires the phase06 urban systems; explicitly upgrade with workload: phase09.');
     this.memory = new MemoryBudgetManager(memoryBudget ?? { maxBytes: 1024 * 1024 * 1024, maxConcurrent: 1, maxQueued: 32 });
     if (this.memory.maxConcurrent !== 1) throw new Error('A simulation serializes persistence operations; maxConcurrent must be 1');
     this.resolver = new StateResolver(world, this.bus, () => !this.writingCheckpoint);
@@ -115,6 +119,8 @@ export class Simulation {
     this.playerNeeds = new PlayerNeedsEngine(context);
     if (world.society) this.social = new SocialEngine(context, { seedEmploymentKnowledge: bootstrap });
     if (world.autonomy && this.social) this.autonomy = new AutonomyEngine(context, { society: this.social, objects: this.objects, employment: this.employment, economy: this.economy });
+    this.recovery = new AdaptiveRecoveryEngine(context, { employment: this.employment, society: this.social });
+    this.population.setRecovery(this.recovery);
     if (world.ecology) this.ecology = new EcologicalEngine(context);
     if (world.transport) this.transport = new TransportEngine(context);
     if (world.demography) this.demography = new DemographyEngine(context);
@@ -126,7 +132,7 @@ export class Simulation {
     this.economy.install(); this.employment.install(); this.playerNeeds.install();
     this.objects.install(); this.challenges.install();
     this.development.install();
-    this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install(); this.demography?.install(); this.industry?.install(); this.property?.install();
+    this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install(); this.demography?.install(); this.industry?.install(); this.property?.install(); this.recovery.install();
   }
 
   static create(options: SimulationOptions = {}): Simulation {
@@ -137,8 +143,10 @@ export class Simulation {
     migrateDevelopment(world);
     if ((options.workload ?? 'phase04') !== 'phase03') initializePhase04(world, options.brainDistances);
     else if (options.brainDistances) throw new Error('Custom brain distances require an expanded workload so they persist.');
-    if (options.workload === 'phase05' || options.workload === 'phase06') initializePhase05(world);
-    if (options.workload === 'phase06') initializePhase06(world);
+    if (options.workload === 'phase05' || options.workload === 'phase06' || options.workload === 'phase09') initializePhase05(world);
+    if (options.workload === 'phase06' || options.workload === 'phase09') initializePhase06(world);
+    if (options.workload === 'phase09') world.simulationConfig!.workload = 'phase09';
+    if (options.workload === 'phase09' || options.recovery !== undefined) world.recovery = createRecoveryState(world.time, { enabled: options.recovery ?? true });
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal);
   }
@@ -151,7 +159,7 @@ export class Simulation {
   private static restoreOwned(copy: SaveSnapshot, options: SimulationRestoreOptions, allowCold = false): Simulation {
     if ((copy.world.coldHistory || copy.world.warmArchive) && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
     validateSave(copy);
-    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6 } as const;
+    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 9 } as const;
     const needsLifeMigration = copy.world.life?.version !== 2;
     const current = copy.world.simulationConfig?.workload ?? 'phase03';
     const target = options.workload ?? current;
@@ -162,8 +170,13 @@ export class Simulation {
     migrateDevelopment(copy.world);
     if (rank[target] >= 4 && !copy.world.simulationConfig) initializePhase04(copy.world);
     if (rank[target] >= 5 && !copy.world.economics) initializePhase05(copy.world);
-    if (target === 'phase06' && !copy.world.industry) initializePhase06(copy.world);
-    if (needsLifeMigration || target !== current) validateSave(copy);
+    if (rank[target] >= 6 && !copy.world.industry) initializePhase06(copy.world);
+    if (target === 'phase09') { copy.world.simulationConfig!.workload = 'phase09'; copy.world.recovery ??= createRecoveryState(copy.world.time); }
+    if (options.recovery !== undefined) {
+      copy.world.recovery ??= createRecoveryState(copy.world.time);
+      copy.world.recovery.settings.enabled = options.recovery;
+    }
+    if (needsLifeMigration || target !== current || options.recovery !== undefined) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
     return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial, options.memoryBudget, options.causal);
   }
@@ -379,7 +392,7 @@ export class Simulation {
 
   dispose(): void {
     if (this.disposed) return;
-    this.causal?.dispose();
+    this.recovery.dispose(); this.causal?.dispose();
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();

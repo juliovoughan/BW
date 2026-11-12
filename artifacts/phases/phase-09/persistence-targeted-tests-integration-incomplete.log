@@ -1,0 +1,30 @@
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/checkpoint-performance.test.ts [ tests/checkpoint-performance.test.ts ]
+ FAIL  tests/checkpoint06.test.ts [ tests/checkpoint06.test.ts ]
+ FAIL  tests/journal-completion.test.ts [ tests/journal-completion.test.ts ]
+ FAIL  tests/portable06.test.ts [ tests/portable06.test.ts ]
+ FAIL  tests/storage05.test.ts [ tests/storage05.test.ts ]
+ FAIL  tests/storage09-performance.test.ts [ tests/storage09-performance.test.ts ]
+Error: Cannot find module './recovery/engine' imported from '/workspace/blackwater-engine/packages/simulation/src/runtime.ts'
+ ❯ packages/simulation/src/runtime.ts:1:1
+      1| import { AdaptiveRecoveryEngine } from './recovery/engine';
+       | ^
+      2| import { createRecoveryState } from '@blackwater/core';
+      3| import { IndustryEngine } from './industry';
+
+Caused by: Error: Failed to load url ./recovery/engine (resolved id: ./recovery/engine) in /workspace/blackwater-engine/packages/simulation/src/runtime.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22907:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  no tests
+   Start at  18:24:36
+   Duration  14.15s (transform 3.35s, setup 0ms, collect 0ms, tests 0ms, environment 2ms, prepare 1.15s)
+

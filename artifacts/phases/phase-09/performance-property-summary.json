@@ -1,0 +1,929 @@
+{
+  "status": "TESTED",
+  "createdAt": "2026-11-12T07:24:42.074843+00:00",
+  "implementation": "UNMODIFIED",
+  "adoption": "REJECTED",
+  "scope": "Pure allocation-only property validation candidate; actual full phase06 one-day workloads, ARP absent. This is not a Phase09 ARP endurance result.",
+  "decision": "Do not integrate the unconditional allocation-only candidate. It has repeatable CPU promise at3000 but mixed whole-engine results across populations and no consistent RSS reduction. Retain the original validator until stronger representative evidence justifies the tradeoff.",
+  "candidatePatch": "performance-property-candidate.patch",
+  "rows": [
+    {
+      "artifact": "performance-property-day-100.json",
+      "population": 100,
+      "pairs": 5,
+      "startOrder": "reference",
+      "status": "PASSED",
+      "metrics": {
+        "engineCpuMs": {
+          "reference": {
+            "n": 5,
+            "median": 2596.926,
+            "min": 2359.552,
+            "max": 3256.829,
+            "mad": 126.23900000000003,
+            "values": [
+              3256.829,
+              2532.642,
+              2596.926,
+              2359.552,
+              2723.165
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 2644.268,
+            "min": 2313.301,
+            "max": 3086.144,
+            "mad": 330.9670000000001,
+            "values": [
+              3086.144,
+              2644.268,
+              2564.797,
+              2313.301,
+              2988.711
+            ]
+          },
+          "observedMedianDeltaPercent": 1.823001502545707
+        },
+        "engineWallMs": {
+          "reference": {
+            "n": 5,
+            "median": 1870.211097,
+            "min": 1630.789705,
+            "max": 2345.171695,
+            "mad": 60.034659000000374,
+            "values": [
+              2345.171695,
+              1810.1764379999997,
+              1870.211097,
+              1630.789705,
+              1916.0665169999997
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 1901.323069,
+            "min": 1676.9041530000002,
+            "max": 2216.5238030000005,
+            "mad": 224.41891599999985,
+            "values": [
+              2198.5955780000004,
+              1901.323069,
+              1859.1325219999999,
+              1676.9041530000002,
+              2216.5238030000005
+            ]
+          },
+          "observedMedianDeltaPercent": 1.6635540260619086
+        },
+        "processMaxRssBytes": {
+          "reference": {
+            "n": 5,
+            "median": 175046656,
+            "min": 171577344,
+            "max": 197148672,
+            "mad": 3469312,
+            "values": [
+              197148672,
+              175046656,
+              183148544,
+              172965888,
+              171577344
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 178769920,
+            "min": 170962944,
+            "max": 185204736,
+            "mad": 2875392,
+            "values": [
+              185204736,
+              175894528,
+              170962944,
+              178769920,
+              179585024
+            ]
+          },
+          "observedMedianDeltaPercent": 2.1270123549232522
+        },
+        "checkpointMs": {
+          "reference": {
+            "n": 5,
+            "median": 166.68854499999998,
+            "min": 150.24858099999983,
+            "max": 222.55950099999973,
+            "mad": 16.439964000000145,
+            "values": [
+              222.55950099999973,
+              155.50834699999996,
+              150.24858099999983,
+              190.5964299999996,
+              166.68854499999998
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 164.5799860000002,
+            "min": 134.61681700000008,
+            "max": 185.57775799999945,
+            "mad": 15.857644000000164,
+            "values": [
+              134.61681700000008,
+              148.72234200000003,
+              168.62598200000002,
+              164.5799860000002,
+              185.57775799999945
+            ]
+          },
+          "observedMedianDeltaPercent": -1.2649693474736323
+        },
+        "loadMs": {
+          "reference": {
+            "n": 5,
+            "median": 56.77393399999983,
+            "min": 45.65531099999998,
+            "max": 73.56343400000014,
+            "mad": 8.853456999999253,
+            "values": [
+              47.920477000000574,
+              56.77393399999983,
+              73.56343400000014,
+              45.65531099999998,
+              58.01173200000039
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 41.93427700000029,
+            "min": 38.23804100000007,
+            "max": 55.70845199999985,
+            "mad": 3.0964020000001256,
+            "values": [
+              41.93427700000029,
+              55.70845199999985,
+              39.95280999999977,
+              38.23804100000007,
+              45.03067900000042
+            ]
+          },
+          "observedMedianDeltaPercent": -26.13815170884508
+        },
+        "exportMs": {
+          "reference": {
+            "n": 5,
+            "median": 88.39930999999979,
+            "min": 68.96069699999998,
+            "max": 128.4546489999998,
+            "mad": 5.5592069999997875,
+            "values": [
+              88.39930999999979,
+              128.4546489999998,
+              82.840103,
+              90.50090600000021,
+              68.96069699999998
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 79.18691000000035,
+            "min": 48.94800699999996,
+            "max": 106.46060599999964,
+            "mad": 26.407626000000164,
+            "values": [
+              79.18691000000035,
+              101.85860700000012,
+              52.77928400000019,
+              48.94800699999996,
+              106.46060599999964
+            ]
+          },
+          "observedMedianDeltaPercent": -10.421348311428513
+        },
+        "gcCount": {
+          "reference": {
+            "n": 5,
+            "median": 29,
+            "min": 29,
+            "max": 30,
+            "mad": 0,
+            "values": [
+              29,
+              29,
+              29,
+              30,
+              29
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 29,
+            "min": 28,
+            "max": 29,
+            "mad": 0,
+            "values": [
+              29,
+              28,
+              28,
+              29,
+              29
+            ]
+          },
+          "observedMedianDeltaPercent": 0.0
+        },
+        "gcDurationMs": {
+          "reference": {
+            "n": 5,
+            "median": 60.20808602869511,
+            "min": 58.32950998842716,
+            "max": 89.43780698627234,
+            "mad": 1.081689976155758,
+            "values": [
+              89.43780698627234,
+              61.289776004850864,
+              59.52081001549959,
+              60.20808602869511,
+              58.32950998842716
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 57.40770196169615,
+            "min": 49.65168899297714,
+            "max": 124.89461702853441,
+            "mad": 7.756012968719006,
+            "values": [
+              124.89461702853441,
+              57.40770196169615,
+              49.65168899297714,
+              54.329366981983185,
+              78.08475800603628
+            ]
+          },
+          "observedMedianDeltaPercent": -4.651176032508819
+        }
+      },
+      "fullCanonicalEquivalence": true,
+      "sourceLocationsVerified": true,
+      "finalHash": "1bae52b9f53a6d3591ce089a8459545e5db04db8cbc515cbedcf15b65c6cf911",
+      "portableBytes": 808694
+    },
+    {
+      "artifact": "performance-property-day-1000.json",
+      "population": 1000,
+      "pairs": 3,
+      "startOrder": "reference",
+      "status": "PASSED",
+      "metrics": {
+        "engineCpuMs": {
+          "reference": {
+            "n": 3,
+            "median": 20578.978,
+            "min": 19372.188,
+            "max": 22800.187,
+            "mad": 1206.7900000000009,
+            "values": [
+              22800.187,
+              20578.978,
+              19372.188
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 21513.211,
+            "min": 21025.018,
+            "max": 21623.354,
+            "mad": 110.14300000000003,
+            "values": [
+              21025.018,
+              21513.211,
+              21623.354
+            ]
+          },
+          "observedMedianDeltaPercent": 4.539744393526246
+        },
+        "engineWallMs": {
+          "reference": {
+            "n": 3,
+            "median": 17172.428773,
+            "min": 16313.517960000001,
+            "max": 19237.107739,
+            "mad": 858.9108129999986,
+            "values": [
+              19237.107739,
+              17172.428773,
+              16313.517960000001
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 19176.530596,
+            "min": 17748.421965999998,
+            "max": 19607.491898,
+            "mad": 430.9613019999997,
+            "values": [
+              17748.421965999998,
+              19176.530596,
+              19607.491898
+            ]
+          },
+          "observedMedianDeltaPercent": 11.670462282836924
+        },
+        "processMaxRssBytes": {
+          "reference": {
+            "n": 3,
+            "median": 403656704,
+            "min": 398942208,
+            "max": 404566016,
+            "mad": 909312,
+            "values": [
+              403656704,
+              404566016,
+              398942208
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 397062144,
+            "min": 391016448,
+            "max": 409628672,
+            "mad": 6045696,
+            "values": [
+              391016448,
+              409628672,
+              397062144
+            ]
+          },
+          "observedMedianDeltaPercent": -1.6337050604267933
+        },
+        "checkpointMs": {
+          "reference": {
+            "n": 3,
+            "median": 1531.1237389999987,
+            "min": 1276.6735419999968,
+            "max": 2648.7323319999996,
+            "mad": 254.45019700000194,
+            "values": [
+              2648.7323319999996,
+              1276.6735419999968,
+              1531.1237389999987
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 1370.7188969999988,
+            "min": 1240.3873009999988,
+            "max": 1396.8518970000005,
+            "mad": 26.13300000000163,
+            "values": [
+              1396.8518970000005,
+              1370.7188969999988,
+              1240.3873009999988
+            ]
+          },
+          "observedMedianDeltaPercent": -10.47628208708742
+        },
+        "loadMs": {
+          "reference": {
+            "n": 3,
+            "median": 568.2129720000012,
+            "min": 465.0813560000024,
+            "max": 608.2351750000016,
+            "mad": 40.022203000000445,
+            "values": [
+              568.2129720000012,
+              465.0813560000024,
+              608.2351750000016
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 429.5565960000022,
+            "min": 424.51843499999814,
+            "max": 456.39762899999914,
+            "mad": 5.038161000004038,
+            "values": [
+              456.39762899999914,
+              429.5565960000022,
+              424.51843499999814
+            ]
+          },
+          "observedMedianDeltaPercent": -24.40218418667125
+        },
+        "exportMs": {
+          "reference": {
+            "n": 3,
+            "median": 479.98191900000165,
+            "min": 425.06647200000225,
+            "max": 852.5775220000032,
+            "mad": 54.9154469999994,
+            "values": [
+              852.5775220000032,
+              425.06647200000225,
+              479.98191900000165
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 422.6553639999984,
+            "min": 408.6324649999988,
+            "max": 478.1050230000001,
+            "mad": 14.022898999999597,
+            "values": [
+              408.6324649999988,
+              422.6553639999984,
+              478.1050230000001
+            ]
+          },
+          "observedMedianDeltaPercent": -11.943482187711963
+        },
+        "gcCount": {
+          "reference": {
+            "n": 3,
+            "median": 124,
+            "min": 124,
+            "max": 126,
+            "mad": 0,
+            "values": [
+              124,
+              124,
+              126
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 117,
+            "min": 116,
+            "max": 119,
+            "mad": 1,
+            "values": [
+              116,
+              117,
+              119
+            ]
+          },
+          "observedMedianDeltaPercent": -5.645161290322576
+        },
+        "gcDurationMs": {
+          "reference": {
+            "n": 3,
+            "median": 524.759322039783,
+            "min": 507.1057039499283,
+            "max": 633.4231059849262,
+            "mad": 17.653618089854717,
+            "values": [
+              633.4231059849262,
+              524.759322039783,
+              507.1057039499283
+            ]
+          },
+          "candidate": {
+            "n": 3,
+            "median": 576.2629040330648,
+            "min": 560.0271079540253,
+            "max": 634.0947080105543,
+            "mad": 16.235796079039574,
+            "values": [
+              560.0271079540253,
+              576.2629040330648,
+              634.0947080105543
+            ]
+          },
+          "observedMedianDeltaPercent": 9.814705490715859
+        }
+      },
+      "fullCanonicalEquivalence": true,
+      "sourceLocationsVerified": true,
+      "finalHash": "19aadc0570e0a6cd2649cdd89aea7d87447a60d06965c94efb8721c22cea2a30",
+      "portableBytes": 8407756
+    },
+    {
+      "artifact": "performance-property-day-3000.json",
+      "population": 3000,
+      "pairs": 1,
+      "startOrder": "reference",
+      "status": "PASSED",
+      "metrics": {
+        "engineCpuMs": {
+          "reference": {
+            "n": 1,
+            "median": 95577.398,
+            "min": 95577.398,
+            "max": 95577.398,
+            "mad": 0.0,
+            "values": [
+              95577.398
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 84084.006,
+            "min": 84084.006,
+            "max": 84084.006,
+            "mad": 0.0,
+            "values": [
+              84084.006
+            ]
+          },
+          "observedMedianDeltaPercent": -12.02521960265125
+        },
+        "engineWallMs": {
+          "reference": {
+            "n": 1,
+            "median": 92476.821491,
+            "min": 92476.821491,
+            "max": 92476.821491,
+            "mad": 0.0,
+            "values": [
+              92476.821491
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 76673.352642,
+            "min": 76673.352642,
+            "max": 76673.352642,
+            "mad": 0.0,
+            "values": [
+              76673.352642
+            ]
+          },
+          "observedMedianDeltaPercent": -17.08911335208252
+        },
+        "processMaxRssBytes": {
+          "reference": {
+            "n": 1,
+            "median": 791695360,
+            "min": 791695360,
+            "max": 791695360,
+            "mad": 0,
+            "values": [
+              791695360
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 732684288,
+            "min": 732684288,
+            "max": 732684288,
+            "mad": 0,
+            "values": [
+              732684288
+            ]
+          },
+          "observedMedianDeltaPercent": -7.453759991722064
+        },
+        "checkpointMs": {
+          "reference": {
+            "n": 1,
+            "median": 5548.20549800001,
+            "min": 5548.20549800001,
+            "max": 5548.20549800001,
+            "mad": 0.0,
+            "values": [
+              5548.20549800001
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 5091.971101000003,
+            "min": 5091.971101000003,
+            "max": 5091.971101000003,
+            "mad": 0.0,
+            "values": [
+              5091.971101000003
+            ]
+          },
+          "observedMedianDeltaPercent": -8.223098390361871
+        },
+        "loadMs": {
+          "reference": {
+            "n": 1,
+            "median": 1540.548934999999,
+            "min": 1540.548934999999,
+            "max": 1540.548934999999,
+            "mad": 0.0,
+            "values": [
+              1540.548934999999
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 1750.041624000005,
+            "min": 1750.041624000005,
+            "max": 1750.041624000005,
+            "mad": 0.0,
+            "values": [
+              1750.041624000005
+            ]
+          },
+          "observedMedianDeltaPercent": 13.598574134226137
+        },
+        "exportMs": {
+          "reference": {
+            "n": 1,
+            "median": 2921.032024999993,
+            "min": 2921.032024999993,
+            "max": 2921.032024999993,
+            "mad": 0.0,
+            "values": [
+              2921.032024999993
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 1186.708581999992,
+            "min": 1186.708581999992,
+            "max": 1186.708581999992,
+            "mad": 0.0,
+            "values": [
+              1186.708581999992
+            ]
+          },
+          "observedMedianDeltaPercent": -59.373653837294206
+        },
+        "gcCount": {
+          "reference": {
+            "n": 1,
+            "median": 367,
+            "min": 367,
+            "max": 367,
+            "mad": 0,
+            "values": [
+              367
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 309,
+            "min": 309,
+            "max": 309,
+            "mad": 0,
+            "values": [
+              309
+            ]
+          },
+          "observedMedianDeltaPercent": -15.803814713896458
+        },
+        "gcDurationMs": {
+          "reference": {
+            "n": 1,
+            "median": 3507.7372330352664,
+            "min": 3507.7372330352664,
+            "max": 3507.7372330352664,
+            "mad": 0.0,
+            "values": [
+              3507.7372330352664
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 2677.9395579248667,
+            "min": 2677.9395579248667,
+            "max": 2677.9395579248667,
+            "mad": 0.0,
+            "values": [
+              2677.9395579248667
+            ]
+          },
+          "observedMedianDeltaPercent": -23.656209686846207
+        }
+      },
+      "fullCanonicalEquivalence": true,
+      "sourceLocationsVerified": true,
+      "finalHash": "410c15c262c990c891c4ab0d66fca846f4f03d1e18ae5ccf39e5c208e7e3f32e",
+      "portableBytes": 25885098
+    },
+    {
+      "artifact": "performance-property-day-3000-reverse.json",
+      "population": 3000,
+      "pairs": 1,
+      "startOrder": "candidate",
+      "status": "PASSED",
+      "metrics": {
+        "engineCpuMs": {
+          "reference": {
+            "n": 1,
+            "median": 83513.881,
+            "min": 83513.881,
+            "max": 83513.881,
+            "mad": 0.0,
+            "values": [
+              83513.881
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 80375.604,
+            "min": 80375.604,
+            "max": 80375.604,
+            "mad": 0.0,
+            "values": [
+              80375.604
+            ]
+          },
+          "observedMedianDeltaPercent": -3.757790875507261
+        },
+        "engineWallMs": {
+          "reference": {
+            "n": 1,
+            "median": 76818.160086,
+            "min": 76818.160086,
+            "max": 76818.160086,
+            "mad": 0.0,
+            "values": [
+              76818.160086
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 72620.699531,
+            "min": 72620.699531,
+            "max": 72620.699531,
+            "mad": 0.0,
+            "values": [
+              72620.699531
+            ]
+          },
+          "observedMedianDeltaPercent": -5.464151380742299
+        },
+        "processMaxRssBytes": {
+          "reference": {
+            "n": 1,
+            "median": 728150016,
+            "min": 728150016,
+            "max": 728150016,
+            "mad": 0,
+            "values": [
+              728150016
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 736542720,
+            "min": 736542720,
+            "max": 736542720,
+            "mad": 0,
+            "values": [
+              736542720
+            ]
+          },
+          "observedMedianDeltaPercent": 1.1526064431206517
+        },
+        "checkpointMs": {
+          "reference": {
+            "n": 1,
+            "median": 5868.275492999994,
+            "min": 5868.275492999994,
+            "max": 5868.275492999994,
+            "mad": 0.0,
+            "values": [
+              5868.275492999994
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 3783.6540699999896,
+            "min": 3783.6540699999896,
+            "max": 3783.6540699999896,
+            "mad": 0.0,
+            "values": [
+              3783.6540699999896
+            ]
+          },
+          "observedMedianDeltaPercent": -35.52357801685788
+        },
+        "loadMs": {
+          "reference": {
+            "n": 1,
+            "median": 1719.4338359999965,
+            "min": 1719.4338359999965,
+            "max": 1719.4338359999965,
+            "mad": 0.0,
+            "values": [
+              1719.4338359999965
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 1378.8196869999956,
+            "min": 1378.8196869999956,
+            "max": 1378.8196869999956,
+            "mad": 0.0,
+            "values": [
+              1378.8196869999956
+            ]
+          },
+          "observedMedianDeltaPercent": -19.80966884962485
+        },
+        "exportMs": {
+          "reference": {
+            "n": 1,
+            "median": 1785.0782980000076,
+            "min": 1785.0782980000076,
+            "max": 1785.0782980000076,
+            "mad": 0.0,
+            "values": [
+              1785.0782980000076
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 1251.31753700001,
+            "min": 1251.31753700001,
+            "max": 1251.31753700001,
+            "mad": 0.0,
+            "values": [
+              1251.31753700001
+            ]
+          },
+          "observedMedianDeltaPercent": -29.901252040205772
+        },
+        "gcCount": {
+          "reference": {
+            "n": 1,
+            "median": 364,
+            "min": 364,
+            "max": 364,
+            "mad": 0,
+            "values": [
+              364
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 308,
+            "min": 308,
+            "max": 308,
+            "mad": 0,
+            "values": [
+              308
+            ]
+          },
+          "observedMedianDeltaPercent": -15.384615384615385
+        },
+        "gcDurationMs": {
+          "reference": {
+            "n": 1,
+            "median": 2680.0644950717688,
+            "min": 2680.0644950717688,
+            "max": 2680.0644950717688,
+            "mad": 0.0,
+            "values": [
+              2680.0644950717688
+            ]
+          },
+          "candidate": {
+            "n": 1,
+            "median": 2808.9522039443254,
+            "min": 2808.9522039443254,
+            "max": 2808.9522039443254,
+            "mad": 0.0,
+            "values": [
+              2808.9522039443254
+            ]
+          },
+          "observedMedianDeltaPercent": 4.8091271351701215
+        }
+      },
+      "fullCanonicalEquivalence": true,
+      "sourceLocationsVerified": true,
+      "finalHash": "410c15c262c990c891c4ab0d66fca846f4f03d1e18ae5ccf39e5c208e7e3f32e",
+      "portableBytes": 25885098
+    }
+  ],
+  "priorRentSubsystemEvidence": "performance-property-rent-comparison.json",
+  "tests": {
+    "artifact": "performance-property-candidate-tests.json",
+    "passed": 8,
+    "failed": 0,
+    "purpose": "Untouched corruption/public mutation must still fail atomically; full checks are preserved."
+  },
+  "rawArchive": {
+    "path": "performance-property-day-raw.tar.gz",
+    "bytes": 219822,
+    "sha256": "43c6cd3ef90c2affbf3c7cbdbe03283d38af018845b5323b3855b1d06ca42a2c",
+    "contents": "Original independent-worker profiles, started manifests and stdout/stderr only; no save/checkpoint copies."
+  },
+  "referenceAndCurrentValidatorSha256": "46ffd06849153debe60fabe4403522385d79c1be7b10ec45fe6147925dc58573",
+  "limitations": [
+    "Full-day sample counts:100=5pairs;1000=3pairs;3000=2independentpairs, one forward and one reverse. No five-repetition claim for3000.",
+    "The reference3000 forward worker overlapped a TypeScript check briefly; seeperformance-property-day-contention.jsonl. Its wall/RSS comparisons are not a clean-host causal proof.",
+    "Process maxRSS includes warmup, creation, simulation, hashing, checkpoint export and restoration. GC totals are whole-process totals. They do not establish a live-set leak or general memory improvement.",
+    "Instrumentation is identical in paired runs. The standalone rent-only microbenchmark has a different workload/seed and is reported separately, not pooled with full-day timings.",
+    "All full-day workers are a new2026-11-12 epoch. The prior2026-11-11 microbenchmarks and persistence experiments remain separate.",
+    "No outlier removed; every attempt passed canonical hash, byte-size and checkpoint restoration equivalence. No optimization bypasses validation or discards history."
+  ],
+  "futureWork": [
+    {
+      "priority": "HIGH",
+      "issue": "Full global property validation repeated for individual rents retains a quadratic shape as lease count grows.",
+      "recommendation": "Investigate transactions/batch validation or authenticated component revisions with complete invalidation and corruption tests. Do not skip global validation using mutable object identity."
+    },
+    {
+      "priority": "MEDIUM",
+      "issue": "Persistence receipts and ledger still dominate long-term growth.",
+      "recommendation": "Keep existing durable format and idempotency. Reject page-only CPU wins unless whole-checkpoint/export and memory measurements improve under equivalent workloads."
+    }
+  ]
+}

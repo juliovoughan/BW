@@ -1,0 +1,41 @@
+diff --git a/packages/core/src/storage/stream.ts b/packages/core/src/storage/stream.ts
+index 8af9ea4..5f43c7f 100644
+--- a/packages/core/src/storage/stream.ts
++++ b/packages/core/src/storage/stream.ts
+@@ -38,12 +38,35 @@ function* tokens(value: unknown, ancestors: Set<object>, depth: number, maxDepth
+       yield ']';
+     } else {
+       yield '{'; let first = true;
++      // Long receipt maps are streamed through small plain-data pages instead
++      // of millions of punctuation/key generator calls. Every page has a safe
++      // 16 KiB upper bound; large primitives still use the bounded fallback.
++      let page = Object.create(null) as Record<string, unknown>, pageBytes = 2, entries = 0;
++      function* flush(): Generator<string> {
++        if (!entries) return;
++        if (!first) yield ','; first = false;
++        yield JSON.stringify(page).slice(1, -1);
++        page = Object.create(null) as Record<string, unknown>; pageBytes = 2; entries = 0;
++      }
+       for (const key of Object.keys(value)) {
++        const descriptor = Object.getOwnPropertyDescriptor(value, key);
++        // Preserve one-pass accessor observation and sink backpressure. Never
++        // read an accessor while a preceding plain-data page is still pending.
++        if (descriptor && !('value' in descriptor)) yield* flush();
+         const field = (value as Record<string, unknown>)[key];
+         if (field === undefined) continue;
++        const length = field === null ? 4 : typeof field === 'boolean' ? field ? 4 : 5
++          : typeof field === 'string' ? 2 + field.length * 6
++          : typeof field === 'number' && Number.isFinite(field) ? JSON.stringify(field).length : -1;
++        const bytes = 2 + key.length * 6 + 1 + length;
++        if (length >= 0 && depth < maxDepth && bytes + 2 <= 16384 && (!descriptor || 'value' in descriptor)) {
++          if (entries && pageBytes + bytes + 1 > 16384) yield* flush();
++          page[key] = field; pageBytes += bytes + (entries++ ? 1 : 0); continue;
++        }
++        yield* flush();
+         if (!first) yield ','; first = false; yield* quoted(key); yield ':'; yield* tokens(field, ancestors, depth + 1, maxDepth);
+       }
+-      yield '}';
++      yield* flush(); yield '}';
+     }
+   } finally { ancestors.delete(value); }
+ }

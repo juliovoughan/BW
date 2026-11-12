@@ -1,0 +1,1493 @@
+# BLACKWATER ENGINE — FASE 09
+## Adaptive Recovery Planner, Correção de Bugs e Otimização de CPU/RAM
+
+### MISSÃO
+
+És o engenheiro principal responsável pela evolução da Blackwater Engine.
+
+Esta é a **Fase 09**.
+
+A Fase 08 foi deliberadamente uma auditoria, sem novas mecânicas. Ela confirmou 60/60 dias com 3.000 habitantes, preservação determinística, restaurações exatas, 517/517 testes aprovados e vários gargalos importantes.
+
+A Fase 09 volta a permitir alterações no runtime, mas com um objetivo muito específico:
+
+1. Implementar um sistema de recuperação adaptativa para ações importantes que falham.
+2. Fazer esse sistema compreender a causa da falha e decompor o objetivo em subobjetivos plausíveis.
+3. Evitar repetição absurda de ações impossíveis.
+4. Validar extensivamente comportamento, determinismo e economia.
+5. Encontrar e corrigir bugs revelados pelos testes.
+6. Reduzir CPU e RAM onde existirem evidências claras de desperdício.
+7. Melhorar persistência/checkpoints apenas quando houver provas de equivalência.
+8. Não adicionar novas grandes mecânicas de mundo.
+
+**NÃO desenvolver UI, gráficos, arte, efeitos ou novas funcionalidades visuais.**
+
+**NÃO adicionar doenças, criminalidade expandida, governo, educação, sistemas mágicos ou outras grandes mecânicas nesta fase.**
+
+A prioridade é melhorar a inteligência e a eficiência dos sistemas já existentes.
+
+---
+
+# 1. BASELINE
+
+Estado de referência:
+
+- Runtime de referência da auditoria: `999fc2f`.
+- Ferramentas da Fase 08: `04a7b56`.
+- Baseline final conhecido: 517/517 testes em 73 ficheiros.
+- Simulação validada: 3.000 habitantes / 60 dias.
+- População final: 3.000.
+- Pico RSS observado: 5.001,95 MiB.
+- Save portátil: 13.403.060 → 370.947.442 bytes.
+- Ledger + recibos: 85,82% dos bytes atribuídos às páginas finais.
+- 1.007.214 transações.
+- 3.144.528 recibos.
+- CPU total das tentativas: 137,11 minutos.
+- CPU de avanço lógico instrumentado: ~77,04 minutos.
+- Caso extremo observado:
+  - `npc-00213`
+  - 36,83 dias sem refeição confirmada.
+  - 1.780 tentativas falhadas.
+  - Caixa zero.
+- Trabalho não foi causa dominante da fome observada.
+- CTS permanece experimental e desligado por padrão.
+
+Confirmar tudo no repositório antes de alterar código.
+
+Não assumir que commits, nomes internos ou métricas ainda correspondem exatamente sem inspeção.
+
+---
+
+# 2. OBJETIVO PRINCIPAL — ADAPTIVE RECOVERY PLANNER
+
+Implementar uma camada sobre a Utility AI existente.
+
+Nome recomendado:
+
+**Adaptive Recovery Planner — ARP**
+
+O ARP não decide inicialmente o que o NPC deseja.
+
+A Utility AI continua responsável por:
+
+**“O que quero fazer?”**
+
+O ARP responde:
+
+**“Por que a ação falhou, qual bloqueio impediu o objetivo e que rota alternativa plausível posso tentar?”**
+
+Não substituir integralmente a Utility AI.
+
+Não criar um segundo cérebro independente.
+
+O ARP deve atuar apenas quando uma ação relevante falha.
+
+---
+
+# 3. ÂMBITO DO ARP
+
+O ARP não deve ser ativado para todas as ações.
+
+Criar classes de prioridade.
+
+## CRITICAL
+
+Objetivos ligados diretamente à sobrevivência ou integridade imediata.
+
+Exemplos já existentes:
+
+- Comer quando a fome está crítica.
+- Procurar abrigo contra perigo ambiental.
+- Descansar quando a exaustão compromete funcionamento.
+- Obter recursos indispensáveis à sobrevivência.
+
+## HIGH
+
+Objetivos muito importantes para estabilidade da vida.
+
+Exemplos:
+
+- Conseguir rendimento quando não há meios para necessidades essenciais.
+- Manter emprego.
+- Evitar perda de habitação.
+- Resolver impossibilidade recorrente de deslocação para obrigação crítica.
+- Cumprir compromissos essenciais.
+
+## NORMAL / LOW
+
+Não usar planeamento causal profundo por padrão.
+
+Exemplos:
+
+- Lazer.
+- Passeios.
+- Socialização opcional.
+- Compra não essencial.
+- Preferências menores.
+
+A classificação deve integrar-se com o sistema atual de prioridades sem alterar arbitrariamente os valores já existentes.
+
+---
+
+# 4. FAILURE RESULT ESTRUTURADO
+
+Ações importantes não devem retornar apenas sucesso/falha.
+
+Criar ou expandir um resultado estruturado conceitualmente equivalente a:
+
+```ts
+type ActionFailure = {
+  success: false;
+  reason: FailureReason;
+  actorId: string;
+  targetId?: string;
+  observableByActor: boolean;
+  retryClass: RetryClass;
+  context?: FailureContext;
+};
+```
+
+Adaptar aos contratos existentes.
+
+Não impor esta forma exata se a arquitetura atual utilizar outro modelo.
+
+Criar códigos de falha explícitos.
+
+Exemplos:
+
+- `INSUFFICIENT_FUNDS`
+- `ITEM_UNAVAILABLE`
+- `SHOP_CLOSED`
+- `ROUTE_BLOCKED`
+- `TARGET_UNAVAILABLE`
+- `NO_CAPACITY`
+- `NO_KNOWN_PROVIDER`
+- `EMPLOYMENT_REQUIRED`
+- `RESOURCE_RESERVED`
+- `ACCESS_DENIED`
+- `WEATHER_UNSAFE`
+- `ACTION_INTERRUPTED`
+- `PRECONDITION_CHANGED`
+- `UNKNOWN_FAILURE`
+
+Evitar strings livres dispersas pelo código.
+
+---
+
+# 5. VERDADE TÉCNICA VS PERCEÇÃO DO NPC
+
+A engine pode saber exatamente por que uma operação falhou.
+
+O NPC não necessariamente sabe.
+
+Separar:
+
+## True Failure Reason
+
+Motivo técnico real.
+
+## Perceived Failure Reason
+
+Motivo que o NPC consegue observar, inferir ou conhecer.
+
+Exemplo:
+
+Uma loja tem stock zero.
+
+A engine sabe:
+
+`ITEM_UNAVAILABLE`.
+
+Um NPC distante não sabe disso.
+
+Se chegar à loja e tentar comprar, então pode perceber que não há produto.
+
+Não entregar causas globais diretamente ao cérebro.
+
+O ARP só pode usar:
+
+- Conhecimento do NPC.
+- Memórias.
+- Observações.
+- Informação recebida.
+- Resultado percebido da ação.
+- Estado pessoal conhecido.
+- Recursos próprios conhecidos.
+
+Preservar ausência de omniscência.
+
+---
+
+# 6. CAUSAL FAILURE ANALYSIS
+
+Quando uma ação CRITICAL/HIGH falhar, o ARP deve identificar o requisito que bloqueou o objetivo.
+
+Exemplo:
+
+```text
+OBJETIVO:
+COMER
+
+AÇÃO:
+COMPRAR COMIDA
+
+FALHA:
+INSUFFICIENT_FUNDS
+
+BLOQUEIO:
+MONEY
+
+CAUSA LOCAL:
+cash = 0
+```
+
+Depois investigar causas plausíveis apenas até à profundidade necessária.
+
+Exemplo:
+
+```text
+cash = 0
+↓
+income = 0
+↓
+employment = unemployed
+```
+
+Não assumir que `cash = 0` significa sempre desemprego.
+
+Investigar o estado real.
+
+Possibilidades:
+
+- Desempregado.
+- Empregado, mas ainda não recebeu.
+- Salário em atraso.
+- Rendimento insuficiente.
+- Dívidas absorveram fundos.
+- Gasto recente.
+- Empresa insolvente.
+- Pagamento pendente.
+- Outra obrigação financeira.
+
+O ARP deve trabalhar com causas verificáveis.
+
+---
+
+# 7. GOAL DECOMPOSITION
+
+Uma falha pode gerar um subobjetivo.
+
+Exemplo:
+
+```text
+OBJETIVO ORIGINAL:
+EAT
+
+BLOQUEIO:
+NO MONEY
+
+SUBOBJETIVO:
+OBTAIN MONEY OR FOOD BY ANOTHER VALID ROUTE
+```
+
+A partir daí, o NPC pode avaliar opções conhecidas.
+
+Exemplos:
+
+## Para obter comida
+
+- Comer alimento já possuído.
+- Comer alimento guardado em casa.
+- Comprar alimento mais barato conhecido.
+- Ir a outra loja conhecida.
+- Pedir comida a alguém conhecido.
+- Receber ajuda existente.
+- Utilizar recurso legitimamente disponível.
+- Obter rendimento.
+- Vender bem próprio.
+- Pedir empréstimo.
+- Roubar, se esta possibilidade já existir no sistema e for compatível com personalidade/moral/risco.
+
+**Não implementar criminalidade nova nesta fase se roubo ainda não existir como mecânica real.**
+
+Se não existir, registar essa opção como futura e não criar um sistema criminal inteiro só para o ARP.
+
+---
+
+# 8. HIERARQUIA TEMPORAL
+
+O ARP deve distinguir:
+
+## Solução imediata
+
+Resolve necessidade em minutos/horas.
+
+## Solução de médio prazo
+
+Resolve causa económica ou estrutural em dias.
+
+## Solução de longo prazo
+
+Melhora estabilidade futura.
+
+Exemplo:
+
+NPC com fome 98 e sem dinheiro.
+
+Plano adequado:
+
+**Imediato:**
+procurar alimento disponível por meio plausível.
+
+**Médio prazo:**
+procurar emprego.
+
+Não usar “arranjar emprego” como única resposta a fome crítica se o primeiro salário só chegar dias depois.
+
+O NPC pode manter múltiplos subobjetivos em horizontes diferentes.
+
+---
+
+# 9. CUSTO, TEMPO E VIABILIDADE
+
+O ARP deve avaliar alternativas com uma estimativa limitada.
+
+Critérios possíveis:
+
+- Tempo.
+- Distância.
+- Custo monetário.
+- Probabilidade estimada de sucesso.
+- Risco.
+- Conhecimento.
+- Personalidade.
+- Moralidade.
+- Relações.
+- Estado físico.
+- Urgência.
+- Recursos necessários.
+
+Não construir um solver global perfeito.
+
+Usar heurísticas compatíveis com a Utility AI existente.
+
+Evitar explosão combinatória.
+
+---
+
+# 10. CLASSIFICAÇÃO DE FALHAS
+
+Introduzir classificação mínima:
+
+## TRANSIENT
+
+Provavelmente resolve com tempo curto.
+
+Exemplos:
+
+- Fila cheia.
+- Recurso temporariamente reservado.
+- Porta ocupada.
+- Pequeno atraso.
+
+Resposta:
+
+- Backoff curto.
+- Retry limitado.
+
+## ALTERNATIVE_AVAILABLE
+
+A rota atual falhou, mas pode haver alternativas.
+
+Exemplos:
+
+- Loja sem stock.
+- Estabelecimento fechado.
+- Rota bloqueada.
+
+Resposta:
+
+- Procurar alternativa conhecida.
+
+## STRUCTURAL
+
+A condição continuará impedindo o plano enquanto algo fundamental não mudar.
+
+Exemplos:
+
+- Sem dinheiro.
+- Sem emprego.
+- Sem qualificação necessária.
+- Sem acesso permanente.
+- Sem fornecedor conhecido.
+
+Resposta:
+
+- Criar subobjetivo.
+- Adormecer rota impossível.
+- Reavaliar quando a condição mudar.
+
+---
+
+# 11. FAILURE MEMORY E BACKOFF
+
+Evitar casos como `npc-00213` repetir a mesma ação impossível 1.780 vezes.
+
+Criar memória operacional compacta de falha.
+
+Conceito:
+
+```ts
+{
+  action: "BUY_FOOD",
+  reason: "INSUFFICIENT_FUNDS",
+  blockingCondition: "cash <= requiredPrice",
+  firstFailureAt: ...,
+  lastFailureAt: ...,
+  failureCount: ...,
+  retryAfter?: ...,
+}
+```
+
+Não precisa ser exatamente esta estrutura.
+
+Quando uma ação falha repetidamente pela mesma causa:
+
+- Aumentar backoff.
+- Evitar recalcular continuamente.
+- Manter plano adormecido.
+- Reativar com mudança relevante.
+
+Exemplos de eventos que podem reativar:
+
+- Dinheiro mudou.
+- Emprego mudou.
+- Novo estabelecimento conhecido.
+- Loja abriu.
+- Stock conhecido mudou através de informação válida.
+- Rota desbloqueou.
+- Recebeu alimento.
+- Mudou de região.
+- Relação ofereceu ajuda.
+- Timeout razoável expirou.
+
+Preferir reativação por evento em vez de polling constante.
+
+---
+
+# 12. PREVENÇÃO DE LOOPS CAUSAIS
+
+Impedir cadeias infinitas.
+
+Exemplo:
+
+```text
+Preciso comer
+→ preciso dinheiro
+→ preciso emprego
+→ preciso formação
+→ preciso pagar formação
+→ preciso dinheiro
+→ ...
+```
+
+Implementar:
+
+- Limite de profundidade.
+- Deteção de ciclos.
+- Budget de nós explorados.
+- Budget de CPU.
+- Budget de tempo lógico.
+- Memoização local.
+- Abandono de rotas inviáveis.
+- Horizonte de urgência.
+
+Quando uma solução não pode atender a urgência atual, ela pode tornar-se um objetivo de prazo maior, mas não deve bloquear a busca por resposta imediata.
+
+---
+
+# 13. NÃO CRIAR OMNISCIÊNCIA
+
+O ARP não pode consultar arbitrariamente o mundo inteiro.
+
+Exemplo:
+
+NPC não conhece supermercado B.
+
+Não pode escolhê-lo apenas porque o banco de dados global sabe que existe.
+
+Pode descobri-lo através de:
+
+- Observação.
+- Exploração.
+- Comunicação.
+- Informação comercial.
+- Rotinas.
+- Conhecimento regional plausível.
+- Sistemas existentes.
+
+Não usar índices globais da engine como conhecimento do personagem.
+
+---
+
+# 14. PERSONALIDADE E COMPORTAMENTO
+
+O ARP deve respeitar sistemas existentes.
+
+Duas pessoas na mesma situação não precisam escolher igual.
+
+Exemplo:
+
+NPC honesto e cauteloso:
+
+```text
+sem dinheiro
+→ pede ajuda
+→ procura emprego
+```
+
+NPC impulsivo/desesperado, se mecanismos existentes permitirem:
+
+```text
+sem dinheiro
+→ aceita opção mais arriscada
+```
+
+NPC muito orgulhoso:
+
+```text
+evita pedir ajuda
+```
+
+NPC com relações fortes:
+
+```text
+procura familiar/amigo
+```
+
+Não criar novos traços apenas para suportar isto.
+
+Usar personalidade, reputação, relações e memórias já existentes.
+
+---
+
+# 15. INTEGRAÇÃO COM UTILITY AI
+
+Não duplicar o sistema de decisão.
+
+Fluxo esperado:
+
+```text
+UTILITY AI
+↓
+Seleciona objetivo
+
+PLANNER ATUAL
+↓
+Escolhe ação
+
+RESOLVER
+↓
+Executa
+
+SE SUCESSO
+↓
+continua
+
+SE FALHA CRITICAL/HIGH
+↓
+ARP
+
+ARP
+↓
+entende bloqueio
+↓
+gera/substitui subobjetivo
+↓
+devolve plano plausível
+```
+
+O ARP é uma camada de recuperação.
+
+---
+
+# 16. INTEGRAÇÃO COM SCHEDULER
+
+Falhas não devem gerar tempestades de tarefas.
+
+O ARP deve:
+
+- Respeitar scheduler existente.
+- Agrupar retries.
+- Não criar centenas de tarefas imediatas.
+- Cancelar tentativas obsoletas.
+- Evitar duplicação.
+- Trabalhar com prioridades.
+- Respeitar ações já em execução.
+
+Cada recuperação deve possuir identificação/idempotência quando necessário.
+
+---
+
+# 17. INTEGRAÇÃO COM RNG
+
+Não alterar determinismo.
+
+O ARP não pode consumir RNG de forma diferente simplesmente porque:
+
+- Logging está ativo.
+- Cache existe.
+- Ordem de observação mudou.
+- Testes foram ativados.
+
+Se novas decisões requerem RNG:
+
+- Usar streams apropriados.
+- Preservar ordem canónica.
+- Criar migração quando necessário.
+- Testar save/load.
+- Testar replay.
+
+---
+
+# 18. TESTE-CHAVE — NPC SEM DINHEIRO
+
+Criar cenário controlado equivalente ao problema observado.
+
+NPC:
+
+- Fome crítica.
+- Cash = 0.
+- Desempregado.
+- Sem alimento próprio.
+- Loja conhecida com alimento.
+- Empregos plausíveis disponíveis.
+
+Comportamento esperado:
+
+1. Tenta solução preferida.
+2. Compra falha por falta de dinheiro.
+3. ARP identifica `INSUFFICIENT_FUNDS`.
+4. Identifica ausência de rendimento.
+5. Identifica desemprego.
+6. Gera subobjetivo para conseguir rendimento.
+7. Não repete compra dezenas de vezes enquanto continua com €0.
+8. Procura solução imediata compatível com conhecimento/recursos.
+9. Em paralelo ou depois, procura emprego.
+10. Quando dinheiro ou alimentação se torna disponível, reativa rota adequada.
+
+Não garantir que sobreviva.
+
+Garantir apenas que deixe de martelar irracionalmente uma ação impossível.
+
+---
+
+# 19. OUTROS TESTES DO ARP
+
+## Teste A — Loja fechada
+
+NPC com dinheiro e fome.
+
+Loja fechada.
+
+ARP deve considerar outra fonte conhecida ou esperar abertura.
+
+## Teste B — Sem stock
+
+NPC chega a estabelecimento.
+
+Produto acabou.
+
+ARP deve reagir após observar a falha.
+
+## Teste C — Rota bloqueada
+
+NPC conhece destino.
+
+Rota atual impossível.
+
+Considerar rota alternativa conhecida.
+
+## Teste D — Falha transitória
+
+Recurso temporariamente reservado.
+
+Não transformar isso num plano económico de vários dias.
+
+## Teste E — Ausência de solução
+
+Nenhuma alternativa plausível.
+
+NPC deve poder permanecer em necessidade.
+
+Não inventar solução.
+
+## Teste F — Informação desatualizada
+
+NPC age com crença antiga.
+
+Falha.
+
+Atualiza apenas informação observável.
+
+## Teste G — Recovery loop
+
+Construir ciclo proposital.
+
+Confirmar deteção.
+
+## Teste H — Save/load durante recovery
+
+Salvar NPC com subobjetivo ativo.
+
+Reabrir.
+
+Continuar exatamente.
+
+---
+
+# 20. VALIDAR CASOS REAIS DA FASE 08
+
+Se possível, reproduzir ou reconstruir situações equivalentes a:
+
+- `npc-00213`.
+- Casos de fome prolongada.
+- Falhas por inundação/perigo.
+- Falta de dinheiro.
+- Falta de acesso físico.
+- Horários de retalho.
+
+Verificar quantas tentativas falhadas o ARP elimina.
+
+Medir:
+
+- Tentativas antes.
+- Tentativas depois.
+- CPU antes.
+- CPU depois.
+- Tempo até mudança de estratégia.
+- Número de subobjetivos.
+- Número de retries.
+- Número de loops evitados.
+
+---
+
+# 21. NÃO MASCARAR PROBLEMAS ECONÓMICOS
+
+O ARP não deve corrigir economia artificialmente.
+
+NPC sem emprego pode procurar trabalho.
+
+Mas se não existirem vagas:
+
+- Pode continuar desempregado.
+- Pode não conseguir dinheiro.
+- Pode continuar com fome.
+
+Não criar emprego artificial.
+
+Não dar subsídio inexistente.
+
+Não criar comida.
+
+Não reduzir preços à força.
+
+Não teleportar recursos.
+
+Não garantir sobrevivência.
+
+O ARP melhora a busca de soluções possíveis.
+
+Não garante que elas existam.
+
+---
+
+# 22. CAÇA A BUGS
+
+Enquanto o ARP é integrado, executar testes de stress e procurar bugs antigos/nova regressão.
+
+Focar:
+
+- Ações pendentes duplicadas.
+- Retries infinitos.
+- Recursos reservados indefinidamente.
+- Scheduler starvation.
+- Ações não canceladas.
+- Objetivos órfãos.
+- Subobjetivos circulares.
+- Conhecimento omnisciente.
+- RNG divergente.
+- Save/load divergente.
+- Falhas silenciosas.
+- Transações duplicadas.
+- Contratos inconsistentes.
+- Rotas impossíveis.
+- NPCs presos.
+- Tarefas de recovery acumuladas.
+- Referências inválidas.
+
+Corrigir bugs confirmados.
+
+Documentar causa e teste de regressão.
+
+---
+
+# 23. PERFORMANCE — REGRA PRINCIPAL
+
+Não otimizar por intuição.
+
+Medir antes e depois.
+
+A Fase 08 mostrou que:
+
+- Avanço lógico não explodiu dramaticamente.
+- Persistência/checkpoints/exportação tornaram-se muito caros.
+- RSS chegou a ~5 GiB.
+- Save portátil chegou a ~371 MB.
+- Ledger e recibos dominam grande parte do volume.
+
+A Fase 09 deve atacar desperdícios comprovados.
+
+---
+
+# 24. OTIMIZAÇÃO DE CPU
+
+Perfilar:
+
+- `population.cohort`.
+- Utility AI.
+- ARP.
+- Scheduler.
+- Rotas.
+- Transportes.
+- Rendas.
+- Validação.
+- Persistência.
+- Serialização.
+- Hashing.
+- Checkpoint.
+
+Medir:
+
+- CPU total.
+- CPU por subsistema.
+- CPU por 1.000 NPCs.
+- Tempo por dia lógico.
+- p50/p95/p99.
+- Eventos por segundo.
+- Recovery plans por segundo.
+- Retries evitados.
+
+Especialmente verificar se o ARP economiza CPU ao eliminar tentativas inúteis.
+
+Se o ARP consumir mais CPU que o polling evitado:
+
+- identificar porquê;
+- reduzir profundidade;
+- reduzir branching;
+- melhorar backoff;
+- melhorar triggers por evento.
+
+---
+
+# 25. OTIMIZAÇÃO DE RAM
+
+Medir:
+
+- RSS.
+- heapUsed.
+- heapTotal.
+- external.
+- arrayBuffers.
+- Picos durante checkpoint.
+- Picos durante exportação.
+- Picos durante recuperação.
+- Picos do ARP.
+- Quantidade de failure memories.
+- Quantidade de subobjetivos.
+
+O ARP deve ser compacto.
+
+Não manter árvores completas permanentemente por NPC.
+
+Preferir:
+
+- Estruturas pequenas.
+- IDs.
+- Estados resumidos.
+- Recomputação quando barata.
+- Expiração.
+- Evicção.
+- Compartilhamento de templates imutáveis.
+- Limites por NPC.
+
+Se a árvore causal puder ser reconstruída a partir de regras globais, não persistir cópias idênticas por cidadão.
+
+---
+
+# 26. OTIMIZAÇÃO DE CHECKPOINTS E EXPORTAÇÃO
+
+A Fase 08 mostrou crescimento severo do save e custo elevado de persistência.
+
+Investigar:
+
+- Ledger.
+- Receipts.
+- Histórico financeiro.
+- Deduplicação.
+- Consolidação.
+- Hashes.
+- Serialização.
+- Páginas finais.
+- Materialização.
+
+Objetivo:
+
+Reduzir:
+
+- Tempo de checkpoint.
+- Pico de RAM.
+- Bytes persistidos.
+- Tempo de exportação.
+
+Sem perder:
+
+- Idempotência.
+- História necessária.
+- Compatibilidade.
+- Save/load.
+- Determinismo.
+- Verificação de transações.
+- Continuidade.
+
+---
+
+# 27. COMPACTAÇÃO SEGURA
+
+É permitido experimentar compactação de recibos/históricos.
+
+Mas apenas integrar se provar equivalência.
+
+Exemplo conceitual:
+
+Muitos recibos antigos podem talvez ser consolidados em:
+
+- checkpoint de aplicação.
+- hash.
+- marcador de sequência.
+- estado agregado.
+- janela recente detalhada.
+
+Mas somente se:
+
+- Replay ainda for correto.
+- Transação não puder ser reaplicada.
+- Save/load continuar exato.
+- Auditoria mínima necessária for preservada.
+
+Não apagar dados históricos arbitrariamente.
+
+---
+
+# 28. BCCS / CACHES
+
+A Fase 08 não utilizou BCCS no percurso padrão.
+
+Executar comparações isoladas.
+
+Não ativar automaticamente.
+
+Testar:
+
+1. Sem BCCS.
+2. World Cache.
+3. Turn Cache quando aplicável.
+4. Ambas.
+
+Medir:
+
+- CPU.
+- RSS.
+- I/O.
+- Save size.
+- Cache size.
+- Latência.
+- Hit rate.
+
+Caches descartáveis não devem ser confundidas com estado canónico.
+
+---
+
+# 29. CTS
+
+CTS permanece desligado por padrão.
+
+Não dedicar grande parte da fase a ele.
+
+Pode ser usado em teste curto para verificar se alguma informação do ARP é compatível.
+
+Não expandir CTS em larga escala antes de resolver os gargalos principais.
+
+---
+
+# 30. TESTES POPULACIONAIS
+
+Executar em camadas.
+
+## Pequenos
+
+- 10 NPCs.
+- 100 NPCs.
+- 300 NPCs.
+
+Usar para correctness e depuração.
+
+## Médios
+
+- 1.000 NPCs.
+
+Usar para integração.
+
+## Principal
+
+- 3.000 NPCs.
+
+Executar pelo menos:
+
+- 1 dia.
+- 7 dias.
+- 30 dias.
+
+Se os resultados forem estáveis e houver recursos:
+
+- 60 dias.
+
+## Grande
+
+- 10.000 NPCs / 1 dia.
+
+Executar depois de os testes menores passarem.
+
+Não usar 10.000 para depuração inicial.
+
+---
+
+# 31. TESTE A/B FASE 08 VS FASE 09
+
+Criar benchmark comparável.
+
+Mesma:
+
+- Seed.
+- População.
+- Workload.
+- Configuração.
+- Intervalo temporal.
+
+Comparar:
+
+## Comportamento
+
+- Tentativas falhadas.
+- Falhas repetidas pela mesma causa.
+- Tempo até recovery.
+- NPCs presos.
+- Fome.
+- Emprego.
+- Consumo.
+- Rotas alternativas.
+
+## Performance
+
+- CPU.
+- RSS.
+- Heap.
+- Save size.
+- Checkpoint.
+- Exportação.
+- Scheduler queue.
+- Número de ações.
+
+Não declarar melhoria se workload divergir de forma significativa sem controlar.
+
+---
+
+# 32. OBSERVABILIDADE DO ARP
+
+Adicionar métricas compactas.
+
+Exemplos:
+
+- `recovery.triggered`
+- `recovery.success`
+- `recovery.failed`
+- `recovery.abandoned`
+- `recovery.cycleDetected`
+- `recovery.backoff`
+- `recovery.reactivated`
+- `recovery.depth`
+- `recovery.nodesExplored`
+- `recovery.cpuMs`
+- `failure.sameReasonRepeated`
+- `failure.preventedRetry`
+
+Evitar logs gigantescos.
+
+Usar contadores/agregados.
+
+Permitir tracing detalhado apenas para NPCs selecionados.
+
+---
+
+# 33. INTEGRIDADE
+
+Preservar:
+
+- Atomicidade.
+- Conservação de dinheiro.
+- Conservação de stock.
+- Idempotência.
+- Scheduler.
+- RNG.
+- Journal.
+- Checkpoints.
+- Saves.
+- Migrações.
+- Conhecimento.
+- Relações.
+- Identidade.
+- Memórias.
+- Desenvolvimento.
+- Contratos.
+
+Criar testes de invariantes específicos para recovery.
+
+---
+
+# 34. SAVE COMPATIBILITY
+
+Saves anteriores à Fase 09 devem carregar.
+
+Novos campos devem possuir defaults seguros.
+
+Se failure memory/subobjetivos forem persistidos:
+
+- Versionar schema.
+- Migrar saves.
+- Testar save antigo.
+- Testar save novo.
+- Testar rollback quando suportado.
+
+Não invalidar saves antigos apenas para simplificar implementação.
+
+---
+
+# 35. ENDURANCE RUNNER
+
+Reutilizar runner retomável.
+
+Novos relatórios devem incluir métricas do ARP.
+
+Executar:
+
+- Checkpoints.
+- Hash diário.
+- Resume.
+- Readback.
+- Determinismo.
+
+Classificar tentativas corretamente:
+
+- PASSED.
+- FAILED_INTEGRITY.
+- FAILED_RUNTIME.
+- FAILED_OOM.
+- TIMED_OUT.
+- INCOMPLETE.
+- NOT_RUN.
+
+---
+
+# 36. BUG FIX LOOP
+
+Durante desenvolvimento:
+
+1. Executar teste.
+2. Encontrar bug.
+3. Reproduzir de forma mínima.
+4. Identificar causa.
+5. Criar teste de regressão.
+6. Corrigir.
+7. Executar suíte relevante.
+8. Executar suíte completa em marcos.
+9. Documentar.
+
+Não corrigir sintomas aleatórios sem reprodução.
+
+---
+
+# 37. CRITÉRIOS DE ACEITAÇÃO — ARP
+
+O ARP está aceitável quando:
+
+- Falhas estruturadas existem.
+- NPC distingue causa percebida de causa técnica.
+- Ações CRITICAL/HIGH podem desencadear recovery.
+- Recovery pode criar subobjetivos.
+- Causas estruturais impedem retries inúteis.
+- Backoff funciona.
+- Reativação por mudança relevante funciona.
+- Ciclos são detectados.
+- Orçamento existe.
+- Personalidade e conhecimento são respeitados.
+- Não existe omniscência.
+- RNG permanece determinístico.
+- Save/load preserva recovery.
+- NPC pode falhar legitimamente quando não existe solução.
+
+---
+
+# 38. CRITÉRIOS DE ACEITAÇÃO — PERFORMANCE
+
+Não exigir melhoria universal.
+
+Exigir evidência honesta.
+
+Reportar:
+
+- CPU antes/depois.
+- RSS antes/depois.
+- Heap antes/depois.
+- Checkpoint antes/depois.
+- Save size antes/depois.
+- Exportação antes/depois.
+- Tentativas evitadas.
+- Overhead do ARP.
+
+Se uma otimização piorar resultados:
+
+- rejeitar integração;
+- preservar relatório.
+
+---
+
+# 39. CRITÉRIOS DE ACEITAÇÃO — BUGS
+
+Cada bug corrigido deve ter:
+
+- reprodução;
+- causa;
+- patch;
+- teste;
+- resultado antes/depois.
+
+Bugs não corrigidos devem permanecer documentados.
+
+---
+
+# 40. ARTEFACTOS
+
+Criar:
+
+`artifacts/phases/phase-09/`
+
+Sugestão:
+
+- `baseline.json`
+- `arp-design.md`
+- `failure-catalog.md`
+- `recovery-tests.json`
+- `performance-before.json`
+- `performance-after.json`
+- `memory-before.json`
+- `memory-after.json`
+- `persistence-analysis.json`
+- `bugs-fixed.md`
+- `bugs-open.md`
+- `endurance-summary.json`
+- `phase-summary.md`
+- `recommendations-phase10.md`
+
+Guardar dados grandes comprimidos quando apropriado.
+
+Não criar um changelog monolítico gigantesco.
+
+---
+
+# 41. ORDEM DE EXECUÇÃO
+
+## ETAPA 09-A — Fundação
+
+1. Baseline.
+2. Mapear ações críticas.
+3. Criar catálogo de FailureReasons.
+4. Estruturar resultado de falha.
+5. Testes unitários.
+
+## ETAPA 09-B — ARP
+
+1. Failure analysis.
+2. Goal decomposition.
+3. Recovery planning.
+4. Backoff.
+5. Failure memory.
+6. Event reactivation.
+7. Cycle detection.
+8. Budgets.
+9. Integração Utility AI.
+10. Save/load.
+
+## ETAPA 09-C — Casos reais
+
+1. Fome.
+2. Falta de dinheiro.
+3. Desemprego.
+4. Loja fechada.
+5. Falta de stock.
+6. Acesso bloqueado.
+7. Shelter/weather.
+8. Casos equivalentes à Fase 08.
+
+## ETAPA 09-D — Performance
+
+1. CPU profiler.
+2. RAM profiler.
+3. Persistence profiler.
+4. Otimizações dirigidas por evidência.
+5. Compactação experimental.
+6. Benchmarks A/B.
+
+## ETAPA 09-E — Endurance
+
+1. 300.
+2. 1.000.
+3. 3.000.
+4. 10.000/1d.
+5. 3.000/30d.
+6. 3.000/60d se viável.
+
+## ETAPA 09-F — Relatório
+
+Consolidar dados e recomendações.
+
+---
+
+# 42. SUBAGENTES
+
+Se disponíveis:
+
+## Agente A — ARP Core
+
+Failure analysis, goal decomposition, budgets.
+
+## Agente B — Behavior
+
+Fome, dinheiro, emprego, acesso, casos reais.
+
+## Agente C — Performance
+
+CPU, RAM, profiler, otimização.
+
+## Agente D — Persistence
+
+Checkpoint, ledger, receipts, compactação.
+
+## Agente E — Integrity
+
+RNG, save/load, determinismo, invariantes.
+
+Coordenador principal mantém contratos.
+
+---
+
+# 43. O QUE NÃO FAZER
+
+Não:
+
+- adicionar doenças;
+- adicionar morte por fome;
+- adicionar sistema criminal completo;
+- adicionar governo;
+- adicionar educação;
+- adicionar novas profissões apenas para resolver testes;
+- criar alimento gratuito;
+- criar dinheiro;
+- mudar necessidade de fome para parecer melhor;
+- reduzir inteligência dos NPCs;
+- eliminar história necessária;
+- ativar CTS por padrão;
+- reescrever a engine inteira;
+- trocar TypeScript;
+- trocar scheduler sem necessidade;
+- usar números artificiais só para benchmark melhorar.
+
+---
+
+# 44. RESULTADO DESEJADO
+
+Ao fim da Fase 09, a Blackwater deve ter NPCs capazes de:
+
+1. Tentar uma ação importante.
+2. Perceber que falhou.
+3. Entender o bloqueio dentro do conhecimento disponível.
+4. Evitar repetir infinitamente a mesma tentativa impossível.
+5. Decompor o problema.
+6. Procurar uma rota alternativa plausível.
+7. Trabalhar a causa estrutural.
+8. Reativar planos quando condições mudarem.
+9. Continuar podendo falhar quando nenhuma solução existir.
+
+E a engine deve:
+
+1. Consumir menos CPU onde retries inúteis forem eliminados.
+2. Evitar crescimento descontrolado do ARP.
+3. Melhorar RAM onde medições justificarem.
+4. Reduzir custo de persistência quando possível.
+5. Preservar determinismo.
+6. Preservar saves antigos.
+7. Corrigir bugs encontrados.
+8. Produzir dados suficientes para definir a Fase 10.
+
+---
+
+# 45. PRINCÍPIO FINAL
+
+**O ARP NÃO EXISTE PARA FAZER O NPC VENCER.**
+
+Existe para fazer o NPC **reagir racionalmente ao fracasso dentro dos seus próprios limites**.
+
+Um NPC pobre pode continuar pobre.
+
+Um NPC desempregado pode continuar desempregado.
+
+Um NPC faminto pode continuar faminto.
+
+Um NPC pode morrer futuramente quando sistemas de mortalidade forem implementados.
+
+Mas ele não deve permanecer durante 36 dias a repetir a mesma compra impossível 1.780 vezes sem aprender absolutamente nada com o resultado.
+
+A Blackwater deve distinguir:
+
+**“Não consegui.”**
+
+de:
+
+**“Não consigo desta forma.”**
+
+E deve transformar a segunda frase numa nova pergunta:
+
+**“Então o que preciso resolver para tornar este objetivo possível?”**
+
+Ao mesmo tempo, toda melhoria deve ser medida.
+
+**Mais inteligência não pode significar explosão de CPU.**
+
+**Mais histórico não pode significar crescimento indefinido sem diagnóstico.**
+
+**Mais recuperação não pode significar omniscência.**
+
+**Mais otimização não pode quebrar determinismo.**
+
+Implementa o ARP, testa, mede, corrige bugs, otimiza com provas e produz o relatório completo da Fase 09.
+
+**INICIA A FASE 09 DA BLACKWATER ENGINE.**

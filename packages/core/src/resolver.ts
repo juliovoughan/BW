@@ -37,6 +37,7 @@ class Draft {
   player?: Player;
   constructor(readonly world: WorldState) { this.nextId = world.nextId; }
   isUrbanResident(id: string): boolean { return this.extensionDraft?.urbanResident(id) ?? isUrbanResident(this.world,id); }
+  changedInventoryOwners(): Iterable<string> { return this.lifeDraft.changedInventoryOwners(); }
   inventory(id: string): Readonly<Record<string, number>> | undefined { return this.lifeDraft.inventory(id); }
   housingReservations(id: string): readonly string[] { return this.extensionDraft?.housingReservations(id) ?? this.world.demography?.housingReservations[id] ?? []; }
   id(prefix: string): string { return `${prefix}:${this.nextId++}`; }
@@ -307,7 +308,7 @@ export class StateResolver {
           draft.commit();
           for (const key of writes) claimed.add(key);
           const affected = this.world.society ? {
-            actorIds: [...new Set(proposal.commands.flatMap(command => 'actorId' in command ? [command.actorId] : 'citizenId' in command ? [command.citizenId] : command.type === 'development.actor' ? [command.actor.actorId] : command.type === 'social.encounter' ? [command.a, command.b] : command.type === 'development.record' ? [command.evidence.actorId] : this.world.demography && 'actorIds' in command ? command.actorIds : this.world.demography && command.type === 'demography.arrive' ? this.world.demography.trips[command.tripId]?.actorIds ?? [] : []).concat(this.world.economics ? [...draft.citizens.keys()] : []))].sort(),
+            actorIds: [...new Set(proposal.commands.flatMap(command => 'actorId' in command ? [command.actorId] : 'citizenId' in command ? [command.citizenId] : (command.type === 'development.actor' || command.type === 'recovery.actor') ? [command.actor.actorId] : command.type === 'social.encounter' ? [command.a, command.b] : command.type === 'development.record' ? [command.evidence.actorId] : this.world.demography && 'actorIds' in command ? command.actorIds : this.world.demography && command.type === 'demography.arrive' ? this.world.demography.trips[command.tripId]?.actorIds ?? [] : []).concat(this.world.economics ? [...draft.citizens.keys()] : [], this.world.recovery ? [...draft.accounts.values()].map(account => account.ownerId).concat([...draft.changedInventoryOwners()], proposal.commands.flatMap(command => command.type === 'social.fact' ? command.witnessIds : command.type === 'social.advice' ? [command.learnerId, command.mentorId] : [])) : []))].sort(),
             regionIds: [...new Set(proposal.commands.flatMap(command => command.type === 'region.update' ? [command.regionId] : []))].sort(),
           } : {};
           resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected } });

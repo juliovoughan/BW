@@ -1,0 +1,15 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/recovery09-edge.test.ts > Phase09 bounded parent objectives and recovery edge cases > reactivates a hungry worker when actual production awards a finite earned staff meal
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/recovery09-edge.test.ts:264:68
+    262|       });
+    263|       simulation.advance(90, { interruptible: false });
+    264|       expect(simulation.world.economics!.stats.staffMealsProvided).toB…
+       |                                                                    ^
+    265|       expect(receipts.length).toBeGreaterThan(0);
+    266|       expect(receipts.some(receipt => receipt.nextAt === receipt.at &&…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

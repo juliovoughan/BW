@@ -125,3 +125,13 @@ As prioridades seguintes são recomendações, ainda não implementadas:
 6. Adiar novas mecânicas, expansão de população, mortalidade adicional e CTS como default até tratar riscos medidos.
 
 Limites: horas produtivas por unidade e motivos de cada intenção não foram registados integralmente; disco físico foi medido após o ensaio; journal/BCCS prolongados e Android real não foram medidos. Os relatórios distinguem esses limites dos 60 dias efetivamente concluídos. Ver `artifacts/phases/phase-08/report-07-recommendations.md`.
+
+## Fase 09 — estado e limites
+
+- **IMPLEMENTADO:** ARP opcional para ações 4/5, memória/backoff limitados, objetivo original preservado, procura causal limitada, alternativas conhecidas e reativação seletiva. Gatilhos automáticos de refeição falhada, partida recusada e salário efetivamente em atraso; execução por compra/viagem/contratação/trabalho/refeição reais.
+- **TESTADO:** regressões de caixa zero, vaga local financiada, trabalho e consumo, salário em atraso, stock/rotas/tempo, ausência de omniscência, save/load, journal, rollback, continuidade nos três cérebros e exclusão 1–3. Totais e comandos atuais ficam nas evidências da fase.
+- **PARCIAL:** cobertura automática de todos os futuros serviços vitais/importantes e recuperação geral de objetos/medicina/higiene. O valor `long` do modelo não equivale a planeamento operacional de longo prazo. Rotas materiais de ajuda/crédito/roubo não existem e não foram simuladas.
+- **REJEITADO:** adoção incondicional das otimizações experimentais de validação/serialização sem ganho geral consistente. Os formatos e históricos canónicos foram conservados.
+- **EM VALIDAÇÃO:** população de 3.000 durante períodos prolongados, A/B repetido e custos reais do novo comportamento. Consultar o manifesto da Fase09 para saber quantos dias foram confirmados; os 60 dias históricos da Fase08 não certificam automaticamente esta revisão.
+
+Priorizar evidências de recovery, gargalos de persistência e eficiência de contextos antes de novas mecânicas ou de CTS por omissão.

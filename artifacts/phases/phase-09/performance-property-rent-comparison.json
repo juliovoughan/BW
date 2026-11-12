@@ -1,0 +1,794 @@
+{
+  "status": "PASSED",
+  "createdAt": "2026-11-11T18:25:47.069297+00:00",
+  "scope": "Controlled actual-resolver rent-collection subsystem only; not whole engine day performance.",
+  "method": "Five independent processes per population and mode; same-process warmup of 100 NPCs; identical seed, workload and commands; alternating mode order; no outlier discarded. Trials are excluded. Host CPU contention affected early samples; wall results require particular caution.",
+  "baselineCommit": "ef6cc74",
+  "candidatePatch": "performance-property-candidate.patch",
+  "rows": [
+    {
+      "population": 100,
+      "reference": {
+        "files": [
+          "performance-property-reference-100-rep1.json",
+          "performance-property-reference-100-rep2.json",
+          "performance-property-reference-100-rep3.json",
+          "performance-property-reference-100-rep4.json",
+          "performance-property-reference-100-rep5.json"
+        ],
+        "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+        "cpuMs": {
+          "count": 5,
+          "median": 44.977,
+          "min": 24.589,
+          "max": 65.451,
+          "medianAbsoluteDeviation": 15.848999999999997,
+          "values": [
+            65.451,
+            45.137,
+            29.128,
+            44.977,
+            24.589
+          ]
+        },
+        "wallMs": {
+          "count": 5,
+          "median": 63.22856600000023,
+          "min": 21.010447000000113,
+          "max": 80.56850500000019,
+          "medianAbsoluteDeviation": 17.33993899999996,
+          "values": [
+            71.830017,
+            63.22856600000023,
+            27.780653999999686,
+            80.56850500000019,
+            21.010447000000113
+          ]
+        },
+        "cpuUserMs": {
+          "count": 5,
+          "median": 36.692,
+          "min": 24.531,
+          "max": 58.232,
+          "medianAbsoluteDeviation": 7.564,
+          "values": [
+            58.232,
+            42.402,
+            29.128,
+            36.692,
+            24.531
+          ]
+        },
+        "cpuSystemMs": {
+          "count": 5,
+          "median": 2.735,
+          "min": 0,
+          "max": 8.285,
+          "medianAbsoluteDeviation": 2.735,
+          "values": [
+            7.219,
+            2.735,
+            0,
+            8.285,
+            0.058
+          ]
+        },
+        "gcCount": {
+          "count": 5,
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "medianAbsoluteDeviation": 0,
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "gcDurationMs": {
+          "count": 5,
+          "median": 2.7203829996287823,
+          "min": 1.7210770025849342,
+          "max": 22.228753998875618,
+          "medianAbsoluteDeviation": 0.34717699885368347,
+          "values": [
+            22.228753998875618,
+            2.7203829996287823,
+            2.818417999893427,
+            2.373206000775099,
+            1.7210770025849342
+          ]
+        },
+        "processMaxRssBytes": {
+          "count": 5,
+          "median": 110833664,
+          "min": 108498944,
+          "max": 111841280,
+          "medianAbsoluteDeviation": 1007616,
+          "values": [
+            111841280,
+            110833664,
+            108498944,
+            109002752,
+            111222784
+          ]
+        },
+        "heapUsedAfter": {
+          "count": 5,
+          "median": 31762880,
+          "min": 31534192,
+          "max": 32091024,
+          "medianAbsoluteDeviation": 211600,
+          "values": [
+            31534192,
+            31762880,
+            31551280,
+            31868560,
+            32091024
+          ]
+        }
+      },
+      "candidate": {
+        "files": [
+          "performance-property-candidate-100-rep1.json",
+          "performance-property-candidate-100-rep2.json",
+          "performance-property-candidate-100-rep3.json",
+          "performance-property-candidate-100-rep4.json",
+          "performance-property-candidate-100-rep5.json"
+        ],
+        "runtimeSha256": "362ac56ab8e0538c752ceebd2a6f0eb4350232c65e2c6e3baa7637ce869db465",
+        "cpuMs": {
+          "count": 5,
+          "median": 38.757,
+          "min": 24.507,
+          "max": 52.29,
+          "medianAbsoluteDeviation": 7.989999999999998,
+          "values": [
+            24.507,
+            38.757,
+            42.269,
+            52.29,
+            30.767
+          ]
+        },
+        "wallMs": {
+          "count": 5,
+          "median": 42.51758299999983,
+          "min": 19.036632999999938,
+          "max": 106.2437600000003,
+          "medianAbsoluteDeviation": 10.651535999999851,
+          "values": [
+            19.036632999999938,
+            45.689944000000196,
+            42.51758299999983,
+            106.2437600000003,
+            31.86604699999998
+          ]
+        },
+        "cpuUserMs": {
+          "count": 5,
+          "median": 24.507,
+          "min": 19.631,
+          "max": 40.947,
+          "medianAbsoluteDeviation": 3.6479999999999997,
+          "values": [
+            24.507,
+            20.859,
+            40.947,
+            19.631,
+            26.253
+          ]
+        },
+        "cpuSystemMs": {
+          "count": 5,
+          "median": 4.514,
+          "min": 0,
+          "max": 32.659,
+          "medianAbsoluteDeviation": 4.514,
+          "values": [
+            0,
+            17.898,
+            1.322,
+            32.659,
+            4.514
+          ]
+        },
+        "gcCount": {
+          "count": 5,
+          "median": 0,
+          "min": 0,
+          "max": 1,
+          "medianAbsoluteDeviation": 0,
+          "values": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        "gcDurationMs": {
+          "count": 5,
+          "median": 0,
+          "min": 0,
+          "max": 15.866475999355316,
+          "medianAbsoluteDeviation": 0,
+          "values": [
+            0,
+            0,
+            6.980236999690533,
+            15.866475999355316,
+            0
+          ]
+        },
+        "processMaxRssBytes": {
+          "count": 5,
+          "median": 105168896,
+          "min": 103387136,
+          "max": 107220992,
+          "medianAbsoluteDeviation": 1409024,
+          "values": [
+            104980480,
+            105168896,
+            106577920,
+            107220992,
+            103387136
+          ]
+        },
+        "heapUsedAfter": {
+          "count": 5,
+          "median": 41432720,
+          "min": 26265400,
+          "max": 41944032,
+          "medianAbsoluteDeviation": 511312,
+          "values": [
+            41944032,
+            41432720,
+            26281984,
+            26265400,
+            41859432
+          ]
+        }
+      },
+      "equivalence": {
+        "fullInitialSha256": "a0a82b6ff6bf2876a8f7c1c534304c17e53f19de7a7394390232f831c5e338db",
+        "fullFinalSha256": "9c4c7674ddc1b1bf6e6b35fdd7252f01bf8ad1918a25990f903f5896fe50de18",
+        "initialSaveBytes": 454486,
+        "finalSaveBytes": 469033,
+        "allTenSamplesIdentical": true
+      },
+      "deltaPercent": {
+        "cpuMs": -13.829290526268977,
+        "wallMs": -32.75573733555862,
+        "processMaxRssBytes": -5.111053623563322,
+        "gcCount": -100.0,
+        "gcDurationMs": -100.0
+      }
+    },
+    {
+      "population": 1000,
+      "reference": {
+        "files": [
+          "performance-property-reference-1000-rep1.json",
+          "performance-property-reference-1000-rep2.json",
+          "performance-property-reference-1000-rep3.json",
+          "performance-property-reference-1000-rep4.json",
+          "performance-property-reference-1000-rep5.json"
+        ],
+        "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+        "cpuMs": {
+          "count": 5,
+          "median": 1444.346,
+          "min": 1237.303,
+          "max": 1609.777,
+          "medianAbsoluteDeviation": 165.43100000000004,
+          "values": [
+            1237.303,
+            1561.289,
+            1444.346,
+            1266.703,
+            1609.777
+          ]
+        },
+        "wallMs": {
+          "count": 5,
+          "median": 1564.9821889999998,
+          "min": 1341.533207,
+          "max": 2183.9420509999995,
+          "medianAbsoluteDeviation": 168.888017,
+          "values": [
+            2183.9420509999995,
+            1564.9821889999998,
+            1517.097918,
+            1341.533207,
+            1733.8702059999998
+          ]
+        },
+        "cpuUserMs": {
+          "count": 5,
+          "median": 1434.371,
+          "min": 1194.001,
+          "max": 1575.141,
+          "medianAbsoluteDeviation": 140.76999999999998,
+          "values": [
+            1194.001,
+            1507.538,
+            1434.371,
+            1247.952,
+            1575.141
+          ]
+        },
+        "cpuSystemMs": {
+          "count": 5,
+          "median": 34.636,
+          "min": 9.975,
+          "max": 53.751,
+          "medianAbsoluteDeviation": 15.885000000000002,
+          "values": [
+            43.302,
+            53.751,
+            9.975,
+            18.751,
+            34.636
+          ]
+        },
+        "gcCount": {
+          "count": 5,
+          "median": 47,
+          "min": 47,
+          "max": 47,
+          "medianAbsoluteDeviation": 0,
+          "values": [
+            47,
+            47,
+            47,
+            47,
+            47
+          ]
+        },
+        "gcDurationMs": {
+          "count": 5,
+          "median": 62.34653401747346,
+          "min": 37.02108599618077,
+          "max": 175.65541399642825,
+          "medianAbsoluteDeviation": 25.325448021292686,
+          "values": [
+            98.55582300573587,
+            175.65541399642825,
+            62.34653401747346,
+            41.12204199656844,
+            37.02108599618077
+          ]
+        },
+        "processMaxRssBytes": {
+          "count": 5,
+          "median": 163450880,
+          "min": 161017856,
+          "max": 169119744,
+          "medianAbsoluteDeviation": 1568768,
+          "values": [
+            163450880,
+            161017856,
+            169119744,
+            162361344,
+            165019648
+          ]
+        },
+        "heapUsedAfter": {
+          "count": 5,
+          "median": 57714096,
+          "min": 53675888,
+          "max": 62000352,
+          "medianAbsoluteDeviation": 3723520,
+          "values": [
+            62000352,
+            57714096,
+            61437616,
+            54182280,
+            53675888
+          ]
+        }
+      },
+      "candidate": {
+        "files": [
+          "performance-property-candidate-1000-rep1.json",
+          "performance-property-candidate-1000-rep2.json",
+          "performance-property-candidate-1000-rep3.json",
+          "performance-property-candidate-1000-rep4.json",
+          "performance-property-candidate-1000-rep5.json"
+        ],
+        "runtimeSha256": "362ac56ab8e0538c752ceebd2a6f0eb4350232c65e2c6e3baa7637ce869db465",
+        "cpuMs": {
+          "count": 5,
+          "median": 1538.467,
+          "min": 1200.669,
+          "max": 1648.782,
+          "medianAbsoluteDeviation": 110.31499999999983,
+          "values": [
+            1538.467,
+            1648.782,
+            1225.724,
+            1200.669,
+            1544.729
+          ]
+        },
+        "wallMs": {
+          "count": 5,
+          "median": 1613.3694380000002,
+          "min": 1261.3178919999998,
+          "max": 2779.1454239999994,
+          "medianAbsoluteDeviation": 352.05154600000037,
+          "values": [
+            2779.1454239999994,
+            2523.218457,
+            1261.3178919999998,
+            1312.9502500000003,
+            1613.3694380000002
+          ]
+        },
+        "cpuUserMs": {
+          "count": 5,
+          "median": 1476.95,
+          "min": 1168.56,
+          "max": 1563.268,
+          "medianAbsoluteDeviation": 86.31799999999998,
+          "values": [
+            1476.95,
+            1563.268,
+            1204.247,
+            1168.56,
+            1516.35
+          ]
+        },
+        "cpuSystemMs": {
+          "count": 5,
+          "median": 32.109,
+          "min": 21.477,
+          "max": 85.514,
+          "medianAbsoluteDeviation": 10.632000000000001,
+          "values": [
+            61.517,
+            85.514,
+            21.477,
+            32.109,
+            28.379
+          ]
+        },
+        "gcCount": {
+          "count": 5,
+          "median": 43,
+          "min": 42,
+          "max": 43,
+          "medianAbsoluteDeviation": 0,
+          "values": [
+            43,
+            43,
+            43,
+            42,
+            43
+          ]
+        },
+        "gcDurationMs": {
+          "count": 5,
+          "median": 52.18709199503064,
+          "min": 30.59622099623084,
+          "max": 234.41530998423696,
+          "medianAbsoluteDeviation": 21.5908709987998,
+          "values": [
+            113.04007599502802,
+            234.41530998423696,
+            30.59622099623084,
+            52.18709199503064,
+            47.58659200742841
+          ]
+        },
+        "processMaxRssBytes": {
+          "count": 5,
+          "median": 166572032,
+          "min": 161013760,
+          "max": 169398272,
+          "medianAbsoluteDeviation": 2826240,
+          "values": [
+            167907328,
+            161013760,
+            169398272,
+            166572032,
+            161103872
+          ]
+        },
+        "heapUsedAfter": {
+          "count": 5,
+          "median": 66878600,
+          "min": 41140776,
+          "max": 70960792,
+          "medianAbsoluteDeviation": 4082192,
+          "values": [
+            62054216,
+            66878600,
+            68430608,
+            70960792,
+            41140776
+          ]
+        }
+      },
+      "equivalence": {
+        "fullInitialSha256": "1130fb5ef5e9249c302000e5292e0513cf2bafa7fcba2149d7e4b0d8dd114d98",
+        "fullFinalSha256": "693f11e2bbc92b2389576408523f3dbfc4b8fef29d7c428d7eb11fe48a221779",
+        "initialSaveBytes": 4244471,
+        "finalSaveBytes": 4390963,
+        "allTenSamplesIdentical": true
+      },
+      "deltaPercent": {
+        "cpuMs": 6.516513356217968,
+        "wallMs": 3.091872184878919,
+        "processMaxRssBytes": 1.9095351459716747,
+        "gcCount": -8.510638297872342,
+        "gcDurationMs": -16.29511917951284
+      }
+    },
+    {
+      "population": 3000,
+      "reference": {
+        "files": [
+          "performance-property-reference-3000-rep1.json",
+          "performance-property-reference-3000-rep2.json",
+          "performance-property-reference-3000-rep3.json",
+          "performance-property-reference-3000-rep4.json",
+          "performance-property-reference-3000-rep5.json"
+        ],
+        "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+        "cpuMs": {
+          "count": 5,
+          "median": 17210.766,
+          "min": 14473.779,
+          "max": 21609.773,
+          "medianAbsoluteDeviation": 2046.183000000001,
+          "values": [
+            21609.773,
+            15586.058,
+            19256.949,
+            14473.779,
+            17210.766
+          ]
+        },
+        "wallMs": {
+          "count": 5,
+          "median": 23082.253135,
+          "min": 14317.60092,
+          "max": 37310.729895,
+          "medianAbsoluteDeviation": 7582.5512389999985,
+          "values": [
+            37310.729895,
+            15499.701896,
+            23082.253135,
+            14317.60092,
+            24227.121907
+          ]
+        },
+        "cpuUserMs": {
+          "count": 5,
+          "median": 16491.429,
+          "min": 13850.321,
+          "max": 20268.313,
+          "medianAbsoluteDeviation": 1836.5770000000011,
+          "values": [
+            20268.313,
+            14856.149,
+            18328.006,
+            13850.321,
+            16491.429
+          ]
+        },
+        "cpuSystemMs": {
+          "count": 5,
+          "median": 729.909,
+          "min": 623.458,
+          "max": 1341.46,
+          "medianAbsoluteDeviation": 106.45100000000002,
+          "values": [
+            1341.46,
+            729.909,
+            928.943,
+            623.458,
+            719.337
+          ]
+        },
+        "gcCount": {
+          "count": 5,
+          "median": 49,
+          "min": 49,
+          "max": 50,
+          "medianAbsoluteDeviation": 0,
+          "values": [
+            49,
+            50,
+            49,
+            49,
+            49
+          ]
+        },
+        "gcDurationMs": {
+          "count": 5,
+          "median": 263.4060330092907,
+          "min": 139.6319610029459,
+          "max": 399.4857830107212,
+          "medianAbsoluteDeviation": 95.50204900279641,
+          "values": [
+            399.4857830107212,
+            167.90398400649428,
+            263.4060330092907,
+            139.6319610029459,
+            264.7620879895985
+          ]
+        },
+        "processMaxRssBytes": {
+          "count": 5,
+          "median": 277291008,
+          "min": 271216640,
+          "max": 278032384,
+          "medianAbsoluteDeviation": 741376,
+          "values": [
+            277929984,
+            271216640,
+            278032384,
+            277291008,
+            274006016
+          ]
+        },
+        "heapUsedAfter": {
+          "count": 5,
+          "median": 84360992,
+          "min": 78837832,
+          "max": 131376504,
+          "medianAbsoluteDeviation": 5523160,
+          "values": [
+            84360992,
+            78837832,
+            131376504,
+            81657184,
+            123195760
+          ]
+        }
+      },
+      "candidate": {
+        "files": [
+          "performance-property-candidate-3000-rep1.json",
+          "performance-property-candidate-3000-rep2.json",
+          "performance-property-candidate-3000-rep3.json",
+          "performance-property-candidate-3000-rep4.json",
+          "performance-property-candidate-3000-rep5.json"
+        ],
+        "runtimeSha256": "362ac56ab8e0538c752ceebd2a6f0eb4350232c65e2c6e3baa7637ce869db465",
+        "cpuMs": {
+          "count": 5,
+          "median": 13540.109,
+          "min": 12495.789,
+          "max": 15016.402,
+          "medianAbsoluteDeviation": 777.348,
+          "values": [
+            15016.402,
+            12495.789,
+            13540.109,
+            12762.761,
+            13556.258
+          ]
+        },
+        "wallMs": {
+          "count": 5,
+          "median": 13407.177282,
+          "min": 12497.736049,
+          "max": 16209.650772999998,
+          "medianAbsoluteDeviation": 756.0970660000021,
+          "values": [
+            16209.650772999998,
+            12497.736049,
+            13407.177282,
+            12651.080215999998,
+            14018.068698
+          ]
+        },
+        "cpuUserMs": {
+          "count": 5,
+          "median": 13006.308,
+          "min": 11790.028,
+          "max": 14300.345,
+          "medianAbsoluteDeviation": 930.1920000000009,
+          "values": [
+            14300.345,
+            11790.028,
+            13006.308,
+            12076.116,
+            13020.696
+          ]
+        },
+        "cpuSystemMs": {
+          "count": 5,
+          "median": 686.645,
+          "min": 533.801,
+          "max": 716.057,
+          "medianAbsoluteDeviation": 29.412000000000035,
+          "values": [
+            716.057,
+            705.761,
+            533.801,
+            686.645,
+            535.562
+          ]
+        },
+        "gcCount": {
+          "count": 5,
+          "median": 26,
+          "min": 24,
+          "max": 26,
+          "medianAbsoluteDeviation": 0,
+          "values": [
+            24,
+            26,
+            26,
+            26,
+            26
+          ]
+        },
+        "gcDurationMs": {
+          "count": 5,
+          "median": 157.54207700118423,
+          "min": 120.45871000364423,
+          "max": 171.21410699933767,
+          "medianAbsoluteDeviation": 13.672029998153448,
+          "values": [
+            171.21410699933767,
+            163.71115599945188,
+            133.09039800986648,
+            120.45871000364423,
+            157.54207700118423
+          ]
+        },
+        "processMaxRssBytes": {
+          "count": 5,
+          "median": 289673216,
+          "min": 283275264,
+          "max": 295251968,
+          "medianAbsoluteDeviation": 2813952,
+          "values": [
+            286859264,
+            295251968,
+            283275264,
+            290197504,
+            289673216
+          ]
+        },
+        "heapUsedAfter": {
+          "count": 5,
+          "median": 81722872,
+          "min": 79048744,
+          "max": 106356400,
+          "medianAbsoluteDeviation": 2228904,
+          "values": [
+            106356400,
+            81722872,
+            79048744,
+            82420264,
+            79493968
+          ]
+        }
+      },
+      "equivalence": {
+        "fullInitialSha256": "5c8e83337881ed57c684c79029af3534a6bae1936e833d69f93a2a80ea35824e",
+        "fullFinalSha256": "62920249245eca499acc50f63fb80b10a50ec6871fc9d4154d3ded7e0ef9e8cd",
+        "initialSaveBytes": 12643415,
+        "finalSaveBytes": 13085103,
+        "allTenSamplesIdentical": true
+      },
+      "deltaPercent": {
+        "cpuMs": -21.327679430421632,
+        "wallMs": -41.9156474734675,
+        "processMaxRssBytes": 4.465419953322103,
+        "gcCount": -46.93877551020408,
+        "gcDurationMs": -40.19040672632297
+      }
+    }
+  ],
+  "wholeWorkloadValidation": "NOT_RUN_YET; adoption decision deferred until matched full simulated day samples."
+}

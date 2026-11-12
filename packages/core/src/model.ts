@@ -1,3 +1,4 @@
+import type { RecoveryState, RecoveryActor, RecoveryStats } from './recovery/model';
 import type { WarmArchiveState } from './storage/warm-archive';
 import type { IndustryCommand, IndustryState } from './industry/model';
 import type { PropertyCommand, PropertyState } from './property/model';
@@ -45,7 +46,8 @@ export interface WorldState {
   industry?: IndustryState; property?: PropertyState; mobility?: MobilityState;
   economics?: EconomicState; demography?: DemographyState;
   society?: SocietyState; autonomy?: AutonomyState; ecology?: EcologyState; transport?: TransportState;
-  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06'; brainDistances?: { individual: number; batch: number; hysteresis: number } };
+  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09'; brainDistances?: { individual: number; batch: number; hysteresis: number } };
+  recovery?: RecoveryState;
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;
   citizens: Record<EntityId, Citizen>; archives: Record<EntityId, CitizenArchive>; buildings: Record<EntityId, Building>;
@@ -58,6 +60,8 @@ export type RegionPatch = Partial<Omit<Region, 'id' | 'name' | 'biome' | 'center
 export type WorldCommand =
   | IndustryCommand | PropertyCommand | MobilityCommand
   | SocietyCommand | AutonomyCommand | EcologyCommand | TransportCommand | EconomicCommand | DemographyCommand
+  | { type: 'recovery.actor'; actor: RecoveryActor }
+  | { type: 'recovery.stats'; key: keyof RecoveryStats; delta: number }
   | LifeCommand
   | { type: 'entity.move'; actorId: string; to: Position; reason: string }
   | { type: 'citizen.update'; citizenId: string; patch: CitizenPatch }

@@ -1,3 +1,5 @@
+import type { AdaptiveRecoveryEngine } from '../recovery/engine';
+import { mealFailure } from '../recovery/failures';
 import { isInTransit, planJourney, type JourneyPurpose, isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
@@ -15,6 +17,8 @@ const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Three light shared decision engines, one persisted state per citizen, one central temporal queue. */
 export class PopulationEngine {
+  private recovery?: AdaptiveRecoveryEngine;
+  setRecovery(recovery: AdaptiveRecoveryEngine): void { this.recovery = recovery; }
   readonly profiling = new PopulationProfiler();
   private readonly individual = new IndividualBrain();
   private readonly collective = new CollectiveFullBrain();
@@ -340,15 +344,18 @@ export class PopulationEngine {
         const markets = context.storm && context.shelteredAtHome ? [] : this.marketIdsByRegion.get(citizen.position.regionId) ?? [];
         const meal = planMeal(world, citizen.id, markets);
         if (meal.fed) {
-          commands.push(...meal.commands);
+          commands.push(...meal.commands, ...(this.recovery?.mealCompletedCommands(citizen.id) ?? []));
           current.needs = { ...needs, hunger: round(needs.hunger - (meal.nutrition ?? world.life.goods.bread?.nutrition ?? 0)) };
           if (context.storm && context.shelteredAtHome) {
             const consumed = meal.commands.find((command): command is Extract<WorldCommand, { type: 'economic.consume' }> => command.type === 'economic.consume');
             context = { ...context, hasOwnedMeal: ownedMealAvailable(world, citizen.id, consumed) };
           }
+        } else if (this.recovery?.enabled) {
+          commands.push(...this.recovery.failureCommands(mealFailure(world, citizen, current.needs.hunger, context.storm && context.shelteredAtHome, markets)));
         }
       }
     }
+    if (citizen.activity.kind === 'sleeping' && completed) commands.push(...(this.recovery?.actionCompletedCommands(citizen.id, 'rest') ?? []));
     const socialStart = this.profiling.start();
     if (citizen.activity.kind === 'socializing') {
       const partner = citizen.activity.targetId ? world.citizens[citizen.activity.targetId] : undefined;
@@ -369,6 +376,13 @@ export class PopulationEngine {
     patch.needs = current.needs;
     if (world.economics) context = { ...context, foodProductionOpportunity: this.foodProductionOpportunity(current,context) };
     const utilityStart = this.profiling.start();
+    const stagedRecovery = commands.find((command): command is Extract<WorldCommand, { type: 'recovery.actor' }> => command.type === 'recovery.actor')?.actor;
+    if (this.recovery && !this.recovery.mayAttemptMeal(citizen.id, stagedRecovery)) {
+      // Remove only the actually failed, still infeasible option. Existing
+      // scores, needs and normal paid work/rest routines remain unchanged.
+      context = { ...context, blockedMeal: true };
+      commands.push({ type: 'recovery.stats', key: 'preventedRetries', delta: 1 });
+    }
     const intention = this.decide(current, brain, context);
     this.profiling.finish('utility', utilityStart, brain);
     const planningStart = this.profiling.start();
@@ -384,13 +398,28 @@ export class PopulationEngine {
         Object.defineProperty(routingCitizens, citizen.id, { value: current, enumerable: true });
         routingWorld = { ...world, citizens: routingCitizens };
       }
-      const plan = planJourney(routingWorld, citizen.id, result.activity.destination, purpose, result.activity.targetId);
-      if (plan.ok && plan.journey) {
+      const targetId = result.activity.targetId;
+      const permitted = this.recovery?.mayAttemptTravel(citizen.id, targetId) ?? true;
+      const plan = permitted ? planJourney(routingWorld, citizen.id, result.activity.destination, purpose, targetId) : undefined;
+      if (plan?.ok && plan.journey) {
         commands.push(...plan.commands);
         result.activity = { ...result.activity, until: plan.journey.eta };
       } else {
         // Inaccessible or unaffordable routes create a bounded retry, never a
         // free teleport or an impossible work/eat action at the destination.
+        if (this.recovery?.enabled) {
+          if (permitted) {
+            const reason = plan?.reason === 'Insufficient travel funds' ? 'INSUFFICIENT_FUNDS' as const : plan?.reason === 'Actor is already travelling or using an object' ? 'RESOURCE_RESERVED' as const : 'ROUTE_BLOCKED' as const;
+            const staged = commands.find((command): command is Extract<WorldCommand, { type: 'recovery.actor' }> => command.type === 'recovery.actor')?.actor;
+            const parent = staged ?? world.recovery?.actors[citizen.id];
+            commands.push(...this.recovery.failureCommands({
+              id: `${citizen.id}:travel:${now}:${targetId ?? 'destination'}`, actorId: citizen.id, at: now, action: 'travel', level: 4, priority: 'HIGH',
+              trueReason: reason, perceivedReason: reason, observableByActor: true,
+              ...(targetId ? { perceivedTargetId: targetId } : {}),
+              ...(parent && (!parent.subgoals.length || parent.subgoals.some(goal => goal.status !== 'completed' && goal.status !== 'abandoned')) ? { sourceGoalId: parent.objective?.id ?? parent.failures.at(-1)!.id } : {}),
+            }, staged));
+          } else commands.push({ type: 'recovery.stats', key: 'preventedRetries', delta: 1 });
+        }
         result.activity = { kind: 'idle', startedAt: now, until: now + 15 };
       }
     }
@@ -409,7 +438,7 @@ export class PopulationEngine {
       if (brain === 'batch') return this.collective.decide(citizen, preparedContext);
       return this.simple.decide(citizen, preparedContext);
     };
-    return this.causal ? this.causal.decide(citizen, brain, context, execute) : execute(context);
+    return this.causal && !context.blockedMeal ? this.causal.decide(citizen, brain, context, execute) : execute(context);
   }
 
   private foodProductionOpportunity(citizen: Citizen, context: SharedContext): boolean {

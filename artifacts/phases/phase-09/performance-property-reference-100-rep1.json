@@ -1,0 +1,90 @@
+{
+  "status": "PASSED",
+  "version": "phase09-property-v1",
+  "startedAt": "2026-11-11T18:20:13.014Z",
+  "endedAt": "2026-11-11T18:20:13.814Z",
+  "source": {
+    "commit": "ef6cc74f097b6f6a8e7077cbebede247de873f6d",
+    "runtimeDirty": false,
+    "runtimeSha256": "aa2463bf340b72ca6eafda65518c57669ac2ee54d0573c29be776589dccd2abe",
+    "fingerprintFiles": 174
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater09-property-reference/tools/benchmark/phase09-property.ts",
+    "--population",
+    "100",
+    "--output",
+    "/workspace/blackwater-engine/artifacts/phases/phase-09/performance-property-reference-100-rep1.json"
+  ],
+  "config": {
+    "population": 100,
+    "seed": "blackwater-phase09-property-v1",
+    "workload": "phase06-initial-rent-collection",
+    "warmupPopulation": 100
+  },
+  "moduleLocations": {
+    "core": "file:///workspace/blackwater09-property-reference/packages/core/src/index.ts",
+    "simulation": "file:///workspace/blackwater09-property-reference/packages/simulation/src/index.ts"
+  },
+  "measured": {
+    "population": 100,
+    "rents": 100,
+    "initial": {
+      "sha256": "a0a82b6ff6bf2876a8f7c1c534304c17e53f19de7a7394390232f831c5e338db",
+      "bytes": 454486
+    },
+    "final": {
+      "sha256": "9c4c7674ddc1b1bf6e6b35fdd7252f01bf8ad1918a25990f903f5896fe50de18",
+      "bytes": 469033
+    },
+    "logicalAt": 1860,
+    "wallMs": 71.830017,
+    "cpuUserMs": 58.232,
+    "cpuSystemMs": 7.219,
+    "cpuMs": 65.451,
+    "measuredInterval": {
+      "startMs": 1603.365739,
+      "endMs": 1675.195756
+    },
+    "memoryBefore": {
+      "atMs": 1603.358288,
+      "rss": 103321600,
+      "heapTotal": 59904000,
+      "heapUsed": 40562792,
+      "external": 4401160,
+      "arrayBuffers": 1729063,
+      "heapLimit": 2348810240,
+      "availableHeap": 2308207616
+    },
+    "memoryAfter": {
+      "atMs": 1675.29946,
+      "rss": 105811968,
+      "heapTotal": 60166144,
+      "heapUsed": 31534192,
+      "external": 4401160,
+      "arrayBuffers": 1258193,
+      "heapLimit": 2348810240,
+      "availableHeap": 2317236200
+    }
+  },
+  "gc": {
+    "events": [
+      {
+        "atMs": 1609.550057,
+        "durationMs": 22.228753998875618,
+        "kind": 1
+      }
+    ],
+    "count": 1,
+    "durationMs": 22.228753998875618
+  },
+  "processMaxRssBytes": 111841280,
+  "limitations": [
+    "Subsystem workload: initial phase06 world, all active legacy-free leases collected once with one real transaction each. This is not a complete simulated day.",
+    "Controlled clock advances to rent due time without running other engines. Initial and final hashes cover the complete portable world/RNG/empty scheduler for this defined workload.",
+    "Validation, hashing, initialization and warmup are outside measured rent-loop CPU/wall. All contribute to OS process maxRSS.",
+    "Endpoint memory samples can miss synchronous peaks. No GC is forced. GC events are filtered by the measured loop interval.",
+    "Each invocation is one independent sample after a small same-process warmup; repeated-run summaries belong to the comparison report."
+  ]
+}

@@ -1,0 +1,508 @@
+{
+  "workloadVersion": "phase09-controlled-recovery-v1",
+  "node": "v24.19.0",
+  "parameters": {
+    "populations": [
+      10
+    ],
+    "scenarios": [
+      "cash-zero"
+    ],
+    "modes": [
+      "conventional"
+    ],
+    "minutes": 120,
+    "repetitions": 1
+  },
+  "results": [
+    {
+      "repetition": 0,
+      "at": "2026-11-11T18:27:15.113Z",
+      "scenario": "cash-zero",
+      "seed": "phase09-recovery-cash-zero-v1",
+      "population": 10,
+      "baseWorkload": "phase06",
+      "recoveryEnabled": false,
+      "minutes": 120,
+      "sampleMinutes": 60,
+      "setup": [
+        "Focal adult is unemployed, has cash zero through an accounted transfer, hunger 95 and a scheduled twenty-minute meal attempt.",
+        "Both A/B modes share an identical hundred-minute phase06 prelude before fixture setup; the prelude is outside the reported simulation interval.",
+        "The initial location is a visible open real retailer; an existing out-of-region job notice was read through SocialEngine.discoverJob.",
+        "Existing owned edible goods are reallocated to the represented exterior, without changing global totals."
+      ],
+      "status": "PASSED",
+      "simulationWallMs": 279.1119829999998,
+      "simulationCpu": {
+        "user": 90819,
+        "system": 19726
+      },
+      "initialMemory": {
+        "atMs": 4814.87316,
+        "rss": 106500096,
+        "heapTotal": 58593280,
+        "heapUsed": 30181048,
+        "external": 4262280,
+        "arrayBuffers": 1521175,
+        "heapLimit": 2348810240,
+        "availableHeap": 2318596656
+      },
+      "observedPeakMemory": {
+        "atMs": 5055.01285,
+        "rss": 112136192,
+        "heapTotal": 59379712,
+        "heapUsed": 38184112,
+        "external": 4193264,
+        "arrayBuffers": 1521191,
+        "heapLimit": 2348810240,
+        "availableHeap": 2310597920
+      },
+      "finalMemory": {
+        "atMs": 5108.633857,
+        "rss": 113840128,
+        "heapTotal": 60108800,
+        "heapUsed": 27968736,
+        "external": 4193264,
+        "arrayBuffers": 1520983,
+        "heapLimit": 2348810240,
+        "availableHeap": 2320602512
+      },
+      "save": {
+        "bytes": 102482,
+        "serializationMs": 13.990294999999605,
+        "sha256": "2a18217fd0a692a351fe1b88a51cd7200952169a0dac6c5c675358896aa0ba66"
+      },
+      "initialTotals": {
+        "moneyCents": 109639941,
+        "foodEquivalents": 1942,
+        "water": 660,
+        "ovens": 9,
+        "materials": 32,
+        "industrialGoods": {
+          "standing-grain": 10000,
+          "wheat": 0,
+          "standing-timber": 5000,
+          "raw-timber": 0,
+          "industry-machine": 4,
+          "construction-equipment": 1
+        }
+      },
+      "finalTotals": {
+        "moneyCents": 109639941,
+        "foodEquivalents": 1942,
+        "water": 660,
+        "ovens": 9,
+        "materials": 32,
+        "industrialGoods": {
+          "standing-grain": 10000,
+          "wheat": 0,
+          "standing-timber": 5000,
+          "raw-timber": 0,
+          "industry-machine": 4,
+          "construction-equipment": 1
+        }
+      },
+      "initialFocal": {
+        "id": "npc-00003",
+        "origin": "procedural",
+        "name": "Riley Reed",
+        "age": 59,
+        "appearance": {
+          "skin": 15912875,
+          "hair": 12163684,
+          "shirt": 5994902
+        },
+        "personality": {
+          "sociability": 29,
+          "diligence": 28,
+          "courage": 37,
+          "curiosity": 92
+        },
+        "traits": [],
+        "skills": {
+          "work": 60,
+          "social": 40
+        },
+        "preferences": [
+          "coast"
+        ],
+        "needs": {
+          "hunger": 95,
+          "energy": 100,
+          "social": 99.082,
+          "safety": 100
+        },
+        "health": 100,
+        "emotion": "calm",
+        "goals": [
+          {
+            "id": "npc-00003:rest",
+            "kind": "rest",
+            "targetId": "home-coast-0001",
+            "priority": 30
+          },
+          {
+            "id": "npc-00003:eat",
+            "kind": "eat",
+            "targetId": "home-coast-0001",
+            "priority": 35
+          },
+          {
+            "id": "npc-00003:social",
+            "kind": "socialize",
+            "priority": 20
+          }
+        ],
+        "memories": [
+          {
+            "id": "npc-00003:arrival",
+            "at": 420,
+            "kind": "biography",
+            "summary": "Vive em Blackwater Waterfront e trabalha em Harbor General Store.",
+            "importance": 0.9
+          }
+        ],
+        "knowledge": [
+          "home-coast-0001",
+          "work-coast-0001"
+        ],
+        "homeId": "home-coast-0001",
+        "occupation": "unemployed",
+        "accountId": "citizen:npc-00003",
+        "inventory": [],
+        "relationships": {
+          "npc-00001": {
+            "affinity": 35,
+            "trust": 45,
+            "lastInteraction": 420
+          },
+          "npc-00002": {
+            "affinity": 39,
+            "trust": 47,
+            "lastInteraction": 452
+          },
+          "npc-00004": {
+            "affinity": 35,
+            "trust": 45,
+            "lastInteraction": 420
+          }
+        },
+        "position": {
+          "x": 440,
+          "y": 320,
+          "regionId": "coast"
+        },
+        "brain": "individual",
+        "promotedUntil": 0,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 520,
+          "until": 540
+        },
+        "nextDecisionAt": 540,
+        "lastUpdateAt": 520,
+        "bornAt": -31030583,
+        "alive": true
+      },
+      "focal": {
+        "id": "npc-00003",
+        "hunger": 100,
+        "cashCents": 0,
+        "workplaceId": null,
+        "activity": "eating",
+        "completedMealAttempts": 5,
+        "successfulMeals": 0,
+        "failedMealAttempts": 5,
+        "interruptedMeals": 0,
+        "firstFailureAt": 540,
+        "firstEmploymentAt": null,
+        "recovery": null
+      },
+      "recovery": {
+        "failures": 0,
+        "plans": 0,
+        "ready": 0,
+        "blocked": 0,
+        "cycles": 0,
+        "budgetStops": 0,
+        "nodes": 0,
+        "repeated": 0,
+        "preventedRetries": 0,
+        "reactivated": 0,
+        "completed": 0
+      },
+      "food": {
+        "completedRoutineMealAttempts": 5,
+        "routineMealsWithHungerReduction": 0,
+        "routineMealFailures": 5,
+        "routineMealInterrupted": 0,
+        "foodPurchases": 0,
+        "foodPurchaseUnits": 0,
+        "observedConsumptionNutrition": 0,
+        "observedConsumedUnits": 0,
+        "hungryActorFoodMinutes": 0,
+        "hungryActorFoodSamples": 0,
+        "routineMealHungerBeforeTotal": 489.03,
+        "routineMealHungerAfterTotal": 493.82000000000005,
+        "maximumObservedAcquisitionToReductionMinutes": 0,
+        "observedAcquisitionToReductionSamples": 0
+      },
+      "city": {
+        "residents": 10,
+        "allCitizens": 10,
+        "archivedDead": 0,
+        "jobs": 6,
+        "unemployed": 4,
+        "housingOccupants": 10,
+        "housingCapacity": 13,
+        "needs": {
+          "meanHunger": 42.192,
+          "hungerAtLeast90": 1,
+          "hungerP50": 35.14,
+          "hungerP95": 100
+        },
+        "citizenCashMedian": 126595,
+        "life": {
+          "produced": 0,
+          "consumed": 0,
+          "trades": 0,
+          "wagesCents": 18925,
+          "expensesCents": 0,
+          "defaultsCents": 0
+        },
+        "economy": {
+          "stats": {
+            "productionUpdates": 43,
+            "projectsStarted": 0,
+            "projectsCompleted": 0,
+            "hires": 0,
+            "dismissals": 3,
+            "closures": 0,
+            "openings": 0,
+            "fixedCostsCents": 1,
+            "capitalGoodsConsumed": 0,
+            "materialsConsumed": 0,
+            "staffMealsProvided": 0
+          },
+          "businessCount": 1,
+          "physicalNeed": 0.4,
+          "desiredFoodPerDay": 19.8,
+          "effectiveDemand": 19.8,
+          "potentialFoodPerDay": 384,
+          "unmetDemand": 19.8,
+          "installedOvens": 1,
+          "totalProduced": 0,
+          "totalSales": 0,
+          "totalRevenueCents": 0,
+          "totalInputCostCents": 0,
+          "totalWageCostCents": 6925,
+          "statuses": {
+            "operating": 1
+          }
+        },
+        "demography": {
+          "stats": {
+            "assessments": 0,
+            "blockedForFunds": 0,
+            "departures": 0,
+            "outsideArrivals": 0,
+            "returns": 0,
+            "completedTrips": 0,
+            "faresCents": 0
+          },
+          "trips": 0
+        },
+        "markets": [
+          {
+            "id": "work-coast-0001",
+            "bread": 36,
+            "flour": 36,
+            "prices": {
+              "bread": 200,
+              "flour": 50,
+              "water": 75,
+              "cracker": 90,
+              "oven": 30000,
+              "building-material": 500
+            }
+          }
+        ],
+        "social": {
+          "encounters": 8,
+          "conflicts": 0,
+          "transmissions": 2,
+          "distortedTransmissions": 0,
+          "facts": 3
+        },
+        "autonomy": {
+          "decisions": 0,
+          "completed": 0,
+          "failed": 0,
+          "actions": 0
+        },
+        "ecology": {
+          "births": 0,
+          "deaths": 0,
+          "migrated": 0,
+          "updates": 1
+        },
+        "transport": {
+          "ordersPlaced": 0,
+          "ordersDelivered": 0,
+          "imported": 0,
+          "exported": 0,
+          "feesCents": 0,
+          "delays": 0
+        }
+      },
+      "scheduler": {
+        "pending": 40,
+        "metrics": {
+          "scheduled": 77,
+          "executed": 76,
+          "cancelled": 6,
+          "rescheduled": 66,
+          "maxQueue": 42,
+          "byKind": {
+            "development.process": {
+              "count": 11,
+              "totalMs": 10.330988999998226,
+              "maxMs": 1.702209000000039
+            },
+            "population.cohort": {
+              "count": 28,
+              "totalMs": 125.9659499999998,
+              "maxMs": 38.44142000000011
+            },
+            "economy.market": {
+              "count": 6,
+              "totalMs": 5.752306000000317,
+              "maxMs": 4.258246999999756
+            },
+            "industry.production": {
+              "count": 18,
+              "totalMs": 10.703484000001481,
+              "maxMs": 4.649739000000409
+            },
+            "mobility.person": {
+              "count": 1,
+              "totalMs": 0.5400520000002871,
+              "maxMs": 0.5400520000002871
+            },
+            "society.region": {
+              "count": 6,
+              "totalMs": 47.94965599999978,
+              "maxMs": 42.42591999999968
+            },
+            "environment.update": {
+              "count": 2,
+              "totalMs": 5.384180000000015,
+              "maxMs": 4.425524999999652
+            },
+            "ecology.update": {
+              "count": 1,
+              "totalMs": 2.562286999999742,
+              "maxMs": 2.562286999999742
+            },
+            "narrative.scan": {
+              "count": 1,
+              "totalMs": 0.27545900000041,
+              "maxMs": 0.27545900000041
+            },
+            "player.needs": {
+              "count": 1,
+              "totalMs": 0.18247100000007777,
+              "maxMs": 0.18247100000007777
+            },
+            "transport.reorder": {
+              "count": 1,
+              "totalMs": 0.48914700000023004,
+              "maxMs": 0.48914700000023004
+            }
+          }
+        }
+      },
+      "samples": [
+        {
+          "elapsedMinutes": 60,
+          "at": 580,
+          "wallMs": 111.04135700000006,
+          "cpu": {
+            "user": 40083,
+            "system": 10960
+          },
+          "memory": {
+            "atMs": 4928.622851,
+            "rss": 108072960,
+            "heapTotal": 58855424,
+            "heapUsed": 34095992,
+            "external": 4193264,
+            "arrayBuffers": 1521191,
+            "heapLimit": 2348810240,
+            "availableHeap": 2314686088
+          },
+          "focal": {
+            "hunger": 98.01,
+            "cashCents": 0,
+            "brain": "individual",
+            "activity": "eating",
+            "workplaceId": null,
+            "nextDecisionAt": 583,
+            "completedMealAttempts": 2,
+            "successfulMeals": 0,
+            "failedMealAttempts": 2,
+            "interruptedMeals": 0,
+            "firstFailureAt": 540,
+            "firstEmploymentAt": null
+          },
+          "queue": 40
+        },
+        {
+          "elapsedMinutes": 120,
+          "at": 640,
+          "wallMs": 125.64730500000042,
+          "cpu": {
+            "user": 41436,
+            "system": 8593
+          },
+          "memory": {
+            "atMs": 5055.01285,
+            "rss": 112136192,
+            "heapTotal": 59379712,
+            "heapUsed": 38184112,
+            "external": 4193264,
+            "arrayBuffers": 1521191,
+            "heapLimit": 2348810240,
+            "availableHeap": 2310597920
+          },
+          "focal": {
+            "hunger": 100,
+            "cashCents": 0,
+            "brain": "individual",
+            "activity": "eating",
+            "workplaceId": null,
+            "nextDecisionAt": 643,
+            "completedMealAttempts": 5,
+            "successfulMeals": 0,
+            "failedMealAttempts": 5,
+            "interruptedMeals": 0,
+            "firstFailureAt": 540,
+            "firstEmploymentAt": null
+          },
+          "queue": 40
+        }
+      ],
+      "assertions": [
+        "Full world integrity and accounted money/goods conservation at every observation",
+        "No event bus errors",
+        "Only initial allocations differ from the generated urban scenario"
+      ],
+      "limitations": [
+        "Behavioral A/B toggles the recovery extension intentionally; resulting worlds are not expected to have equal hashes.",
+        "Failure and meal counters are operational observations, not canonical save data.",
+        "RSS is sampled at hourly boundaries and can miss short synchronous peaks.",
+        "The no-vacancy scenario constrains initial capacity only; a later genuine vacancy is not suppressed."
+      ]
+    }
+  ]
+}
