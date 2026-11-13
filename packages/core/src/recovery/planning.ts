@@ -61,7 +61,10 @@ export function recordRecoveryFailure(previous: RecoveryActor | undefined, failu
   const actor = previous ?? newActor(context);
   const reason = failure.observableByActor ? failure.perceivedReason : 'UNKNOWN_FAILURE';
   const targetId = failure.observableByActor ? failure.perceivedTargetId : undefined;
-  const same = [...actor.failures].reverse().find(memory => memory.action === failure.action && memory.reason === reason && memory.targetId === targetId);
+  // Backoff measures an unresolved streak, not lifetime failures. A real
+  // successful action terminates its streak while retaining the history.
+  const unresolved = actor.subgoals.length === 0 || actor.subgoals.some(goal => goal.status !== 'completed' && goal.status !== 'abandoned');
+  const same = unresolved ? [...actor.failures].reverse().find(memory => memory.action === failure.action && memory.reason === reason && memory.targetId === targetId) : undefined;
   const repetitions = Math.min(1000000, (same?.repetitions ?? 0) + 1);
   const classification = classifyRecoveryFailure(reason, context);
   const prices = context.options.filter(option => option.kind === 'buy-known' && option.knownPriceCents !== undefined && (targetId === undefined || option.targetId === targetId)).map(option => option.knownPriceCents!);

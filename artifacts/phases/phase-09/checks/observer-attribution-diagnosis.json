@@ -1,0 +1,41 @@
+{
+  "status": "CONFIRMED_DIAGNOSTIC_BUG_AWAITING_ROOT_METADATA_FIX",
+  "at": "2026-11-12T19:23:02.668Z",
+  "runtimeReference": "da2b19c",
+  "runtimeModifiedByThisTask": false,
+  "focalHelperModified": false,
+  "rootCause": "The new derived recovery metadata appends a merchant building identifier to world.changed.actorIds. The frozen Phase08 observer requires exactly one total actorId to attribute a population economic.consume, so a real paid meal becomes ambiguous and is also counted as a failed routine attempt.",
+  "rejectedHypothesis": "Nested recovery notifications arriving before the parent population event. EventBus is FIFO; the probe verifies parent notification precedes recovery notifications.",
+  "observed": {
+    "actorIds": [
+      "npc-00003",
+      "work-coast-0001"
+    ],
+    "confirmedPopulationConsumeCommands": 1,
+    "focal": {
+      "completed": 1,
+      "success": 1,
+      "failed": 0
+    },
+    "frozenPhase08": {
+      "attributed": 0,
+      "failed": 1,
+      "ambiguous": 1,
+      "canonicalConsumedUnits": 1
+    }
+  },
+  "evidence": {
+    "initialRejectedOrderingAssumption": "observer-probe.stdout.log",
+    "verifiedFIFOAndCorrectFocalCounters": "observer-final.stdout.log",
+    "desiredActorMetadataRegressionBeforeFix": "observer-metadata-before-fix.stdout.log",
+    "desiredRegressionJSON": "vitest-observer-metadata-before-fix.json",
+    "test": "tests/recovery09-observer.test.ts"
+  },
+  "resolutionOwner": "Root agent will restrict derived actor metadata to actual citizens/player, retaining owner-specific wakeups and the frozen observer source unchanged.",
+  "limits": [
+    "This probe does not rewrite or normalize any recorded Phase08/Phase09 evidence.",
+    "The focal helper already reports the real success correctly and is unchanged.",
+    "Canonical consumed-food counters remain authoritative.",
+    "The original diagnostic probe failed because its ordering hypothesis was wrong; the desired regression fails on the real non-actor metadata violation."
+  ]
+}

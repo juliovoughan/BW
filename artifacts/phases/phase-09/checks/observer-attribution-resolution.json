@@ -1,0 +1,36 @@
+{
+  "status": "TESTED_RESOLVED_BY_ROOT_METADATA_FILTER",
+  "at": "2026-11-12T19:29:21.806Z",
+  "helperUnchanged": true,
+  "engineFixOwner": "root",
+  "fixedSource": "packages/core/src/resolver.ts",
+  "fixedSourceSha256": "841e96a7a073fadeec8b84d7081db80dfe45ff1b928e2da9a75b66e7c1136daa",
+  "fix": "Restrict new derived account/inventory owner metadata to player/citizen identifiers. Merchant building ownership remains in canonical financial/stock data rather than being mislabeled as a human actor.",
+  "postFix": {
+    "actualConsumeCommands": 1,
+    "actorIds": [
+      "npc-00003"
+    ],
+    "focalSuccessful": 1,
+    "focalFailed": 0,
+    "frozenAttributed": 1,
+    "frozenFailed": 0,
+    "frozenAmbiguous": 0,
+    "canonicalConsumedUnits": 1
+  },
+  "proof": {
+    "aggregatePassed": 47,
+    "aggregateFailed": 0,
+    "observerStatus": "passed",
+    "observerTests": 2,
+    "aggregate": "vitest-v2-corrective.json",
+    "log": "v2-corrective-regressions.stdout.log",
+    "before": "observer-metadata-before-fix.stdout.log"
+  },
+  "limits": [
+    "No frozen Phase08 observer source or historical evidence was edited.",
+    "The focal helper already reported the successful meal correctly before the metadata fix and is unchanged.",
+    "FIFO parent-before-recovery notification order is verified, rejecting the initial ordering hypothesis.",
+    "The first probe log intentionally preserves the rejected ordering assumption, separately from the confirmed metadata regression."
+  ]
+}

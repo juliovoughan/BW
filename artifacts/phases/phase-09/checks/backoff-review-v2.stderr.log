@@ -1,0 +1,57 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > starts a new consecutive-failure chain after the earlier food objective was resolved
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/recovery09-backoff.test.ts:30:47
+     28|     const next = recordRecoveryFailure(first, failure(1860), context(1…
+     29|     expect(next.failures).toHaveLength(2); // Retain history; reset on…
+     30|     expect(next.failures.at(-1)!.repetitions).toBe(1);
+       |                                               ^
+     31|     expect(next.failures.at(-1)!.retryAt - 1860).toBe(first.failures[0…
+     32|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/recovery09-backoff.test.ts:58:36
+     56|       expect(repeated.reason).toBe('INSUFFICIENT_FUNDS'); expect(repea…
+     57|       console.log(JSON.stringify({ diagnostic: 'backoff-after-real-suc…
+     58|       expect(repeated.repetitions).toBe(1);
+       |                                    ^
+     59|       assertConserved(simulation.world, fixture.initialTotals); assert…
+     60|       expect(simulation.bus.errors).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider
+AssertionError: expected 'NO_KNOWN_PROVIDER' to be 'UNKNOWN_FAILURE' // Object.is equality
+
+Expected: "UNKNOWN_FAILURE"
+Received: "NO_KNOWN_PROVIDER"
+
+ ❯ tests/recovery09-backoff.test.ts:89:42
+     87|       expect(diagnostic.trueReason).toBe('SHOP_CLOSED');
+     88|       expect(diagnostic.perceivedTargetId).toBeUndefined();
+     89|       expect(diagnostic.perceivedReason).toBe('UNKNOWN_FAILURE');
+       |                                          ^
+     90|       expect(memory.retryClass).toBe('TRANSIENT');
+     91|       assertConserved(simulation.world, initial); assertWorldIntegrity…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

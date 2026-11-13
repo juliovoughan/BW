@@ -1,0 +1,35 @@
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts
+{"diagnostic":"backoff-after-real-success","old":{"id":"npc-00003:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":1,"retryAt":720,"requiredCents":90},"next":{"id":"npc-00003:meal:640:660","at":660,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":1,"retryAt":840,"requiredCents":90},"resolvedSubgoals":[{"id":"npc-00003:meal:520:540:immediate","horizon":"immediate","purpose":"food","status":"completed","reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":722},{"id":"npc-00003:meal:520:540:income","horizon":"medium","purpose":"income","status":"completed","route":{"id":"payment:work-coast-0001","kind":"wait-payment","targetId":"work-coast-0001","estimatedMinutes":418,"confidence":0.85,"risk":0.1,"observedAt":542,"source":"self"},"reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":960}]}
+
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider
+{"diagnostic":"unobserved-closed-provider","failure":{"id":"npc-00002:meal:1270:1290","actorId":"npc-00002","at":1290,"action":"eat","level":5,"priority":"CRITICAL","trueReason":"SHOP_CLOSED","perceivedReason":"UNKNOWN_FAILURE","observableByActor":true},"memory":{"id":"npc-00002:meal:1270:1290","at":1290,"action":"eat","level":5,"priority":"CRITICAL","reason":"UNKNOWN_FAILURE","retryClass":"TRANSIENT","blocker":"unknown","condition":"18f05c0f2bb42273","repetitions":1,"retryAt":1300}}
+
+ ✓ tests/recovery09-backoff.test.ts (3 tests) 2112ms
+   ✓ Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts  836ms
+   ✓ Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider  1259ms
+stdout | tests/recovery09-observer.test.ts > Phase09 focal meal observation under nested confirmed notifications > keeps purchase consumer metadata restricted to real actors and correctly attributes the meal through FIFO recovery notifications
+{"diagnostic":"FROZEN_PHASE08_ATTRIBUTION_WITH_MERCHANT_METADATA","confirmedConsumptions":1,"consumptionActorIds":["npc-00003"],"focal":{"completedMealAttempts":1,"successfulMeals":1,"failedMealAttempts":0,"interruptedMeals":0,"firstFailureAt":null,"firstEmploymentAt":null},"frozen":{"attributed":1,"failed":0,"ambiguous":0,"consumedFoodUnits":1},"notifications":["population:economic.purchase,economic.consume,mobility.travel,citizen.update","recovery:recovery.actor,recovery.stats"]}
+
+ ✓ tests/recovery09-observer.test.ts (2 tests) 887ms
+   ✓ Phase09 focal meal observation under nested confirmed notifications > keeps purchase consumer metadata restricted to real actors and correctly attributes the meal through FIFO recovery notifications  643ms
+ ✓ tests/recovery09-integration.test.ts (9 tests) 7232ms
+   ✓ Phase09 recovery in the complete real urban runtime > keeps historical saves inactive and enables recovery through a pure explicit upgrade  1702ms
+   ✓ Phase09 recovery in the complete real urban runtime > requires an actual denied vital meal before creating a bounded immediate and medium-term recovery  781ms
+   ✓ Phase09 recovery in the complete real urban runtime > reduces repeated impossible meals while retaining real poverty when no initial vacancy exists  2223ms
+   ✓ Phase09 recovery in the complete real urban runtime > preserves recovery exactly across inspection, a JSON save/load and divided continuation  1253ms
+   ✓ Phase09 recovery in the complete real urban runtime > does not let a dead actor resume recovery routines or spend resources after an actual death event  421ms
+ ✓ tests/recovery09-cache.test.ts (1 test) 2932ms
+   ✓ Phase09 active recovery remains independent of CTS and disposable computational caches > matches conventional recovery after one or repeated preparations, persisted segments, reopen and deletion  2929ms
+ ✓ tests/recovery09-edge.test.ts (15 tests) 1528ms
+   ✓ Phase09 bounded parent objectives and recovery edge cases > can restore with recovery disabled while pending recovery tasks safely drain  304ms
+ ✓ tests/recovery09-core.test.ts (17 tests) 30ms
+
+ Test Files  6 passed (6)
+      Tests  47 passed (47)
+   Start at  19:26:03
+   Duration  41.09s (transform 5.63s, setup 0ms, collect 18.92s, tests 14.72s, environment 4ms, prepare 1.62s)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-09/checks/vitest-v2-corrective.json

@@ -19,8 +19,21 @@ Este ficheiro separa correções da implementação em curso, comportamentos eco
 | ARP09-011 | Executor podia iniciar refeição em perigo ao ar livre ou descanso sem chegar fisicamente à casa segura | Validar perigo/abrigo e exigir aproximação a quatro metros para descanso em casa | Edge tests de inundação, aproximação real e refeição durante tempestade |
 | ARP09-012 | Contexto de recuperação podia usar personalidade inicial e ignorar evolução já consolidada | Consultar `getEffectivePersonality` do desenvolvimento existente | Inspeção do caminho `getEffectivePersonality`; o teste do núcleo valida escala 0–100 e seleção sensível a risco |
 | ARP09-013 | Ativar recuperação isolada num workload antigo podia pressupor serviços urbanos inexistentes | Ativação exige mobilidade/economia/sociedade reais; upgrade da stack deve ser explícito `workload: phase09` | Guard no runtime e testes de compatibilidade/upgrade; saves antigos continuam inativos por padrão |
+| ARP09-014 | Backoff aumentava de repetição 1 para 2 mesmo depois de contratação, salário e refeição realmente consumida terem concluído a recuperação anterior | Contar repetições apenas enquanto os subobjetivos continuam por resolver; depois do sucesso, a nova sequência começa em um, preservando memórias | `tests/recovery09-backoff.test.ts`; falha real às 540, refeição consumida às 628 e nova falha às 660 reproduziram o problema; correção coberta nos 47 testes corretivos |
+| ARP09-015 | Refeição recusada por loja tecnicamente fechada, fora do alcance de observação, era classificada como `NO_KNOWN_PROVIDER` estrutural | Usar `UNKNOWN_FAILURE` transitória quando a causa não foi observada; ausência de oferta visível não prova a causa do resultado físico | Caso financiado e distante após fecho em `tests/recovery09-backoff.test.ts`; `trueReason` conserva a causa técnica sem a divulgar ao cidadão |
+| ARP09-016 | Metadados derivados incluíam estabelecimento em `actorIds`; o observer antigo exigia um só ator e classificava uma refeição paga real como falhada/ambígua | Filtrar destinatários derivados para jogador/cidadãos válidos, mantendo os verdadeiros destinatários de bens, pagamentos e informação | `tests/recovery09-observer.test.ts`; antes: consumo canónico 1, atribuído 0, falha 1; depois: consumo canónico/atribuído 1, falhas/ambiguidades 0; [prova](checks/observer-attribution-resolution.json) |
 
 Estas ocorrências pertencem à integração nova do ARP. Não são atribuídas retroativamente à engine auditada na Fase 08.
+
+## Correções v2 e estado das provas
+
+ARP09-014, ARP09-015 e ARP09-016 foram reproduzidos na revisão v1 `da2b19c` e corrigidos no código v2. A execução corretiva de **47 testes em seis ficheiros passou** em 12 de novembro de 2026; [comando e logs](checks/v2-corrective-regressions.command.json), [resultado Vitest](checks/vitest-v2-corrective.json). A suíte completa da revisão final e a resistência v2 ainda devem ser confirmadas separadamente.
+
+ARP09-014 é uma falha comportamental confirmada: penaliza uma nova sequência apesar do sucesso anterior. O teste não demonstra por si a frequência dessa penalização em toda a cidade nem certifica um loop diário de 24 horas. ARP09-015 é uma classificação causal/percetiva corrigida; não revela ao NPC o horário ou stock distante. ARP09-016 é uma falha de semântica de metadados e atribuição de telemetria, de gravidade média: o consumo canónico e a contabilidade permaneciam registados corretamente.
+
+A causa de ARP09-016 **não é inversão de eventos aninhados**. A reprodução confirmou FIFO: a notificação da população precede a de recuperação. O observador focal `observeRecoveryCitizen` já contava o sucesso corretamente e não foi alterado. As heurísticas urbanas do observer da Fase 08 tornam-se ambíguas com a cardinalidade incorreta; nos dados v1, usar contadores canónicos para consumo e não inferir uma taxa global de compras/refeições falhadas a partir dessas notificações. As evidências históricas não foram reescritas.
+
+O ensaio v1 foi interrompido intencionalmente em **4 dias e 5 horas**, com `EXTERNALLY_INTERRUPTED` confirmado pelo `SIGINT` recebido no worker e um checkpoint válido. Não se classifica a execução parcial como aprovada, nem o cancelamento como falha de integridade, OOM ou exceção da engine.
 
 ## Resultados negativos legítimos
 
@@ -37,3 +50,4 @@ Estas ocorrências pertencem à integração nova do ARP. Não são atribuídas 
 - A projeção local consulta edifícios e filtra por alcance. Mesmo sem omniscência, o custo da pesquisa pode crescer; medir antes de introduzir índices novos.
 - Persistência de ledger e recibos continua a exigir preservação de idempotência. Nenhuma compactação é aceite sem prova de consequências futuras equivalentes.
 - As experiências de propriedades e armazenamento foram rejeitadas para integração. O ganho localizado ou de uma população não demonstrou benefício global repetível; os dados negativos permanecem preservados.
+- Os dois atalhos experimentais da guarda alimentar não foram integrados. A condição visada não era representativa no checkpoint de origem; o único par privado concluído aumentou CPU em 28,67%. O cancelamento intencional do restante ensaio não é uma falha da engine. Ver [guard-PRIVATE-decision.json](guard-PRIVATE-decision.json).

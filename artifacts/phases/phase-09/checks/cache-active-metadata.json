@@ -1,0 +1,15 @@
+{
+  "status": "PASSED",
+  "at": "2026-11-12T19:03:52.874Z",
+  "referenceCommit": "da2b19c",
+  "node": "v24.19.0",
+  "command": "npx vitest run tests/recovery09-cache.test.ts --reporter=default --reporter=json --outputFile=artifacts/phases/phase-09/checks/cache-active-v2.json",
+  "tests": 1,
+  "files": 1,
+  "scope": "Actual pending ARP state in 10-NPC real runtime; CTS off compared with memory-once, memory-repeated, segmented backing persistence, reopen and full cleanup. 360 logical minutes per mode.",
+  "limitations": [
+    "Backing adapter remains in memory across independent cache objects; this does not claim filesystem/IndexedDB OS-process durability, which existing Phase07 adapter suites cover.",
+    "One small correctness integration matrix, not a CPU/RSS benchmark. No runtime code changed.",
+    "First attempt is retained separately: fixture incorrectly required blocked food status; observed legitimate wait-provider is also unresolved food recovery. Only fixture assertion changed."
+  ]
+}

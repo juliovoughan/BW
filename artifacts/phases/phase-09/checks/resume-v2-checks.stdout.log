@@ -1,0 +1,32 @@
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/recovery09-cache.test.ts (1 test) 3491ms
+   ✓ Phase09 active recovery remains independent of CTS and disposable computational caches > matches conventional recovery after one or repeated preparations, persisted segments, reopen and deletion  3488ms
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts
+{"diagnostic":"backoff-after-real-success","old":{"id":"npc-00003:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":1,"retryAt":720,"requiredCents":90},"next":{"id":"npc-00003:meal:640:660","at":660,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":1,"retryAt":840,"requiredCents":90},"resolvedSubgoals":[{"id":"npc-00003:meal:520:540:immediate","horizon":"immediate","purpose":"food","status":"completed","reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":722},{"id":"npc-00003:meal:520:540:income","horizon":"medium","purpose":"income","status":"completed","route":{"id":"payment:work-coast-0001","kind":"wait-payment","targetId":"work-coast-0001","estimatedMinutes":418,"confidence":0.85,"risk":0.1,"observedAt":542,"source":"self"},"reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":960}]}
+
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider
+{"diagnostic":"unobserved-closed-provider","failure":{"id":"npc-00002:meal:1270:1290","actorId":"npc-00002","at":1290,"action":"eat","level":5,"priority":"CRITICAL","trueReason":"SHOP_CLOSED","perceivedReason":"UNKNOWN_FAILURE","observableByActor":true},"memory":{"id":"npc-00002:meal:1270:1290","at":1290,"action":"eat","level":5,"priority":"CRITICAL","reason":"UNKNOWN_FAILURE","retryClass":"TRANSIENT","blocker":"unknown","condition":"18f05c0f2bb42273","repetitions":1,"retryAt":1300}}
+
+ ✓ tests/recovery09-backoff.test.ts (3 tests) 867ms
+   ✓ Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts  396ms
+   ✓ Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider  463ms
+stdout | tests/recovery09-observer.test.ts > Phase09 focal meal observation under nested confirmed notifications > keeps purchase consumer metadata restricted to real actors and correctly attributes the meal through FIFO recovery notifications
+{"diagnostic":"FROZEN_PHASE08_ATTRIBUTION_WITH_MERCHANT_METADATA","confirmedConsumptions":1,"consumptionActorIds":["npc-00003"],"focal":{"completedMealAttempts":1,"successfulMeals":1,"failedMealAttempts":0,"interruptedMeals":0,"firstFailureAt":null,"firstEmploymentAt":null},"frozen":{"attributed":1,"failed":0,"ambiguous":0,"consumedFoodUnits":1},"notifications":["population:economic.purchase,economic.consume,mobility.travel,citizen.update","recovery:recovery.actor,recovery.stats"]}
+
+ ✓ tests/recovery09-observer.test.ts (2 tests) 694ms
+   ✓ Phase09 focal meal observation under nested confirmed notifications > keeps purchase consumer metadata restricted to real actors and correctly attributes the meal through FIFO recovery notifications  485ms
+ ✓ tests/audit09-report.test.ts (5 tests) 698ms
+ ✓ tests/recovery09-core.test.ts (17 tests) 36ms
+
+ Test Files  5 passed (5)
+      Tests  28 passed (28)
+   Start at  13:29:02
+   Duration  15.24s (transform 3.28s, setup 0ms, collect 6.91s, tests 5.79s, environment 1ms, prepare 910ms)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-09/checks/vitest-resume-v2.json

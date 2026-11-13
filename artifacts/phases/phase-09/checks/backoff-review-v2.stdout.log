@@ -1,0 +1,22 @@
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts
+{"diagnostic":"backoff-after-real-success","old":{"id":"npc-00003:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":1,"retryAt":720,"requiredCents":90},"next":{"id":"npc-00003:meal:640:660","at":660,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":2,"retryAt":1020,"requiredCents":90},"resolvedSubgoals":[{"id":"npc-00003:meal:520:540:immediate","horizon":"immediate","purpose":"food","status":"completed","reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":722},{"id":"npc-00003:meal:520:540:income","horizon":"medium","purpose":"income","status":"completed","route":{"id":"payment:work-coast-0001","kind":"wait-payment","targetId":"work-coast-0001","estimatedMinutes":418,"confidence":0.85,"risk":0.1,"observedAt":542,"source":"self"},"reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":960}]}
+
+ × tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > starts a new consecutive-failure chain after the earlier food objective was resolved 20ms
+   → expected 2 to be 1 // Object.is equality
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider
+{"diagnostic":"unobserved-closed-provider","failure":{"id":"npc-00002:meal:1270:1290","actorId":"npc-00002","at":1290,"action":"eat","level":5,"priority":"CRITICAL","trueReason":"SHOP_CLOSED","perceivedReason":"NO_KNOWN_PROVIDER","observableByActor":true},"memory":{"id":"npc-00002:meal:1270:1290","at":1290,"action":"eat","level":5,"priority":"CRITICAL","reason":"NO_KNOWN_PROVIDER","retryClass":"STRUCTURAL","blocker":"supply","condition":"18f05c0f2bb42273","repetitions":1,"retryAt":1470}}
+
+ × tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts 317ms
+   → expected 2 to be 1 // Object.is equality
+ × tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider 470ms
+   → expected 'NO_KNOWN_PROVIDER' to be 'UNKNOWN_FAILURE' // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  19:19:53
+   Duration  5.03s (transform 2.50s, setup 0ms, collect 3.66s, tests 809ms, environment 1ms, prepare 139ms)
+
+JSON report written to /workspace/blackwater-engine/artifacts/phases/phase-09/checks/vitest-backoff-review-v2.json

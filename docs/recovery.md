@@ -28,7 +28,7 @@ O núcleo está em `packages/core/src/recovery/`: modelo serializável, classifi
 6. O resolvedor confirma a memória e os subobjetivos através de `recovery.actor`/`recovery.stats`.
 7. Cohorts de recuperação executam a rota escolhida no scheduler existente. A ação física volta a validar os recursos reais.
 
-O motivo técnico não é persistido na memória cognitiva. Quando a causa não é observável, o registo percebido usa `UNKNOWN_FAILURE`, sem revelar o destino oculto. Uma falha regional de retalho não é, por si, prova de que o cidadão viu o stock de uma loja distante.
+O motivo técnico não é persistido na memória cognitiva. Quando a causa não é observável, o registo percebido usa `UNKNOWN_FAILURE`, sem revelar o destino oculto. Uma falha regional de retalho não é, por si, prova de que o cidadão viu o stock de uma loja distante. Não ver uma oferta no contexto local também não demonstra a causa da falha: uma loja tecnicamente fechada pode continuar a ser uma falha desconhecida para o cidadão distante. `NO_KNOWN_PROVIDER` continua disponível para uma ausência de fornecedor efetivamente conhecida, mas não é inferido automaticamente dessa falta de observação.
 
 ## Rotas operacionais
 
@@ -55,9 +55,11 @@ O score inclui duração estimada, confiança, risco e coragem na escala existen
 
 Os defaults por cidadão são seis falhas recentes, um objetivo raiz compacto, três subobjetivos, oito IDs recentes e 24 opções de pesquisa. O objetivo raiz sobrevive às falhas secundárias e à poda do histórico, sem conservar uma árvore causal. A pesquisa usa no máximo 32 nós, profundidade quatro, horizonte imediato de 180 minutos e orçamento lógico de 10.080 minutos. Limites absolutos adicionais são validados. O grafo de requisitos é temporário; apenas a rota compacta escolhida é persistida.
 
-`TRANSIENT` usa backoff curto; `ALTERNATIVE_AVAILABLE` favorece alternativas; `STRUCTURAL` conserva o bloqueio e evita uma compra sabidamente impossível. O backoff cresce com repetições, até ao limite configurado. A recusa de um alvo não bloqueia outro emprego ou fornecedor conhecido: o alvo recusado mantém o seu backoff e uma alternativa pode ser planeada no minuto lógico seguinte. Uma assinatura de condição percebida de 16 dígitos hexadecimais limita o estado necessário; não substitui a validação física do recurso. Dinheiro insuficiente continua a impedir a tentativa mesmo depois de expirar um timer. Comida efetivamente recebida pode permitir comer imediatamente, mesmo com caixa zero.
+`TRANSIENT` usa backoff curto; `ALTERNATIVE_AVAILABLE` favorece alternativas; `STRUCTURAL` conserva o bloqueio e evita uma compra sabidamente impossível. O backoff cresce com repetições de uma recuperação ainda não resolvida, até ao limite configurado. Uma ação realmente bem-sucedida encerra essa sequência: uma nova falha depois de concluir os subobjetivos começa com repetição um, conservando as memórias anteriores. Não se usa o total histórico de falhas como uma sequência ininterrupta.
 
-Reativação usa alterações relevantes de estado próprio, emprego, conhecimento, chegada ou ambiente local, sem broadcast cognitivo de stock remoto. Metadados de destinatários incluem efeitos aninhados reais do resolvedor, como refeição de funcionário ou transmissão observada; não adicionam cidadãos que não receberam a consequência/informação. Os cohorts derivados são reconstruíveis e limitados a 32 tarefas. Ações de objeto, rotinas válidas e viagens em curso são preservadas. Inspeção devolve cópia e não avança RNG, relógio ou tarefas.
+A recusa de um alvo não bloqueia outro emprego ou fornecedor conhecido: o alvo recusado mantém o seu backoff e uma alternativa pode ser planeada no minuto lógico seguinte. Uma assinatura de condição percebida de 16 dígitos hexadecimais limita o estado necessário; não substitui a validação física do recurso. Dinheiro insuficiente continua a impedir a tentativa mesmo depois de expirar um timer. Comida efetivamente recebida pode permitir comer imediatamente, mesmo com caixa zero.
+
+Reativação usa alterações relevantes de estado próprio, emprego, conhecimento, chegada ou ambiente local, sem broadcast cognitivo de stock remoto. Metadados de destinatários incluem efeitos aninhados reais do resolvedor, como refeição de funcionário ou transmissão observada; não adicionam cidadãos que não receberam a consequência/informação. `actorIds` contém apenas jogador/cidadãos válidos: o estabelecimento que recebe um pagamento não se torna um ator humano adicional nessa lista. Os cohorts derivados são reconstruíveis e limitados a 32 tarefas. Ações de objeto, rotinas válidas e viagens em curso são preservadas. Inspeção devolve cópia e não avança RNG, relógio ou tarefas.
 
 Os budgets que determinam o resultado são lógicos. Tempos de CPU/parede são observados, mas não interrompem a pesquisa conforme a velocidade da máquina, porque isso mudaria o futuro determinístico.
 
@@ -73,6 +75,8 @@ const upgradedOlder = Simulation.fromSave(olderSave, { workload: 'phase09', reco
 `phase09` inclui os sistemas da `phase06` e um componente opcional `world.recovery.version = 1`. O formato portátil externo continua na versão existente. Carregar um save antigo sem opção de upgrade conserva a ausência do componente e a inatividade do ARP. O upgrade explícito trabalha na cópia de entrada; não modifica o save fornecido. Ativar o ARP exige os sistemas urbanos de `phase06` (mobilidade, economia e sociedade). Saves `phase03`/`phase04` devem solicitar também `workload: 'phase09'`; ativar o componente sozinho não reconstrói silenciosamente a stack. Componentes desativados conservam a configuração persistida.
 
 `sim.recovery.actor(id)` e `metrics()` são consultas técnicas. Contadores determinísticos ficam no componente; tempos medidos ficam fora do estado canónico. As duas caches computacionais continuam descartáveis e o CTS mantém-se desligado por padrão.
+
+As revisões experimentais v1/v2 desta fase identificam mudanças nas regras e correções, não dois formatos de save. O componente continua na versão 1. Os resultados do commit v1 `da2b19c` não certificam automaticamente a revisão corrigida; ensaios com fonte diferente usam diretórios e manifestos próprios. Uma retoma exige a fonte e configuração registadas no ensaio correspondente.
 
 ## Pontos de entrada automáticos
 
@@ -92,3 +96,5 @@ O executor impede refeição ao ar livre durante perigo observado e exige abrigo
 Consultar [a Fase 09](../PHASE09.md) para os comandos executados, resultados finais e cobertura por ponto de entrada. A cobertura automática inclui os pontos acima, mas não todas as ações de objetos essenciais, saúde ou compromissos possíveis. Um contrato de falha ou uma rota disponível não prova que todas as ações da engine já a utilizam. Os níveis 4 e 5 definem elegibilidade; a integração de cada serviço deve ser demonstrada separadamente.
 
 O modelo aceita subobjetivos imediatos, médios e longos. A geração atual concentra-se no imediato e no rendimento de médio prazo; não existe planeamento geral de estabilidade de longo prazo. Não foram removidos ledger, recibos, biografias, memórias sociais ou consequências pendentes para reduzir saves.
+
+Os atalhos experimentais da guarda alimentar foram rejeitados para integração: equivalência de resultados não demonstrou benefício num workload representativo, e o par privado concluído aumentou CPU. A guarda operacional conserva o caminho convencional de contexto e revalidação. Os testes de invariantes também passaram sem esses atalhos; não se apresenta a experiência cancelada como otimização implementada.

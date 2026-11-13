@@ -1,0 +1,537 @@
+{
+  "runs": [
+    {
+      "runId": "e07ae2c4-d4bc-47fd-ac68-b3eec688ca74",
+      "population": 1000,
+      "status": "PASSED",
+      "complete": true,
+      "completedDays": 1,
+      "targetDays": 1.0,
+      "startTime": 420,
+      "targetTime": 1860,
+      "config": {
+        "seed": "phase06-endurance-v1",
+        "population": 1000,
+        "workload": "phase09",
+        "durationMinutes": 1440,
+        "blockMinutes": 1440,
+        "turnMinutes": 60,
+        "segmentBytes": 524288,
+        "recovery": true
+      },
+      "source": {
+        "commit": "da2b19cc6b5267200668605514ce95e99c4e2039",
+        "runtimeDirty": false,
+        "runtimeSha256": "987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4",
+        "fingerprintFiles": 184
+      },
+      "directory": "/workspace/blackwater09-runs/main-1000-1d",
+      "manifestSha256": "01384605c3abedf710abc39b16cd1da5d6a42ede6d0fdb5de09fcbcbb2fad0a9",
+      "boundary": {
+        "index": 1,
+        "slot": "b1-42127289-e145-4daa-bc77-54b21ece5585",
+        "commitId": "f01e50972d625b9a1bcafcd2af911f855d0355144a6d6d33e372a44cc7d50394",
+        "time": 1860,
+        "revision": 64883,
+        "portableSha256": "21888944e298462844cb9f5970ea7157f6c3760dccfa411ffff3b173de018c67",
+        "portableBytes": 8408275,
+        "confirmedAt": "2026-11-12T19:00:29.859Z"
+      },
+      "dailyRows": 2,
+      "hourlyRows": 25,
+      "ignoredRows": 0,
+      "admittedAttempts": {
+        "42127289-e145-4daa-bc77-54b21ece5585": {
+          "from": 420,
+          "to": 1860,
+          "includeStart": true
+        }
+      },
+      "attempts": [
+        {
+          "status": "PASSED",
+          "stopReason": "Entire configured logical duration confirmed and verified",
+          "startedAt": "2026-11-12T19:00:05.568Z",
+          "endedAt": "2026-11-12T19:00:29.906Z",
+          "elapsedMs": 24337.979282,
+          "processCpu": {
+            "userMs": 27805.623,
+            "systemMs": 919.275,
+            "totalMs": 28724.898
+          },
+          "blocksConfirmedThisAttempt": 1,
+          "boundary": {
+            "index": 1,
+            "slot": "b1-42127289-e145-4daa-bc77-54b21ece5585",
+            "commitId": "f01e50972d625b9a1bcafcd2af911f855d0355144a6d6d33e372a44cc7d50394",
+            "time": 1860,
+            "revision": 64883,
+            "portableSha256": "21888944e298462844cb9f5970ea7157f6c3760dccfa411ffff3b173de018c67",
+            "portableBytes": 8408275,
+            "confirmedAt": "2026-11-12T19:00:29.859Z"
+          },
+          "stages": {
+            "advanceMs": 20213.133412999992,
+            "validationMs": 191.2082310000003,
+            "checkpointMs": 1994.9431210000002,
+            "hashAndExportMs": 735.6944640000004,
+            "sourceGuardMs": 126.5270950000006,
+            "metadataMs": 53.55634300000111,
+            "diagnosticsMs": 311.6809820000103
+          },
+          "gc": {
+            "count": 123,
+            "durationMs": 444.5695619994076,
+            "maxPauseMs": 12.191902999999002
+          },
+          "turns": {
+            "count": 24,
+            "meanMs": 842.213892208333,
+            "medianMs": 813.8755969999984,
+            "p95Ms": 2069.2004849999976,
+            "maxMs": 2075.8399509999995
+          },
+          "memory": {
+            "atMs": 25134.358754,
+            "rss": 422535168,
+            "heapTotal": 295288832,
+            "heapUsed": 105650928,
+            "external": 6913502,
+            "arrayBuffers": 4233567,
+            "heapLimit": 5570035712,
+            "availableHeap": 5461356512
+          },
+          "processMaxRssBytes": 422535168,
+          "limitations": [
+            "Wall budget is cooperative and may overrun by one logical chunk plus the final checkpoint.",
+            "A process killed without a recorded signal or fatal diagnostic leaves an incomplete attempt; no OOM or external cause is inferred.",
+            "Detailed scheduler and population timings overlap; they are inclusive and must not be summed.",
+            "Checkpoints are retained for recovery; this tool does not garbage-collect historical checkpoint blobs.",
+            "No work continues after this process exits."
+          ],
+          "attemptId": "42127289-e145-4daa-bc77-54b21ece5585",
+          "onConfirmedChain": true
+        }
+      ],
+      "controllers": [
+        {
+          "controllerId": "1da3c663-75b0-4b7f-961e-c309d0e0e1da",
+          "status": "PASSED",
+          "basis": "Worker exited normally; status follows its recorded attempt result or confirmed manifest",
+          "startedAt": "2026-11-12T19:00:04.764Z",
+          "endedAt": "2026-11-12T19:00:29.943Z",
+          "elapsedMs": 25178.733871999997,
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--import",
+            "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+            "/workspace/blackwater-engine/tools/benchmark/phase09-run.ts",
+            "--directory",
+            "/workspace/blackwater09-runs/main-1000-1d",
+            "--population",
+            "1000",
+            "--days",
+            "1",
+            "--seed",
+            "phase06-endurance-v1",
+            "--sample-size",
+            "10"
+          ],
+          "cwd": "/workspace/blackwater-engine",
+          "hardTimeoutMs": 600000,
+          "killGraceMs": 30000,
+          "exitCode": 0,
+          "signal": null,
+          "stdoutPath": "/workspace/blackwater09-runs/main-1000-1d/controllers/1da3c663-75b0-4b7f-961e-c309d0e0e1da.stdout.log",
+          "stderrPath": "/workspace/blackwater09-runs/main-1000-1d/controllers/1da3c663-75b0-4b7f-961e-c309d0e0e1da.stderr.log",
+          "attemptResult": {
+            "status": "PASSED",
+            "attemptId": "42127289-e145-4daa-bc77-54b21ece5585",
+            "directory": "/workspace/blackwater09-runs/main-1000-1d",
+            "stopReason": "Entire configured logical duration confirmed and verified"
+          },
+          "confirmedBoundary": {
+            "index": 1,
+            "slot": "b1-42127289-e145-4daa-bc77-54b21ece5585",
+            "commitId": "f01e50972d625b9a1bcafcd2af911f855d0355144a6d6d33e372a44cc7d50394",
+            "time": 1860,
+            "revision": 64883,
+            "portableSha256": "21888944e298462844cb9f5970ea7157f6c3760dccfa411ffff3b173de018c67",
+            "portableBytes": 8408275,
+            "confirmedAt": "2026-11-12T19:00:29.859Z"
+          },
+          "configuredWorkload": {
+            "seed": "phase06-endurance-v1",
+            "population": 1000,
+            "workload": "phase09",
+            "durationMinutes": 1440,
+            "blockMinutes": 1440,
+            "turnMinutes": 60,
+            "segmentBytes": 524288,
+            "recovery": true
+          },
+          "note": "This controller does not rewrite a progress manifest. Explicit resume verifies the last manifest-confirmed checkpoint. SIGKILL alone never establishes OOM. A failed controller itself may leave only worker partial evidence."
+        }
+      ],
+      "auditConfig": {
+        "version": "phase09-audit-v1",
+        "recovery": true,
+        "sampleSize": 10,
+        "traceActors": false,
+        "hourMinutes": 60,
+        "memorySampleIntervalMs": 1000,
+        "alignedDailyBoundaries": true,
+        "ctsEnabled": false,
+        "computationalCachesInstantiated": false,
+        "journalInstantiated": false,
+        "instrumentation": {
+          "tools/benchmark/phase09-run.ts": "b0c5aadb8765c8dd80bd93d204d2d257a4d2f63aac846308d413a304fc410138",
+          "tools/benchmark/phase07-endurance.ts": "89c5d1d1ed8943223edf56a57a811538139a8e8276fd98da36456f4077d323d0",
+          "tools/audit/phase08-observer.ts": "931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7",
+          "tools/audit/phase08-profiler.ts": "e3c11ebd3858566002189ea157715c2fcc2fc9c7fd06a81fe99b1c80ac5ab649"
+        },
+        "nodeOptions": "--max-old-space-size=5120",
+        "heapLimitBytes": 5570035712
+      },
+      "incompleteDiagnosticTails": [],
+      "allEndedAttemptCpuMs": 28724.898,
+      "allEndedAttemptWallMs": 24337.979282,
+      "confirmedTurnCpuMs": 23936.829999999998,
+      "confirmedTurnWall": {
+        "count": 24,
+        "mean": 842.213892208333,
+        "median": 698.4377854999993,
+        "p95": 2069.2004849999976,
+        "p99": null,
+        "max": 2075.8399509999995
+      },
+      "observedLifetimeMaxRss": 422535168
+    },
+    {
+      "runId": "cb056282-dcb0-4152-b6ba-a02f484c11d2",
+      "population": 3000,
+      "status": "EXTERNALLY_INTERRUPTED",
+      "complete": false,
+      "completedDays": 4.208333333333333,
+      "targetDays": 30.0,
+      "startTime": 420,
+      "targetTime": 43620,
+      "config": {
+        "seed": "phase06-endurance-v1",
+        "population": 3000,
+        "workload": "phase09",
+        "durationMinutes": 43200,
+        "blockMinutes": 1440,
+        "turnMinutes": 60,
+        "segmentBytes": 524288,
+        "recovery": true
+      },
+      "source": {
+        "commit": "da2b19cc6b5267200668605514ce95e99c4e2039",
+        "runtimeDirty": false,
+        "runtimeSha256": "987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4",
+        "fingerprintFiles": 184
+      },
+      "directory": "/workspace/blackwater09-runs/main-3000-30d",
+      "manifestSha256": "e77275ba095b74a85f318bafbb421e9488bae9da608e6c762c7da8fc6d5f4797",
+      "boundary": {
+        "index": 5,
+        "slot": "b5-39e96d13-b4ce-4471-9b2f-05820d9f9956",
+        "commitId": "3bacefe2037b30c4b879edf60ff2f788bf63457b70708be21a399933f214cf69",
+        "time": 6480,
+        "revision": 1261494,
+        "portableSha256": "0af9f334b5ba9bbc8f1196437c741e8d382e1291bf0de4739043cd946a600045",
+        "portableBytes": 54878587,
+        "confirmedAt": "2026-11-12T19:21:55.278Z"
+      },
+      "dailyRows": 5,
+      "hourlyRows": 102,
+      "ignoredRows": 0,
+      "admittedAttempts": {
+        "39e96d13-b4ce-4471-9b2f-05820d9f9956": {
+          "from": 1860,
+          "to": 6480,
+          "includeStart": false
+        },
+        "5e5b2efb-845b-4f24-a8aa-bb301b8f9029": {
+          "from": 420,
+          "to": 1860,
+          "includeStart": true
+        }
+      },
+      "attempts": [
+        {
+          "status": "EXTERNALLY_INTERRUPTED",
+          "stopReason": "Received SIGINT at 2026-11-12T19:21:35.238Z; progress checkpointed at a safe boundary",
+          "startedAt": "2026-11-12T19:07:52.581Z",
+          "endedAt": "2026-11-12T19:21:55.432Z",
+          "elapsedMs": 842851.180294,
+          "processCpu": {
+            "userMs": 858035.495,
+            "systemMs": 14749.258,
+            "totalMs": 872784.753
+          },
+          "blocksConfirmedThisAttempt": 4,
+          "boundary": {
+            "index": 5,
+            "slot": "b5-39e96d13-b4ce-4471-9b2f-05820d9f9956",
+            "commitId": "3bacefe2037b30c4b879edf60ff2f788bf63457b70708be21a399933f214cf69",
+            "time": 6480,
+            "revision": 1261494,
+            "portableSha256": "0af9f334b5ba9bbc8f1196437c741e8d382e1291bf0de4739043cd946a600045",
+            "portableBytes": 54878587,
+            "confirmedAt": "2026-11-12T19:21:55.278Z"
+          },
+          "stages": {
+            "advanceMs": 780157.6216300002,
+            "validationMs": 2725.5790049999778,
+            "checkpointMs": 39052.905907999986,
+            "hashAndExportMs": 13867.763152000034,
+            "sourceGuardMs": 441.474169999914,
+            "metadataMs": 355.2601179998892,
+            "diagnosticsMs": 2874.2634960000723
+          },
+          "interruptionEvidence": {
+            "signal": "SIGINT",
+            "receivedAt": "2026-11-12T19:21:35.238Z"
+          },
+          "gc": {
+            "count": 2308,
+            "durationMs": 21654.28193099564,
+            "maxPauseMs": 155.7256190001499
+          },
+          "turns": {
+            "count": 77,
+            "meanMs": 10131.917164025976,
+            "medianMs": 4108.623634000018,
+            "p95Ms": 49029.13979699998,
+            "maxMs": 84168.66026399995
+          },
+          "memory": {
+            "atMs": 843503.188508,
+            "rss": 1286766592,
+            "heapTotal": 562937856,
+            "heapUsed": 222828224,
+            "external": 7401691,
+            "arrayBuffers": 4726456,
+            "heapLimit": 5570035712,
+            "availableHeap": 5341692768
+          },
+          "processMaxRssBytes": 1295024128,
+          "limitations": [
+            "Wall budget is cooperative and may overrun by one logical chunk plus the final checkpoint.",
+            "A process killed without a recorded signal or fatal diagnostic leaves an incomplete attempt; no OOM or external cause is inferred.",
+            "Detailed scheduler and population timings overlap; they are inclusive and must not be summed.",
+            "Checkpoints are retained for recovery; this tool does not garbage-collect historical checkpoint blobs.",
+            "No work continues after this process exits."
+          ],
+          "attemptId": "39e96d13-b4ce-4471-9b2f-05820d9f9956",
+          "onConfirmedChain": true
+        },
+        {
+          "status": "INCOMPLETE",
+          "stopReason": "Invocation block limit reached; explicit resume required",
+          "startedAt": "2026-11-12T19:01:13.980Z",
+          "endedAt": "2026-11-12T19:03:10.237Z",
+          "elapsedMs": 116257.53512900001,
+          "processCpu": {
+            "userMs": 121614.752,
+            "systemMs": 3151.253,
+            "totalMs": 124766.005
+          },
+          "blocksConfirmedThisAttempt": 1,
+          "boundary": {
+            "index": 1,
+            "slot": "b1-5e5b2efb-845b-4f24-a8aa-bb301b8f9029",
+            "commitId": "225d2c0ba8b919c3a87771e6c47a74ed1a3530d0d6304ffdbf532d475549f55a",
+            "time": 1860,
+            "revision": 188165,
+            "portableSha256": "297f293cabb383751b8427c6bd7f9ba1dfd1492574731171f616137d1a424dca",
+            "portableBytes": 25885617,
+            "confirmedAt": "2026-11-12T19:03:10.079Z"
+          },
+          "stages": {
+            "advanceMs": 101932.99915500001,
+            "validationMs": 572.925466000006,
+            "checkpointMs": 7842.013016000003,
+            "hashAndExportMs": 2843.1065420000014,
+            "sourceGuardMs": 243.0709359999937,
+            "metadataMs": 135.39084500000263,
+            "diagnosticsMs": 893.6760280000235
+          },
+          "gc": {
+            "count": 366,
+            "durationMs": 2960.82805700053,
+            "maxPauseMs": 42.25409699999727
+          },
+          "turns": {
+            "count": 24,
+            "meanMs": 4247.2082981250005,
+            "medianMs": 2963.826570000001,
+            "p95Ms": 12517.8149,
+            "maxMs": 21223.188404
+          },
+          "memory": {
+            "atMs": 117152.615511,
+            "rss": 721354752,
+            "heapTotal": 471535616,
+            "heapUsed": 283305720,
+            "external": 7366770,
+            "arrayBuffers": 1403189,
+            "heapLimit": 5570035712,
+            "availableHeap": 5286320792
+          },
+          "processMaxRssBytes": 754241536,
+          "limitations": [
+            "Wall budget is cooperative and may overrun by one logical chunk plus the final checkpoint.",
+            "A process killed without a recorded signal or fatal diagnostic leaves an incomplete attempt; no OOM or external cause is inferred.",
+            "Detailed scheduler and population timings overlap; they are inclusive and must not be summed.",
+            "Checkpoints are retained for recovery; this tool does not garbage-collect historical checkpoint blobs.",
+            "No work continues after this process exits."
+          ],
+          "attemptId": "5e5b2efb-845b-4f24-a8aa-bb301b8f9029",
+          "onConfirmedChain": true
+        }
+      ],
+      "controllers": [
+        {
+          "controllerId": "23dc469b-b2f0-4cc8-a15d-5d8d78710d64",
+          "status": "INCOMPLETE",
+          "basis": "Worker exited normally; status follows its recorded attempt result or confirmed manifest",
+          "startedAt": "2026-11-12T19:01:13.067Z",
+          "endedAt": "2026-11-12T19:03:10.327Z",
+          "elapsedMs": 117259.237587,
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--import",
+            "/workspace/blackwater-engine/node_modules/tsx/dist/loader.mjs",
+            "/workspace/blackwater-engine/tools/benchmark/phase09-run.ts",
+            "--directory",
+            "/workspace/blackwater09-runs/main-3000-30d",
+            "--population",
+            "3000",
+            "--days",
+            "30",
+            "--seed",
+            "phase06-endurance-v1",
+            "--sample-size",
+            "20",
+            "--max-blocks",
+            "1"
+          ],
+          "cwd": "/workspace/blackwater-engine",
+          "hardTimeoutMs": 600000,
+          "killGraceMs": 30000,
+          "exitCode": 0,
+          "signal": null,
+          "stdoutPath": "/workspace/blackwater09-runs/main-3000-30d/controllers/23dc469b-b2f0-4cc8-a15d-5d8d78710d64.stdout.log",
+          "stderrPath": "/workspace/blackwater09-runs/main-3000-30d/controllers/23dc469b-b2f0-4cc8-a15d-5d8d78710d64.stderr.log",
+          "attemptResult": {
+            "status": "INCOMPLETE",
+            "attemptId": "5e5b2efb-845b-4f24-a8aa-bb301b8f9029",
+            "directory": "/workspace/blackwater09-runs/main-3000-30d",
+            "stopReason": "Invocation block limit reached; explicit resume required"
+          },
+          "confirmedBoundary": {
+            "index": 1,
+            "slot": "b1-5e5b2efb-845b-4f24-a8aa-bb301b8f9029",
+            "commitId": "225d2c0ba8b919c3a87771e6c47a74ed1a3530d0d6304ffdbf532d475549f55a",
+            "time": 1860,
+            "revision": 188165,
+            "portableSha256": "297f293cabb383751b8427c6bd7f9ba1dfd1492574731171f616137d1a424dca",
+            "portableBytes": 25885617,
+            "confirmedAt": "2026-11-12T19:03:10.079Z"
+          },
+          "configuredWorkload": {
+            "seed": "phase06-endurance-v1",
+            "population": 3000,
+            "workload": "phase09",
+            "durationMinutes": 43200,
+            "blockMinutes": 1440,
+            "turnMinutes": 60,
+            "segmentBytes": 524288,
+            "recovery": true
+          },
+          "note": "This controller does not rewrite a progress manifest. Explicit resume verifies the last manifest-confirmed checkpoint. SIGKILL alone never establishes OOM. A failed controller itself may leave only worker partial evidence."
+        }
+      ],
+      "auditConfig": {
+        "version": "phase09-audit-v1",
+        "recovery": true,
+        "sampleSize": 20,
+        "traceActors": false,
+        "hourMinutes": 60,
+        "memorySampleIntervalMs": 1000,
+        "alignedDailyBoundaries": true,
+        "ctsEnabled": false,
+        "computationalCachesInstantiated": false,
+        "journalInstantiated": false,
+        "instrumentation": {
+          "tools/benchmark/phase09-run.ts": "b0c5aadb8765c8dd80bd93d204d2d257a4d2f63aac846308d413a304fc410138",
+          "tools/benchmark/phase07-endurance.ts": "89c5d1d1ed8943223edf56a57a811538139a8e8276fd98da36456f4077d323d0",
+          "tools/audit/phase08-observer.ts": "931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7",
+          "tools/audit/phase08-profiler.ts": "e3c11ebd3858566002189ea157715c2fcc2fc9c7fd06a81fe99b1c80ac5ab649"
+        },
+        "nodeOptions": "--max-old-space-size=5120",
+        "heapLimitBytes": 5570035712
+      },
+      "incompleteDiagnosticTails": [],
+      "allEndedAttemptCpuMs": 997550.758,
+      "allEndedAttemptWallMs": 959108.7154229999,
+      "confirmedTurnCpuMs": 914722.568,
+      "confirmedTurnWall": {
+        "count": 101,
+        "mean": 8733.570502821784,
+        "median": 3989.096317000047,
+        "p95": 31376.26033399999,
+        "p99": 76036.33388599998,
+        "max": 84168.66026399995
+      },
+      "observedLifetimeMaxRss": 1295024128
+    }
+  ],
+  "diagnosticAnomalies": [
+    {
+      "id": "ARP09-TELEMETRY-001",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED_V1_METADATA_CARDINALITY_BUG",
+      "applicability": "Known Phase09 v1 source limitation; not proof that every row is affected. Raw city-wide routine attribution differs from the independently verified focal hunger-delta helper.",
+      "affectedRuntimeSha256": "987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4",
+      "affectedRunIds": [
+        "e07ae2c4-d4bc-47fd-ac68-b3eec688ca74",
+        "cb056282-dcb0-4152-b6ba-a02f484c11d2"
+      ],
+      "evidence": [
+        "artifacts/phases/phase-09/checks/observer-final.stdout.log",
+        "artifacts/phases/phase-09/checks/vitest-observer-final.json"
+      ],
+      "subsystem": "Frozen Phase08Observer single-actor attribution versus expanded Phase09 v1 metadata",
+      "symptom": "A paid meal emits NPC and merchant-building IDs; the frozen observer requires actorIds.length == 1, so it marks a real consume ambiguous/failed. EventBus FIFO ordering is preserved.",
+      "authoritativeMetrics": [
+        "interval.consumedFoodUnits",
+        "canonicalCounters.life.consumed",
+        "recovery.canonical.failures (all structured eligible action types combined)"
+      ],
+      "unreliableAsUniqueActions": [
+        "attributedRoutineConsumeNotifications",
+        "failedRoutineAttempts",
+        "completedRoutineAttempts",
+        "mealStoredHungerReductionTotal"
+      ],
+      "scope": "Diagnostic counter limitation; no inference of canonical resource loss, broken world integrity or global failed-action improvement."
+    }
+  ],
+  "generatedAt": "2026-11-13T13:36:34.150578+00:00",
+  "toolSha256": "1649225417d23c7f4d9c0420fba8d637eb376fce0cd97b93d2dcad2f62908afb",
+  "methodology": [
+    "Metadata only: no checkpoint payload, world hydration, RNG or simulation calls.",
+    "Daily/hourly endpoints use only the manifest-selected predecessor chain; unconfirmed tails and orphan branches are excluded.",
+    "Day zero retains initialization persistence costs separately. Block stage/scheduler totals are cumulative and are not summed as daily costs.",
+    "Scheduler/resolver/population attribution is overlapping wall time, not exclusive subsystem CPU. Raw turn quantiles use admitted samples.",
+    "MEDIUM ARP09-TELEMETRY-001: Phase09 v1 expanded actorIds includes merchant buildings, violating the frozen observer single-actor assumption for paid meals; FIFO is intact. Actual consumption uses canonical deltas. Raw city-wide attributed/failed notifications are not unique actions; the focal hunger-delta helper is separate and verified.",
+    "All ended-attempt costs include failed/unselected work; process maxRSS includes initialization/load and possible unconfirmed tails.",
+    "Memory samples may miss short synchronous peaks. Activation follows each run configuration; absent journal/CTS/BCCS costs are not zero-cost benchmarks.",
+    "Hourly elapsedMinutes is computed from canonical time minus startTime; observer interval fields are not cumulative elapsed time.",
+    "Unterminated diagnostic tails are retained as warnings; malformed complete lines reject aggregation. Costs are never pooled across different run sources/environments."
+  ]
+}

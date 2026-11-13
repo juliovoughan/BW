@@ -98,3 +98,10 @@ O TXT consolidado integral ultrapassa 100 MiB com as evidências desta fase. Par
 - Preservar ações temporais, dinheiro, bens, salário e segurança física. Não inventar ajuda material, crédito ou roubo. Casa acessível para descanso exige chegada a quatro metros e abrigo seguro; comer fora durante perigo não é uma rota de recuperação fictícia.
 - Evoluir por componente opcional versão 1. O modo antigo permanece disponível; saves anteriores só recebem ARP por opção explícita. Sistemas urbanos pré-Fase06 exigem upgrade de workload explícito.
 - Rejeitar a integração incondicional das experiências de alocações em propriedades e de persistência: ganhos locais/3.000 não foram uniformes entre populações e RAM. Preservar patches e medições desfavoráveis; não apagar recibos financeiros ou de aprendizagem para fabricar redução de tamanho.
+
+### Revisão corretiva v2 da Fase 09
+
+- Repetição de backoff significa uma sequência ainda por resolver. Uma ação realmente bem-sucedida encerra essa sequência; a próxima falha começa em um, preservando as memórias anteriores.
+- Ausência de oferta visível não prova ausência estrutural de fornecedores. Uma tentativa sem causa observada recebe `UNKNOWN_FAILURE`; dinheiro próprio insuficiente e observações presenciais conservam os seus motivos específicos.
+- `actorIds` identifica personagens. Estabelecimentos continuam representados em contas, stocks e comandos, sem serem adicionados como pessoas aos metadados de efeitos. O observador histórico permanece inalterado.
+- Não reinterpretar um ensaio em curso com regras corrigidas. A v1 tem checkout congelado e checkpoint de 4 dias e 5 horas; a v2 começa um ensaio distinto com a mesma seed, população e condições iniciais.

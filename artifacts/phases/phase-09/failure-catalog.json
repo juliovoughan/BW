@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "scope": "Catálogo dos contratos ARP da Fase 09; existência do código não prova ligação automática de todos os serviços.",
+  "scope": "Catálogo dos contratos ARP da Fase 09, atualizado para as correções v2; existência do código não prova ligação automática de todos os serviços nem certifica resistência.",
   "eligibility": {
     "allowedActionLevels": [
       4,
@@ -35,7 +35,7 @@
       "perceivedTargetId",
       "sourceGoalId"
     ],
-    "rule": "Não persistir trueReason na memória cognitiva; se não observado, usar UNKNOWN_FAILURE e omitir destino oculto."
+    "rule": "Não persistir trueReason na memória cognitiva; se a causa não foi observada, usar UNKNOWN_FAILURE e omitir destino oculto. Falta de oferta visível não demonstra uma causa estrutural da falha."
   },
   "classification": {
     "TRANSIENT": "Pode mudar num intervalo curto; backoff limitado.",
@@ -96,8 +96,8 @@
       "code": "NO_KNOWN_PROVIDER",
       "retryClass": "STRUCTURAL",
       "blocker": "supply",
-      "perception": "Ausência de fornecedor no conhecimento disponível, diferente de ausência global de fornecedor.",
-      "response": "Conservar bloqueio até nova informação ou mudança local."
+      "perception": "Ausência de fornecedor efetivamente conhecida pelo cidadão, diferente de ausência global de fornecedor. Não inferir esta causa apenas por não existir uma oferta no alcance de observação.",
+      "response": "Conservar bloqueio conhecido até nova informação ou mudança local; uma falha física de causa não observada usa UNKNOWN_FAILURE."
     },
     {
       "code": "EMPLOYMENT_REQUIRED",
@@ -145,8 +145,8 @@
       "code": "UNKNOWN_FAILURE",
       "retryClass": "TRANSIENT",
       "blocker": "unknown",
-      "perception": "Fallback quando a razão técnica não é observável.",
-      "response": "Não corrigir crenças com acesso à verdade global."
+      "perception": "Fallback quando a razão técnica não foi observada; por exemplo, loja tecnicamente fechada e cidadão distante com fundos, sem observação válida da loja.",
+      "response": "Reavaliação transitória limitada, sem corrigir crenças ou revelar horários/stock através da verdade global."
     }
   ],
   "entryPoints": [
@@ -219,11 +219,29 @@
     "objective": "Um objetivo raiz compacto persiste através de falhas secundárias e poda das seis falhas recentes.",
     "condition": "Assinatura percebida compacta com16 dígitos hexadecimais, sem acesso a causa global oculta.",
     "completion": "Só sucesso da ação correspondente encerra o objetivo.",
-    "alternatives": "Alvo recusado mantém backoff; outro alvo conhecido pode ser planeado no minuto lógico seguinte."
+    "alternatives": "Alvo recusado mantém backoff; outro alvo conhecido pode ser planeado no minuto lógico seguinte.",
+    "consecutiveBackoff": "O sucesso real que conclui os subobjetivos encerra a sequência de repetições; nova falha começa em um, mantendo as memórias anteriores."
   },
   "physicalGuards": [
     "Refeição em perigo ambiental exige abrigo real.",
     "Descansar em casa exige aproximação física de4m e abrigo seguro.",
     "Compra/consumo/candidatura/viagem continuam sujeitos ao resolvedor e serviços reais."
-  ]
+  ],
+  "recipientMetadata": {
+    "actualActorIdsOnly": "Destinatários derivados de alterações de contas/inventários são filtrados para jogador/cidadãos. Estabelecimentos, world e treasury não entram como atores humanos.",
+    "scope": "Preserva os verdadeiros destinatários de salário, bens e informação observada, sem broadcast para a cidade.",
+    "v1TelemetryBug": "A v1 podia incluir o estabelecimento em actorIds e tornar ambígua a atribuição de uma refeição paga no observer antigo; consumo canónico permanecia correto. Correção v2 testada."
+  },
+  "revisionEvidence": {
+    "v1Commit": "da2b19c",
+    "v1RuntimeSha256": "987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4",
+    "componentSchemaVersion": 1,
+    "v2Changes": [
+      "Reset de backoff após sucesso real, sem apagar histórico.",
+      "UNKNOWN_FAILURE quando a causa física não foi observada.",
+      "actorIds derivados contêm apenas identidades de atores válidas."
+    ],
+    "v2CorrectiveTestReport": "checks/vitest-v2-corrective.json",
+    "v2FinalRegressionAndEndurance": "PENDING: consultar phase-summary.md e os manifestos da revisão final; não reutilizar resultados v1 como certificação v2."
+  }
 }

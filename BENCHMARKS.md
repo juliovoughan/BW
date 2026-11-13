@@ -396,3 +396,24 @@ O checkpoint final contém 1.007.214 transações e 3.144.528 recibos de desenvo
 A leitura física pós-ensaio encontrou cerca de 3,09 GB alocados pelo filesystem no store, com 61 manifests e páginas partilhadas. Não existe uma série física diária retroativa. Restauração final e continuações de checkpoints 10→11 e 50→51 coincidiram integralmente com o percurso principal. Um replay com V8 aponta validação de propriedades/cópias; é diagnóstico isolado, não uma segunda medição comparável dos 60 dias.
 
 Dados completos, p95/p99, máximos, GC, custos por cérebro e limites: `artifacts/phases/phase-08/performance-analysis.md`, `persistence-analysis.md`, `report-04-performance.md` e `report-05-memory.md`. Gráficos exportáveis em `artifacts/phases/phase-08/plots/`.
+
+## Fase 09 — experiências e primeira revisão
+
+Os resultados seguintes pertencem à revisão v1 `da2b19c` (runtime `987fc8ab…16dfa4`) ou a experiências congeladas sobre `ef6cc74`. Não certificam a revisão corretiva v2 nem se somam aos 30 dias do seu novo ensaio. Os epochs de 11, 12 e 13 de novembro permanecem separados.
+
+| Experiência equivalente | Repetições por modo | Resultado observado e decisão |
+|---|---:|---|
+| Validação de propriedades, dia completo, 100 NPCs | 5 | Mediana CPU +1,82%; sem adoção incondicional |
+| Mesmo candidato, 1.000 NPCs | 3 | Mediana CPU +4,54%; resultado desfavorável preservado |
+| Mesmo candidato, 3.000 NPCs | 1 + 1 com ordem invertida | CPU −12,03% / −3,76%; RSS misto; ganho específico insuficiente para adoção geral |
+| Persistência / exportação experimental | Amostras identificadas nos JSONs | Bytes iguais, custos mistos ou piores no mundo completo; candidatos rejeitados |
+| ARP on/off, 100 NPCs / um dia | 5 + 1 aquecimento | CPU de processo mediana 3.847,60 → 4.011,03 ms; não ocorreram falhas ARP no workload inicial; mede sobretudo ativação, sem alegação de aceleração |
+| CTS/BCCS, 100 NPCs / 240 minutos | 5 + 1 aquecimento, por modo | Hash integral idêntico; medianas CPU original/Turn/World/ambas: 1.071,41 / 1.292,71 / 1.366,86 / 1.413,17 ms; CTS conserva custo adicional neste cenário |
+
+Os dezoito cenários controlados de 10/100/300 NPCs por um dia demonstram backoff sem criar recursos: no caso focal de caixa zero ou ausência de vaga, 71 refeições falhadas passaram a uma; a fome podia continuar em 100. Esse resultado de comportamento não é uma percentagem de aceleração da cidade. O cenário separado de vaga local financiada verifica contratação, salário contabilizado e consumo reais.
+
+A primeira resistência de 3.000 foi cancelada pelo controlador para corrigir defeitos reproduzidos. O runner confirmou **4 dias e 5 horas**, estado `EXTERNALLY_INTERRUPTED`, checkpoint lógico 6480 e hash `0af9f334…600045`. É evidência parcial v1, sem exceção de integridade, e não um teste de 30 dias aprovado. Registos em `v1-controller-cancellation.json` e no store retomável original.
+
+O contador de consumo canónico permanece a referência na v1: metadados que incluíam um estabelecimento entre os atores confundiam a atribuição heurística do observador. A v2 restringe os IDs a personagens; testes reproduzem a refeição real, o erro anterior e a atribuição corrigida. Não foram editadas as evidências da Fase 08.
+
+Dados e limites: `artifacts/phases/phase-09/performance-property-summary.json`, `persistence-decision.json`, `arp-ab-100.json`, `bccs-short.json` e os relatórios de resistência versionados.

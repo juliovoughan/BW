@@ -1,0 +1,15 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/recovery09-observer.test.ts > Phase09 focal meal observation under nested confirmed notifications > counts the actual paid meal once while an unrelated travel objective wakes before the population notification
+AssertionError: expected 1 to be less than 0
+ ❯ tests/recovery09-observer.test.ts:45:79
+     43|       expect(confirmedConsumptions).toBe(1);
+     44|       expect(observer.read()).toMatchObject({ completedMealAttempts: 1…
+     45|       expect(notifications.findIndex(value => value.startsWith('recove…
+       |                                                                               ^
+     46|       expect(simulation.world.citizens[id]!.needs.hunger).toBeLessThan…
+     47|       expect(simulation.recovery.actor(id)!.objective!.action).toBe('t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

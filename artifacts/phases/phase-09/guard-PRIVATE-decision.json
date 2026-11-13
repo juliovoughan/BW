@@ -1,0 +1,78 @@
+{
+  "status": "REJECTED",
+  "at": "2026-11-13T13:36:44.926067+00:00",
+  "mainRuntimeChanged": false,
+  "experimentStatus": "INCOMPLETE",
+  "cause": "Controller intentionally cancelled after source eligibility showed no zero-cash structural meal memory; CPU differences cannot establish benefit of an unexercised mechanism.",
+  "plannedPairs": 3,
+  "completedPairs": 1,
+  "comparison": {
+    "fullInitialAndFinalHashEquivalent": true,
+    "referenceAdvanceCpuMs": 17057.972999999998,
+    "candidateAdvanceCpuMs": 21949.102,
+    "candidateCpuDeltaPercent": 28.673565141649604
+  },
+  "eligibility": "guard-PRIVATE-eligibility.json",
+  "patch": "guard-PRIVATE-candidate.patch",
+  "tests": {
+    "candidate": {
+      "passed": 5,
+      "file": "checks/vitest-private-guard-candidate.json"
+    },
+    "mainUnoptimized": {
+      "passed": 5,
+      "file": "checks/vitest-private-guard-main.json"
+    }
+  },
+  "previousNoMealCandidate": {
+    "report": "guard-comparison.json",
+    "classification": "INCONCLUSIVE_NOT_INTEGRATED",
+    "reason": "Source active actors without any meal memory were zero. A noisy median difference cannot support the proposed mechanism."
+  },
+  "workerFiles": [
+    {
+      "path": "/workspace/blackwater09-runs/guard-private-20261113/candidate-rep1.json",
+      "status": "PASSED",
+      "stage": "complete",
+      "completedMinutes": 60,
+      "finalHash": {
+        "sha256": "ea6e67e6c0734e846d1cea492cb8163f5d2691443315053f8afdd8e66692780a",
+        "bytes": 52002803
+      }
+    },
+    {
+      "path": "/workspace/blackwater09-runs/guard-private-20261113/candidate-rep2.json",
+      "status": "INCOMPLETE",
+      "stage": "guard",
+      "completedMinutes": 0,
+      "finalHash": null
+    },
+    {
+      "path": "/workspace/blackwater09-runs/guard-private-20261113/reference-cold-probe.json",
+      "status": "PASSED",
+      "stage": "complete",
+      "completedMinutes": 60,
+      "finalHash": {
+        "sha256": "ea6e67e6c0734e846d1cea492cb8163f5d2691443315053f8afdd8e66692780a",
+        "bytes": 52002803
+      }
+    },
+    {
+      "path": "/workspace/blackwater09-runs/guard-private-20261113/reference-rep1.json",
+      "status": "PASSED",
+      "stage": "complete",
+      "completedMinutes": 60,
+      "finalHash": {
+        "sha256": "ea6e67e6c0734e846d1cea492cb8163f5d2691443315053f8afdd8e66692780a",
+        "bytes": 52002803
+      }
+    }
+  ],
+  "cancellation": "guard-PRIVATE-cancellation.json",
+  "limitations": [
+    "Exactly one measured pair completed in this experiment; no median or p95 claim across the planned three pairs.",
+    "The only completed private-guard pair was slower (retained), and zero-cash eligibility was zero at the source boundary.",
+    "Eight source actors owned food; this small transient eligibility does not support a general whole-engine speed or RSS claim.",
+    "The cancelled experiment is not an engine runtime/integrity failure. Source checkpoint remains untouched; all worker evidence remains available."
+  ]
+}

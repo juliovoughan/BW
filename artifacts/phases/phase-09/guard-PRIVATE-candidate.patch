@@ -1,0 +1,26 @@
+diff --git a/packages/simulation/src/recovery/engine.ts b/packages/simulation/src/recovery/engine.ts
+index cdf65a0..b842145 100644
+--- a/packages/simulation/src/recovery/engine.ts
++++ b/packages/simulation/src/recovery/engine.ts
+@@ -67,6 +67,21 @@ export class AdaptiveRecoveryEngine {
+   mayAttemptMeal(id: string, staged?: RecoveryActor): boolean {
+     const actor = staged ?? this.ctx.world.recovery?.actors[id];
+     if (!this.enabled || !actor || !active(actor)) return true;
++    const { world } = this.ctx;
++    let memory = actor.objective?.action === 'eat' ? actor.objective : undefined;
++    for (let index = actor.failures.length - 1; index >= 0; index--) {
++      if (actor.failures[index]!.action === 'eat') { memory = actor.failures[index]; break; }
++    }
++    if (!memory) return true;
++    const citizen = world.citizens[id], life = world.life;
++    if (citizen?.alive && isUrbanResident(world, id) && life && world.time >= actor.updatedAt) {
++      // These private prerequisites decide the same pure guard without a
++      // world-wide perception query. Other recovery planning still runs.
++      const ownedMeal = Object.entries(life.inventories[id] ?? {}).some(([goodId, quantity]) => quantity > 0 && (life.goods[goodId]?.nutrition ?? 0) >= 10);
++      if (ownedMeal) return true;
++      const rememberedFreeOffer = actor.subgoals.some(goal => goal.route?.kind === 'buy-known' && goal.route.knownPriceCents === 0);
++      if (memory.reason === 'INSUFFICIENT_FUNDS' && (world.accounts[citizen.accountId]?.balanceCents ?? 0) === 0 && memory.requiredCents !== 0 && !rememberedFreeOffer) return false;
++    }
+     const context = this.context(id, undefined, actor); return !context || mayRetryRecoveryAction(actor, context, 'eat');
+   }
+   mayAttemptTravel(id: string, targetId?: string): boolean {

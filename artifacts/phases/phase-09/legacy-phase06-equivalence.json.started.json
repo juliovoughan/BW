@@ -1,0 +1,45 @@
+{
+  "status": "INCOMPLETE",
+  "startedAt": "2026-11-12T19:07:30.928Z",
+  "source": {
+    "commit": "da2b19cc6b5267200668605514ce95e99c4e2039",
+    "runtimeDirty": false,
+    "runtimeSha256": "987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4",
+    "fingerprintFiles": 184
+  },
+  "config": {
+    "version": "phase07-profile-v2",
+    "population": 100,
+    "minutes": 1440,
+    "step": 60,
+    "workload": "phase06",
+    "seed": "phase06-endurance-v1",
+    "instrument": true,
+    "sampleCpu": false,
+    "warmupMinutes": 240
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-engine/tools/benchmark/phase07-profile.ts",
+    "--population",
+    "100",
+    "--minutes",
+    "1440",
+    "--step",
+    "60",
+    "--workload",
+    "phase06",
+    "--seed",
+    "phase06-endurance-v1",
+    "--instrument",
+    "true",
+    "--warmup-minutes",
+    "240",
+    "--output",
+    "artifacts/phases/phase-09/legacy-phase06-equivalence.json",
+    "--checkpoint",
+    "/workspace/blackwater09-runs/legacy-phase06-equivalence",
+    "--environment-note",
+    "New executor epoch; exact canonical comparison only against frozen Phase08 reference, timing not pooled."
+  ]
+}

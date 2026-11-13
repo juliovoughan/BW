@@ -7,7 +7,8 @@ import { createRecoveryContext } from './context';
 export function mealFailure(world: WorldState, citizen: Citizen, hunger: number, confinedByWeather = false, marketIds?: readonly string[]): ActionFailure {
   const context = createRecoveryContext(world, citizen.id)!;
   const offers = context.options.filter(option => option.kind === 'buy-known');
-  let perceived: FailureReason = 'NO_KNOWN_PROVIDER';
+  // Not seeing an offer is not an observed cause of the failed routine.
+  let perceived: FailureReason = 'UNKNOWN_FAILURE';
   if (confinedByWeather) perceived = 'WEATHER_UNSAFE';
   else if (context.cashCents === 0 || offers.length && offers.every(option => (option.knownPriceCents ?? Infinity) > context.cashCents)) perceived = 'INSUFFICIENT_FUNDS';
   else if (offers.length) {

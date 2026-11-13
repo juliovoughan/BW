@@ -13,6 +13,15 @@ Referência inspecionada: `ef6cc74`. O baseline desta fase voltou a executar 517
 - **Recursos reais:** compras, consumo, viagens, candidatura, trabalho e salário usam os serviços anteriores. Não se inventou doação, crédito, venda de bens ou roubo.
 - **Compatibilidade explícita:** saves antigos sem componente continuam inativos e não são modificados por inspeção. `recovery: true` é upgrade explícito em cópia; workload `phase09` inclui o componente versionado. O envelope de save não foi substituído.
 - **Desempenho e comportamento separados:** ARP on/off pode alterar ações e hashes por design. Uma otimização sem alteração de regras tem de conservar hashes/bytes completos do workload equivalente.
+- **Repetição consecutiva, não vitalícia:** o sucesso real que termina os subobjetivos encerra a sequência de backoff. Uma nova falha começa em um, mantendo o histórico anterior para memória/auditoria.
+- **Ausência de observação não é causa observada:** uma refeição tecnicamente recusada por loja fechada pode ter causa percebida desconhecida num cidadão distante. O factory não transforma automaticamente uma oferta não vista em bloqueio estrutural `NO_KNOWN_PROVIDER`.
+- **Identidades de ator semanticamente válidas:** os destinatários derivados de contas/inventários só entram em `actorIds` quando são jogador/cidadãos. Estabelecimentos continuam entidades económicas, sem se tornarem participantes humanos da refeição.
+
+## Revisões e ensaios separados
+
+`da2b19c` é a revisão operacional v1, com fingerprint `987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4`. O ensaio v1 terminou por interrupção intencional confirmada em 4 dias completos e mais 5 horas, com checkpoint recuperável. As três correções acima pertencem à revisão v2 ainda em validação. A mudança de regras não altera o formato `recovery.version: 1`, mas invalida a comparação automática ou a retoma de um workload histórico com a fonte nova.
+
+As medições v1 de A/B e caches, as regressões corretivas v2 e as futuras execuções prolongadas v2 permanecem identificadas separadamente. Não se agregam tempos de diferentes revisões ou reinícios do executor numa única mediana.
 
 ## Defaults e limites
 
@@ -56,4 +65,6 @@ Os testes de núcleo cobrem nível/urgência, causa percebida, ausência de info
 
 ## Decisão sobre otimizações
 
-As candidatas de alocação do validador de propriedades e de codificação/exportação foram **REJEITADAS para integração**. O runtime mantém os validadores e streams de referência. Os resultados completos, inclusive regressões, estão em [performance-property-summary.md](performance-property-summary.md) e [persistence-decision.json](persistence-decision.json). Não se declara redução geral de CPU, RSS ou tamanho de save.
+As candidatas de alocação do validador de propriedades e de codificação/exportação foram **REJEITADAS para integração**. O runtime mantém os validadores e streams de referência. Os resultados completos, inclusive regressões, estão em [performance-property-summary.md](performance-property-summary.md) e [persistence-decision.json](persistence-decision.json).
+
+Os atalhos experimentais de guarda alimentar também não foram integrados. A primeira comparação conservou resultados, mas o checkpoint não possuía atores elegíveis para o mecanismo proposto no ponto de partida. A candidata privada teve apenas um par medido concluído, mais lento, e não representava a condição financeira visada nesse checkpoint. A [decisão](guard-PRIVATE-decision.json) conserva equivalência, elegibilidade, resultado desfavorável e cancelamento intencional do restante ensaio. Não se troca a revisão v2 por uma candidata sem benefício demonstrado nem se declaram redução geral de CPU, RSS ou tamanho de save.

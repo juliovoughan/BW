@@ -1,0 +1,1233 @@
+{
+  "status": "INCOMPLETE",
+  "version": "phase09-private-guard-v1",
+  "startedAt": "2026-11-13T13:32:34.633413+00:00",
+  "config": {
+    "reference_root": "/workspace/blackwater-phase09-v1",
+    "candidate_root": "/workspace/blackwater09-guard-candidate",
+    "input_directory": "/workspace/blackwater09-runs/main-3000-30d",
+    "directory": "/workspace/blackwater09-runs/guard-private-20261113",
+    "output": "artifacts/phases/phase-09/guard-PRIVATE-comparison.json",
+    "prefix_day": 4,
+    "minutes": 60,
+    "repetitions": 3,
+    "timeout_seconds": 180
+  },
+  "runs": [
+    {
+      "mode": "reference",
+      "label": "reference-cold-probe",
+      "warmup": true,
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "tools/benchmark/phase09-historical.ts",
+        "--directory",
+        "/workspace/blackwater09-runs/main-3000-30d",
+        "--prefix-day",
+        "4",
+        "--minutes",
+        "60",
+        "--recovery",
+        "true",
+        "--output",
+        "/workspace/blackwater09-runs/guard-private-20261113/reference-cold-probe.json"
+      ],
+      "cwd": "/workspace/blackwater-phase09-v1",
+      "startedAt": "2026-11-13T13:32:34.633703+00:00",
+      "nodeOptions": "--max-old-space-size=5120",
+      "returnCode": 0,
+      "status": "PASSED",
+      "wallMs": 60245.462231000034
+    },
+    {
+      "mode": "reference",
+      "label": "reference-rep1",
+      "warmup": false,
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "tools/benchmark/phase09-historical.ts",
+        "--directory",
+        "/workspace/blackwater09-runs/main-3000-30d",
+        "--prefix-day",
+        "4",
+        "--minutes",
+        "60",
+        "--recovery",
+        "true",
+        "--output",
+        "/workspace/blackwater09-runs/guard-private-20261113/reference-rep1.json"
+      ],
+      "cwd": "/workspace/blackwater-phase09-v1",
+      "startedAt": "2026-11-13T13:33:34.887426+00:00",
+      "nodeOptions": "--max-old-space-size=5120",
+      "returnCode": 0,
+      "status": "PASSED",
+      "wallMs": 44334.681552999995
+    },
+    {
+      "mode": "candidate",
+      "label": "candidate-rep1",
+      "warmup": false,
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "tools/benchmark/phase09-historical.ts",
+        "--directory",
+        "/workspace/blackwater09-runs/main-3000-30d",
+        "--prefix-day",
+        "4",
+        "--minutes",
+        "60",
+        "--recovery",
+        "true",
+        "--output",
+        "/workspace/blackwater09-runs/guard-private-20261113/candidate-rep1.json"
+      ],
+      "cwd": "/workspace/blackwater09-guard-candidate",
+      "startedAt": "2026-11-13T13:34:19.227738+00:00",
+      "nodeOptions": "--max-old-space-size=5120",
+      "returnCode": 0,
+      "status": "PASSED",
+      "wallMs": 45551.935339999996
+    }
+  ],
+  "rows": [
+    {
+      "mode": "reference",
+      "label": "reference-cold-probe",
+      "warmup": true,
+      "path": "/workspace/blackwater09-runs/guard-private-20261113/reference-cold-probe.json",
+      "initialHash": {
+        "sha256": "eac2569e406b6cc5b809cf656e793ed79291bfda223d64cf7f76510dc2b28884",
+        "bytes": 51411787
+      },
+      "finalHash": {
+        "sha256": "ea6e67e6c0734e846d1cea492cb8163f5d2691443315053f8afdd8e66692780a",
+        "bytes": 52002803
+      },
+      "source": {
+        "commit": "da2b19cc6b5267200668605514ce95e99c4e2039",
+        "runtimeDirty": false,
+        "runtimeSha256": "987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4",
+        "fingerprintFiles": 184
+      },
+      "advanceCpuMs": 24294.474000000002,
+      "advanceWallMs": 19336.929151000004,
+      "processCpuMs": 62717.389,
+      "processWallMs": 55367.903363,
+      "processMaxRssBytes": 528629760,
+      "gc": {
+        "count": 96,
+        "durationMs": 788.397868000262,
+        "maxPauseMs": 65.23890100000426
+      },
+      "measurements": {
+        "loadVerifyAndActivate": {
+          "wallMs": 11556.332283000002,
+          "cpuUserMs": 9153.117,
+          "cpuSystemMs": 2925.215,
+          "memoryBefore": {
+            "atMs": 3985.561302,
+            "rss": 117370880,
+            "heapTotal": 57806848,
+            "heapUsed": 24628952,
+            "external": 9949142,
+            "arrayBuffers": 7306463,
+            "heapLimit": 5570035712,
+            "availableHeap": 5544254808
+          },
+          "memoryAfter": {
+            "atMs": 15540.972955,
+            "rss": 383356928,
+            "heapTotal": 290906112,
+            "heapUsed": 217983648,
+            "external": 3927345,
+            "arrayBuffers": 1284626,
+            "heapLimit": 5570035712,
+            "availableHeap": 5351555336
+          }
+        },
+        "initialIntegrity": {
+          "wallMs": 2139.2072460000018,
+          "cpuUserMs": 2290.809,
+          "cpuSystemMs": 359.839,
+          "memoryBefore": {
+            "atMs": 15541.042648,
+            "rss": 383488000,
+            "heapTotal": 290906112,
+            "heapUsed": 218006120,
+            "external": 3927345,
+            "arrayBuffers": 1284626,
+            "heapLimit": 5570035712,
+            "availableHeap": 5351535784
+          },
+          "memoryAfter": {
+            "atMs": 17680.373928,
+            "rss": 404480000,
+            "heapTotal": 311455744,
+            "heapUsed": 208722760,
+            "external": 3957552,
+            "arrayBuffers": 1284626,
+            "heapLimit": 5570035712,
+            "availableHeap": 5344626184
+          }
+        },
+        "initialActivatedExport": {
+          "wallMs": 16475.909978,
+          "cpuUserMs": 15550.842,
+          "cpuSystemMs": 2265.445,
+          "memoryBefore": {
+            "atMs": 17680.420767,
+            "rss": 404480000,
+            "heapTotal": 311455744,
+            "heapUsed": 208724928,
+            "external": 3957552,
+            "arrayBuffers": 1284626,
+            "heapLimit": 5570035712,
+            "availableHeap": 5344624016
+          },
+          "memoryAfter": {
+            "atMs": 34156.437283,
+            "rss": 414736384,
+            "heapTotal": 321069056,
+            "heapUsed": 192413344,
+            "external": 4405621,
+            "arrayBuffers": 1732695,
+            "heapLimit": 5570035712,
+            "availableHeap": 5377440176
+          }
+        },
+        "finalIntegrity": {
+          "wallMs": 758.8267569999953,
+          "cpuUserMs": 928.858,
+          "cpuSystemMs": 0,
+          "memoryBefore": {
+            "atMs": 53535.124145,
+            "rss": 499793920,
+            "heapTotal": 356765696,
+            "heapUsed": 188180720,
+            "external": 3866685,
+            "arrayBuffers": 1193759,
+            "heapLimit": 5570035712,
+            "availableHeap": 5379663800
+          },
+          "memoryAfter": {
+            "atMs": 54294.09131,
+            "rss": 507297792,
+            "heapTotal": 375566336,
+            "heapUsed": 219666256,
+            "external": 3865853,
+            "arrayBuffers": 1192927,
+            "heapLimit": 5570035712,
+            "availableHeap": 5345089128
+          }
+        },
+        "finalExport": {
+          "wallMs": 3952.536132000001,
+          "cpuUserMs": 4127.652,
+          "cpuSystemMs": 0,
+          "memoryBefore": {
+            "atMs": 54294.225939,
+            "rss": 507297792,
+            "heapTotal": 375566336,
+            "heapUsed": 219653336,
+            "external": 3865853,
+            "arrayBuffers": 1192927,
+            "heapLimit": 5570035712,
+            "availableHeap": 5345086888
+          },
+          "memoryAfter": {
+            "atMs": 58246.767209,
+            "rss": 511324160,
+            "heapTotal": 375566336,
+            "heapUsed": 226434320,
+            "external": 8273261,
+            "arrayBuffers": 5600335,
+            "heapLimit": 5570035712,
+            "availableHeap": 5341385656
+          }
+        }
+      },
+      "recovery": {
+        "enabled": true,
+        "actors": 2752,
+        "failures": 6335,
+        "plans": 6107,
+        "ready": 1754,
+        "blocked": 4353,
+        "cycles": 0,
+        "budgetStops": 0,
+        "nodes": 21180,
+        "repeated": 3510,
+        "preventedRetries": 31486,
+        "reactivated": 10761,
+        "completed": 2633,
+        "decisionMs": 2257.961314000415,
+        "maxDecisionMs": 25.53304200000275,
+        "executions": 69,
+        "scheduledCohorts": 29
+      },
+      "finalCity": {
+        "residents": 3000,
+        "allCitizens": 3000,
+        "archivedDead": 0,
+        "jobs": 1815,
+        "unemployed": 1185,
+        "housingOccupants": 3000,
+        "housingCapacity": 3013,
+        "needs": {
+          "meanHunger": 85.61355833333364,
+          "hungerAtLeast90": 1028,
+          "hungerP50": 82.085,
+          "hungerP95": 100
+        },
+        "citizenCashMedian": 119657,
+        "life": {
+          "produced": 9498,
+          "consumed": 18332,
+          "trades": 9317,
+          "wagesCents": 71529785,
+          "expensesCents": 6000,
+          "defaultsCents": 0
+        },
+        "economy": {
+          "stats": {
+            "productionUpdates": 16565,
+            "projectsStarted": 10,
+            "projectsCompleted": 9,
+            "hires": 4,
+            "dismissals": 100,
+            "closures": 0,
+            "openings": 0,
+            "fixedCostsCents": 30005,
+            "capitalGoodsConsumed": 9,
+            "materialsConsumed": 36,
+            "staffMealsProvided": 23
+          },
+          "businessCount": 5,
+          "physicalNeed": 4325.961874999999,
+          "desiredFoodPerDay": 7653.862000000007,
+          "effectiveDemand": 7653.862000000007,
+          "potentialFoodPerDay": 5376,
+          "unmetDemand": 3245.862000000008,
+          "installedOvens": 14,
+          "totalProduced": 9498,
+          "totalSales": 9317,
+          "totalRevenueCents": 2806412,
+          "totalInputCostCents": 237450,
+          "totalWageCostCents": 1355325,
+          "statuses": {
+            "operating": 5
+          }
+        },
+        "demography": {
+          "stats": {
+            "assessments": 12000,
+            "blockedForFunds": 0,
+            "departures": 0,
+            "outsideArrivals": 0,
+            "returns": 0,
+            "completedTrips": 0,
+            "faresCents": 0
+          },
+          "trips": 0
+        },
+        "markets": [
+          {
+            "id": "work-coast-0001",
+            "bread": 0,
+            "flour": 1038,
+            "prices": {
+              "bread": 445,
+              "flour": 50,
+              "water": 75,
+              "cracker": 200,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-forest-0001",
+            "bread": 0,
+            "flour": 1062,
+            "prices": {
+              "bread": 456,
+              "flour": 50,
+              "water": 75,
+              "cracker": 205,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-island-0001",
+            "bread": 0,
+            "flour": 1064,
+            "prices": {
+              "bread": 427,
+              "flour": 50,
+              "water": 75,
+              "cracker": 192,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-town-0001",
+            "bread": 0,
+            "flour": 1048,
+            "prices": {
+              "bread": 419,
+              "flour": 50,
+              "water": 75,
+              "cracker": 189,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-wetland-0001",
+            "bread": 878,
+            "flour": 1330,
+            "prices": {
+              "bread": 276,
+              "flour": 50,
+              "water": 75,
+              "cracker": 124,
+              "oven": 30000,
+              "building-material": 500
+            }
+          }
+        ],
+        "social": {
+          "encounters": 17600,
+          "conflicts": 19,
+          "transmissions": 8814,
+          "distortedTransmissions": 676,
+          "facts": 1819
+        },
+        "autonomy": {
+          "decisions": 6008,
+          "completed": 26,
+          "failed": 0,
+          "actions": 433
+        },
+        "ecology": {
+          "births": 0,
+          "deaths": 4,
+          "migrated": 7,
+          "updates": 85
+        },
+        "transport": {
+          "ordersPlaced": 33,
+          "ordersDelivered": 25,
+          "imported": 3787,
+          "exported": 0,
+          "feesCents": 13677,
+          "delays": 74
+        }
+      },
+      "finalAt": 6240
+    },
+    {
+      "mode": "reference",
+      "label": "reference-rep1",
+      "warmup": false,
+      "path": "/workspace/blackwater09-runs/guard-private-20261113/reference-rep1.json",
+      "initialHash": {
+        "sha256": "eac2569e406b6cc5b809cf656e793ed79291bfda223d64cf7f76510dc2b28884",
+        "bytes": 51411787
+      },
+      "finalHash": {
+        "sha256": "ea6e67e6c0734e846d1cea492cb8163f5d2691443315053f8afdd8e66692780a",
+        "bytes": 52002803
+      },
+      "source": {
+        "commit": "da2b19cc6b5267200668605514ce95e99c4e2039",
+        "runtimeDirty": false,
+        "runtimeSha256": "987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4",
+        "fingerprintFiles": 184
+      },
+      "advanceCpuMs": 17057.972999999998,
+      "advanceWallMs": 13577.970106000002,
+      "processCpuMs": 50043.316,
+      "processWallMs": 42410.999609000006,
+      "processMaxRssBytes": 486174720,
+      "gc": {
+        "count": 97,
+        "durationMs": 888.1714750009123,
+        "maxPauseMs": 159.39936799998395
+      },
+      "measurements": {
+        "loadVerifyAndActivate": {
+          "wallMs": 8090.120524999999,
+          "cpuUserMs": 7879.469,
+          "cpuSystemMs": 927.652,
+          "memoryBefore": {
+            "atMs": 1707.053141,
+            "rss": 77185024,
+            "heapTotal": 54136832,
+            "heapUsed": 25978720,
+            "external": 5512309,
+            "arrayBuffers": 2869358,
+            "heapLimit": 5570035712,
+            "availableHeap": 5544038144
+          },
+          "memoryAfter": {
+            "atMs": 9796.717282,
+            "rss": 346406912,
+            "heapTotal": 283435008,
+            "heapUsed": 171217656,
+            "external": 4272825,
+            "arrayBuffers": 1629834,
+            "heapLimit": 5570035712,
+            "availableHeap": 5398684320
+          }
+        },
+        "initialIntegrity": {
+          "wallMs": 622.5941059999986,
+          "cpuUserMs": 723.667,
+          "cpuSystemMs": 25.121,
+          "memoryBefore": {
+            "atMs": 9796.755739,
+            "rss": 346406912,
+            "heapTotal": 283435008,
+            "heapUsed": 171240128,
+            "external": 4272825,
+            "arrayBuffers": 1629834,
+            "heapLimit": 5570035712,
+            "availableHeap": 5398664768
+          },
+          "memoryAfter": {
+            "atMs": 10419.412187,
+            "rss": 368730112,
+            "heapTotal": 305930240,
+            "heapUsed": 236227904,
+            "external": 4303032,
+            "arrayBuffers": 1629834,
+            "heapLimit": 5570035712,
+            "availableHeap": 5314061728
+          }
+        },
+        "initialActivatedExport": {
+          "wallMs": 3317.909845,
+          "cpuUserMs": 3353.586,
+          "cpuSystemMs": 46.73,
+          "memoryBefore": {
+            "atMs": 10419.443263,
+            "rss": 368730112,
+            "heapTotal": 305930240,
+            "heapUsed": 236230072,
+            "external": 4303032,
+            "arrayBuffers": 1629834,
+            "heapLimit": 5570035712,
+            "availableHeap": 5314059560
+          },
+          "memoryAfter": {
+            "atMs": 13737.452806,
+            "rss": 372748288,
+            "heapTotal": 310116352,
+            "heapUsed": 198577688,
+            "external": 6017600,
+            "arrayBuffers": 3344402,
+            "heapLimit": 5570035712,
+            "availableHeap": 5371320088
+          }
+        },
+        "finalIntegrity": {
+          "wallMs": 7431.393211999999,
+          "cpuUserMs": 9220.331,
+          "cpuSystemMs": 665.393,
+          "memoryBefore": {
+            "atMs": 27569.713574,
+            "rss": 455741440,
+            "heapTotal": 376164352,
+            "heapUsed": 170027320,
+            "external": 3866685,
+            "arrayBuffers": 1193487,
+            "heapLimit": 5570035712,
+            "availableHeap": 5397784560
+          },
+          "memoryAfter": {
+            "atMs": 34999.502621,
+            "rss": 463486976,
+            "heapTotal": 386912256,
+            "heapUsed": 180562776,
+            "external": 3865853,
+            "arrayBuffers": 1192655,
+            "heapLimit": 5570035712,
+            "availableHeap": 5387246472
+          }
+        },
+        "finalExport": {
+          "wallMs": 8940.578843999996,
+          "cpuUserMs": 9312.539,
+          "cpuSystemMs": 335.604,
+          "memoryBefore": {
+            "atMs": 34999.823405,
+            "rss": 463486976,
+            "heapTotal": 386912256,
+            "heapUsed": 180564728,
+            "external": 3865853,
+            "arrayBuffers": 1192655,
+            "heapLimit": 5570035712,
+            "availableHeap": 5387244232
+          },
+          "memoryAfter": {
+            "atMs": 43940.201692,
+            "rss": 467951616,
+            "heapTotal": 388460544,
+            "heapUsed": 257513560,
+            "external": 9855300,
+            "arrayBuffers": 7182102,
+            "heapLimit": 5570035712,
+            "availableHeap": 5310278064
+          }
+        }
+      },
+      "recovery": {
+        "enabled": true,
+        "actors": 2752,
+        "failures": 6335,
+        "plans": 6107,
+        "ready": 1754,
+        "blocked": 4353,
+        "cycles": 0,
+        "budgetStops": 0,
+        "nodes": 21180,
+        "repeated": 3510,
+        "preventedRetries": 31486,
+        "reactivated": 10761,
+        "completed": 2633,
+        "decisionMs": 1750.5068669999182,
+        "maxDecisionMs": 40.445794999999634,
+        "executions": 69,
+        "scheduledCohorts": 29
+      },
+      "finalCity": {
+        "residents": 3000,
+        "allCitizens": 3000,
+        "archivedDead": 0,
+        "jobs": 1815,
+        "unemployed": 1185,
+        "housingOccupants": 3000,
+        "housingCapacity": 3013,
+        "needs": {
+          "meanHunger": 85.61355833333364,
+          "hungerAtLeast90": 1028,
+          "hungerP50": 82.085,
+          "hungerP95": 100
+        },
+        "citizenCashMedian": 119657,
+        "life": {
+          "produced": 9498,
+          "consumed": 18332,
+          "trades": 9317,
+          "wagesCents": 71529785,
+          "expensesCents": 6000,
+          "defaultsCents": 0
+        },
+        "economy": {
+          "stats": {
+            "productionUpdates": 16565,
+            "projectsStarted": 10,
+            "projectsCompleted": 9,
+            "hires": 4,
+            "dismissals": 100,
+            "closures": 0,
+            "openings": 0,
+            "fixedCostsCents": 30005,
+            "capitalGoodsConsumed": 9,
+            "materialsConsumed": 36,
+            "staffMealsProvided": 23
+          },
+          "businessCount": 5,
+          "physicalNeed": 4325.961874999999,
+          "desiredFoodPerDay": 7653.862000000007,
+          "effectiveDemand": 7653.862000000007,
+          "potentialFoodPerDay": 5376,
+          "unmetDemand": 3245.862000000008,
+          "installedOvens": 14,
+          "totalProduced": 9498,
+          "totalSales": 9317,
+          "totalRevenueCents": 2806412,
+          "totalInputCostCents": 237450,
+          "totalWageCostCents": 1355325,
+          "statuses": {
+            "operating": 5
+          }
+        },
+        "demography": {
+          "stats": {
+            "assessments": 12000,
+            "blockedForFunds": 0,
+            "departures": 0,
+            "outsideArrivals": 0,
+            "returns": 0,
+            "completedTrips": 0,
+            "faresCents": 0
+          },
+          "trips": 0
+        },
+        "markets": [
+          {
+            "id": "work-coast-0001",
+            "bread": 0,
+            "flour": 1038,
+            "prices": {
+              "bread": 445,
+              "flour": 50,
+              "water": 75,
+              "cracker": 200,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-forest-0001",
+            "bread": 0,
+            "flour": 1062,
+            "prices": {
+              "bread": 456,
+              "flour": 50,
+              "water": 75,
+              "cracker": 205,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-island-0001",
+            "bread": 0,
+            "flour": 1064,
+            "prices": {
+              "bread": 427,
+              "flour": 50,
+              "water": 75,
+              "cracker": 192,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-town-0001",
+            "bread": 0,
+            "flour": 1048,
+            "prices": {
+              "bread": 419,
+              "flour": 50,
+              "water": 75,
+              "cracker": 189,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-wetland-0001",
+            "bread": 878,
+            "flour": 1330,
+            "prices": {
+              "bread": 276,
+              "flour": 50,
+              "water": 75,
+              "cracker": 124,
+              "oven": 30000,
+              "building-material": 500
+            }
+          }
+        ],
+        "social": {
+          "encounters": 17600,
+          "conflicts": 19,
+          "transmissions": 8814,
+          "distortedTransmissions": 676,
+          "facts": 1819
+        },
+        "autonomy": {
+          "decisions": 6008,
+          "completed": 26,
+          "failed": 0,
+          "actions": 433
+        },
+        "ecology": {
+          "births": 0,
+          "deaths": 4,
+          "migrated": 7,
+          "updates": 85
+        },
+        "transport": {
+          "ordersPlaced": 33,
+          "ordersDelivered": 25,
+          "imported": 3787,
+          "exported": 0,
+          "feesCents": 13677,
+          "delays": 74
+        }
+      },
+      "finalAt": 6240
+    },
+    {
+      "mode": "candidate",
+      "label": "candidate-rep1",
+      "warmup": false,
+      "path": "/workspace/blackwater09-runs/guard-private-20261113/candidate-rep1.json",
+      "initialHash": {
+        "sha256": "eac2569e406b6cc5b809cf656e793ed79291bfda223d64cf7f76510dc2b28884",
+        "bytes": 51411787
+      },
+      "finalHash": {
+        "sha256": "ea6e67e6c0734e846d1cea492cb8163f5d2691443315053f8afdd8e66692780a",
+        "bytes": 52002803
+      },
+      "source": {
+        "commit": "da2b19cc6b5267200668605514ce95e99c4e2039",
+        "runtimeDirty": true,
+        "runtimeSha256": "044228c30b4fa69293df7504538a093026e00cb76ae90db6804f7781f5de442f",
+        "fingerprintFiles": 184
+      },
+      "advanceCpuMs": 21949.102,
+      "advanceWallMs": 17706.585802999998,
+      "processCpuMs": 49077.148,
+      "processWallMs": 42383.116838,
+      "processMaxRssBytes": 577536000,
+      "gc": {
+        "count": 99,
+        "durationMs": 844.0054509997135,
+        "maxPauseMs": 138.99356099998113
+      },
+      "measurements": {
+        "loadVerifyAndActivate": {
+          "wallMs": 12202.723877,
+          "cpuUserMs": 11816.352,
+          "cpuSystemMs": 1850.227,
+          "memoryBefore": {
+            "atMs": 3037.240935,
+            "rss": 117452800,
+            "heapTotal": 57282560,
+            "heapUsed": 25301480,
+            "external": 9950368,
+            "arrayBuffers": 7307689,
+            "heapLimit": 5570035712,
+            "availableHeap": 5543807320
+          },
+          "memoryAfter": {
+            "atMs": 15239.688654,
+            "rss": 371961856,
+            "heapTotal": 273989632,
+            "heapUsed": 157454944,
+            "external": 4022808,
+            "arrayBuffers": 1380089,
+            "heapLimit": 5570035712,
+            "availableHeap": 5412443400
+          }
+        },
+        "initialIntegrity": {
+          "wallMs": 1443.2687229999992,
+          "cpuUserMs": 1543.555,
+          "cpuSystemMs": 125.264,
+          "memoryBefore": {
+            "atMs": 15239.742523,
+            "rss": 371961856,
+            "heapTotal": 273989632,
+            "heapUsed": 157477416,
+            "external": 4022808,
+            "arrayBuffers": 1380089,
+            "heapLimit": 5570035712,
+            "availableHeap": 5412423848
+          },
+          "memoryAfter": {
+            "atMs": 16683.078986,
+            "rss": 394317824,
+            "heapTotal": 297271296,
+            "heapUsed": 222721360,
+            "external": 4053015,
+            "arrayBuffers": 1380089,
+            "heapLimit": 5570035712,
+            "availableHeap": 5327563800
+          }
+        },
+        "initialActivatedExport": {
+          "wallMs": 4662.985234,
+          "cpuUserMs": 4739.481,
+          "cpuSystemMs": 79.819,
+          "memoryBefore": {
+            "atMs": 16683.112656,
+            "rss": 394317824,
+            "heapTotal": 297271296,
+            "heapUsed": 222723528,
+            "external": 4053015,
+            "arrayBuffers": 1380089,
+            "heapLimit": 5570035712,
+            "availableHeap": 5327561632
+          },
+          "memoryAfter": {
+            "atMs": 21346.373907,
+            "rss": 398442496,
+            "heapTotal": 300933120,
+            "heapUsed": 188528248,
+            "external": 5702047,
+            "arrayBuffers": 3029121,
+            "heapLimit": 5570035712,
+            "availableHeap": 5381365016
+          }
+        },
+        "finalIntegrity": {
+          "wallMs": 894.6938190000001,
+          "cpuUserMs": 1071.621,
+          "cpuSystemMs": 37.382,
+          "memoryBefore": {
+            "atMs": 39088.992342,
+            "rss": 530853888,
+            "heapTotal": 440479744,
+            "heapUsed": 323534976,
+            "external": 4053847,
+            "arrayBuffers": 1380921,
+            "heapLimit": 5570035712,
+            "availableHeap": 5246322000
+          },
+          "memoryAfter": {
+            "atMs": 39983.613304,
+            "rss": 549539840,
+            "heapTotal": 461459456,
+            "heapUsed": 347369872,
+            "external": 4053015,
+            "arrayBuffers": 1380089,
+            "heapLimit": 5570035712,
+            "availableHeap": 5222262120
+          }
+        },
+        "finalExport": {
+          "wallMs": 5199.011876999997,
+          "cpuUserMs": 5330.73,
+          "cpuSystemMs": 110.782,
+          "memoryBefore": {
+            "atMs": 39983.817315,
+            "rss": 549539840,
+            "heapTotal": 461459456,
+            "heapUsed": 347380160,
+            "external": 4053015,
+            "arrayBuffers": 1380089,
+            "heapLimit": 5570035712,
+            "availableHeap": 5222467576
+          },
+          "memoryAfter": {
+            "atMs": 45182.860929,
+            "rss": 573898752,
+            "heapTotal": 466939904,
+            "heapUsed": 356450888,
+            "external": 5904519,
+            "arrayBuffers": 3231593,
+            "heapLimit": 5570035712,
+            "availableHeap": 5213391560
+          }
+        }
+      },
+      "recovery": {
+        "enabled": true,
+        "actors": 2752,
+        "failures": 6335,
+        "plans": 6107,
+        "ready": 1754,
+        "blocked": 4353,
+        "cycles": 0,
+        "budgetStops": 0,
+        "nodes": 21180,
+        "repeated": 3510,
+        "preventedRetries": 31486,
+        "reactivated": 10761,
+        "completed": 2633,
+        "decisionMs": 2681.9318349998757,
+        "maxDecisionMs": 35.83274099999835,
+        "executions": 69,
+        "scheduledCohorts": 29
+      },
+      "finalCity": {
+        "residents": 3000,
+        "allCitizens": 3000,
+        "archivedDead": 0,
+        "jobs": 1815,
+        "unemployed": 1185,
+        "housingOccupants": 3000,
+        "housingCapacity": 3013,
+        "needs": {
+          "meanHunger": 85.61355833333364,
+          "hungerAtLeast90": 1028,
+          "hungerP50": 82.085,
+          "hungerP95": 100
+        },
+        "citizenCashMedian": 119657,
+        "life": {
+          "produced": 9498,
+          "consumed": 18332,
+          "trades": 9317,
+          "wagesCents": 71529785,
+          "expensesCents": 6000,
+          "defaultsCents": 0
+        },
+        "economy": {
+          "stats": {
+            "productionUpdates": 16565,
+            "projectsStarted": 10,
+            "projectsCompleted": 9,
+            "hires": 4,
+            "dismissals": 100,
+            "closures": 0,
+            "openings": 0,
+            "fixedCostsCents": 30005,
+            "capitalGoodsConsumed": 9,
+            "materialsConsumed": 36,
+            "staffMealsProvided": 23
+          },
+          "businessCount": 5,
+          "physicalNeed": 4325.961874999999,
+          "desiredFoodPerDay": 7653.862000000007,
+          "effectiveDemand": 7653.862000000007,
+          "potentialFoodPerDay": 5376,
+          "unmetDemand": 3245.862000000008,
+          "installedOvens": 14,
+          "totalProduced": 9498,
+          "totalSales": 9317,
+          "totalRevenueCents": 2806412,
+          "totalInputCostCents": 237450,
+          "totalWageCostCents": 1355325,
+          "statuses": {
+            "operating": 5
+          }
+        },
+        "demography": {
+          "stats": {
+            "assessments": 12000,
+            "blockedForFunds": 0,
+            "departures": 0,
+            "outsideArrivals": 0,
+            "returns": 0,
+            "completedTrips": 0,
+            "faresCents": 0
+          },
+          "trips": 0
+        },
+        "markets": [
+          {
+            "id": "work-coast-0001",
+            "bread": 0,
+            "flour": 1038,
+            "prices": {
+              "bread": 445,
+              "flour": 50,
+              "water": 75,
+              "cracker": 200,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-forest-0001",
+            "bread": 0,
+            "flour": 1062,
+            "prices": {
+              "bread": 456,
+              "flour": 50,
+              "water": 75,
+              "cracker": 205,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-island-0001",
+            "bread": 0,
+            "flour": 1064,
+            "prices": {
+              "bread": 427,
+              "flour": 50,
+              "water": 75,
+              "cracker": 192,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-town-0001",
+            "bread": 0,
+            "flour": 1048,
+            "prices": {
+              "bread": 419,
+              "flour": 50,
+              "water": 75,
+              "cracker": 189,
+              "oven": 30000,
+              "building-material": 500
+            }
+          },
+          {
+            "id": "work-wetland-0001",
+            "bread": 878,
+            "flour": 1330,
+            "prices": {
+              "bread": 276,
+              "flour": 50,
+              "water": 75,
+              "cracker": 124,
+              "oven": 30000,
+              "building-material": 500
+            }
+          }
+        ],
+        "social": {
+          "encounters": 17600,
+          "conflicts": 19,
+          "transmissions": 8814,
+          "distortedTransmissions": 676,
+          "facts": 1819
+        },
+        "autonomy": {
+          "decisions": 6008,
+          "completed": 26,
+          "failed": 0,
+          "actions": 433
+        },
+        "ecology": {
+          "births": 0,
+          "deaths": 4,
+          "migrated": 7,
+          "updates": 85
+        },
+        "transport": {
+          "ordersPlaced": 33,
+          "ordersDelivered": 25,
+          "imported": 3787,
+          "exported": 0,
+          "feesCents": 13677,
+          "delays": 74
+        }
+      },
+      "finalAt": 6240
+    }
+  ],
+  "limitations": [
+    "Exact same immutable Phase09-v1 day-four checkpoint and sixty logical minutes; original and candidate are frozen da2b19c worktrees with one private-prerequisite guarded-context difference; all other rules are unchanged.",
+    "Three fresh independent measured processes per mode, alternating order; one original cold-probe process precedes these and is retained but excluded.",
+    "No forced GC. Cold load, hashing and final validation are reported separately; advance CPU includes JIT/GC within the measured actual advance.",
+    "The candidate checks only actual own edible inventory and zero personal cash before building perception, retaining full fallback for zero-price beliefs, positive cash, other failures, inactive actors and clock guards.",
+    "No resident world remains in this controller; every worker releases its only restored world. No future-world copies or canonical RNG changes.",
+    "OS peak RSS covers cold load/hash/advance/export, not steady state. Small sample and shared-host variance prevent a whole-engine speed or general memory claim.",
+    "Root coordinates large jobs; external contention is possible and unfavorable samples are retained."
+  ],
+  "failure": "KeyboardInterrupt()",
+  "endedAt": "2026-11-13T13:35:29.006423+00:00",
+  "summaries": [
+    {
+      "mode": "reference",
+      "n": 1,
+      "advanceCpuMs": {
+        "n": 1,
+        "median": 17057.972999999998,
+        "min": 17057.972999999998,
+        "max": 17057.972999999998,
+        "mad": 0.0,
+        "values": [
+          17057.972999999998
+        ]
+      },
+      "advanceWallMs": {
+        "n": 1,
+        "median": 13577.970106000002,
+        "min": 13577.970106000002,
+        "max": 13577.970106000002,
+        "mad": 0.0,
+        "values": [
+          13577.970106000002
+        ]
+      },
+      "processCpuMs": {
+        "n": 1,
+        "median": 50043.316,
+        "min": 50043.316,
+        "max": 50043.316,
+        "mad": 0.0,
+        "values": [
+          50043.316
+        ]
+      },
+      "processWallMs": {
+        "n": 1,
+        "median": 42410.999609000006,
+        "min": 42410.999609000006,
+        "max": 42410.999609000006,
+        "mad": 0.0,
+        "values": [
+          42410.999609000006
+        ]
+      },
+      "processMaxRssBytes": {
+        "n": 1,
+        "median": 486174720,
+        "min": 486174720,
+        "max": 486174720,
+        "mad": 0,
+        "values": [
+          486174720
+        ]
+      }
+    },
+    {
+      "mode": "candidate",
+      "n": 1,
+      "advanceCpuMs": {
+        "n": 1,
+        "median": 21949.102,
+        "min": 21949.102,
+        "max": 21949.102,
+        "mad": 0.0,
+        "values": [
+          21949.102
+        ]
+      },
+      "advanceWallMs": {
+        "n": 1,
+        "median": 17706.585802999998,
+        "min": 17706.585802999998,
+        "max": 17706.585802999998,
+        "mad": 0.0,
+        "values": [
+          17706.585802999998
+        ]
+      },
+      "processCpuMs": {
+        "n": 1,
+        "median": 49077.148,
+        "min": 49077.148,
+        "max": 49077.148,
+        "mad": 0.0,
+        "values": [
+          49077.148
+        ]
+      },
+      "processWallMs": {
+        "n": 1,
+        "median": 42383.116838,
+        "min": 42383.116838,
+        "max": 42383.116838,
+        "mad": 0.0,
+        "values": [
+          42383.116838
+        ]
+      },
+      "processMaxRssBytes": {
+        "n": 1,
+        "median": 577536000,
+        "min": 577536000,
+        "max": 577536000,
+        "mad": 0,
+        "values": [
+          577536000
+        ]
+      }
+    }
+  ]
+}
