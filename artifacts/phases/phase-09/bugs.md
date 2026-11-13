@@ -27,7 +27,7 @@ Estas ocorrências pertencem à integração nova do ARP. Não são atribuídas 
 
 ## Correções v2 e estado das provas
 
-ARP09-014, ARP09-015 e ARP09-016 foram reproduzidos na revisão v1 `da2b19c` e corrigidos no código v2. A execução corretiva de **47 testes em seis ficheiros passou** em 12 de novembro de 2026; [comando e logs](checks/v2-corrective-regressions.command.json), [resultado Vitest](checks/vitest-v2-corrective.json). A suíte completa da revisão final e a resistência v2 ainda devem ser confirmadas separadamente.
+ARP09-014, ARP09-015 e ARP09-016 foram reproduzidos na revisão v1 `da2b19c` e corrigidos na v2 `8d6742e`. A execução corretiva de **47 testes em seis ficheiros passou** em 12 de novembro de 2026; [comando e logs](checks/v2-corrective-regressions.command.json), [resultado Vitest](checks/vitest-v2-corrective.json). Em 13 de novembro, a suíte completa v2 passou **605/605 testes em 87 ficheiros**, com tipos, conteúdo e build aprovados: [validação](validation-v2.json), [comando final](checks/final-v2-regression.command.json) e [Vitest final](checks/vitest-final-v2.json). A resistência prolongada v2 continua a exigir o respetivo manifesto; não é certificada pelos testes unitários/de integração.
 
 ARP09-014 é uma falha comportamental confirmada: penaliza uma nova sequência apesar do sucesso anterior. O teste não demonstra por si a frequência dessa penalização em toda a cidade nem certifica um loop diário de 24 horas. ARP09-015 é uma classificação causal/percetiva corrigida; não revela ao NPC o horário ou stock distante. ARP09-016 é uma falha de semântica de metadados e atribuição de telemetria, de gravidade média: o consumo canónico e a contabilidade permaneciam registados corretamente.
 

@@ -19,7 +19,9 @@ Referência inspecionada: `ef6cc74`. O baseline desta fase voltou a executar 517
 
 ## Revisões e ensaios separados
 
-`da2b19c` é a revisão operacional v1, com fingerprint `987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4`. O ensaio v1 terminou por interrupção intencional confirmada em 4 dias completos e mais 5 horas, com checkpoint recuperável. As três correções acima pertencem à revisão v2 ainda em validação. A mudança de regras não altera o formato `recovery.version: 1`, mas invalida a comparação automática ou a retoma de um workload histórico com a fonte nova.
+`da2b19c` é a revisão operacional v1, com fingerprint `987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4`. O ensaio v1 terminou por interrupção intencional confirmada em 4 dias completos e mais 5 horas, com checkpoint recuperável.
+
+As três correções acima pertencem à revisão v2 congelada em `8d6742e1287bcc26cc8d8d34be49ac891097f505`, fingerprint `35ffb74d90732afeeefc0934dfa2670c01c8984b80fd9eca66ebc5c3095a3e88`, 184 ficheiros no fingerprint. A validação completa passou 605 testes em 87 ficheiros, tipos, conteúdo e build; a resistência prolongada fica classificada por execução. A mudança de regras não altera o formato `recovery.version: 1`, mas invalida a comparação automática ou a retoma de um workload histórico com a fonte nova.
 
 As medições v1 de A/B e caches, as regressões corretivas v2 e as futuras execuções prolongadas v2 permanecem identificadas separadamente. Não se agregam tempos de diferentes revisões ou reinícios do executor numa única mediana.
 

@@ -11,6 +11,8 @@ import tempfile
 from pathlib import Path
 from datetime import datetime, timezone
 
+V1_METADATA_RUNTIME = '987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4'
+
 
 def read(path, optional=False):
     try:
@@ -77,6 +79,8 @@ def collect(directory):
             raise ValueError('Cannot identify a unique confirmed checkpoint owner')
         owner = matches[0][0]
         previous = get(read(attempts / owner / 'load.json', True) or {}, 'boundary')
+        if previous is None and not any(candidate_owner == owner and row['boundary'].get('index') == 0 and row['boundary'].get('time') == manifest['startTime'] for candidate_owner, _, row in records):
+            raise ValueError('Missing predecessor metadata for an attempt without its own initial boundary')
         start = previous['time'] if previous else manifest['startTime']
         end = boundary['time']
         if start > end:
@@ -97,7 +101,7 @@ def collect(directory):
         window = admitted.get(owner)
         return window and (at is None or at <= window['to'] and (at > window['from'] or window['includeStart'] and at == window['from']))
 
-    hours, profiles, turns, memory, ignored, tails = {}, {}, [], [], 0, []
+    hours, profiles, profile_windows, turns, memory, ignored, tails = {}, {}, [], [], [], 0, []
     for owner in sorted(admitted):
         audit = directory / 'audit09' / owner
         for row in jsonl(audit / 'hourly.jsonl', tails):
@@ -112,9 +116,15 @@ def collect(directory):
                     raise ValueError(f'Conflicting confirmed hourly endpoint at {at}')
             else:
                 hours[at] = row
+        previous_profile_at = admitted[owner]['from']
         for row in jsonl(audit / 'performance.jsonl', tails):
-            if accepts(owner, row.get('at')) and row.get('day') in blocks and row['boundary']['commitId'] == blocks[row['day']]['boundary']['commitId']:
-                profiles[row['day']] = row
+            if accepts(owner, row.get('at')):
+                if row['at'] < previous_profile_at:
+                    raise ValueError('Profile windows are not monotonic within an attempt')
+                window = dict(row, attemptId=owner, windowFrom=previous_profile_at, windowTo=row['at'], windowMinutes=row['at'] - previous_profile_at)
+                profile_windows.append(window); previous_profile_at = row['at']
+                if row.get('day') in blocks and row['boundary']['commitId'] == blocks[row['day']]['boundary']['commitId']:
+                    profiles[row['day']] = window
         for row in jsonl(audit / 'turns.jsonl', tails):
             if accepts(owner, row.get('to')):
                 turns.append(dict(row, attemptId=owner))
@@ -132,20 +142,25 @@ def collect(directory):
         raise ValueError('Progress changed during aggregation; rerun at a confirmed boundary')
     return {'directory': str(directory), 'manifest': manifest, 'manifestSha256': hashlib.sha256(original).hexdigest(),
             'admitted': admitted, 'blocks': blocks, 'hours': hours, 'profiles': profiles, 'turns': turns,
-            'memory': memory, 'attempts': all_attempts, 'ignoredRows': ignored, 'incompleteDiagnosticTails': tails,
+            'profileWindows': profile_windows, 'memory': memory, 'attempts': all_attempts, 'ignoredRows': ignored, 'incompleteDiagnosticTails': tails,
             'auditConfig': read(directory / 'audit09-config.json', True) or {},
             'controllers': [read(path) for path in sorted((directory / 'controllers').glob('*.json'))]}
 
 
 def reports(collections):
-    daily, hourly, persistence, performance, memories, runs = [], [], [], [], [], []
+    daily, hourly, persistence, performance, windows, memories, runs = [], [], [], [], [], [], []
     for data in collections:
         manifest = data['manifest']; run = manifest['runId']; population = manifest['config']['population']
-        common = {'runId': run, 'population': population}
+        runtime = manifest.get('source', {}).get('runtimeSha256')
+        legacy_attribution = runtime == V1_METADATA_RUNTIME
+        common = {'runId': run, 'population': population, 'runtimeSha256': runtime}
         previous_produced, previous_consumed = None, None
         for day, block in sorted(data['blocks'].items()):
             boundary, metrics = block['boundary'], block.get('metrics', {})
-            profile = data['profiles'].get(day, {}).get('profile', {})
+            profile_record = data['profiles'].get(day, {})
+            profile = profile_record.get('profile', {})
+            covered_minutes = profile_record.get('windowMinutes')
+            full_window = covered_minutes == (0 if day == 0 else 1440)
             observed = data['hours'].get(boundary['time'], {})
             produced, consumed = get(metrics, 'life.produced'), get(metrics, 'life.consumed')
             daily.append(dict(common, day=day, at=boundary['time'], attemptId=block['attemptId'], residents=metrics.get('residents'), jobs=metrics.get('jobs'),
@@ -153,9 +168,10 @@ def reports(collections):
                               foodProducedDelta=produced - previous_produced if produced is not None and previous_produced is not None else None,
                               foodConsumedDelta=consumed - previous_consumed if consumed is not None and previous_consumed is not None else None,
                               retailBreadUnits=sum(m.get('bread', 0) for m in metrics.get('markets', [])), activeBusinesses=get(metrics, 'economy.statuses.operating'),
-                              cpuAdvanceMs=get(profile.get('phases', {}).get('engine.advance', {}), 'cpuMs'), wallAdvanceMs=get(profile.get('phases', {}).get('engine.advance', {}), 'wallMs'),
-                              cpuCheckpointMs=get(profile, 'phases.checkpointMs.cpuMs'), cpuExportMs=get(profile, 'phases.hashAndExportMs.cpuMs'),
-                              sampledPeakRss=get(profile, 'memory.sampledPeak.rss'), lifetimeMaxRss=get(profile, 'memory.processLifetimeMaxRssBytes'), endpointRss=get(block, 'memory.rss'),
+                              profileWindowMinutes=covered_minutes, profileCoversWholeDay=full_window,
+                              cpuAdvanceMs=get(profile.get('phases', {}).get('engine.advance', {}), 'cpuMs') if full_window else None, wallAdvanceMs=get(profile.get('phases', {}).get('engine.advance', {}), 'wallMs') if full_window else None,
+                              cpuCheckpointMs=get(profile, 'phases.checkpointMs.cpuMs') if full_window else None, cpuExportMs=get(profile, 'phases.hashAndExportMs.cpuMs') if full_window else None,
+                              sampledPeakRss=get(profile, 'memory.sampledPeak.rss') if full_window else None, lifetimeMaxRss=get(profile, 'memory.processLifetimeMaxRssBytes'), endpointRss=get(block, 'memory.rss'),
                               portableBytes=boundary['portableBytes'], schedulerPending=block.get('schedulerPending'),
                               recovery=get(observed, 'recovery.canonical'), sha256=boundary['portableSha256']))
             previous_produced, previous_consumed = produced, consumed
@@ -163,12 +179,14 @@ def reports(collections):
                                     phaseCosts={key: value for key, value in profile.get('phases', {}).items() if key != 'engine.advance'},
                                     journal={'active': data['auditConfig'].get('journalInstantiated'), 'cost': None}, computationalCaches={'active': data['auditConfig'].get('computationalCachesInstantiated'), 'cost': None}))
             performance.append(dict(common, day=day, profile=profile))
+        windows.extend(dict(common, **window) for window in data['profileWindows'])
         for at, row in sorted(data['hours'].items()):
             hourly.append(dict(common, at=at, elapsedMinutes=at - manifest['startTime'], day=(at - manifest['startTime']) / 1440,
                                residents=row.get('residents'), needs=row.get('needs'), activity=row.get('activity'), brains=row.get('brains'),
                                conflicts=row.get('conflicts'), interval=row.get('interval'), cumulative=row.get('cumulative'), recovery=row.get('recovery'),
                                canonicalConsumption={'intervalUnits': get(row, 'interval.consumedFoodUnits'), 'lifeTotalUnits': get(row, 'canonicalCounters.life.consumed')},
-                               routineAttribution='Heuristic notifications; Phase09 v1 paid consumes can be misattributed when expanded actorIds includes a merchant building'))
+                               routineAttributionKnownMetadataBug=legacy_attribution,
+                               routineAttribution='Heuristic notifications; canonical consumption is authoritative. ' + ('Known v1 defect: merchant-building IDs can misattribute paid consumes.' if legacy_attribution else 'This source is not the known v1 metadata-defect runtime; notification counts are still not certified unique actions.')))
         complete = manifest['boundary']['time'] == manifest['targetTime']
         if manifest['status'] == 'PASSED' and not complete:
             raise ValueError('PASSED manifest does not cover its target time')
@@ -184,21 +202,23 @@ def reports(collections):
                          allEndedAttemptCpuMs=total('processCpu.totalMs'), allEndedAttemptWallMs=total('elapsedMs'),
                          confirmedTurnCpuMs=sum(get(turn, 'cpu.totalMs', 0) for turn in data['turns']),
                          confirmedTurnWall=stats([turn.get('wallMs') for turn in data['turns']]),
+                         confirmedTurnSummaryScope='All admitted turns of this one run; may include multiple process/executor epochs. Descriptive trajectory statistics, not a pooled benchmark.',
                          observedLifetimeMaxRss=stats([attempt.get('processMaxRssBytes') for attempt in data['attempts']])['max']))
         memories.append(dict(common, sampledStats={key: stats([sample.get(key) for sample in data['memory']]) for key in ['rss', 'heapUsed', 'heapTotal', 'external', 'arrayBuffers']},
                              lifetimeMaxRss=runs[-1]['observedLifetimeMaxRss'], endedAttemptGc=[{'attemptId': item['attemptId'], 'gc': item.get('gc')} for item in data['attempts']]))
+    affected_runs = [data['manifest']['runId'] for data in collections if data['manifest'].get('source', {}).get('runtimeSha256') == V1_METADATA_RUNTIME]
     return {'endurance': {'runs': runs, 'diagnosticAnomalies': [{'id': 'ARP09-TELEMETRY-001', 'severity': 'MEDIUM',
             'status': 'CONFIRMED_V1_METADATA_CARDINALITY_BUG',
             'applicability': 'Known Phase09 v1 source limitation; not proof that every row is affected. Raw city-wide routine attribution differs from the independently verified focal hunger-delta helper.',
-            'affectedRuntimeSha256': '987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4',
-            'affectedRunIds': [item['manifest']['runId'] for item in collections if item['manifest'].get('source', {}).get('runtimeSha256') == '987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4'],
+            'affectedRuntimeSha256': V1_METADATA_RUNTIME,
+            'affectedRunIds': affected_runs,
             'evidence': ['artifacts/phases/phase-09/checks/observer-final.stdout.log', 'artifacts/phases/phase-09/checks/vitest-observer-final.json'],
             'subsystem': 'Frozen Phase08Observer single-actor attribution versus expanded Phase09 v1 metadata',
             'symptom': 'A paid meal emits NPC and merchant-building IDs; the frozen observer requires actorIds.length == 1, so it marks a real consume ambiguous/failed. EventBus FIFO ordering is preserved.',
             'authoritativeMetrics': ['interval.consumedFoodUnits', 'canonicalCounters.life.consumed', 'recovery.canonical.failures (all structured eligible action types combined)'],
             'unreliableAsUniqueActions': ['attributedRoutineConsumeNotifications', 'failedRoutineAttempts', 'completedRoutineAttempts', 'mealStoredHungerReductionTotal'],
-            'scope': 'Diagnostic counter limitation; no inference of canonical resource loss, broken world integrity or global failed-action improvement.'}]}, 'daily-metrics': {'rows': daily}, 'hourly-needs': {'rows': hourly},
-            'performance': {'rows': performance}, 'memory': {'runs': memories}, 'persistence': {'rows': persistence}}
+            'scope': 'Diagnostic counter limitation; no inference of canonical resource loss, broken world integrity or global failed-action improvement.'}] if affected_runs else []}, 'daily-metrics': {'rows': daily}, 'hourly-needs': {'rows': hourly},
+            'performance': {'rows': performance, 'profileWindows': windows}, 'memory': {'runs': memories}, 'persistence': {'rows': persistence}}
 
 
 def atomic_text(destination, value):
@@ -232,12 +252,14 @@ def main():
     notes = ['Metadata only: no checkpoint payload, world hydration, RNG or simulation calls.',
              'Daily/hourly endpoints use only the manifest-selected predecessor chain; unconfirmed tails and orphan branches are excluded.',
              'Day zero retains initialization persistence costs separately. Block stage/scheduler totals are cumulative and are not summed as daily costs.',
+             'Partial profile windows are retained explicitly. Daily CPU and sampled peaks are unknown when the endpoint profile covers less than the whole logical day; no missing hours are interpolated.',
              'Scheduler/resolver/population attribution is overlapping wall time, not exclusive subsystem CPU. Raw turn quantiles use admitted samples.',
-             'MEDIUM ARP09-TELEMETRY-001: Phase09 v1 expanded actorIds includes merchant buildings, violating the frozen observer single-actor assumption for paid meals; FIFO is intact. Actual consumption uses canonical deltas. Raw city-wide attributed/failed notifications are not unique actions; the focal hunger-delta helper is separate and verified.',
+             ('MEDIUM ARP09-TELEMETRY-001 applies only to listed v1 run IDs: merchant buildings in actorIds violate the frozen observer single-actor assumption for paid meals; FIFO is intact.' if result['endurance']['diagnosticAnomalies'] else 'No input run has the known v1 metadata-cardinality runtime; that historical anomaly is not reported as an active defect in these runs.'),
+             'Actual consumption uses canonical deltas. Raw city-wide attributed/failed notifications are not certified unique actions; the focal hunger-delta helper is separate and verified.',
              'All ended-attempt costs include failed/unselected work; process maxRSS includes initialization/load and possible unconfirmed tails.',
              'Memory samples may miss short synchronous peaks. Activation follows each run configuration; absent journal/CTS/BCCS costs are not zero-cost benchmarks.',
              'Hourly elapsedMinutes is computed from canonical time minus startTime; observer interval fields are not cumulative elapsed time.',
-             'Unterminated diagnostic tails are retained as warnings; malformed complete lines reject aggregation. Costs are never pooled across different run sources/environments.']
+             'Unterminated diagnostic tails are retained as warnings; malformed complete lines reject aggregation. Run sources remain separate. Actual run costs sum all attempts; trajectory turn quantiles may span process/executor epochs and are not benchmark medians.']
     output.mkdir(parents=True, exist_ok=True)
     for name, value in result.items():
         atomic_text(output / (name + '.json'), json.dumps(dict(value, generatedAt=datetime.now(timezone.utc).isoformat(), toolSha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), methodology=notes), indent=2) + '\n')

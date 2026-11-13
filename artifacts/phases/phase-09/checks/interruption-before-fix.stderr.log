@@ -1,0 +1,50 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/recovery09-interruption.test.ts > Phase09 recovery continuity at a real interrupted scheduler boundary > preserves a saved recovery task already due at the current logical instant
+AssertionError: expected { id: 'recovery:06', …(9) } to deeply equal { id: 'recovery:06', …(9) }
+
+- Expected
++ Received
+
+  {
+    "dependsOn": [],
+-   "dueAt": 541,
++   "dueAt": 542,
+    "estimatedCost": 1,
+    "id": "recovery:06",
+    "kind": "recovery.cohort",
+    "maxInterval": 9007199254740991,
+    "payload": 6,
+    "priority": 65,
+    "scheduledAt": 540,
+-   "sequence": 152,
++   "sequence": 155,
+  }
+
+ ❯ tests/recovery09-interruption.test.ts:45:21
+     43|         originalTask: before, restoredTask: after, originalHash: hash(…
+     44|       expect(serializeSave(saved)).toBe(original);
+     45|       expect(after).toEqual(before);
+       |                     ^
+     46|       expect(serializeSave(restored.snapshot())).toBe(original);
+     47|     } finally { restored?.dispose(); simulation.dispose(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/recovery09-interruption.test.ts > Phase09 recovery continuity at a real interrupted scheduler boundary > produces the same complete future after loading that interrupted boundary
+AssertionError: expected 'a9b4ae491a830cbf1ad3682b16cf24c4e257d…' to be 'cbe5dbae96f3c8aadd60ca9d834201c379e0b…' // Object.is equality
+
+Expected: "cbe5dbae96f3c8aadd60ca9d834201c379e0baf1ad90e1dc62d8c5a37a19ce66"
+Received: "a9b4ae491a830cbf1ad3682b16cf24c4e257d0c6dc05761220ccaa41d62075de"
+
+ ❯ tests/recovery09-interruption.test.ts:64:28
+     62|         directHash, restoredHash, directRecovery: simulation.recovery.…
+     63|         restoredRecovery: restored.recovery.actor(fixture.focalId) }));
+     64|       expect(restoredHash).toBe(directHash);
+       |                            ^
+     65|     } finally { restored?.dispose(); simulation.dispose(); }
+     66|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

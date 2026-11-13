@@ -82,7 +82,9 @@ export class AdaptiveRecoveryEngine {
     if (!this.enabled) return;
     for (const id of Object.keys(world.life?.jobs ?? {})) this.unpaid.set(id, this.unpaidAmount(id));
     for (const id of Object.keys(world.recovery!.actors).sort()) this.join(id);
-    for (const key of this.cohorts.keys()) this.schedule(key);
+    // Loading is not a new wake-up: an interrupted round may legitimately
+    // retain a task due exactly now. Preserve its timestamp and queue sequence.
+    for (const key of this.cohorts.keys()) if (!scheduler.hasTask(this.taskId(key))) this.schedule(key);
     this.subscriptions.push(bus.on('world.changed', event => {
       if (event.commands.includes('recovery.actor')) {
         for (const id of event.actorIds ?? []) if (world.recovery!.actors[id]) { this.join(id); this.schedule(bucket(id)); }

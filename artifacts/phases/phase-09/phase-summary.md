@@ -1,6 +1,6 @@
 # Fase 09 — resumo de implementação e evidências
 
-**Estado desta edição: INCOMPLETE — correções v2 integradas, validação final e nova resistência prolongada pendentes.** Este ficheiro não declara a fase concluída. A referência v1, os testes corretivos v2 e os ensaios futuros da revisão final ficam separados; nenhuma tentativa anterior é apagada.
+**Estado desta edição: INCOMPLETE — runtime v2 congelado e validação completa aprovada; resistência principal de 30 dias em curso.** Este ficheiro não declara o ensaio prolongado concluído. A referência v1, os testes v2 e cada ensaio identificado ficam separados; nenhuma tentativa anterior é apagada.
 
 ## Baseline confirmado
 
@@ -12,9 +12,9 @@ Referência `ef6cc74`: **517 testes aprovados em 73 ficheiros**, typecheck, vali
 | --- | --- | --- |
 | Baseline histórico desta fase | `ef6cc74`, regras anteriores ao ARP | 517/517 testes, 73 ficheiros; tipos, conteúdo e build aprovados |
 | Revisão operacional v1 | `da2b19c`, fingerprint `987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4` | 586/586 testes em 81 ficheiros, tipos, conteúdo e build; mais três testes de journal e validação dos adaptadores executados separadamente |
-| Correções v2 | Código corrigido após os casos encontrados no ensaio v1; revisão final ainda a congelar | 47/47 regressões em seis ficheiros, incluindo backoff, perceção, metadados, núcleo, integração e caches com ARP ativo |
+| Revisão corrigida v2 | `8d6742e1287bcc26cc8d8d34be49ac891097f505`, fingerprint `35ffb74d90732afeeefc0934dfa2670c01c8984b80fd9eca66ebc5c3095a3e88`, 184 ficheiros | **605/605 testes em 87 ficheiros**, typecheck, conteúdo e build aprovados; inclui as regressões corretivas e as provas de persistência/caches |
 
-Os ficheiros [vitest-frozen.json](checks/vitest-frozen.json), [frozen-regression.command.json](checks/frozen-regression.command.json), [vitest-journal.json](checks/vitest-journal.json), [final-adapters-journal.command.json](checks/final-adapters-journal.command.json) e [vitest-v2-corrective.json](checks/vitest-v2-corrective.json) mantêm o âmbito de cada execução. Não se apresenta a soma de execuções parciais como uma única suíte completa da v2. A mudança de executor e as datas reais são preservadas; CPU/parede de épocas distintas não entram numa mediana comum.
+Os ficheiros [vitest-frozen.json](checks/vitest-frozen.json), [frozen-regression.command.json](checks/frozen-regression.command.json), [vitest-journal.json](checks/vitest-journal.json), [final-adapters-journal.command.json](checks/final-adapters-journal.command.json) e [vitest-v2-corrective.json](checks/vitest-v2-corrective.json) mantêm o âmbito de cada execução anterior. Os 47 testes corretivos em seis ficheiros passaram antes da suíte completa v2; não são adicionados ao total 605. A prova final está em [validation-v2.json](validation-v2.json), [comando](checks/final-v2-regression.command.json) e [Vitest](checks/vitest-final-v2.json). A mudança de executor e as datas reais são preservadas; CPU/parede de épocas distintas não entram numa mediana comum.
 
 ## Escopo operacional
 
@@ -67,7 +67,7 @@ A alteração de elegibilidade da refeição bloqueada permite trabalho e descan
 
 O ensaio principal v1, em `/workspace/blackwater09-runs/main-3000-30d`, recebeu `SIGINT` intencionalmente para permitir as correções. O worker registou `EXTERNALLY_INTERRUPTED` e guardou a fronteira segura no instante lógico **6480**, com **54.878.587 bytes** portáteis e hash `0af9f334b5ba9bbc8f1196437c741e8d382e1291bf0de4739043cd946a600045`. O checkpoint selecionado é `3bacefe2037b30c4b879edf60ff2f788bf63457b70708be21a399933f214cf69`. O [registo da intervenção](v1-controller-cancellation.json) conserva a fronteira conhecida quando o sinal foi enviado; a fronteira posterior acima vem do manifesto confirmado após o encerramento seguro. Não foi timeout, prova de OOM ou falha de integridade.
 
-A fonte da v1 foi preservada em `/workspace/blackwater-phase09-v1`. A retoma de referência exige esse checkout e a configuração original. A nova série v2 terá diretório próprio; não reinterpretará o mesmo manifesto com outra versão de regras.
+A fonte da v1 foi preservada em `/workspace/blackwater-phase09-v1`. A retoma de referência exige esse checkout e a configuração original. A nova série v2 usa diretório próprio; não reinterpreta o mesmo manifesto com outra versão de regras.
 
 O A/B de um dia não registou falhas de rotina nem diferença nas 150 unidades alimentares consumidas por modo. Portanto, mede sobretudo o custo inicial de ativar o componente; não demonstra redução de CPU de uma recuperação ativa. As medianas de CPU total do processo foram 3.847,602 ms sem ARP e 4.011,032 ms com ARP. Não se elimina a dispersão nem se declara aceleração. O benchmark CTS/BCCS conservou os hashes completos entre modos, mas as medianas de CPU aumentaram de 1.071,413 ms no original para 1.413,173 ms com ambas as caches. O CTS continua desligado por padrão.
 
@@ -95,8 +95,16 @@ A experiência privada foi cancelada intencionalmente e ficou **INCOMPLETE**, se
 
 ## Validação final e resistência
 
-Os resultados confirmados da v1 e das 47 regressões corretivas v2 estão identificados acima. **O total da suíte completa da revisão final ainda não é declarado nesta edição.** Os 517/73 pertencem ao baseline e os 586/81 à revisão v1.
+O comando completo v2 executou em **13 de novembro de 2026, 13:35:32–13:42:33 UTC**. Passaram **605/605 testes em 87 ficheiros**, typecheck, validação de conteúdo e build. Os avisos existentes do bundle/dependências permanecem identificados no log; aprovação não significa ausência de qualquer aviso. Os 517/73 pertencem ao baseline e os 586/81 à revisão v1.
 
-Os novos ensaios v2 de 1.000 e de 3.000 durante 1/7/30 dias, e de 10.000 durante um dia, ficam **PENDING nesta edição** até incorporar os respetivos manifestos. Os ensaios v1 acima e os 60 dias da Fase 08 não os substituem. **Não medido aqui** não significa falha da engine; **incompleto** não significa aprovado. Cada estado final deve corresponder a uma execução identificada e a uma fronteira canónica confirmada. O ensaio adicional de 60 dias da Fase 09 continua condicionado a recursos disponíveis, sem resultado inferido.
+| Ensaio v2 | Estado desta edição | Evidência / limite |
+| --- | --- | --- |
+| 1.000 cidadãos / um dia | **PASSED** | Um dia completo; [fonte e âncora](v2-source-and-anchor.json) |
+| 3.000 cidadãos / alvo 30 dias | **EM EXECUÇÃO / INCOMPLETE** | Novo diretório `/workspace/blackwater09-runs/main-3000-v2-30d`; esta edição ainda não assinala um dia completo confirmado |
+| 3.000 / sete dias e 30 dias | **PENDING** | Aguardam as respetivas fronteiras completas do novo ensaio |
+| 10.000 cidadãos / um dia | **PENDING** | Não certificado por outro tamanho populacional |
+| 3.000 / 60 dias adicionais | **PENDING / condicionado a recursos** | Nenhum resultado inferido da auditoria anterior |
+
+A âncora v2 de 1.000/um dia tem **8.408.275 bytes** e hash `21888944e298462844cb9f5970ea7157f6c3760dccfa411ffff3b173de018c67`, igual ao primeiro dia v1. Esse intervalo inicial não teve ações falhadas de recuperação; a igualdade não prova que o comportamento posterior permaneça igual após as correções. Os ensaios v1 acima e os 60 dias da Fase 08 não substituem resistência v2. **Não medido aqui** não significa falha da engine; **incompleto** não significa aprovado. Cada estado final deve corresponder a uma execução identificada e a uma fronteira canónica confirmada.
 
 Consultar [o protocolo e os comandos](../../../PHASE09.md), [o desenho](design.md), [os bugs](bugs.md) e [as recomendações](recommendations-phase10.md). Nenhuma evidência das fases anteriores foi reescrita.

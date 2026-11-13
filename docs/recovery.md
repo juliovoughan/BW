@@ -76,7 +76,7 @@ const upgradedOlder = Simulation.fromSave(olderSave, { workload: 'phase09', reco
 
 `sim.recovery.actor(id)` e `metrics()` são consultas técnicas. Contadores determinísticos ficam no componente; tempos medidos ficam fora do estado canónico. As duas caches computacionais continuam descartáveis e o CTS mantém-se desligado por padrão.
 
-As revisões experimentais v1/v2 desta fase identificam mudanças nas regras e correções, não dois formatos de save. O componente continua na versão 1. Os resultados do commit v1 `da2b19c` não certificam automaticamente a revisão corrigida; ensaios com fonte diferente usam diretórios e manifestos próprios. Uma retoma exige a fonte e configuração registadas no ensaio correspondente.
+As revisões experimentais v1/v2 desta fase identificam mudanças nas regras e correções, não dois formatos de save. O componente continua na versão 1. A revisão corrigida está congelada em `8d6742e1287bcc26cc8d8d34be49ac891097f505`, com fingerprint `35ffb74d90732afeeefc0934dfa2670c01c8984b80fd9eca66ebc5c3095a3e88`. Os resultados do commit v1 `da2b19c` não certificam automaticamente esta revisão; ensaios com fonte diferente usam diretórios e manifestos próprios. Uma retoma exige a fonte e configuração registadas no ensaio correspondente.
 
 ## Pontos de entrada automáticos
 

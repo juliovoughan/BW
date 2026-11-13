@@ -10,7 +10,9 @@ Esta fase integra recuperação causal após falhas importantes, mantendo Utilit
 - [Bugs e limitações](artifacts/phases/phase-09/bugs.md).
 - [Recomendações seguintes](artifacts/phases/phase-09/recommendations-phase10.md).
 
-A revisão inicial v1 foi guardada em `da2b19c`. O seu ensaio principal confirmou **4 dias completos e mais 5 horas**, antes de uma interrupção intencional por `SIGINT` para corrigir o backoff após sucesso e a classificação/perceção de falhas. O estado registado é `EXTERNALLY_INTERRUPTED`, não uma falha de integridade. O checkpoint e as tentativas anteriores foram preservados. A revisão corrigida v2 permanece em validação; consultar o resumo para os resultados efetivamente executados, separados por fonte.
+A revisão corrigida v2 foi congelada em **`8d6742e`**, com **605/605 testes em 87 ficheiros**, typecheck, validação de conteúdo e build aprovados. O ensaio v2 de 1.000 habitantes por um dia passou; o novo principal de 3.000 tem alvo de 30 dias e ainda não está certificado como concluído. Ver [validação](artifacts/phases/phase-09/validation-v2.json) e [fonte/âncora](artifacts/phases/phase-09/v2-source-and-anchor.json).
+
+A revisão inicial v1 foi guardada em `da2b19c`. O seu ensaio principal confirmou **4 dias completos e mais 5 horas**, antes de uma interrupção intencional por `SIGINT` para corrigir o backoff após sucesso, a perceção de falhas e os metadados que afetavam a telemetria. O estado registado é `EXTERNALLY_INTERRUPTED`, não uma falha de integridade. O checkpoint e as tentativas anteriores foram preservados; os resultados v1/v2 permanecem separados.
 
 Para executar um mundo novo com o componente, usar `Simulation.create({ workload: 'phase09', recovery: true, ... })`. O controlo A/B usa `recovery: false`. Um save `phase06` recebe a recuperação mediante upgrade explícito `Simulation.fromSave(save, { recovery: true })`; saves anteriores aos sistemas urbanos exigem também `workload: 'phase09'`. Carregá-los normalmente não ativa o ARP.
 

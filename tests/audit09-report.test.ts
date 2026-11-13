@@ -32,6 +32,28 @@ async function fixture() {
 function run(input: string, output: string) { return spawnSync('python3', ['tools/report/phase09.py', '--directory', input, '--output-directory', output], { encoding: 'utf8' }); }
 
 describe('Phase09 scientific report admission', () => {
+  it('scopes the known v1 attribution defect to its source instead of carrying it into v2 reports', async () => {
+    const f = await fixture();
+    try {
+      const manifestPath = join(f.input, 'progress.json'), manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+      manifest.source.runtimeSha256 = '987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4';
+      await f.json('progress.json', manifest);
+      expect(run(f.input, f.output).status).toBe(0);
+      let report = JSON.parse(await readFile(join(f.output, 'endurance.json'), 'utf8'));
+      expect(report.diagnosticAnomalies).toHaveLength(1);
+      expect(report.diagnosticAnomalies[0].affectedRunIds).toEqual(['selected']);
+      expect(JSON.parse(await readFile(join(f.output, 'hourly-needs.json'), 'utf8')).rows[0].routineAttributionKnownMetadataBug).toBe(true);
+      manifest.source.runtimeSha256 = '35ffb74d90732afeeefc0934dfa2670c01c8984b80fd9eca66ebc5c3095a3e88';
+      await f.json('progress.json', manifest);
+      expect(run(f.input, f.output).status).toBe(0);
+      report = JSON.parse(await readFile(join(f.output, 'endurance.json'), 'utf8'));
+      expect(report.diagnosticAnomalies).toEqual([]);
+      const hour = JSON.parse(await readFile(join(f.output, 'hourly-needs.json'), 'utf8')).rows[0];
+      expect(hour.routineAttributionKnownMetadataBug).toBe(false);
+      expect(hour.runtimeSha256).toBe(manifest.source.runtimeSha256);
+      expect(report.methodology.some((note: string) => note.startsWith('MEDIUM ARP09-TELEMETRY-001'))).toBe(false);
+    } finally { await rm(f.root, { recursive: true, force: true }); }
+  });
   it('admits only the selected predecessor chain, preserves incomplete status and keeps failed-attempt costs separate', async () => {
     const f = await fixture();
     try {
@@ -67,6 +89,40 @@ describe('Phase09 scientific report admission', () => {
       const result = run(f.input, f.output); expect(result.status).not.toBe(0); expect(result.stderr).toContain('unique confirmed checkpoint owner');
       const unsafe = run(f.input, join(f.input, 'derived')); expect(unsafe.status).not.toBe(0); expect(unsafe.stderr).toContain('must not modify input runs');
       await expect(readdir(join(f.input, 'derived'))).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally { await rm(f.root, { recursive: true, force: true }); }
+  });
+  it('refuses to reinterpret a resumed attempt as an initial world when its predecessor metadata is missing', async () => {
+    const f = await fixture();
+    try {
+      const manifest = JSON.parse(await readFile(join(f.input, 'progress.json'), 'utf8'));
+      manifest.status = 'PASSED'; manifest.targetTime = f.second.time; manifest.config.durationMinutes = 2880;
+      await f.json('progress.json', manifest);
+      await rm(join(f.input, 'attempts/b/load.json'));
+      const result = run(f.input, f.output);
+      expect(result.status).not.toBe(0); expect(result.stderr).toContain('Missing predecessor metadata');
+      await expect(readdir(f.output)).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally { await rm(f.root, { recursive: true, force: true }); }
+  });
+  it('retains partial profile windows without presenting the remaining hours after resume as a full daily CPU measurement', async () => {
+    const f = await fixture();
+    try {
+      const partial = { ...f.second, time: 2220, commitId: 'partial-b', slot: 'partial-b', portableSha256: 'partial' };
+      const final = { ...f.second, index: 3, commitId: 'final-c', slot: 'final-c' };
+      const manifest = JSON.parse(await readFile(join(f.input, 'progress.json'), 'utf8'));
+      manifest.boundary = final; await f.json('progress.json', manifest);
+      await f.json('attempts/b/block-0000002.json', f.block(partial));
+      await f.json('attempts/c/load.json', { boundary: partial });
+      await f.json('attempts/c/block-0000003.json', f.block(final));
+      await f.json('audit09/b/performance.jsonl', { at: partial.time, day: 1.25, boundary: partial,
+        profile: { phases: { 'engine.advance': { cpuMs: 6, wallMs: 6 } }, memory: { sampledPeak: { rss: 130 } } } });
+      await f.json('audit09/c/performance.jsonl', { at: final.time, day: 2, boundary: final,
+        profile: { phases: { 'engine.advance': { cpuMs: 18, wallMs: 18 } }, memory: { sampledPeak: { rss: 150 } } } });
+      const result = run(f.input, f.output); expect(result.status, result.stderr).toBe(0);
+      const daily = JSON.parse(await readFile(join(f.output, 'daily-metrics.json'), 'utf8')).rows;
+      expect(daily.find((row: { day: number }) => row.day === 2)).toMatchObject({ profileWindowMinutes: 1080, profileCoversWholeDay: false, cpuAdvanceMs: null, sampledPeakRss: null });
+      const windows = JSON.parse(await readFile(join(f.output, 'performance.json'), 'utf8')).profileWindows;
+      expect(windows.find((row: { windowTo: number }) => row.windowTo === partial.time)).toMatchObject({ windowMinutes: 360, profile: { phases: { 'engine.advance': { cpuMs: 6 } } } });
+      expect(windows.find((row: { windowTo: number }) => row.windowTo === final.time)).toMatchObject({ windowMinutes: 1080, profile: { phases: { 'engine.advance': { cpuMs: 18 } } } });
     } finally { await rm(f.root, { recursive: true, force: true }); }
   });
   it('records an interrupted diagnostic tail separately and rejects malformed complete rows without replacing reports', async () => {
