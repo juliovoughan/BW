@@ -1,0 +1,145 @@
+{
+  "status": "PASSED",
+  "stage": "complete",
+  "startedAt": "2026-11-16T08:32:56.028092+00:00",
+  "controller": "/workspace/blackwater09-runs/final-3000-30d-completion.json",
+  "jobs": [
+    {
+      "label": "final-replay-day07-08",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "tools/audit/phase08-replay.ts",
+        "--directory",
+        "/workspace/blackwater09-runs/main-3000-final-30d",
+        "--prefix-day",
+        "7",
+        "--minutes",
+        "1440",
+        "--sample-cpu",
+        "true",
+        "--output",
+        "artifacts/phases/phase-09/final-replay-07-08.json"
+      ],
+      "startedAt": "2026-11-16T09:34:26.430883+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T09:38:26.263759+00:00"
+    },
+    {
+      "label": "final-historical-off",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "tools/benchmark/phase09-historical.ts",
+        "--directory",
+        "/workspace/blackwater08-runs/main-3000-60d",
+        "--minutes",
+        "1440",
+        "--recovery",
+        "false",
+        "--output",
+        "artifacts/phases/phase-09/historical-final-off.json"
+      ],
+      "startedAt": "2026-11-16T09:38:26.265241+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T09:43:08.847102+00:00"
+    },
+    {
+      "label": "final-historical-on",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "tools/benchmark/phase09-historical.ts",
+        "--directory",
+        "/workspace/blackwater08-runs/main-3000-60d",
+        "--minutes",
+        "1440",
+        "--recovery",
+        "true",
+        "--output",
+        "artifacts/phases/phase-09/historical-final-on.json"
+      ],
+      "startedAt": "2026-11-16T09:43:08.847615+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T09:48:25.104098+00:00"
+    },
+    {
+      "label": "final-stress-10000-1d",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "tools/benchmark/phase07-endurance-supervisor.ts",
+        "--worker-script",
+        "phase09",
+        "--directory",
+        "/workspace/blackwater09-runs/main-10000-final-1d",
+        "--population",
+        "10000",
+        "--days",
+        "1",
+        "--seed",
+        "phase06-endurance-v1",
+        "--max-blocks",
+        "1",
+        "--hard-timeout-ms",
+        "1800000"
+      ],
+      "startedAt": "2026-11-16T09:48:25.105452+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T10:04:06.790109+00:00"
+    },
+    {
+      "label": "final-close-typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "startedAt": "2026-11-16T10:04:06.791582+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T10:04:20.114894+00:00"
+    },
+    {
+      "label": "final-close-tests",
+      "command": [
+        "npx",
+        "vitest",
+        "run",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=artifacts/phases/phase-09/checks/vitest-close.json"
+      ],
+      "startedAt": "2026-11-16T10:04:20.115622+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T10:07:55.773679+00:00"
+    },
+    {
+      "label": "final-close-content",
+      "command": [
+        "npm",
+        "run",
+        "validate:content"
+      ],
+      "startedAt": "2026-11-16T10:07:55.774471+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T10:07:56.822624+00:00"
+    },
+    {
+      "label": "final-close-build",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "startedAt": "2026-11-16T10:07:56.823725+00:00",
+      "exitCode": 0,
+      "endedAt": "2026-11-16T10:08:18.975484+00:00"
+    }
+  ],
+  "mainControllerEndedAt": "2026-11-16T09:34:16.568742+00:00",
+  "endedAt": "2026-11-16T10:08:18.976025+00:00"
+}

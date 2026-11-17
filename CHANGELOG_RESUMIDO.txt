@@ -124,3 +124,11 @@ Auditoria concluída de 3.000 habitantes/60 dias, sem novas mecânicas ou altera
 A fome combina stock, perigo, sono/horários e uma cauda monetária com tentativas falhadas durante semanas. O custo de persistência domina a degradação total: CPU 137,11 min, parede 127,09 min, RSS máximo 5.001,95 MiB; save 13,4→370,9 MB. Ledger e recibos são 85,82% das páginas finais. Não se provou um leak geral.
 
 TXT curto desta fase (CHANGELOG_FASE_08.txt), índice dos sete relatórios (docs/PHASE08.md) e pacote completo da auditoria (artifacts/phase-08-audit.zip). A Fase 08 mantém JSONL.gz/JSON/CSV separados e não gera outro TXT gigante. O ZIP anterior contém o histórico 01–07 preservado. Recomendações para a Fase 09 ainda não implementadas.
+
+Fase 09 — recuperação adaptativa após falhas importantes
+
+ARP opcional para ações dos níveis 4 e 5, subobjetivos limitados, backoff por condição/alvo e reativação por informação legítima. Compras, contratação, viagens, salário e refeições usam os serviços reais. Foram corrigidas regressões de recuperação e restauro interrompido; não foi adotada uma otimização geral de CPU/RAM.
+
+TXT curto da fase: CHANGELOG_FASE_09.txt. Implementação, testes e limites: PHASE09.md.
+
+Suíte final de 615 testes aprovada. Resistência de 3.000 habitantes por 30 dias e stress de 10.000 por um dia aprovados.

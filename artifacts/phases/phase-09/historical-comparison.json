@@ -1,0 +1,235 @@
+{
+  "format": "blackwater-phase09-historical-comparison",
+  "version": 1,
+  "status": "PASSED",
+  "scope": "One sequential pair of 24-hour continuations from the same historical Phase08 day60 checkpoint, recovery OFF then ON. No parameter resets.",
+  "modes": {
+    "off": {
+      "inputFile": "historical-final-off.json",
+      "inputSha256": "99013bc822333cf485b0729bfefdcc5d51686615854a8995ebdc59feba8a09f2",
+      "session": {
+        "startedAt": "2026-11-16T09:38:27.113Z",
+        "endedAt": "2026-11-16T09:43:08.566Z",
+        "source": {
+          "commit": "49f494c7653925e73d76541c1f987fc732b5c115",
+          "runtimeDirty": false,
+          "runtimeSha256": "be00288d9ecbd5f8369964cc1385f439b2ec503a4e817641f1f452d9bb2808cd",
+          "fingerprintFiles": 184
+        },
+        "node": "v24.19.0",
+        "nodeOptions": "--max-old-space-size=5120",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+          "/workspace/blackwater-engine/tools/benchmark/phase09-historical.ts",
+          "--directory",
+          "/workspace/blackwater08-runs/main-3000-60d",
+          "--minutes",
+          "1440",
+          "--recovery",
+          "false",
+          "--output",
+          "artifacts/phases/phase-09/historical-final-off.json"
+        ]
+      },
+      "checkpoint": {
+        "sha256": "8bafafcc58bd69511573486ff0e5fbf171ee5b5711b53fdf1b93d85f24e3c19d",
+        "bytes": 370947442
+      },
+      "sourceManifestSha256": "2a4eea357a60c03d87ed78f4e0e639fb95d8b10ad835f59a394d33bb0da49e9c",
+      "initialAt": 86820,
+      "finalAt": 88260,
+      "finalHash": {
+        "sha256": "2743d82bd45437084fc0a525c287b05714b8d661f88df08e68002ddd5fe96d56",
+        "bytes": 375306474
+      },
+      "city": {
+        "consumption": 5943,
+        "production": 6104,
+        "foodPurchases": 5916,
+        "observedRoutineMealFailures": 9281,
+        "residents": 3000,
+        "jobs": 1820,
+        "hunger90": 876,
+        "meanHunger": 79.72171833333253
+      },
+      "actors": [
+        {
+          "id": "npc-00213",
+          "alive": true,
+          "cashCents": 0,
+          "workplaceId": null,
+          "hunger": 100,
+          "ownedFood": {},
+          "observations": {
+            "completedMealAttempts": 47,
+            "successfulMeals": 0,
+            "failedMealAttempts": 47,
+            "interruptedMeals": 0,
+            "firstFailureAt": 86830,
+            "firstEmploymentAt": null
+          },
+          "reason": null,
+          "blocker": null,
+          "finalSubgoalCount": 0
+        },
+        {
+          "id": "npc-00249",
+          "alive": true,
+          "cashCents": 0,
+          "workplaceId": null,
+          "hunger": 100,
+          "ownedFood": {},
+          "observations": {
+            "completedMealAttempts": 47,
+            "successfulMeals": 0,
+            "failedMealAttempts": 47,
+            "interruptedMeals": 0,
+            "firstFailureAt": 86830,
+            "firstEmploymentAt": null
+          },
+          "reason": null,
+          "blocker": null,
+          "finalSubgoalCount": 0
+        }
+      ],
+      "recovery": {
+        "enabled": false,
+        "actors": 0,
+        "decisionMs": 0,
+        "maxDecisionMs": 0,
+        "executions": 0,
+        "scheduledCohorts": 0
+      },
+      "totalProcessCpuMs": 294362.917,
+      "wallMs": 281452.86951399996,
+      "turnCpuMs": 126549.628,
+      "turnWallMs": 116095.29179300001,
+      "peakRssBytes": 3578310656
+    },
+    "on": {
+      "inputFile": "historical-final-on.json",
+      "inputSha256": "81a405b6a05d7787f8a7c2fca5f31ad3ce327008686c4f702c09c16006b7e6be",
+      "session": {
+        "startedAt": "2026-11-16T09:43:09.745Z",
+        "endedAt": "2026-11-16T09:48:24.664Z",
+        "source": {
+          "commit": "49f494c7653925e73d76541c1f987fc732b5c115",
+          "runtimeDirty": false,
+          "runtimeSha256": "be00288d9ecbd5f8369964cc1385f439b2ec503a4e817641f1f452d9bb2808cd",
+          "fingerprintFiles": 184
+        },
+        "node": "v24.19.0",
+        "nodeOptions": "--max-old-space-size=5120",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+          "/workspace/blackwater-engine/tools/benchmark/phase09-historical.ts",
+          "--directory",
+          "/workspace/blackwater08-runs/main-3000-60d",
+          "--minutes",
+          "1440",
+          "--recovery",
+          "true",
+          "--output",
+          "artifacts/phases/phase-09/historical-final-on.json"
+        ]
+      },
+      "checkpoint": {
+        "sha256": "8bafafcc58bd69511573486ff0e5fbf171ee5b5711b53fdf1b93d85f24e3c19d",
+        "bytes": 370947442
+      },
+      "sourceManifestSha256": "2a4eea357a60c03d87ed78f4e0e639fb95d8b10ad835f59a394d33bb0da49e9c",
+      "initialAt": 86820,
+      "finalAt": 88260,
+      "finalHash": {
+        "sha256": "db902faf1ed390fa8ab6b7fdb09f419c2a1e1e85306b67b46b72c0be081a3054",
+        "bytes": 377743673
+      },
+      "city": {
+        "consumption": 5950,
+        "production": 6110,
+        "foodPurchases": 5945,
+        "observedRoutineMealFailures": 2530,
+        "residents": 3000,
+        "jobs": 1850,
+        "hunger90": 874,
+        "meanHunger": 79.70513999999947
+      },
+      "actors": [
+        {
+          "id": "npc-00213",
+          "alive": true,
+          "cashCents": 0,
+          "workplaceId": null,
+          "hunger": 100,
+          "ownedFood": {},
+          "observations": {
+            "completedMealAttempts": 1,
+            "successfulMeals": 0,
+            "failedMealAttempts": 1,
+            "interruptedMeals": 0,
+            "firstFailureAt": 86830,
+            "firstEmploymentAt": null
+          },
+          "reason": "INSUFFICIENT_FUNDS",
+          "blocker": "employment",
+          "finalSubgoalCount": 0
+        },
+        {
+          "id": "npc-00249",
+          "alive": true,
+          "cashCents": 0,
+          "workplaceId": null,
+          "hunger": 100,
+          "ownedFood": {},
+          "observations": {
+            "completedMealAttempts": 1,
+            "successfulMeals": 0,
+            "failedMealAttempts": 1,
+            "interruptedMeals": 0,
+            "firstFailureAt": 86830,
+            "firstEmploymentAt": null
+          },
+          "reason": "INSUFFICIENT_FUNDS",
+          "blocker": "employment",
+          "finalSubgoalCount": 0
+        }
+      ],
+      "recovery": {
+        "enabled": true,
+        "actors": 2005,
+        "failures": 2611,
+        "plans": 1483,
+        "ready": 26,
+        "blocked": 1457,
+        "cycles": 0,
+        "budgetStops": 0,
+        "nodes": 3829,
+        "repeated": 587,
+        "preventedRetries": 6280,
+        "reactivated": 261,
+        "completed": 3,
+        "decisionMs": 2791.752072998992,
+        "maxDecisionMs": 30.913689999986673,
+        "executions": 427,
+        "scheduledCohorts": 29
+      },
+      "totalProcessCpuMs": 336377.639,
+      "wallMs": 314918.541683,
+      "turnCpuMs": 146423.717,
+      "turnWallMs": 132541.32210800005,
+      "peakRssBytes": 3877343232
+    }
+  },
+  "differencesOnMinusOff": {
+    "consumption": 7,
+    "production": 6,
+    "foodPurchases": 29,
+    "observedRoutineMealFailures": -6751,
+    "residents": 0,
+    "jobs": 30,
+    "hunger90": -2,
+    "meanHunger": -0.016578333333058026
+  },
+  "processCpuChangePercent": 14.27310288544259,
+  "rssChangePercent": 8.356808694029727
+}

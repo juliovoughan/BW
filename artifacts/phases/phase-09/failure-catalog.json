@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "scope": "Catálogo dos contratos ARP da Fase 09, atualizado para as correções v2; existência do código não prova ligação automática de todos os serviços nem certifica resistência.",
+  "scope": "Catálogo dos contratos ARP da Fase 09 na fonte final 49f494c; existência de código não prova ligação automática de todos os serviços nem certifica resistência.",
   "eligibility": {
     "allowedActionLevels": [
       4,
@@ -256,6 +256,72 @@
       "report": "validation-v2.json",
       "vitest": "checks/vitest-final-v2.json"
     },
-    "v2Endurance": "1.000/um dia PASSED; novo3.000/alvo30dias iniciado, ainda sem conclusão certificada nesta edição; consultar phase-summary.md e os manifestos da mesma fonte."
+    "v2Endurance": "1.000/um dia PASSED; 3.000/alvo30dias confirmou um dia e permanece INCOMPLETE. Fonte intermédia separada do principal final.",
+    "finalCommit": "49f494c7653925e73d76541c1f987fc732b5c115",
+    "finalRuntimeSha256": "be00288d9ecbd5f8369964cc1385f439b2ec503a4e817641f1f452d9bb2808cd",
+    "finalFingerprintFiles": 184,
+    "changesSinceV1": [
+      "Reset de backoff após sucesso real, sem apagar histórico.",
+      "UNKNOWN_FAILURE quando a causa física não foi observada.",
+      "actorIds derivados contêm apenas identidades de atores válidas.",
+      "Restauro mantém tarefas já devidas no snapshot interrompido, sem reagendamento durante instalação."
+    ],
+    "finalRegression": {
+      "status": "PASSED",
+      "passed": 610,
+      "failed": 0,
+      "files": 88,
+      "typecheck": "PASSED",
+      "contentValidation": "PASSED",
+      "build": "PASSED",
+      "command": "checks/final-revision-checks.command.json",
+      "vitest": "checks/vitest-final-revision.json"
+    },
+    "finalEndurance": {
+      "asOf": "2026-11-16",
+      "population1000Day1": "PASSED",
+      "population3000Target30Days": {
+        "status": "PASSED",
+        "completedDays": 30,
+        "targetDays": 30,
+        "logicalTime": 43620,
+        "hash": "537c7799e498445a8f90686bc95d202a985ca06ac29cac9108c30aecc245333f",
+        "data": "run-data-final/endurance.json",
+        "portableBytes": 234013691
+      },
+      "ctsEnabled": false,
+      "computationalCachesInstantiated": false,
+      "journalInstantiated": false,
+      "population10000Day1": "PASSED",
+      "population3000Day60": "NOT_RUN",
+      "finalReadback": "final-readback-30.json",
+      "replayDay7To8": "final-replay-07-08.json"
+    },
+    "closingRegression": {
+      "status": "PASSED",
+      "passed": 615,
+      "failed": 0,
+      "files": 89,
+      "vitest": "checks/vitest-close.json",
+      "commands": "checks/post-final-queue.json",
+      "additionalControllerTests": 5
+    }
+  },
+  "restoreContinuity": {
+    "rule": "Instalar handlers preserva tarefas de recuperação já presentes exatamente; criar apenas tarefas ausentes.",
+    "interruptedSnapshot": "Uma tarefa devida no instante atual é válida depois de uma interrupção WEGO. Não deslocar dueAt nem alterar sequência, prioridade ou payload no load.",
+    "normalScheduling": "Novos wakes durante execução conservam o clamp positivo existente.",
+    "regressionId": "ARP09-017",
+    "beforeFix": {
+      "commit": "8d6742e1287bcc26cc8d8d34be49ac891097f505",
+      "testsFailed": 2,
+      "taskDueBefore": 541,
+      "taskDueAfterWrongLoad": 542,
+      "evidence": "checks/interruption-load-diagnosis.json"
+    },
+    "afterFix": {
+      "selectedTestsPassed": 15,
+      "evidence": "checks/vitest-interrupted-restore-fixed.json"
+    }
   }
 }

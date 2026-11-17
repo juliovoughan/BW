@@ -1,6 +1,6 @@
 # Fase 09 — resumo de implementação e evidências
 
-**Estado desta edição: INCOMPLETE — runtime v2 congelado e validação completa aprovada; resistência principal de 30 dias em curso.** Este ficheiro não declara o ensaio prolongado concluído. A referência v1, os testes v2 e cada ensaio identificado ficam separados; nenhuma tentativa anterior é apagada.
+**A revisão final concluiu 3.000 habitantes por 30 dias e 10.000 por um dia. A suíte de fecho passou 615 testes em 89 ficheiros.** O ARP reduziu a repetição de refeições impossíveis nos casos acompanhados. A fome grave atingiu mais residentes no final da trajetória com recuperação do que no mesmo marco da Fase 08. [Comparação de 30 dias](paired-30d-observations.md) · [Prova em dois cidadãos do save histórico](historical-comparison.md).
 
 ## Baseline confirmado
 
@@ -12,9 +12,10 @@ Referência `ef6cc74`: **517 testes aprovados em 73 ficheiros**, typecheck, vali
 | --- | --- | --- |
 | Baseline histórico desta fase | `ef6cc74`, regras anteriores ao ARP | 517/517 testes, 73 ficheiros; tipos, conteúdo e build aprovados |
 | Revisão operacional v1 | `da2b19c`, fingerprint `987fc8aba10ce96e98c08cc02b3205bef6b1c112e1edf9221f33d9e03f16dfa4` | 586/586 testes em 81 ficheiros, tipos, conteúdo e build; mais três testes de journal e validação dos adaptadores executados separadamente |
-| Revisão corrigida v2 | `8d6742e1287bcc26cc8d8d34be49ac891097f505`, fingerprint `35ffb74d90732afeeefc0934dfa2670c01c8984b80fd9eca66ebc5c3095a3e88`, 184 ficheiros | **605/605 testes em 87 ficheiros**, typecheck, conteúdo e build aprovados; inclui as regressões corretivas e as provas de persistência/caches |
+| Revisão intermédia v2 | `8d6742e1287bcc26cc8d8d34be49ac891097f505`, fingerprint `35ffb74d90732afeeefc0934dfa2670c01c8984b80fd9eca66ebc5c3095a3e88`, 184 ficheiros | 605/605 testes em 87 ficheiros, tipos, conteúdo e build; depois foi reproduzida a divergência de load interrompido |
+| Revisão operacional final | `49f494c7653925e73d76541c1f987fc732b5c115`, fingerprint `be00288d9ecbd5f8369964cc1385f439b2ec503a4e817641f1f452d9bb2808cd`, 184 ficheiros | **610/610 testes em 88 ficheiros**, typecheck, conteúdo e build; preserva a tarefa já devida durante o restauro |
 
-Os ficheiros [vitest-frozen.json](checks/vitest-frozen.json), [frozen-regression.command.json](checks/frozen-regression.command.json), [vitest-journal.json](checks/vitest-journal.json), [final-adapters-journal.command.json](checks/final-adapters-journal.command.json) e [vitest-v2-corrective.json](checks/vitest-v2-corrective.json) mantêm o âmbito de cada execução anterior. Os 47 testes corretivos em seis ficheiros passaram antes da suíte completa v2; não são adicionados ao total 605. A prova final está em [validation-v2.json](validation-v2.json), [comando](checks/final-v2-regression.command.json) e [Vitest](checks/vitest-final-v2.json). A mudança de executor e as datas reais são preservadas; CPU/parede de épocas distintas não entram numa mediana comum.
+Os ficheiros [vitest-frozen.json](checks/vitest-frozen.json), [frozen-regression.command.json](checks/frozen-regression.command.json), [vitest-journal.json](checks/vitest-journal.json), [final-adapters-journal.command.json](checks/final-adapters-journal.command.json) e [vitest-v2-corrective.json](checks/vitest-v2-corrective.json) mantêm o âmbito das execuções anteriores. Os 47 testes corretivos, os dois testes negativos de interrupção e os 15 selecionados após a última correção são provas separadas; não se somam novamente à suíte. A prova desta revisão está no [comando](checks/final-revision-checks.command.json) e [Vitest](checks/vitest-final-revision.json). A mudança de executor e as datas reais são preservadas; CPU/parede de épocas distintas não entram numa mediana comum.
 
 ## Escopo operacional
 
@@ -67,7 +68,7 @@ A alteração de elegibilidade da refeição bloqueada permite trabalho e descan
 
 O ensaio principal v1, em `/workspace/blackwater09-runs/main-3000-30d`, recebeu `SIGINT` intencionalmente para permitir as correções. O worker registou `EXTERNALLY_INTERRUPTED` e guardou a fronteira segura no instante lógico **6480**, com **54.878.587 bytes** portáteis e hash `0af9f334b5ba9bbc8f1196437c741e8d382e1291bf0de4739043cd946a600045`. O checkpoint selecionado é `3bacefe2037b30c4b879edf60ff2f788bf63457b70708be21a399933f214cf69`. O [registo da intervenção](v1-controller-cancellation.json) conserva a fronteira conhecida quando o sinal foi enviado; a fronteira posterior acima vem do manifesto confirmado após o encerramento seguro. Não foi timeout, prova de OOM ou falha de integridade.
 
-A fonte da v1 foi preservada em `/workspace/blackwater-phase09-v1`. A retoma de referência exige esse checkout e a configuração original. A nova série v2 usa diretório próprio; não reinterpreta o mesmo manifesto com outra versão de regras.
+A fonte da v1 foi preservada em `/workspace/blackwater-phase09-v1`. A retoma de referência exige esse checkout e a configuração original. A série intermédia e a final usam diretórios próprios; não reinterpretam o mesmo manifesto com outra versão de regras.
 
 O A/B de um dia não registou falhas de rotina nem diferença nas 150 unidades alimentares consumidas por modo. Portanto, mede sobretudo o custo inicial de ativar o componente; não demonstra redução de CPU de uma recuperação ativa. As medianas de CPU total do processo foram 3.847,602 ms sem ARP e 4.011,032 ms com ARP. Não se elimina a dispersão nem se declara aceleração. O benchmark CTS/BCCS conservou os hashes completos entre modos, mas as medianas de CPU aumentaram de 1.071,413 ms no original para 1.413,173 ms com ambas as caches. O CTS continua desligado por padrão.
 
@@ -91,20 +92,32 @@ A primeira candidata de guarda alimentar conservou hashes completos em três par
 
 A segunda candidata usava pré-condições privadas para evitar reconstruir contexto: [decisão](guard-PRIVATE-decision.json) e [elegibilidade do ponto de partida](guard-PRIVATE-eligibility.json). Entre 2.340 atores ativos, nenhum tinha a condição financeira de caixa zero que o atalho pretendia acelerar; oito possuíam comida. Estes são contadores estáticos do checkpoint, não medições de chamadas poupadas no intervalo. O único par medido concluído conservou os hashes integrais e os **52.002.803 bytes** finais, mas a CPU de avanço aumentou de **17.057,973 para 21.949,102 ms (+28,67%)**. Não se calculou uma mediana de três pares: os outros pares planeados não foram concluídos.
 
-A experiência privada foi cancelada intencionalmente e ficou **INCOMPLETE**, sem ser classificada como falha da engine. A candidata foi **REJEITADA para integração** e os resultados desfavoráveis ficaram preservados. Os cinco testes de invariantes da guarda passaram também no runtime sem a otimização. A revisão v2 mantém apenas as três correções descritas acima, sem estes atalhos. As medições de 12 e 13 de novembro pertencem a épocas diferentes do executor e não são agregadas numa mediana comum.
+A experiência privada foi cancelada intencionalmente e ficou **INCOMPLETE**, sem ser classificada como falha da engine. A candidata foi **REJEITADA para integração** e os resultados desfavoráveis ficaram preservados. Os cinco testes de invariantes da guarda passaram também no runtime sem a otimização. A revisão final inclui as quatro correções verificadas, sem estes atalhos. As medições de 12, 13 e 16 de novembro pertencem a épocas identificadas do executor e não são agregadas numa mediana de benchmark comum.
 
 ## Validação final e resistência
 
-O comando completo v2 executou em **13 de novembro de 2026, 13:35:32–13:42:33 UTC**. Passaram **605/605 testes em 87 ficheiros**, typecheck, validação de conteúdo e build. Os avisos existentes do bundle/dependências permanecem identificados no log; aprovação não significa ausência de qualquer aviso. Os 517/73 pertencem ao baseline e os 586/81 à revisão v1.
+A verificação da revisão operacional executou em **13 de novembro de 2026, 14:00:57–14:08:48 UTC**. Passaram **610/610 testes em 88 ficheiros**, typecheck, validação de conteúdo e build. Os avisos existentes do bundle/dependências permanecem identificados no log. Os 517/73 pertencem ao baseline, 586/81 à v1 e 605/87 à revisão intermédia.
 
-| Ensaio v2 | Estado desta edição | Evidência / limite |
+A última correção preserva tarefas de recuperação já presentes ao instalar handlers durante o load. Um snapshot WEGO interrompido às 541 continha tarefa devida às 541; o installer antigo deslocava-a para 542 e mudava a sequência 152 para 155. Dois testes falharam antes, incluindo a divergência do futuro aos 661. Depois da correção, passaram os 15 selecionados de restauro/journal/cache/integração e a suíte completa. O clamp de novos wakes continua positivo. Ver [diagnóstico](checks/interruption-load-diagnosis.json), [prova positiva](checks/vitest-interrupted-restore-fixed.json) e [ARP09-017](bugs.md).
+
+No fecho de 16 de novembro, a suíte já incluía os cinco testes do controlador sequencial. Passaram **615/615 testes em 89 ficheiros**, typecheck, validação de conteúdo e build. [Resultado por teste](checks/vitest-close.json) · [Comandos, horários e códigos de saída](checks/post-final-queue.json).
+
+| Ensaio final | Resultado | Estado portátil confirmado |
 | --- | --- | --- |
-| 1.000 cidadãos / um dia | **PASSED** | Um dia completo; [fonte e âncora](v2-source-and-anchor.json) |
-| 3.000 cidadãos / alvo 30 dias | **EM EXECUÇÃO / INCOMPLETE** | Novo diretório `/workspace/blackwater09-runs/main-3000-v2-30d`; esta edição ainda não assinala um dia completo confirmado |
-| 3.000 / sete dias e 30 dias | **PENDING** | Aguardam as respetivas fronteiras completas do novo ensaio |
-| 10.000 cidadãos / um dia | **PENDING** | Não certificado por outro tamanho populacional |
-| 3.000 / 60 dias adicionais | **PENDING / condicionado a recursos** | Nenhum resultado inferido da auditoria anterior |
+| 1.000 cidadãos / um dia | PASSED | 8.408.275 bytes, SHA-256 `21888944e298462844cb9f5970ea7157f6c3760dccfa411ffff3b173de018c67` |
+| 3.000 cidadãos / 7 dias | Marco confirmado no ensaio principal | 79.988.781 bytes, SHA-256 `ec52c27cc0cc11df6b04814a0e5cfbeec27a9407406f0967679f3ac00032f5ed` |
+| 3.000 cidadãos / 30 dias | PASSED | 234.013.691 bytes, SHA-256 `537c7799e498445a8f90686bc95d202a985ca06ac29cac9108c30aecc245333f` |
+| 10.000 cidadãos / um dia | PASSED | 86.307.015 bytes, SHA-256 `b6869fea759bfb6ccec8e4e8486c192a8646ba2db2ac5f9699e8d5f10845301a` |
+| 3.000 cidadãos / 60 dias com ARP | NOT_RUN | Ensaio opcional |
 
-A âncora v2 de 1.000/um dia tem **8.408.275 bytes** e hash `21888944e298462844cb9f5970ea7157f6c3760dccfa411ffff3b173de018c67`, igual ao primeiro dia v1. Esse intervalo inicial não teve ações falhadas de recuperação; a igualdade não prova que o comportamento posterior permaneça igual após as correções. Os ensaios v1 acima e os 60 dias da Fase 08 não substituem resistência v2. **Não medido aqui** não significa falha da engine; **incompleto** não significa aprovado. Cada estado final deve corresponder a uma execução identificada e a uma fronteira canónica confirmada.
+O principal usou a seed `phase06-endurance-v1`, workload `phase09` e ARP ativo. O scheduler convencional avançou em blocos de 60 minutos, com checkpoints diários e segmentos de 524.288 bytes. CTS, BCCS e journal ficaram desligados nesta trajetória. Node 24.19, quota de duas CPUs, cgroup de 8 GiB e heap de 5.120 MiB. O pico RSS entre os cinco processos foi de **3.367.682.048 bytes**. [Resultados dos três ensaios](final-outcomes.md) · [Medições por processo](run-data-final/performance.json) · [Memória](run-data-final/memory.json).
 
-Consultar [o protocolo e os comandos](../../../PHASE09.md), [o desenho](design.md), [os bugs](bugs.md) e [as recomendações](recommendations-phase10.md). Nenhuma evidência das fases anteriores foi reescrita.
+O replay independente do dia 7 ao 8 reproduziu o hash e os 87.828.761 bytes completos, incluindo RNG e scheduler. A leitura integral do checkpoint do dia 30 confirmou os 234.013.691 bytes, a integridade do mundo e a conservação face aos totais iniciais. [Replay 7→8](final-replay-07-08.json) · [Leitura do dia 30](final-readback-30.json).
+
+Às 07:00 do dia 30 havia **2.999 residentes, 1.814 empregados, fome média 89,79 e 2.041 residentes com fome ≥90**. A cidade produziu 164.622 e consumiu 162.723 unidades alimentares ao longo dos 30 dias. A fila terminou com 3.138 tarefas. No marco correspondente da Fase 08, 530 de 3.000 residentes tinham fome ≥90. A proporção com ARP foi maior em 21 das 30 fronteiras diárias e em 570 das 720 amostras horárias comparáveis. Ao longo das 720 horas, a proporção das observações de residentes com fome ≥90 passou de 6,94% para 13,78%. Esta comparação entre trajetórias orienta a investigação do acesso, rendimento e decisões alimentares. A atribuição de causa exige experiências controladas. [Série diária e horária](run-data-final/report-data.md) · [Comparação diária](paired-30d-observations.md).
+
+A experiência com o checkpoint real do dia 60 da Fase 08 verificou o mesmo mundo de partida e avançou um dia com a recuperação desligada e ligada. Para cada um dos cidadãos `npc-00213` e `npc-00249`, as falhas de refeição passaram de **47 para uma**. Ambos terminaram com caixa zero e fome 100 nos dois modos. A CPU total dos processos foi **294,36 s sem ARP e 336,38 s com ARP**. Esses tempos incluem carga, verificações, instrumentação e exportação e correspondem a um par de execuções. [Resultado sem ARP](historical-final-off.json) · [Resultado com ARP](historical-final-on.json).
+
+Planeamento geral de longo prazo e cobertura de novas ações importantes e vitais continuam parciais. A próxima investigação deverá medir quais decisões explicam a maior incidência de fome nas regiões afetadas. [Recomendações](recommendations-phase10.md).
+
+No dia 30, as páginas do ARP representavam 6.822.684 bytes (2,92% dos bytes referenciados). O ledger e os recibos somavam 177.716.464 bytes (75,94%). No replay 7→8, a criação do contexto de recuperação concentrou 19,50% do tempo amostrado. [Páginas do checkpoint](page-attribution-day30.md) · [Perfil de execução](replay-profile-attribution.json) · [Dados brutos dos ensaios](raw-final/README.md)

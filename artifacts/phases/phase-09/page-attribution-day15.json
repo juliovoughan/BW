@@ -1,0 +1,1554 @@
+{
+  "format": "blackwater-phase09-page-attribution",
+  "version": 1,
+  "status": "TESTED_METADATA_ONLY",
+  "createdAt": "2026-11-16T08:48:40.159450+00:00",
+  "directory": "/workspace/blackwater09-runs/main-3000-final-30d",
+  "runId": "e4f52a93-a3b9-4b7f-8fa1-1de29ab9f48a",
+  "source": {
+    "commit": "49f494c7653925e73d76541c1f987fc732b5c115",
+    "runtimeDirty": false,
+    "runtimeSha256": "be00288d9ecbd5f8369964cc1385f439b2ec503a4e817641f1f452d9bb2808cd",
+    "fingerprintFiles": 184
+  },
+  "config": {
+    "seed": "phase06-endurance-v1",
+    "population": 3000,
+    "workload": "phase09",
+    "durationMinutes": 43200,
+    "blockMinutes": 1440,
+    "turnMinutes": 60,
+    "segmentBytes": 524288,
+    "recovery": true
+  },
+  "capturedRunManifestSha256": "623ee5d0a355070e9e6a447765ea3d3c8e2e0647d470a9c01b7d253a8f3fcef8",
+  "capturedRunManifestRaw": "{\n  \"format\": \"blackwater-endurance\",\n  \"version\": 1,\n  \"runId\": \"e4f52a93-a3b9-4b7f-8fa1-1de29ab9f48a\",\n  \"createdAt\": \"2026-11-13T14:04:48.110Z\",\n  \"updatedAt\": \"2026-11-16T08:46:33.763Z\",\n  \"config\": {\n    \"seed\": \"phase06-endurance-v1\",\n    \"population\": 3000,\n    \"workload\": \"phase09\",\n    \"durationMinutes\": 43200,\n    \"blockMinutes\": 1440,\n    \"turnMinutes\": 60,\n    \"segmentBytes\": 524288,\n    \"recovery\": true\n  },\n  \"source\": {\n    \"commit\": \"49f494c7653925e73d76541c1f987fc732b5c115\",\n    \"runtimeDirty\": false,\n    \"runtimeSha256\": \"be00288d9ecbd5f8369964cc1385f439b2ec503a4e817641f1f452d9bb2808cd\",\n    \"fingerprintFiles\": 184\n  },\n  \"initialTotals\": {\n    \"moneyCents\": 1075756181,\n    \"foodEquivalents\": 551164,\n    \"water\": 186724,\n    \"ovens\": 65,\n    \"materials\": 240,\n    \"industrialGoods\": {\n      \"standing-grain\": 540000,\n      \"wheat\": 0,\n      \"standing-timber\": 270000,\n      \"raw-timber\": 0,\n      \"industry-machine\": 48,\n      \"construction-equipment\": 1\n    }\n  },\n  \"startTime\": 420,\n  \"targetTime\": 43620,\n  \"initialSha256\": \"b83ab551f00bc090b6201a45f13c713b5a23e09e4282bedb9669466b4dc91c76\",\n  \"boundary\": {\n    \"index\": 16,\n    \"slot\": \"b16-1a33afb8-c1cd-4bee-bd6d-6ae468982ea4\",\n    \"commitId\": \"1df3a8fc20f48d21aa4236ec2286de8cfa5deed6c4862f61bdc90d49b6c9cefc\",\n    \"time\": 23460,\n    \"revision\": 4425182,\n    \"portableSha256\": \"5c3e882c85efd6f6377e22955c262b19f653186a5b3c716a36ff664efc0bbcb0\",\n    \"portableBytes\": 143393877,\n    \"confirmedAt\": \"2026-11-16T08:46:33.763Z\"\n  },\n  \"status\": \"INCOMPLETE\",\n  \"lastAttemptId\": \"1a33afb8-c1cd-4bee-bd6d-6ae468982ea4\",\n  \"completedMinutes\": 23040,\n  \"completedDays\": 16\n}\n",
+  "capturedCompletedDays": 16,
+  "selectedDays": [
+    0,
+    7,
+    15
+  ],
+  "selection": "tools/report/phase09.py collect: only manifest-confirmed predecessor chain; unconfirmed/orphan blocks are not references",
+  "collectorPath": "/workspace/blackwater-engine/tools/report/phase09.py",
+  "collectorSha256": "eb7015e146cc9f0b43e219a9c8790be2d38b65f2fabb22167562fa1ce90a27a3",
+  "method": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B - <<'PY' (embedded analyzer source plus collect/selected-day wrapper)",
+    "analyzerSourceSha256": "96e037c352a7fcb01d7c782966508d5f50db2e584e518d799c3d97a00696b0df",
+    "analyzerSource": "def analyze_manifest(raw, boundary, checkpoint):\n    tree = json.loads(raw)\n    expected = boundary['commitId']\n    actual = hashlib.sha256(raw).hexdigest()\n    assert actual == expected, 'Manifest checksum differs from confirmed commit'\n    assert tree['format'] == 'blackwater-segmented' and tree['version'] == 1\n    assert tree['epoch'] == {'time':boundary['time'], 'revision':boundary['revision']}\n    references = []\n    nodes = set()\n    def ref(value, path, kind):\n        assert isinstance(value,dict) and isinstance(value.get('hash'),str) and len(value['hash'])==64\n        assert all(c in '0123456789abcdef' for c in value['hash'])\n        assert type(value.get('bytes')) is int and 0 <= value['bytes'] <= tree['maxSegmentBytes']\n        references.append({'path':path,'kind':kind,'hash':value['hash'],'bytes':value['bytes']})\n    def visit(node,path='$root',depth=0):\n        assert depth <= 256 and isinstance(node,dict)\n        nodes.add(path)\n        kind=node['kind']\n        if kind=='leaf': ref(node['ref'],path,'leaf')\n        elif kind=='string':\n            for value in node['parts']: ref(value,path,'string-part')\n        elif kind in ('record','array'):\n            item_index=0\n            for part in node['parts']:\n                if part['kind']=='page': ref(part['ref'],path,'record-page-mixed' if kind=='record' else 'array-page')\n                elif part['kind']=='field' and kind=='record':\n                    child=part['key'] if path=='$root' else path+'.'+part['key']\n                    visit(part['node'],child,depth+1)\n                elif part['kind']=='item' and kind=='array':\n                    # Ordinal among explicit large items, not canonical array index: page lengths are opaque.\n                    visit(part['node'],path+'[large-item-ordinal:'+str(item_index)+']',depth+1)\n                    item_index+=1\n                else: raise ValueError('Unsupported segment part')\n        else: raise ValueError('Unsupported segment kind')\n    visit(tree['root'])\n    unique={};owners=defaultdict(set);by_path=defaultdict(list)\n    for entry in references:\n        key=entry['hash']\n        assert key not in unique or unique[key]==entry['bytes'], 'Conflicting reference lengths'\n        unique[key]=entry['bytes'];owners[key].add(entry['path']);by_path[entry['path']].append(entry)\n    all_bytes=sum(e['bytes'] for e in references)\n    assert all_bytes==checkpoint['segmentBytes'], 'Reference occurrences do not match writer segmentBytes'\n    assert len(references)==checkpoint['writtenSegments']+checkpoint['reusedSegments'], 'Reference occurrence count differs from writer'\n    assert len(raw)==checkpoint['manifestBytes'], 'Manifest bytes differ from writer metadata'\n    def group(prefixes):\n        selected=[e for e in references if any(e['path']==p or e['path'].startswith(p+'.') or e['path'].startswith(p+'[') for p in prefixes)]\n        selected_hashes={e['hash'] for e in selected}\n        selected_paths={e['path'] for e in selected}\n        return {'prefixes':prefixes, 'explicitNodesPresent':[p for p in prefixes if p in nodes],\n                'notIndividuallyAttributable':[p for p in prefixes if p not in nodes],\n                'referenceOccurrences':len(selected), 'allReferenceBytes':sum(e['bytes'] for e in selected),\n                'uniquePages':len(selected_hashes), 'uniqueReferencedBytes':sum(unique[h] for h in selected_hashes),\n                'exclusivelyOwnedUniqueBytes':sum(unique[h] for h in selected_hashes if owners[h] <= selected_paths),\n                'sharedWithOtherPathsUniqueBytes':sum(unique[h] for h in selected_hashes if not owners[h] <= selected_paths),\n                'fractionOfAllReferenceBytes':sum(e['bytes'] for e in selected)/all_bytes if all_bytes else None,\n                'fractionOfUniqueReferencedBytes':sum(unique[h] for h in selected_hashes)/sum(unique.values()) if unique else None}\n    fields=[]\n    for path,entries in by_path.items():\n        hashes={e['hash'] for e in entries}\n        kinds=defaultdict(lambda:{'occurrences':0,'referenceBytes':0})\n        for e in entries: kinds[e['kind']]['occurrences']+=1;kinds[e['kind']]['referenceBytes']+=e['bytes']\n        fields.append({'path':path,'referenceOccurrences':len(entries),'allReferenceBytes':sum(e['bytes'] for e in entries),\n                       'uniquePages':len(hashes),'uniqueReferencedBytes':sum(unique[h] for h in hashes),\n                       'exclusivelyOwnedUniqueBytes':sum(unique[h] for h in hashes if len(owners[h])==1),\n                       'sharedWithOtherPathsUniqueBytes':sum(unique[h] for h in hashes if len(owners[h])>1),\n                       'byReferenceKind':dict(kinds)})\n    shared={h for h in unique if len(owners[h])>1}\n    assert sum(row['exclusivelyOwnedUniqueBytes'] for row in fields)+sum(unique[h] for h in shared)==sum(unique.values())\n    kinds=defaultdict(lambda:{'occurrences':0,'referenceBytes':0})\n    for e in references: kinds[e['kind']]['occurrences']+=1;kinds[e['kind']]['referenceBytes']+=e['bytes']\n    groups={\n      'recovery':group(['world.recovery']),\n      'ledger':group(['world.transactions']),\n      'developmentReceipts':group(['world.life.development.receipts']),\n      'ledgerPlusDevelopmentReceipts':group(['world.transactions','world.life.development.receipts']),\n      'developmentActors':group(['world.life.development.actors']),\n      'citizens':group(['world.citizens']),\n      'socialActors':group(['world.society.actors']),\n      'mobilityJourneys':group(['world.mobility.journeys']),\n      'scheduler':group(['scheduler'])}\n    return {'manifestSha256':actual,'manifestBytes':len(raw),'epoch':tree['epoch'],\n            'referenceOccurrences':len(references),'allReferenceBytes':all_bytes,\n            'uniquePages':len(unique),'uniqueReferencedBytes':sum(unique.values()),\n            'repeatedReferenceOccurrences':len(references)-len(unique),\n            'repeatedReferenceBytes':all_bytes-sum(unique.values()),\n            'sharedAcrossPathsUniquePages':len(shared),'sharedAcrossPathsUniqueBytes':sum(unique[h] for h in shared),\n            'byReferenceKind':dict(kinds),'groups':groups,\n            'paths':sorted(fields,key=lambda row:(-row['allReferenceBytes'],row['path'])),\n            'checks':{'manifestSha256MatchesConfirmedCommit':True,'epochMatchesBoundary':True,\n                      'allReferencesMatchWriterSegmentBytesAndCount':True,'manifestSizeMatchesWriter':True,\n                      'exclusiveAndSharedAccountingBalances':True,'payloadHashesVerified':False,'canonicalWorldHydrated':False}}\n",
+    "requiredGlobals": [
+      "json",
+      "hashlib",
+      "collections.defaultdict"
+    ],
+    "reproduction": "Import collect from the recorded collector; for each selected confirmed block, read only checkpoints/manifests/<commitId>; call analyze_manifest(raw, block[boundary], block[checkpoint]). No blobs are read."
+  },
+  "snapshots": [
+    {
+      "day": 0,
+      "boundary": {
+        "index": 0,
+        "slot": "b0-bea9f324-f796-4691-982e-4edb4a137567",
+        "commitId": "fc83f9194874ea830f325646449b732193c203abe89f5f0c3d152c0ebf236fa9",
+        "time": 420,
+        "revision": 15,
+        "portableSha256": "b83ab551f00bc090b6201a45f13c713b5a23e09e4282bedb9669466b4dc91c76",
+        "portableBytes": 13403579,
+        "confirmedAt": "2026-11-13T14:04:56.653Z"
+      },
+      "blockEvidence": "attempts/bea9f324-f796-4691-982e-4edb4a137567/block-0000000.json",
+      "manifestPath": "/workspace/blackwater09-runs/main-3000-final-30d/checkpoints/manifests/fc83f9194874ea830f325646449b732193c203abe89f5f0c3d152c0ebf236fa9",
+      "portableBytesFromConfirmedRunner": 13403579,
+      "portableSha256FromConfirmedRunner": "b83ab551f00bc090b6201a45f13c713b5a23e09e4282bedb9669466b4dc91c76",
+      "manifestSha256": "fc83f9194874ea830f325646449b732193c203abe89f5f0c3d152c0ebf236fa9",
+      "manifestBytes": 12716,
+      "epoch": {
+        "time": 420,
+        "revision": 15
+      },
+      "referenceOccurrences": 104,
+      "allReferenceBytes": 13403527,
+      "uniquePages": 104,
+      "uniqueReferencedBytes": 13403527,
+      "repeatedReferenceOccurrences": 0,
+      "repeatedReferenceBytes": 0,
+      "sharedAcrossPathsUniquePages": 0,
+      "sharedAcrossPathsUniqueBytes": 0,
+      "byReferenceKind": {
+        "record-page-mixed": {
+          "occurrences": 91,
+          "referenceBytes": 12638621
+        },
+        "array-page": {
+          "occurrences": 13,
+          "referenceBytes": 764906
+        }
+      },
+      "groups": {
+        "recovery": {
+          "prefixes": [
+            "world.recovery"
+          ],
+          "explicitNodesPresent": [],
+          "notIndividuallyAttributable": [
+            "world.recovery"
+          ],
+          "referenceOccurrences": 0,
+          "allReferenceBytes": 0,
+          "uniquePages": 0,
+          "uniqueReferencedBytes": 0,
+          "exclusivelyOwnedUniqueBytes": 0,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.0,
+          "fractionOfUniqueReferencedBytes": 0.0
+        },
+        "ledger": {
+          "prefixes": [
+            "world.transactions"
+          ],
+          "explicitNodesPresent": [],
+          "notIndividuallyAttributable": [
+            "world.transactions"
+          ],
+          "referenceOccurrences": 0,
+          "allReferenceBytes": 0,
+          "uniquePages": 0,
+          "uniqueReferencedBytes": 0,
+          "exclusivelyOwnedUniqueBytes": 0,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.0,
+          "fractionOfUniqueReferencedBytes": 0.0
+        },
+        "developmentReceipts": {
+          "prefixes": [
+            "world.life.development.receipts"
+          ],
+          "explicitNodesPresent": [],
+          "notIndividuallyAttributable": [
+            "world.life.development.receipts"
+          ],
+          "referenceOccurrences": 0,
+          "allReferenceBytes": 0,
+          "uniquePages": 0,
+          "uniqueReferencedBytes": 0,
+          "exclusivelyOwnedUniqueBytes": 0,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.0,
+          "fractionOfUniqueReferencedBytes": 0.0
+        },
+        "ledgerPlusDevelopmentReceipts": {
+          "prefixes": [
+            "world.transactions",
+            "world.life.development.receipts"
+          ],
+          "explicitNodesPresent": [],
+          "notIndividuallyAttributable": [
+            "world.transactions",
+            "world.life.development.receipts"
+          ],
+          "referenceOccurrences": 0,
+          "allReferenceBytes": 0,
+          "uniquePages": 0,
+          "uniqueReferencedBytes": 0,
+          "exclusivelyOwnedUniqueBytes": 0,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.0,
+          "fractionOfUniqueReferencedBytes": 0.0
+        },
+        "developmentActors": {
+          "prefixes": [
+            "world.life.development.actors"
+          ],
+          "explicitNodesPresent": [
+            "world.life.development.actors"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 1254599,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 1254599,
+          "exclusivelyOwnedUniqueBytes": 1254599,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.0936021541195836,
+          "fractionOfUniqueReferencedBytes": 0.0936021541195836
+        },
+        "citizens": {
+          "prefixes": [
+            "world.citizens"
+          ],
+          "explicitNodesPresent": [
+            "world.citizens"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 4208286,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 4208286,
+          "exclusivelyOwnedUniqueBytes": 4208286,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.31396855469459645,
+          "fractionOfUniqueReferencedBytes": 0.31396855469459645
+        },
+        "socialActors": {
+          "prefixes": [
+            "world.society.actors"
+          ],
+          "explicitNodesPresent": [
+            "world.society.actors"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 3686534,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 3686534,
+          "exclusivelyOwnedUniqueBytes": 3686534,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.27504208407234904,
+          "fractionOfUniqueReferencedBytes": 0.27504208407234904
+        },
+        "mobilityJourneys": {
+          "prefixes": [
+            "world.mobility.journeys"
+          ],
+          "explicitNodesPresent": [],
+          "notIndividuallyAttributable": [
+            "world.mobility.journeys"
+          ],
+          "referenceOccurrences": 0,
+          "allReferenceBytes": 0,
+          "uniquePages": 0,
+          "uniqueReferencedBytes": 0,
+          "exclusivelyOwnedUniqueBytes": 0,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.0,
+          "fractionOfUniqueReferencedBytes": 0.0
+        },
+        "scheduler": {
+          "prefixes": [
+            "scheduler"
+          ],
+          "explicitNodesPresent": [
+            "scheduler"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 15,
+          "allReferenceBytes": 764949,
+          "uniquePages": 15,
+          "uniqueReferencedBytes": 764949,
+          "exclusivelyOwnedUniqueBytes": 764949,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.057070724742823285,
+          "fractionOfUniqueReferencedBytes": 0.057070724742823285
+        }
+      },
+      "paths": [
+        {
+          "path": "world.citizens",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 4208286,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 4208286,
+          "exclusivelyOwnedUniqueBytes": 4208286,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 4208286
+            }
+          }
+        },
+        {
+          "path": "world.society.actors",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 3686534,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 3686534,
+          "exclusivelyOwnedUniqueBytes": 3686534,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 3686534
+            }
+          }
+        },
+        {
+          "path": "world.life.development.actors",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 1254599,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 1254599,
+          "exclusivelyOwnedUniqueBytes": 1254599,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 1254599
+            }
+          }
+        },
+        {
+          "path": "world.life.objects",
+          "referenceOccurrences": 13,
+          "allReferenceBytes": 765213,
+          "uniquePages": 13,
+          "uniqueReferencedBytes": 765213,
+          "exclusivelyOwnedUniqueBytes": 765213,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 13,
+              "referenceBytes": 765213
+            }
+          }
+        },
+        {
+          "path": "scheduler.tasks",
+          "referenceOccurrences": 13,
+          "allReferenceBytes": 764906,
+          "uniquePages": 13,
+          "uniqueReferencedBytes": 764906,
+          "exclusivelyOwnedUniqueBytes": 764906,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "array-page": {
+              "occurrences": 13,
+              "referenceBytes": 764906
+            }
+          }
+        },
+        {
+          "path": "world.property.leases",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 761633,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 761633,
+          "exclusivelyOwnedUniqueBytes": 761633,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 761633
+            }
+          }
+        },
+        {
+          "path": "world",
+          "referenceOccurrences": 5,
+          "allReferenceBytes": 741176,
+          "uniquePages": 5,
+          "uniqueReferencedBytes": 741176,
+          "exclusivelyOwnedUniqueBytes": 741176,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 5,
+              "referenceBytes": 741176
+            }
+          }
+        },
+        {
+          "path": "world.life.profiles",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 639647,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 639647,
+          "exclusivelyOwnedUniqueBytes": 639647,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 639647
+            }
+          }
+        },
+        {
+          "path": "world.life",
+          "referenceOccurrences": 3,
+          "allReferenceBytes": 396300,
+          "uniquePages": 3,
+          "uniqueReferencedBytes": 396300,
+          "exclusivelyOwnedUniqueBytes": 396300,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 3,
+              "referenceBytes": 396300
+            }
+          }
+        },
+        {
+          "path": "world.property",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 152899,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 152899,
+          "exclusivelyOwnedUniqueBytes": 152899,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 152899
+            }
+          }
+        },
+        {
+          "path": "world.society",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 31816,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 31816,
+          "exclusivelyOwnedUniqueBytes": 31816,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 31816
+            }
+          }
+        },
+        {
+          "path": "$root",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 263,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 263,
+          "exclusivelyOwnedUniqueBytes": 263,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 263
+            }
+          }
+        },
+        {
+          "path": "world.life.development",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 212,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 212,
+          "exclusivelyOwnedUniqueBytes": 212,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 212
+            }
+          }
+        },
+        {
+          "path": "scheduler",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 43,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 43,
+          "exclusivelyOwnedUniqueBytes": 43,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 43
+            }
+          }
+        }
+      ],
+      "checks": {
+        "manifestSha256MatchesConfirmedCommit": true,
+        "epochMatchesBoundary": true,
+        "allReferencesMatchWriterSegmentBytesAndCount": true,
+        "manifestSizeMatchesWriter": true,
+        "exclusiveAndSharedAccountingBalances": true,
+        "payloadHashesVerified": false,
+        "canonicalWorldHydrated": false
+      }
+    },
+    {
+      "day": 7,
+      "boundary": {
+        "index": 7,
+        "slot": "b7-210f8680-7419-40a5-9657-98f774782aeb",
+        "commitId": "d12326f3bc3fb00fe40b7b295cba5b13694d914c3420d152635dd4e43b50764e",
+        "time": 10500,
+        "revision": 1970872,
+        "portableSha256": "ec52c27cc0cc11df6b04814a0e5cfbeec27a9407406f0967679f3ac00032f5ed",
+        "portableBytes": 79988781,
+        "confirmedAt": "2026-11-13T14:45:45.248Z"
+      },
+      "blockEvidence": "attempts/210f8680-7419-40a5-9657-98f774782aeb/block-0000007.json",
+      "manifestPath": "/workspace/blackwater09-runs/main-3000-final-30d/checkpoints/manifests/d12326f3bc3fb00fe40b7b295cba5b13694d914c3420d152635dd4e43b50764e",
+      "portableBytesFromConfirmedRunner": 79988781,
+      "portableSha256FromConfirmedRunner": "ec52c27cc0cc11df6b04814a0e5cfbeec27a9407406f0967679f3ac00032f5ed",
+      "manifestSha256": "d12326f3bc3fb00fe40b7b295cba5b13694d914c3420d152635dd4e43b50764e",
+      "manifestBytes": 231098,
+      "epoch": {
+        "time": 10500,
+        "revision": 1970872
+      },
+      "referenceOccurrences": 2049,
+      "allReferenceBytes": 79990584,
+      "uniquePages": 2049,
+      "uniqueReferencedBytes": 79990584,
+      "repeatedReferenceOccurrences": 0,
+      "repeatedReferenceBytes": 0,
+      "sharedAcrossPathsUniquePages": 0,
+      "sharedAcrossPathsUniqueBytes": 0,
+      "byReferenceKind": {
+        "record-page-mixed": {
+          "occurrences": 1500,
+          "referenceBytes": 57791690
+        },
+        "array-page": {
+          "occurrences": 549,
+          "referenceBytes": 22198894
+        }
+      },
+      "groups": {
+        "recovery": {
+          "prefixes": [
+            "world.recovery"
+          ],
+          "explicitNodesPresent": [
+            "world.recovery"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 16,
+          "allReferenceBytes": 7056098,
+          "uniquePages": 16,
+          "uniqueReferencedBytes": 7056098,
+          "exclusivelyOwnedUniqueBytes": 7056098,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.08821160750620348,
+          "fractionOfUniqueReferencedBytes": 0.08821160750620348
+        },
+        "ledger": {
+          "prefixes": [
+            "world.transactions"
+          ],
+          "explicitNodesPresent": [
+            "world.transactions"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 536,
+          "allReferenceBytes": 21359051,
+          "uniquePages": 536,
+          "uniqueReferencedBytes": 21359051,
+          "exclusivelyOwnedUniqueBytes": 21359051,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.2670195657028832,
+          "fractionOfUniqueReferencedBytes": 0.2670195657028832
+        },
+        "developmentReceipts": {
+          "prefixes": [
+            "world.life.development.receipts"
+          ],
+          "explicitNodesPresent": [
+            "world.life.development.receipts"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 1340,
+          "allReferenceBytes": 16474541,
+          "uniquePages": 1340,
+          "uniqueReferencedBytes": 16474541,
+          "exclusivelyOwnedUniqueBytes": 16474541,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.2059560035216145,
+          "fractionOfUniqueReferencedBytes": 0.2059560035216145
+        },
+        "ledgerPlusDevelopmentReceipts": {
+          "prefixes": [
+            "world.transactions",
+            "world.life.development.receipts"
+          ],
+          "explicitNodesPresent": [
+            "world.transactions",
+            "world.life.development.receipts"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 1876,
+          "allReferenceBytes": 37833592,
+          "uniquePages": 1876,
+          "uniqueReferencedBytes": 37833592,
+          "exclusivelyOwnedUniqueBytes": 37833592,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.47297556922449774,
+          "fractionOfUniqueReferencedBytes": 0.47297556922449774
+        },
+        "developmentActors": {
+          "prefixes": [
+            "world.life.development.actors"
+          ],
+          "explicitNodesPresent": [
+            "world.life.development.actors"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 1775650,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 1775650,
+          "exclusivelyOwnedUniqueBytes": 1775650,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.022198237732581123,
+          "fractionOfUniqueReferencedBytes": 0.022198237732581123
+        },
+        "citizens": {
+          "prefixes": [
+            "world.citizens"
+          ],
+          "explicitNodesPresent": [
+            "world.citizens"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 4316000,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 4316000,
+          "exclusivelyOwnedUniqueBytes": 4316000,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.05395635066247297,
+          "fractionOfUniqueReferencedBytes": 0.05395635066247297
+        },
+        "socialActors": {
+          "prefixes": [
+            "world.society.actors"
+          ],
+          "explicitNodesPresent": [
+            "world.society.actors"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 42,
+          "allReferenceBytes": 21712717,
+          "uniquePages": 42,
+          "uniqueReferencedBytes": 21712717,
+          "exclusivelyOwnedUniqueBytes": 21712717,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.2714409110952359,
+          "fractionOfUniqueReferencedBytes": 0.2714409110952359
+        },
+        "mobilityJourneys": {
+          "prefixes": [
+            "world.mobility.journeys"
+          ],
+          "explicitNodesPresent": [
+            "world.mobility.journeys"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 8,
+          "allReferenceBytes": 1103673,
+          "uniquePages": 8,
+          "uniqueReferencedBytes": 1103673,
+          "exclusivelyOwnedUniqueBytes": 1103673,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.013797536470042525,
+          "fractionOfUniqueReferencedBytes": 0.013797536470042525
+        },
+        "scheduler": {
+          "prefixes": [
+            "scheduler"
+          ],
+          "explicitNodesPresent": [
+            "scheduler"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 15,
+          "allReferenceBytes": 1047448,
+          "uniquePages": 15,
+          "uniqueReferencedBytes": 1047448,
+          "exclusivelyOwnedUniqueBytes": 1047448,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.013094641239273862,
+          "fractionOfUniqueReferencedBytes": 0.013094641239273862
+        }
+      },
+      "paths": [
+        {
+          "path": "world.society.actors",
+          "referenceOccurrences": 42,
+          "allReferenceBytes": 21712717,
+          "uniquePages": 42,
+          "uniqueReferencedBytes": 21712717,
+          "exclusivelyOwnedUniqueBytes": 21712717,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 42,
+              "referenceBytes": 21712717
+            }
+          }
+        },
+        {
+          "path": "world.transactions",
+          "referenceOccurrences": 536,
+          "allReferenceBytes": 21359051,
+          "uniquePages": 536,
+          "uniqueReferencedBytes": 21359051,
+          "exclusivelyOwnedUniqueBytes": 21359051,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "array-page": {
+              "occurrences": 536,
+              "referenceBytes": 21359051
+            }
+          }
+        },
+        {
+          "path": "world.life.development.receipts",
+          "referenceOccurrences": 1340,
+          "allReferenceBytes": 16474541,
+          "uniquePages": 1340,
+          "uniqueReferencedBytes": 16474541,
+          "exclusivelyOwnedUniqueBytes": 16474541,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 1340,
+              "referenceBytes": 16474541
+            }
+          }
+        },
+        {
+          "path": "world.recovery.actors",
+          "referenceOccurrences": 14,
+          "allReferenceBytes": 7055566,
+          "uniquePages": 14,
+          "uniqueReferencedBytes": 7055566,
+          "exclusivelyOwnedUniqueBytes": 7055566,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 14,
+              "referenceBytes": 7055566
+            }
+          }
+        },
+        {
+          "path": "world.citizens",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 4316000,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 4316000,
+          "exclusivelyOwnedUniqueBytes": 4316000,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 4316000
+            }
+          }
+        },
+        {
+          "path": "world.life.development.actors",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 1775650,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 1775650,
+          "exclusivelyOwnedUniqueBytes": 1775650,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 1775650
+            }
+          }
+        },
+        {
+          "path": "world",
+          "referenceOccurrences": 7,
+          "allReferenceBytes": 1286633,
+          "uniquePages": 7,
+          "uniqueReferencedBytes": 1286633,
+          "exclusivelyOwnedUniqueBytes": 1286633,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 7,
+              "referenceBytes": 1286633
+            }
+          }
+        },
+        {
+          "path": "world.mobility.journeys",
+          "referenceOccurrences": 8,
+          "allReferenceBytes": 1103673,
+          "uniquePages": 8,
+          "uniqueReferencedBytes": 1103673,
+          "exclusivelyOwnedUniqueBytes": 1103673,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 8,
+              "referenceBytes": 1103673
+            }
+          }
+        },
+        {
+          "path": "scheduler.tasks",
+          "referenceOccurrences": 13,
+          "allReferenceBytes": 839843,
+          "uniquePages": 13,
+          "uniqueReferencedBytes": 839843,
+          "exclusivelyOwnedUniqueBytes": 839843,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "array-page": {
+              "occurrences": 13,
+              "referenceBytes": 839843
+            }
+          }
+        },
+        {
+          "path": "world.property.leases",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 773873,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 773873,
+          "exclusivelyOwnedUniqueBytes": 773873,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 773873
+            }
+          }
+        },
+        {
+          "path": "world.life.objects",
+          "referenceOccurrences": 13,
+          "allReferenceBytes": 765213,
+          "uniquePages": 13,
+          "uniqueReferencedBytes": 765213,
+          "exclusivelyOwnedUniqueBytes": 765213,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 13,
+              "referenceBytes": 765213
+            }
+          }
+        },
+        {
+          "path": "world.life.profiles",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 728639,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 728639,
+          "exclusivelyOwnedUniqueBytes": 728639,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 728639
+            }
+          }
+        },
+        {
+          "path": "world.society.facts",
+          "referenceOccurrences": 10,
+          "allReferenceBytes": 689561,
+          "uniquePages": 10,
+          "uniqueReferencedBytes": 689561,
+          "exclusivelyOwnedUniqueBytes": 689561,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 10,
+              "referenceBytes": 689561
+            }
+          }
+        },
+        {
+          "path": "world.life",
+          "referenceOccurrences": 3,
+          "allReferenceBytes": 396956,
+          "uniquePages": 3,
+          "uniqueReferencedBytes": 396956,
+          "exclusivelyOwnedUniqueBytes": 396956,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 3,
+              "referenceBytes": 396956
+            }
+          }
+        },
+        {
+          "path": "world.life.development",
+          "referenceOccurrences": 3,
+          "allReferenceBytes": 272130,
+          "uniquePages": 3,
+          "uniqueReferencedBytes": 272130,
+          "exclusivelyOwnedUniqueBytes": 272130,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 3,
+              "referenceBytes": 272130
+            }
+          }
+        },
+        {
+          "path": "scheduler",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 207605,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 207605,
+          "exclusivelyOwnedUniqueBytes": 207605,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 207605
+            }
+          }
+        },
+        {
+          "path": "world.property",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 156918,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 156918,
+          "exclusivelyOwnedUniqueBytes": 156918,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 156918
+            }
+          }
+        },
+        {
+          "path": "world.mobility",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 74581,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 74581,
+          "exclusivelyOwnedUniqueBytes": 74581,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 74581
+            }
+          }
+        },
+        {
+          "path": "world.recovery",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 532,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 532,
+          "exclusivelyOwnedUniqueBytes": 532,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 532
+            }
+          }
+        },
+        {
+          "path": "$root",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 504,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 504,
+          "exclusivelyOwnedUniqueBytes": 504,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 504
+            }
+          }
+        },
+        {
+          "path": "world.society",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 398,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 398,
+          "exclusivelyOwnedUniqueBytes": 398,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 398
+            }
+          }
+        }
+      ],
+      "checks": {
+        "manifestSha256MatchesConfirmedCommit": true,
+        "epochMatchesBoundary": true,
+        "allReferencesMatchWriterSegmentBytesAndCount": true,
+        "manifestSizeMatchesWriter": true,
+        "exclusiveAndSharedAccountingBalances": true,
+        "payloadHashesVerified": false,
+        "canonicalWorldHydrated": false
+      }
+    },
+    {
+      "day": 15,
+      "boundary": {
+        "index": 15,
+        "slot": "b15-1a33afb8-c1cd-4bee-bd6d-6ae468982ea4",
+        "commitId": "be391ce6634971229c09d4062c6a443e525b2e854f22125b60e4697342fe3964",
+        "time": 22020,
+        "revision": 4212719,
+        "portableSha256": "2eef4ef8308cfba0e7f95925b3a343c80ea90bdab421605c81a840035bffd990",
+        "portableBytes": 136616746,
+        "confirmedAt": "2026-11-16T08:44:21.355Z"
+      },
+      "blockEvidence": "attempts/1a33afb8-c1cd-4bee-bd6d-6ae468982ea4/block-0000015.json",
+      "manifestPath": "/workspace/blackwater09-runs/main-3000-final-30d/checkpoints/manifests/be391ce6634971229c09d4062c6a443e525b2e854f22125b60e4697342fe3964",
+      "portableBytesFromConfirmedRunner": 136616746,
+      "portableSha256FromConfirmedRunner": "2eef4ef8308cfba0e7f95925b3a343c80ea90bdab421605c81a840035bffd990",
+      "manifestSha256": "be391ce6634971229c09d4062c6a443e525b2e854f22125b60e4697342fe3964",
+      "manifestBytes": 482332,
+      "epoch": {
+        "time": 22020,
+        "revision": 4212719
+      },
+      "referenceOccurrences": 4292,
+      "allReferenceBytes": 136620792,
+      "uniquePages": 4292,
+      "uniqueReferencedBytes": 136620792,
+      "repeatedReferenceOccurrences": 0,
+      "repeatedReferenceBytes": 0,
+      "sharedAcrossPathsUniquePages": 0,
+      "sharedAcrossPathsUniqueBytes": 0,
+      "byReferenceKind": {
+        "record-page-mixed": {
+          "occurrences": 3069,
+          "referenceBytes": 86761796
+        },
+        "array-page": {
+          "occurrences": 1223,
+          "referenceBytes": 49858996
+        }
+      },
+      "groups": {
+        "recovery": {
+          "prefixes": [
+            "world.recovery"
+          ],
+          "explicitNodesPresent": [
+            "world.recovery"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 16,
+          "allReferenceBytes": 6896934,
+          "uniquePages": 16,
+          "uniqueReferencedBytes": 6896934,
+          "exclusivelyOwnedUniqueBytes": 6896934,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.050482316044544666,
+          "fractionOfUniqueReferencedBytes": 0.050482316044544666
+        },
+        "ledger": {
+          "prefixes": [
+            "world.transactions"
+          ],
+          "explicitNodesPresent": [
+            "world.transactions"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 1211,
+          "allReferenceBytes": 49048078,
+          "uniquePages": 1211,
+          "uniqueReferencedBytes": 49048078,
+          "exclusivelyOwnedUniqueBytes": 49048078,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.3590088835087415,
+          "fractionOfUniqueReferencedBytes": 0.3590088835087415
+        },
+        "developmentReceipts": {
+          "prefixes": [
+            "world.life.development.receipts"
+          ],
+          "explicitNodesPresent": [
+            "world.life.development.receipts"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 2889,
+          "allReferenceBytes": 36321878,
+          "uniquePages": 2889,
+          "uniqueReferencedBytes": 36321878,
+          "exclusivelyOwnedUniqueBytes": 36321878,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.26585907948769616,
+          "fractionOfUniqueReferencedBytes": 0.26585907948769616
+        },
+        "ledgerPlusDevelopmentReceipts": {
+          "prefixes": [
+            "world.transactions",
+            "world.life.development.receipts"
+          ],
+          "explicitNodesPresent": [
+            "world.transactions",
+            "world.life.development.receipts"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 4100,
+          "allReferenceBytes": 85369956,
+          "uniquePages": 4100,
+          "uniqueReferencedBytes": 85369956,
+          "exclusivelyOwnedUniqueBytes": 85369956,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.6248679629964377,
+          "fractionOfUniqueReferencedBytes": 0.6248679629964377
+        },
+        "developmentActors": {
+          "prefixes": [
+            "world.life.development.actors"
+          ],
+          "explicitNodesPresent": [
+            "world.life.development.actors"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 1790020,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 1790020,
+          "exclusivelyOwnedUniqueBytes": 1790020,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.013102105278382518,
+          "fractionOfUniqueReferencedBytes": 0.013102105278382518
+        },
+        "citizens": {
+          "prefixes": [
+            "world.citizens"
+          ],
+          "explicitNodesPresent": [
+            "world.citizens"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 4430889,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 4430889,
+          "exclusivelyOwnedUniqueBytes": 4430889,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.03243202542699357,
+          "fractionOfUniqueReferencedBytes": 0.03243202542699357
+        },
+        "socialActors": {
+          "prefixes": [
+            "world.society.actors"
+          ],
+          "explicitNodesPresent": [
+            "world.society.actors"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 59,
+          "allReferenceBytes": 30441102,
+          "uniquePages": 59,
+          "uniqueReferencedBytes": 30441102,
+          "exclusivelyOwnedUniqueBytes": 30441102,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.22281456251549178,
+          "fractionOfUniqueReferencedBytes": 0.22281456251549178
+        },
+        "mobilityJourneys": {
+          "prefixes": [
+            "world.mobility.journeys"
+          ],
+          "explicitNodesPresent": [
+            "world.mobility.journeys"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 8,
+          "allReferenceBytes": 1119863,
+          "uniquePages": 8,
+          "uniqueReferencedBytes": 1119863,
+          "exclusivelyOwnedUniqueBytes": 1119863,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.008196870941869522,
+          "fractionOfUniqueReferencedBytes": 0.008196870941869522
+        },
+        "scheduler": {
+          "prefixes": [
+            "scheduler"
+          ],
+          "explicitNodesPresent": [
+            "scheduler"
+          ],
+          "notIndividuallyAttributable": [],
+          "referenceOccurrences": 14,
+          "allReferenceBytes": 1026719,
+          "uniquePages": 14,
+          "uniqueReferencedBytes": 1026719,
+          "exclusivelyOwnedUniqueBytes": 1026719,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "fractionOfAllReferenceBytes": 0.0075151006297782255,
+          "fractionOfUniqueReferencedBytes": 0.0075151006297782255
+        }
+      },
+      "paths": [
+        {
+          "path": "world.transactions",
+          "referenceOccurrences": 1211,
+          "allReferenceBytes": 49048078,
+          "uniquePages": 1211,
+          "uniqueReferencedBytes": 49048078,
+          "exclusivelyOwnedUniqueBytes": 49048078,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "array-page": {
+              "occurrences": 1211,
+              "referenceBytes": 49048078
+            }
+          }
+        },
+        {
+          "path": "world.life.development.receipts",
+          "referenceOccurrences": 2889,
+          "allReferenceBytes": 36321878,
+          "uniquePages": 2889,
+          "uniqueReferencedBytes": 36321878,
+          "exclusivelyOwnedUniqueBytes": 36321878,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2889,
+              "referenceBytes": 36321878
+            }
+          }
+        },
+        {
+          "path": "world.society.actors",
+          "referenceOccurrences": 59,
+          "allReferenceBytes": 30441102,
+          "uniquePages": 59,
+          "uniqueReferencedBytes": 30441102,
+          "exclusivelyOwnedUniqueBytes": 30441102,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 59,
+              "referenceBytes": 30441102
+            }
+          }
+        },
+        {
+          "path": "world.recovery.actors",
+          "referenceOccurrences": 14,
+          "allReferenceBytes": 6896400,
+          "uniquePages": 14,
+          "uniqueReferencedBytes": 6896400,
+          "exclusivelyOwnedUniqueBytes": 6896400,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 14,
+              "referenceBytes": 6896400
+            }
+          }
+        },
+        {
+          "path": "world.citizens",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 4430889,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 4430889,
+          "exclusivelyOwnedUniqueBytes": 4430889,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 4430889
+            }
+          }
+        },
+        {
+          "path": "world.life.development.actors",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 1790020,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 1790020,
+          "exclusivelyOwnedUniqueBytes": 1790020,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 1790020
+            }
+          }
+        },
+        {
+          "path": "world",
+          "referenceOccurrences": 7,
+          "allReferenceBytes": 1388828,
+          "uniquePages": 7,
+          "uniqueReferencedBytes": 1388828,
+          "exclusivelyOwnedUniqueBytes": 1388828,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 7,
+              "referenceBytes": 1388828
+            }
+          }
+        },
+        {
+          "path": "world.mobility.journeys",
+          "referenceOccurrences": 8,
+          "allReferenceBytes": 1119863,
+          "uniquePages": 8,
+          "uniqueReferencedBytes": 1119863,
+          "exclusivelyOwnedUniqueBytes": 1119863,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 8,
+              "referenceBytes": 1119863
+            }
+          }
+        },
+        {
+          "path": "world.society.facts",
+          "referenceOccurrences": 13,
+          "allReferenceBytes": 853516,
+          "uniquePages": 13,
+          "uniqueReferencedBytes": 853516,
+          "exclusivelyOwnedUniqueBytes": 853516,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 13,
+              "referenceBytes": 853516
+            }
+          }
+        },
+        {
+          "path": "scheduler.tasks",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 810918,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 810918,
+          "exclusivelyOwnedUniqueBytes": 810918,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "array-page": {
+              "occurrences": 12,
+              "referenceBytes": 810918
+            }
+          }
+        },
+        {
+          "path": "world.life.profiles",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 792154,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 792154,
+          "exclusivelyOwnedUniqueBytes": 792154,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 792154
+            }
+          }
+        },
+        {
+          "path": "world.property.leases",
+          "referenceOccurrences": 12,
+          "allReferenceBytes": 775553,
+          "uniquePages": 12,
+          "uniqueReferencedBytes": 775553,
+          "exclusivelyOwnedUniqueBytes": 775553,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 12,
+              "referenceBytes": 775553
+            }
+          }
+        },
+        {
+          "path": "world.life.objects",
+          "referenceOccurrences": 13,
+          "allReferenceBytes": 765213,
+          "uniquePages": 13,
+          "uniqueReferencedBytes": 765213,
+          "exclusivelyOwnedUniqueBytes": 765213,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 13,
+              "referenceBytes": 765213
+            }
+          }
+        },
+        {
+          "path": "world.life",
+          "referenceOccurrences": 3,
+          "allReferenceBytes": 395738,
+          "uniquePages": 3,
+          "uniqueReferencedBytes": 395738,
+          "exclusivelyOwnedUniqueBytes": 395738,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 3,
+              "referenceBytes": 395738
+            }
+          }
+        },
+        {
+          "path": "world.life.development",
+          "referenceOccurrences": 3,
+          "allReferenceBytes": 277050,
+          "uniquePages": 3,
+          "uniqueReferencedBytes": 277050,
+          "exclusivelyOwnedUniqueBytes": 277050,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 3,
+              "referenceBytes": 277050
+            }
+          }
+        },
+        {
+          "path": "scheduler",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 215801,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 215801,
+          "exclusivelyOwnedUniqueBytes": 215801,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 215801
+            }
+          }
+        },
+        {
+          "path": "world.property",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 160861,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 160861,
+          "exclusivelyOwnedUniqueBytes": 160861,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 160861
+            }
+          }
+        },
+        {
+          "path": "world.mobility",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 135494,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 135494,
+          "exclusivelyOwnedUniqueBytes": 135494,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 135494
+            }
+          }
+        },
+        {
+          "path": "world.recovery",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 534,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 534,
+          "exclusivelyOwnedUniqueBytes": 534,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 534
+            }
+          }
+        },
+        {
+          "path": "$root",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 504,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 504,
+          "exclusivelyOwnedUniqueBytes": 504,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 504
+            }
+          }
+        },
+        {
+          "path": "world.society",
+          "referenceOccurrences": 2,
+          "allReferenceBytes": 398,
+          "uniquePages": 2,
+          "uniqueReferencedBytes": 398,
+          "exclusivelyOwnedUniqueBytes": 398,
+          "sharedWithOtherPathsUniqueBytes": 0,
+          "byReferenceKind": {
+            "record-page-mixed": {
+              "occurrences": 2,
+              "referenceBytes": 398
+            }
+          }
+        }
+      ],
+      "checks": {
+        "manifestSha256MatchesConfirmedCommit": true,
+        "epochMatchesBoundary": true,
+        "allReferencesMatchWriterSegmentBytesAndCount": true,
+        "manifestSizeMatchesWriter": true,
+        "exclusiveAndSharedAccountingBalances": true,
+        "payloadHashesVerified": false,
+        "canonicalWorldHydrated": false
+      }
+    }
+  ],
+  "metadataAuditCost": {
+    "wallMs": 207.67584899999747,
+    "processCpuMs": 198.39175800000004
+  },
+  "limitations": [
+    "Only progress/attempt/audit metadata and three immutable segmented manifests were read; no checkpoint payload blob was opened and no world was hydrated.",
+    "Manifest hashes/epochs and reference sizes/counts are verified. Payload hashes and full canonical state are not reverified by this tool; portable bytes/hash are taken from confirmed runner evidence.",
+    "Reference occurrence bytes equal the checkpoint writer segmentBytes; unique referenced bytes deduplicate hashes within each selected manifest. Neither is total retained store allocation or exact portable JSON field bytes.",
+    "Record pages may contain several unnamed small fields. Their bytes are attributed only to the nearest explicit manifest path and labelled record-page-mixed; no hidden key is guessed.",
+    "An absent dedicated node can mean bundled data in an ancestor mixed page. A group with notIndividuallyAttributable paths is a lower bound, not proof of absent/zero canonical data.",
+    "Array item ordinals count explicit large-item nodes, not actual array indices; page lengths stay opaque.",
+    "Unique page bytes shared across paths must not be summed as exclusive bytes. This report gives exclusive and shared accounting separately.",
+    "This metadata audit does not measure RAM allocation, compare runtime CPU performance, prove a memory leak, or justify compacting ledger/receipts.",
+    "The principal trajectory continues after this capture; days0/7/15 are immutable confirmed checkpoints. This report is not a30-day completion claim."
+  ],
+  "analyzerSelfChecks": {
+    "scope": "Small synthetic segmented metadata only, not simulation tests or canonical world fixtures",
+    "cases": [
+      {
+        "name": "all-reference-kinds-and-shared-hash-accounting",
+        "status": "PASSED",
+        "referenceBytes": 129,
+        "uniqueBytes": 112,
+        "sharedBytes": 17
+      },
+      {
+        "name": "reject-wrong-manifest-hash",
+        "status": "PASSED"
+      },
+      {
+        "name": "reject-wrong-writer-total",
+        "status": "PASSED"
+      },
+      {
+        "name": "reject-conflicting-reference-lengths",
+        "status": "PASSED"
+      }
+    ]
+  }
+}

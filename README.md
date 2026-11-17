@@ -8,6 +8,8 @@ O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo com
 
 O workload explícito `phase09` acrescenta o Adaptive Recovery Planner aos sistemas urbanos da Fase 06/07. O ARP só é elegível para ações **4 — importantes** e **5 — vitais**: não planeia recuperação de ações fúteis nem de conversas opcionais ou socialmente importantes (níveis 1–3). Usa falhas observadas, informação própria e oportunidades conhecidas; compras, viagens, contratos, trabalho e refeições continuam a usar os serviços reais e o resolvedor.
 
+A validação final passou **615 testes em 89 ficheiros**, com typecheck, conteúdo e build aprovados. O ensaio com 3.000 habitantes completou 30 dias e o stress com 10.000 completou um dia. No último dia do ensaio principal, 2.041 dos 2.999 residentes tinham fome ≥90 às 07:00. No teste histórico de 24 horas, os dois cidadãos acompanhados reduziram as suas tentativas falhadas de refeição de 47 para uma cada. Ambos continuaram sem conseguir comer. [Changelog curto](CHANGELOG_FASE_09.txt) · [Resultados do ensaio](artifacts/phases/phase-09/final-outcomes.md)
+
 A recuperação mantém um objetivo original compacto, memória limitada de falhas e backoff por condição/alvo. Bloquear uma compra impossível não impede trabalhar ou descansar. O ARP não concede recursos, garante emprego ou elimina fome. Os [contratos e limites](docs/recovery.md), o [índice da fase](PHASE09.md) e as [evidências](artifacts/phases/phase-09/phase-summary.md) distinguem implementação, testes, experiências rejeitadas e ensaios efetivamente concluídos.
 
 ```sh
@@ -109,7 +111,7 @@ npm run benchmark:compaction -- --workload phase04 --population 300 --output art
 npm run test:phase04-endurance -- --population 300 --days 90 --output artifacts/runs/phase04-endurance.json
 npm run test:endurance -- --population 300 --days 8
 npm run verify:phase -- 04       # apenas antes de registar a fase; usa o próximo número depois do arquivo
-npm run report:phase            # verificar arquivos e regenerar o TXT consolidado
+npm run report:phase -- --output /tmp/blackwater-completo.txt  # gerar a transcrição integral num ficheiro separado
 ```
 
 As ferramentas da Fase 06 usam `artifacts/runs` por omissão e recusam substituir arquivos registados. Ao repetir ferramentas antigas, indicar `--output artifacts/runs/...` como nos exemplos, para conservar as evidências históricas.

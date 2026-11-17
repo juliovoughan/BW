@@ -417,3 +417,21 @@ A primeira resistência de 3.000 foi cancelada pelo controlador para corrigir de
 O contador de consumo canónico permanece a referência na v1: metadados que incluíam um estabelecimento entre os atores confundiam a atribuição heurística do observador. A v2 restringe os IDs a personagens; testes reproduzem a refeição real, o erro anterior e a atribuição corrigida. Não foram editadas as evidências da Fase 08.
 
 Dados e limites: `artifacts/phases/phase-09/performance-property-summary.json`, `persistence-decision.json`, `arp-ab-100.json`, `bccs-short.json` e os relatórios de resistência versionados.
+
+## Fase 09 — ensaios finais
+
+A revisão `49f494c` usa a seed `phase06-endurance-v1`, o workload urbano `phase09` e o ARP ativo. O ensaio principal decorreu em processos sequenciais com checkpoints diários. Os custos incluem a instrumentação e a persistência. Cada linha representa uma trajetória.
+
+| População inicial | Duração | Resultado | Bytes do save |
+|---:|---:|---|---:|
+| 1.000 | 1 dia | PASSED | 8.408.275 |
+| 3.000 | 30 dias | PASSED | 234.013.691 |
+| 10.000 | 1 dia | PASSED | 86.307.015 |
+
+A trajetória de 30 dias acumulou **122,31 minutos de CPU**, **115,81 minutos de parede nos processos ativos** e **3.367.682.048 bytes de RSS máximo**. A fila terminou com 3.138 tarefas. O consumo acumulado foi de 162.723 unidades alimentares. O snapshot final às 07:00 registou fome ≥90 em 2.041 dos 2.999 residentes. O stress de 10.000 demorou 15,66 minutos de parede. [Séries diárias e horários](artifacts/phases/phase-09/run-data-final) · [Análise](artifacts/phases/phase-09/final-outcomes.md)
+
+Na continuação de 24 horas do checkpoint real da Fase 08, cada um dos dois cidadãos sem dinheiro passou de 47 tentativas falhadas de refeição para uma com ARP e terminou com fome 100 em ambos os modos. A CPU dos processos completos passou de 294,36 para 336,38 segundos neste único par. O efeito comportamental tem custos de processamento mensuráveis. [Comparação histórica](artifacts/phases/phase-09/historical-comparison.md)
+
+No replay 7→8 com amostragem V8, os módulos do ARP representaram 30,98% do tempo amostrado nas funções em execução. A criação do contexto do cidadão concentrou 19,50% do total. Seguiram-se a confirmação de operações de mobilidade (12,70%) e a validação da propriedade (9,93%). O perfil cobre 181.909 amostras de uma janela de avanço. [Atribuição por função](artifacts/phases/phase-09/replay-profile-attribution.json)
+
+Na comparação com o mesmo período e seed da Fase 08, a proporção de residentes com fome ≥90 foi superior na Fase 09 em 570 das 720 horas. O consumo caiu de 175.588 para 162.723 unidades enquanto o stock final de pão no retalho subiu de 8.684 para 11.520. Há uma deterioração alimentar observável nas duas trajetórias comparadas. A contribuição de cada regra continua por determinar. [Comparação das trajetórias](artifacts/phases/phase-09/paired-30d-observations.md)

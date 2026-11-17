@@ -105,3 +105,9 @@ O TXT consolidado integral ultrapassa 100 MiB com as evidências desta fase. Par
 - Ausência de oferta visível não prova ausência estrutural de fornecedores. Uma tentativa sem causa observada recebe `UNKNOWN_FAILURE`; dinheiro próprio insuficiente e observações presenciais conservam os seus motivos específicos.
 - `actorIds` identifica personagens. Estabelecimentos continuam representados em contas, stocks e comandos, sem serem adicionados como pessoas aos metadados de efeitos. O observador histórico permanece inalterado.
 - Não reinterpretar um ensaio em curso com regras corrigidas. A v1 tem checkout congelado e checkpoint de 4 dias e 5 horas; a v2 começa um ensaio distinto com a mesma seed, população e condições iniciais.
+
+### Restauro e conclusão retomável da Fase 09
+
+- Preservar uma tarefa ARP já presente no save, incluindo `dueAt == now` após interrupção WEGO. O instalador só cria cohorts ausentes: deslocar uma tarefa devida para o minuto seguinte alterava a ordem futura. A reprodução e os testes de continuidade acompanham `49f494c`; a suíte operacional passou 610 testes em 88 ficheiros.
+- Congelar a fonte por trajetória longa. A revisão final usa runtime `be00288d…08cd`; v1 cancelada e revisão intermédia conservam os próprios hashes e resultados. Reinícios do ambiente são epochs de medição separados, sem somar dias de trajetórias diferentes.
+- Encadear processos limitados só depois de um fim normal por limite de blocos. O controlador lê metadados; não altera manifestos, não carrega mundos nem retenta automaticamente timeouts, cancelamentos ou falhas. Checkpoints confirmados, não a presença de um processo, determinam o progresso.
