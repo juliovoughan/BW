@@ -1,0 +1,264 @@
+BLACKWATER ENGINE — FASE 09 E COMPLEMENTO SOBRE A ALIMENTAÇÃO
+Relatório consolidado em texto simples.
+
+RESULTADO DO COMPLEMENTO
+Foi confirmado e corrigido um defeito na regra de refeições do ARP.
+Uma tentativa falhada por motivo desconhecido podia impedir um cidadão
+com dinheiro de voltar a tentar comer após a reabertura de uma loja distante.
+Num teste controlado com compra paga e consumo real, o resultado passou
+de zero para uma refeição. As verificações da restrição por falta de dinheiro,
+da integridade do mundo e da conservação económica passaram.
+
+No checkpoint das 07:00 do dia 29 havia 1.764 residentes com fome >=90 nos
+quais o planeador económico aceitava uma refeição paga, mas a espera do ARP
+ainda bloqueava a ação. É uma contagem de opções naquele instante. A ação
+continuava sujeita aos horários de decisão e aos recursos ao executá-la.
+
+Quatro cidadãos acompanhados no início do dia 5 repetiam a viagem entre
+casa e trabalho. A mudança de contexto ao aproximar-se de um mercado
+vazio libertava a tentativa de comer, e regressar a casa bloqueava-a
+outra vez. Com a correção, cada um passou de 91 viagens e zero refeições
+para uma viagem e uma refeição nas mesmas cinco horas. A cidade
+consumiu 2.888 unidades, contra 2.730, e tinha 521 residentes com
+fome >=90 ao meio-dia, contra 686.
+
+COMPARAÇÃO A PARTIR DO MESMO CHECKPOINT DO DIA 29
+Versão                          Consumos  Falhas de  Fome >=90 no dia 30
+                                          refeição   (de 2.999 residentes)
+Original                           5.941      5.603                2.041
+Correção de causa desconhecida     5.941      8.532                2.041
+Sem bloqueio de refeição no ARP    5.941      9.567                2.041
+
+Os três ensaios completaram 24 horas e consumiram 237.640 pontos de
+nutrição. Com a correção, consumiram-se mais 880 unidades até às 08:00
+e mais 549 até às 12:00. As diferenças desapareceram na hora seguinte
+em ambos os casos. Ao retirar o bloqueio, as tentativas falhadas aumentaram.
+A correção permite a refeição no caso reproduzido. Neste ensaio de um dia,
+a fome grave na cidade manteve-se, e a causa acumulada continua em análise.
+
+O QUE ACONTECIA NO FIM DO DIA
+A Fase 09 concentrava refeições ao meio-dia. Entre as 17:00 e as 21:00
+do último ciclo houve 170 unidades consumidas, contra 1.420 na Fase 08.
+Dos 1.518 residentes em comum que passaram a fome >=90, 1.507 tinham
+comido pela última vez mais cedo. Muitos voltaram a ter fome de noite,
+com o comércio fechado. Entre as 21:00 e as 22:00, o observador contou
+1.881 tentativas falhadas e zero consumo na Fase 09.
+
+O teste causal repetiu o mesmo dia com uma única alteração, o fecho das
+lojas às 22:00 em vez das 21:00. O consumo real subiu de 5.941 para 7.835
+unidades. Ao amanhecer, a fome >=90 caiu de 2.041 para 180 pessoas em
+2.999 residentes e a fome média caiu de 89,79 para 64,97. A janela
+comercial explica a maior parte da fome crítica nessa última noite.
+O horário estendido foi usado para diagnóstico. A correção incluída
+na engine permite a tentativa após a falha de causa desconhecida.
+
+ENSAIOS DE 30 DIAS DESDE O MESMO ESTADO INICIAL
+Indicador                         Fase 09 original    Fase 09 corrigida
+Residentes no dia 30                        2.999                2.979
+Com fome >=90 no dia 30 às 07:00             2.041                  627
+Percentagem nessa amostra                  68,06%               21,05%
+Observações horárias com fome >=90         13,78%                8,89%
+Unidades alimentares consumidas           162.723              168.673
+Tamanho do save em bytes              234.013.691          228.785.971
+
+A taxa horária divide a soma dos residentes acima do limiar pela soma
+de residentes presentes nas 720 horas comparadas. Houve 319 horas mais
+favoráveis, 79 iguais e 322 piores. A melhoria da média significa que
+as descidas foram maiores, apesar de o efeito variar consoante a hora.
+O ensaio corrigido completou 30 dias e verificou integridade e conservação.
+A leitura integral do save reproduziu o hash final e os 228.785.971 bytes.
+As operações de viagem caíram de 267.452 para 186.473. As falhas
+registadas pelo ARP subiram de 158.778 para 328.041, incluindo todos
+os tipos de ação.
+Correção: commit 6c952d6. Resultados detalhados em
+artifacts/followups/food09/corrected-comparison.md.
+
+CAUSA DO AGRAVAMENTO INICIAL
+Três percursos a partir do mesmo checkpoint do dia 2, durante 72 horas.
+Às 07:00 do dia 5, havia 1.407 residentes com fome grave no controlo,
+918 com o ARP desligado e 901 ao retirar apenas o veto de refeição.
+Nestes dois cenários experimentais, foram consumidas mais 639 unidades.
+Retirar o veto inteiro também fez as tentativas falhadas subir de
+17.856 para 54.584. O código inclui a correção específica de falha
+desconhecida e conserva as restantes restrições.
+Provas em artifacts/followups/food09/onset/.
+
+Validação do complemento — 616 testes passaram em 90 ficheiros.
+TypeScript, validação de conteúdo e build passaram.
+Evidência completa em artifacts/followups/food09/diagnosis.md.
+Pacote combinado em artifacts/phase-09-com-food.zip.
+
+ENTREGA ORIGINAL DA FASE 09, PRESERVADA ABAIXO
+O texto seguinte descreve o runtime original e os testes originais.
+Os seus resultados são anteriores à correção de alimentação.
+
+BLACKWATER ENGINE — CHANGELOG E TESTES DA FASE 09
+Edição final, 17 de novembro de 2026.
+
+ESTADO
+Runtime final: 49f494c7653925e73d76541c1f987fc732b5c115
+SHA256: be00288d9ecbd5f8369964cc1385f439b2ec503a4e817641f1f452d9bb2808cd
+Fingerprint de 184 ficheiros. Suíte de fecho com 615/615 testes em 89 ficheiros.
+Typecheck, validação de conteúdo e build: PASSED.
+Resistência principal concluída com 3.000 habitantes iniciais por 30 dias.
+Stress de 10.000 habitantes por um dia, replay 7→8 e leitura do dia 30 aprovados.
+Não há nova interface gráfica nem alteração artística nesta fase.
+
+ALTERAÇÕES IMPLEMENTADAS
+1. Adaptive Recovery Planner após falhas reais elegíveis.
+   Só níveis 4 (importantes) e 5 (vitais); níveis 1–3 nunca ativam ARP.
+   Entre os elegíveis, pesquisa atual usa urgência HIGH ou CRITICAL.
+2. Causa técnica separada da causa percebida; contexto local, estado próprio
+   e conhecimento recebido. Sem informação remota omnisciente.
+3. Pesquisa determinística limitada, objetivo raiz persistente, até seis
+   falhas recentes, três subobjetivos e oito recibos recentes por ator.
+4. Rotas através dos serviços reais: alimento próprio finito, compra paga,
+   aproximação física, candidatura, trabalho, salário, descanso e espera.
+   Comprar não reduz fome: a refeição temporal efetiva consome o alimento.
+5. Hooks automáticos: refeição concluída sem consumo, viagem realmente
+   recusada e novo salário em atraso observado após trabalho/payroll reais.
+6. Componente opcional recovery.version=1. Saves antigos ficam inativos
+   por padrão; upgrade explícito opera numa cópia. Três cérebros mantidos.
+7. Métricas headless, inspeção somente leitura e runner retomável existente.
+
+CORREÇÕES VERIFICADAS DEPOIS DA PRIMEIRA REVISÃO
+ARP09-014: sucesso real encerra a sequência de backoff; a nova falha não
+            herda contagem vitalícia. Memórias anteriores são preservadas.
+ARP09-015: falta de observação usa UNKNOWN_FAILURE; não inventa ausência
+            estrutural de fornecedor a partir de stock/horário distante.
+ARP09-016: actorIds derivados só contêm jogador/cidadãos; estabelecimento
+            deixa de falsear atribuição do observer. FIFO estava correto.
+ARP09-017: load preserva tarefa já devida em snapshot WEGO interrompido.
+            Antes: dueAt 541 mudava para 542 e alterava o futuro canónico.
+            Agora: instalar handlers só cria tarefas ausentes.
+O catálogo completo ARP09-001–017 está em:
+artifacts/phases/phase-09/bugs.md
+
+TESTES EXECUTADOS — CADA REVISÃO TEM RESULTADO PRÓPRIO
+Revisão             Resultado                           Prova
+ef6cc74 (baseline)   517/517; 73 ficheiros; checks PASS   baseline.json
+da2b19c (v1)        586/586; 81 ficheiros; checks PASS   checks/vitest-frozen.json
+8d6742e (interm.)   605/605; 87 ficheiros; checks PASS   validation-v2.json
+49f494c (engine)    610/610 em 88 ficheiros              checks/vitest-final-revision.json
+Fecho + controlador 615/615 em 89 ficheiros              checks/vitest-close.json
+
+Os caminhos da tabela são relativos a artifacts/phases/phase-09/.
+Os testes selecionados abaixo integram a suíte; não somar novamente:
+- 47 corretivos em seis ficheiros antes da suíte intermédia: PASSED.
+- Dois testes de interrupção antes da última correção: FAILED, como prova
+  negativa da regressão. Evidências preservadas, não falhas atuais omitidas.
+- 15 selecionados de restauro/journal/cache/integração depois: PASSED.
+- Cinco invariantes da guarda também passaram sem a otimização candidata.
+
+Verificação da revisão operacional: npm run typecheck && npm test -- --reporter=default
+--reporter=json --outputFile=artifacts/phases/phase-09/checks/vitest-final-revision.json
+&& npm run validate:content && npm run build
+Executado: 13-11-2026, 14:00:57–14:08:48 UTC, exitCode 0.
+Manifesto/logs: artifacts/phases/phase-09/checks/final-revision-checks.*
+A verificação de fecho de 16/11 incluiu os cinco testes do controlador.
+Comandos, horários e códigos de saída em checks/post-final-queue.json.
+
+PROVAS COMPORTAMENTAIS E CAUSAIS
+- 18 cenários anteriores às correções: populações 10/100/300, caixa zero,
+  sem vaga e comida própria, ARP ligado/desligado: invariantes aprovadas.
+- Caso focal caixa zero/sem vaga: tentativas alimentares 71 → 1; refeições
+  0 → 0, fome pode continuar em 100. Menos retries não resolve pobreza.
+- Percurso positivo testado: vaga local financiada → chegada física →
+  contrato real → trabalho → salário real → compra/consumo finito.
+- Objetivo raiz, falhas secundárias, cérebros, morte, conhecimento limitado,
+  falsa crença, concorrência, salário em atraso e abrigo físico testados.
+- CTS/BCCS com ARP ativo: cinco modos, 360 minutos, snapshots completos
+  equivalentes; preparação sem alterar tempo/RNG; reabrir e apagar caches.
+  O backing de memória desse teste não é prova de durabilidade entre
+  processos do sistema operativo nem de aceleração geral.
+
+RESISTÊNCIA — NÃO SOMAR DIAS ENTRE REVISÕES
+Série / população         Estado                   Progresso
+v1 / 1.000                PASSED                   1/1 dia
+v1 / 3.000                EXTERNALLY_INTERRUPTED    4 dias e 5 horas/30
+intermédia / 1.000         PASSED                   1/1 dia
+intermédia / 3.000         INCOMPLETE               1/30 dia
+final / 1.000             PASSED                   1/1 dia
+final / 3.000             PASSED                   30/30 dias
+final / 10.000            PASSED                   1/1 dia
+final / 3.000 por 60 dias  NOT_RUN                  opcional
+
+A interrupção v1 foi SIGINT intencional para corrigir bugs; não foi prova
+de OOM, timeout ou falha de integridade. O checkpoint continua recuperável
+com a fonte v1. Um manifesto não deve ser retomado com regras de outra revisão.
+
+Configuração principal final: seed phase06-endurance-v1, workload phase09,
+ARP ativo, CTS desligado, passos de 60 minutos, checkpoints diários,
+segmentos 524.288 bytes. Journal e BCCS não instanciados nesse ensaio.
+Ambiente: Node 24.19; quota 2 CPUs; cgroup 8 GiB; heap 5.120 MiB.
+
+O dia 30 terminou às 07:00 com 2.999 residentes e 1.814 empregados.
+Fome média de 89,79. Havia 2.041 residentes (68,06%) com fome >=90.
+Produção acumulada de 164.622 unidades alimentares e consumo de 162.723.
+O save ocupou 234.013.691 bytes. Maior RSS do processo nos cinco blocos
+de execução: 3.367.682.048 bytes. Havia 3.138 tarefas na fila final.
+SHA-256 537c7799e498445a8f90686bc95d202a985ca06ac29cac9108c30aecc245333f
+
+O replay do dia 7 ao dia 8 reproduziu o hash completo registado.
+A leitura do dia 30 reproduziu os bytes, o hash e a conservação.
+Relatórios: final-replay-07-08.json e final-readback-30.json.
+
+O mesmo marco da Fase 08 terminou com 530/3.000 residentes com fome >=90.
+A proporção foi maior com ARP em 570 das 720 amostras horárias e em 21
+das 30 fronteiras diárias. No conjunto das amostras horárias, 6,94% das
+observações de residentes tinham fome >=90 na Fase 08 e 13,78% na Fase 09.
+A causa da diferença continua aberta. Ver paired-30d-observations.md.
+
+Experiência adicional com o save real da Fase 08, no fim do dia 60:
+para npc-00213 e npc-00249, um dia de observação com ARP reduziu de
+47 para uma as tentativas de refeição falhadas por pessoa. Ambos
+terminaram com caixa zero, fome 100 e nenhuma refeição nos dois modos.
+CPU do processo inteiro (um par, incluindo carga, verificações e
+exportação): 294,36 s sem recuperação e 336,38 s com recuperação.
+Evidência: historical-final-off.json e historical-final-on.json.
+
+Dados estruturados: artifacts/phases/phase-09/run-data-final/
+Inclui endurance.json, daily-metrics.json/CSV, hourly-needs.json,
+performance.json, memory.json, persistence.json e report-data.md.
+Tempos inclusivos de subsistemas sobrepõem-se. Épocas/processos distintos
+não são repetições independentes agrupadas numa mediana de benchmark.
+
+DESEMPENHO — EXPERIÊNCIAS PRESERVADAS E NÃO INTEGRADAS
+- Validação de propriedades: hashes/readback iguais, CPU mediana +1,82%
+  em 100 e +4,54% em 1.000; dois pares de 3.000 -12,03% e -3,76%, RSS
+  misto. Benefício global não demonstrado: REJEITADO para integração.
+- Codificação/exportação: bytes equivalentes, resultados mistos/piores;
+  streams de referência mantidos. REJEITADO para integração.
+- Atalho alimentar sem memória: três pares equivalentes, sem elegibilidade
+  representativa no checkpoint. INCONCLUSIVO / NÃO INTEGRADO.
+- Guarda privada financeira: nenhum dos 2.340 ativos tinha condição-alvo
+  de caixa zero no ponto de partida; um par concluído conservou o hash,
+  mas CPU +28,67%. Restante cancelado, INCOMPLETE; REJEITADO.
+- A/B e BCCS curtos v1/intermédios têm fonte própria; não certificam custo
+  da revisão final. Nenhuma aceleração geral de CPU ou redução de RSS
+  foi integrada/declarada. Ledger e recibos não foram apagados.
+
+PARCIAL OU PENDENTE
+- Planeamento geral de longo prazo: apenas tipo/schema preparado.
+- Cobertura de todo objeto importante e futuro serviço vital: parcial.
+- Medicina, higiene, auxílio, empréstimo e roubo novos: não implementados.
+- Ensaio opcional de 3.000 habitantes por 60 dias com ARP por executar.
+- Investigação causal da privação persistente e otimização representativa:
+  recomendações em artifacts/phases/phase-09/recommendations-phase10.md.
+
+REPRODUÇÃO
+Usar os exemplos de PHASE09.md para criar um ensaio num diretório novo
+e continuar do checkpoint guardado. O modo headless permite um teste curto:
+npm run headless -- --workload phase09 --population 100 --minutes 1440
+
+HISTÓRICO ANTERIOR — REFERÊNCIAS PRESERVADAS
+Fases 01–06: CHANGELOG_E_TESTES.txt e artifacts/phases/phase-01/ a phase-06/.
+Fase 07: CHANGELOG_FASE_07.txt e artifacts/phases/phase-07/.
+Fase 08: CHANGELOG_FASE_08.txt e artifacts/phases/phase-08/.
+Índice legível: CHANGELOG_RESUMIDO.txt / CHANGELOG_RESUMIDO.md.
+O histórico não foi reescrito para refletir resultados novos. Este TXT
+mantém resumo e caminhos; logs brutos, JSON e checkpoints ficam separados.
+
+PACOTE DE EVIDÊNCIAS
+artifacts/phase-09-evidence.zip
+O índice assets.sha256 identifica cada relatório e ficheiro de dados da fase.

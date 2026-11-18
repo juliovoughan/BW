@@ -1,0 +1,17 @@
+diff --git a/tools/benchmark/phase09-historical.ts b/tools/benchmark/phase09-historical.ts
+index 43c4500..938f064 100644
+--- a/tools/benchmark/phase09-historical.ts
++++ b/tools/benchmark/phase09-historical.ts
+@@ -151,6 +151,12 @@ export async function runHistoricalRecovery09(options: HistoricalRecoveryOptions
+     stage = 'initial-integrity'; await measure('initialIntegrity', () => { assertWorldIntegrity(simulation!.world); assertConserved(simulation!.world, manifest.initialTotals); assert.deepEqual(simulation!.bus.errors, []); });
+     initialHash = await measure('initialActivatedExport', () => digest(simulation!));
+     if (!recovery) demand(initialHash.sha256 === boundary.portableSha256 && initialHash.bytes === boundary.portableBytes, 'Conventional activation changed the historical canonical state');
++    // Experimental policy intervention applied after verifying the original checkpoint.
++    // Keep food, money, recipe, price, demand and brain parameters from the input.
++    for (const market of Object.values(simulation.world.life!.markets)) {
++      assert.equal(market.closesAt, 1260);
++      market.closesAt = 1320;
++    }
+     for (const id of actorIds) if (Object.hasOwn(simulation.world.citizens, id)) observations.set(id, observeRecoveryCitizen(simulation, id));
+     const actors = () => actorIds.map(id => {
+       const actor = Object.hasOwn(simulation!.world.citizens, id) ? simulation!.world.citizens[id] : undefined; if (!actor) return { id, missing: true };

@@ -1,0 +1,677 @@
+{
+  "traceSha256": "bc0c5c0fb2998b70d26bd1ae9c96f113c58c60840284c17b479a1c41fb17d264",
+  "boundary": {
+    "index": 4,
+    "slot": "b4-210f8680-7419-40a5-9657-98f774782aeb",
+    "commitId": "cec6a64ae2a0be3489e834e70ee5d22bec2a844bae35dcf688a5b73bd38a6faa",
+    "time": 6180,
+    "revision": 1091357,
+    "portableSha256": "addb4b6d700aa1989035fe7664e33f8a2f2f58e3dd5fd8b4767993753142c27a",
+    "portableBytes": 51589076,
+    "confirmedAt": "2026-11-13T14:20:58.780Z"
+  },
+  "minutes": 300,
+  "final": {
+    "sha256": "e19b67664f038cb7fe8a54dc2532302c7d02b4c224e567311b4b3c15028c7d84",
+    "bytes": 56532644
+  },
+  "actors": {
+    "npc-01051": {
+      "counts": {
+        "committed": 372,
+        "recovery.actor": 194,
+        "mealGate": 96,
+        "mealAllowed": 49,
+        "decision": 96,
+        "mealBlocked": 47,
+        "mobility.travel": 91,
+        "mobility.arrive": 90,
+        "workToMealTurnarounds": 45,
+        "mealToWorkTurnarounds": 42
+      },
+      "tripDirections": {
+        "work:work-town-0007": 46,
+        "shop:home-town-0052": 45
+      },
+      "firstWorkToMealTurnaround": {
+        "previous": {
+          "minute": 6240,
+          "source": "population",
+          "purpose": "work",
+          "destination": "work-town-0007",
+          "journey": "journey:18566",
+          "mealGate": false,
+          "memory": {
+            "id": "npc-01051:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "CRITICAL",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "197dfecdf4782d99",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "113e0ed35d9a1763",
+              "route": "journey:18159:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 216025,
+            "ownedFood": [],
+            "options": []
+          },
+          "brainIntention": {
+            "kind": "work",
+            "targetId": "work-town-0007",
+            "priority": 100,
+            "reason": "individual employment"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1984,
+            "y": 308,
+            "regionId": "town"
+          }
+        },
+        "arrival": 6242,
+        "following": {
+          "minute": 6242,
+          "source": "population",
+          "purpose": "shop",
+          "destination": "home-town-0052",
+          "journey": "journey:18996",
+          "mealGate": true,
+          "memory": {
+            "id": "npc-01051:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "CRITICAL",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "197dfecdf4782d99",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "37ced2b1bd76b317",
+              "route": "journey:18566:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 216025,
+            "ownedFood": [],
+            "options": [
+              {
+                "id": "food:work-town-0001:bread",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "bread",
+                "knownPriceCents": 412,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:bread",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              },
+              {
+                "id": "food:work-town-0001:cracker",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "cracker",
+                "knownPriceCents": 185,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:cracker",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              }
+            ]
+          },
+          "brainIntention": {
+            "kind": "eat",
+            "targetId": "home-town-0052",
+            "priority": 110,
+            "reason": "meal"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1838,
+            "y": 372,
+            "regionId": "town"
+          }
+        }
+      }
+    },
+    "npc-01041": {
+      "counts": {
+        "committed": 372,
+        "recovery.actor": 194,
+        "mealGate": 96,
+        "mealAllowed": 49,
+        "decision": 96,
+        "mealBlocked": 47,
+        "mobility.travel": 91,
+        "mobility.arrive": 90,
+        "workToMealTurnarounds": 45,
+        "mealToWorkTurnarounds": 42
+      },
+      "tripDirections": {
+        "work:work-town-0007": 46,
+        "shop:home-town-0051": 45
+      },
+      "firstWorkToMealTurnaround": {
+        "previous": {
+          "minute": 6240,
+          "source": "population",
+          "purpose": "work",
+          "destination": "work-town-0007",
+          "journey": "journey:18565",
+          "mealGate": false,
+          "memory": {
+            "id": "npc-01041:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "HIGH",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "a477fe44a7e4604e",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "62084da939d9d961",
+              "route": "journey:18157:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 153556,
+            "ownedFood": [],
+            "options": []
+          },
+          "brainIntention": {
+            "kind": "work",
+            "targetId": "work-town-0007",
+            "priority": 100,
+            "reason": "individual employment"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1920,
+            "y": 308,
+            "regionId": "town"
+          }
+        },
+        "arrival": 6242,
+        "following": {
+          "minute": 6242,
+          "source": "population",
+          "purpose": "shop",
+          "destination": "home-town-0051",
+          "journey": "journey:18995",
+          "mealGate": true,
+          "memory": {
+            "id": "npc-01041:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "HIGH",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "a477fe44a7e4604e",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "1b13b08fa2484495",
+              "route": "journey:18565:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 153556,
+            "ownedFood": [],
+            "options": [
+              {
+                "id": "food:work-town-0001:bread",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "bread",
+                "knownPriceCents": 412,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:bread",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              },
+              {
+                "id": "food:work-town-0001:cracker",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "cracker",
+                "knownPriceCents": 185,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:cracker",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              }
+            ]
+          },
+          "brainIntention": {
+            "kind": "eat",
+            "targetId": "home-town-0051",
+            "priority": 110,
+            "reason": "meal"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1838,
+            "y": 372,
+            "regionId": "town"
+          }
+        }
+      }
+    },
+    "npc-00961": {
+      "counts": {
+        "committed": 370,
+        "recovery.actor": 192,
+        "mealGate": 96,
+        "mealAllowed": 49,
+        "decision": 96,
+        "mealBlocked": 47,
+        "mobility.travel": 91,
+        "mobility.arrive": 90,
+        "workToMealTurnarounds": 45,
+        "mealToWorkTurnarounds": 42
+      },
+      "tripDirections": {
+        "work:work-town-0006": 46,
+        "shop:home-town-0047": 45
+      },
+      "firstWorkToMealTurnaround": {
+        "previous": {
+          "minute": 6240,
+          "source": "population",
+          "purpose": "work",
+          "destination": "work-town-0006",
+          "journey": "journey:18467",
+          "mealGate": false,
+          "memory": {
+            "id": "npc-00961:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "HIGH",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "81e27cb5e0ee89bb",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "7b7b7353108dec63",
+              "route": "journey:18146:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 78572,
+            "ownedFood": [],
+            "options": []
+          },
+          "brainIntention": {
+            "kind": "work",
+            "targetId": "work-town-0006",
+            "priority": 100,
+            "reason": "individual employment"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1664,
+            "y": 308,
+            "regionId": "town"
+          }
+        },
+        "arrival": 6242,
+        "following": {
+          "minute": 6242,
+          "source": "population",
+          "purpose": "shop",
+          "destination": "home-town-0047",
+          "journey": "journey:19002",
+          "mealGate": true,
+          "memory": {
+            "id": "npc-00961:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "HIGH",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "81e27cb5e0ee89bb",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "07a16f31331c0817",
+              "route": "journey:18467:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 78572,
+            "ownedFood": [],
+            "options": [
+              {
+                "id": "food:work-town-0001:bread",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "bread",
+                "knownPriceCents": 412,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:bread",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              },
+              {
+                "id": "food:work-town-0001:cracker",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "cracker",
+                "knownPriceCents": 185,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:cracker",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              }
+            ]
+          },
+          "brainIntention": {
+            "kind": "eat",
+            "targetId": "home-town-0047",
+            "priority": 110,
+            "reason": "meal"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1780,
+            "y": 372,
+            "regionId": "town"
+          }
+        }
+      }
+    },
+    "npc-00956": {
+      "counts": {
+        "committed": 370,
+        "recovery.actor": 192,
+        "mealGate": 96,
+        "mealAllowed": 49,
+        "decision": 96,
+        "mealBlocked": 47,
+        "mobility.travel": 91,
+        "mobility.arrive": 90,
+        "workToMealTurnarounds": 45,
+        "mealToWorkTurnarounds": 42
+      },
+      "tripDirections": {
+        "work:work-town-0006": 46,
+        "shop:home-town-0047": 45
+      },
+      "firstWorkToMealTurnaround": {
+        "previous": {
+          "minute": 6240,
+          "source": "population",
+          "purpose": "work",
+          "destination": "work-town-0006",
+          "journey": "journey:18466",
+          "mealGate": false,
+          "memory": {
+            "id": "npc-00956:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "HIGH",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "3fc7418eb68d3836",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "ffa59082bcf424e6",
+              "route": "journey:18145:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 165006,
+            "ownedFood": [],
+            "options": []
+          },
+          "brainIntention": {
+            "kind": "work",
+            "targetId": "work-town-0006",
+            "priority": 100,
+            "reason": "individual employment"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1664,
+            "y": 308,
+            "regionId": "town"
+          }
+        },
+        "arrival": 6242,
+        "following": {
+          "minute": 6242,
+          "source": "population",
+          "purpose": "shop",
+          "destination": "home-town-0047",
+          "journey": "journey:19001",
+          "mealGate": true,
+          "memory": {
+            "id": "npc-00956:meal:6215:6235",
+            "at": 6235,
+            "action": "eat",
+            "level": 5,
+            "priority": "HIGH",
+            "reason": "UNKNOWN_FAILURE",
+            "retryClass": "TRANSIENT",
+            "blocker": "unknown",
+            "condition": "3fc7418eb68d3836",
+            "repetitions": 2,
+            "retryAt": 6255
+          },
+          "observation": {
+            "signals": {
+              "knowledge": "9353e71c19389d52",
+              "route": "journey:18466:arrived:0",
+              "environment": "clear:0:0"
+            },
+            "cashCents": 165006,
+            "ownedFood": [],
+            "options": [
+              {
+                "id": "food:work-town-0001:bread",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "bread",
+                "knownPriceCents": 412,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:bread",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              },
+              {
+                "id": "food:work-town-0001:cracker",
+                "kind": "buy-known",
+                "targetId": "work-town-0001",
+                "goodId": "cracker",
+                "knownPriceCents": 185,
+                "estimatedMinutes": 20,
+                "confidence": 1,
+                "risk": 0,
+                "observedAt": 6242,
+                "source": "observation",
+                "requirements": [
+                  {
+                    "key": "own-cash",
+                    "satisfied": true
+                  },
+                  {
+                    "key": "observed-stock:work-town-0001:cracker",
+                    "satisfied": false
+                  },
+                  {
+                    "key": "observed-open:work-town-0001",
+                    "satisfied": true
+                  }
+                ]
+              }
+            ]
+          },
+          "brainIntention": {
+            "kind": "eat",
+            "targetId": "home-town-0047",
+            "priority": 110,
+            "reason": "meal"
+          },
+          "workOpportunity": false,
+          "location": {
+            "x": 1780,
+            "y": 372,
+            "regionId": "town"
+          }
+        }
+      }
+    },
+    "npc-01047": {
+      "counts": {
+        "mealGate": 12,
+        "mealAllowed": 6,
+        "decision": 12,
+        "committed": 21,
+        "recovery.actor": 15,
+        "mealBlocked": 6,
+        "mobility.travel": 4,
+        "mobility.arrive": 4
+      },
+      "tripDirections": {
+        "work:work-forest-0008": 2,
+        "shop:home-forest-0052": 2
+      },
+      "firstWorkToMealTurnaround": null
+    }
+  }
+}

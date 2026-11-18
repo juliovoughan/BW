@@ -1,5 +1,7 @@
 # Fase 09 — Adaptive Recovery Planner
 
+**Complemento sobre alimentação.** A correção do ARP foi confirmada em replays controlados e numa nova simulação de 30 dias. O relatório consolidado inclui a entrega original, o diagnóstico, o teste do horário das lojas e a validação de 616 testes. [TXT consolidado](CHANGELOG_FASE_09_COMPLETO.txt) · [ZIP com a entrega e os testes](artifacts/phase-09-com-food.zip) · [Diagnóstico](artifacts/followups/food09/diagnosis.md)
+
 Esta fase integra recuperação causal após falhas importantes, mantendo Utility AI, scheduler, resolvedor e economia existentes. Os hooks automáticos incluem refeições falhadas, viagens recusadas e salários efetivamente em atraso. O ARP é elegível apenas para ações dos níveis **4 — importantes** e **5 — vitais**. Conversas dos níveis 2 e 3 e ações fúteis do nível 1 não o ativam.
 
 - [Contrato, ativação, rotas e limites](docs/recovery.md).

@@ -6,6 +6,8 @@ O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo com
 
 ## Fase 09: recuperação após falhas importantes
 
+O complemento sobre alimentação reproduziu e corrigiu um bloqueio do ARP que provocava viagens repetidas entre casa e trabalho. A nova simulação de 30 dias terminou com 627 residentes em fome grave às 7h, contra 2.041 no ensaio original. A entrega original e a investigação estão disponíveis juntas. [Relatório em TXT](CHANGELOG_FASE_09_COMPLETO.txt) · [Pacote completo em ZIP](artifacts/phase-09-com-food.zip)
+
 O workload explícito `phase09` acrescenta o Adaptive Recovery Planner aos sistemas urbanos da Fase 06/07. O ARP só é elegível para ações **4 — importantes** e **5 — vitais**: não planeia recuperação de ações fúteis nem de conversas opcionais ou socialmente importantes (níveis 1–3). Usa falhas observadas, informação própria e oportunidades conhecidas; compras, viagens, contratos, trabalho e refeições continuam a usar os serviços reais e o resolvedor.
 
 A validação final passou **615 testes em 89 ficheiros**, com typecheck, conteúdo e build aprovados. O ensaio com 3.000 habitantes completou 30 dias e o stress com 10.000 completou um dia. No último dia do ensaio principal, 2.041 dos 2.999 residentes tinham fome ≥90 às 07:00. No teste histórico de 24 horas, os dois cidadãos acompanhados reduziram as suas tentativas falhadas de refeição de 47 para uma cada. Ambos continuaram sem conseguir comer. [Changelog curto](CHANGELOG_FASE_09.txt) · [Resultados do ensaio](artifacts/phases/phase-09/final-outcomes.md)

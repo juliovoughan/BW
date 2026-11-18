@@ -1,0 +1,65 @@
+diff --git a/packages/core/src/recovery/planning.ts b/packages/core/src/recovery/planning.ts
+index 6d9bb0d..fd2492c 100644
+--- a/packages/core/src/recovery/planning.ts
++++ b/packages/core/src/recovery/planning.ts
+@@ -99,6 +99,9 @@ export function mayRetryRecoveryAction(actor: RecoveryActor, context: RecoveryCo
+   if (memory === undefined) return true;
+   if (context.at < actor.updatedAt) return false;
+   if (memory.action === 'eat' && context.ownedFood.some(food => food.quantity > 0 && food.nutrition > 0)) return true;
++  // An unexplained failure of a funded routine meal does not establish that
++  // every food route is impossible. Leave the ordinary timed attempt eligible.
++  if (action === 'eat' && targetId === undefined && memory.reason === 'UNKNOWN_FAILURE' && context.cashCents > 0) return true;
+   if (memory.reason === 'INSUFFICIENT_FUNDS') {
+     const prices = context.options.filter(option => option.kind === 'buy-known' && option.knownPriceCents !== undefined && (targetId === undefined || option.targetId === targetId)).map(option => option.knownPriceCents!);
+     const price = prices.length > 0 ? Math.min(...prices) : memory.requiredCents;
+diff --git a/tests/food-retry-regression.test.ts b/tests/food-retry-regression.test.ts
+new file mode 100644
+index 0000000..9cb2084
+--- /dev/null
++++ b/tests/food-retry-regression.test.ts
+@@ -0,0 +1,45 @@
++import { expect, it } from 'vitest';
++import { Simulation } from '@blackwater/simulation';
++import { assertWorldIntegrity } from '@blackwater/core';
++import { planMeal } from '../packages/simulation/src/economy/planning';
++import { assertConserved, conservedTotals } from '../tools/benchmark/phase05-common';
++import { observeRecoveryCitizen } from '../tools/benchmark/phase09-scenarios';
++
++it('allows a funded citizen with an unexplained meal failure to obtain food through the ordinary regional service', () => {
++  const original = Simulation.create({ population: 40, seed: 'unknown-retry-open', workload: 'phase09' });
++  const save = original.snapshot(); original.dispose();
++  const world = save.world, life = world.life!;
++  const citizen = Object.values(world.citizens).find(c => {
++    const home = world.buildings[c.homeId]!;
++    const market = Object.values(world.buildings).find(b => life.markets[b.id] && b.position.regionId === home.position.regionId);
++    return c.origin === 'procedural' && market && Math.hypot(home.position.x-market.position.x,home.position.y-market.position.y)>200;
++  })!;
++  const home = world.buildings[citizen.homeId]!, region = world.regions[home.position.regionId]!;
++  const market = Object.values(world.buildings).find(b => life.markets[b.id] && b.position.regionId === home.position.regionId)!;
++  const store = life.markets[market.id]!, at = world.time;
++  // Controlled initial conditions: a stocked retailer opens four minutes after
++  // the actual attempted meal. The citizen cannot observe the outlet from home.
++  store.opensAt = (at+5)%1440;
++  citizen.position = {...home.position};
++  citizen.needs = {hunger:98,energy:95,social:95,safety:100};
++  region.weather.condition = 'clear'; region.flood = 0; region.fire = 0;
++  citizen.lastUpdateAt = at; citizen.nextDecisionAt = at+1;
++  citizen.activity = {kind:'eating',startedAt:at-19,until:at+1,targetId:home.id};
++  for (const [good,qty] of Object.entries(life.inventories[citizen.id]!)) {
++    if (qty <= 0 || life.goods[good]!.nutrition<10) continue;
++    life.inventories[citizen.id]![good] = 0;
++    life.inventories[market.id]![good] = (life.inventories[market.id]![good]??0)+qty;
++  }
++  const sim=Simulation.fromSave(save), obs=observeRecoveryCitizen(sim,citizen.id), initial=conservedTotals(sim.world);
++  try {
++    sim.advance(4,{interruptible:false});
++    const memory=sim.recovery.actor(citizen.id)?.failures.at(-1);
++    expect(memory?.reason).toBe('UNKNOWN_FAILURE');
++    expect(memory?.targetId).toBeUndefined();
++    sim.advance(2,{interruptible:false});
++    expect(planMeal(sim.world,citizen.id,[market.id]).fed).toBe(true);
++    sim.advance(16,{interruptible:false});
++    expect(obs.read().successfulMeals).toBe(1);
++    assertWorldIntegrity(sim.world); assertConserved(sim.world,initial);
++  } finally { obs.dispose(); sim.dispose(); }
++});

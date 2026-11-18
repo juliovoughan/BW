@@ -1,0 +1,38 @@
+diff --git a/tools/benchmark/phase09-historical.ts b/tools/benchmark/phase09-historical.ts
+index 43c4500..6c30d25 100644
+--- a/tools/benchmark/phase09-historical.ts
++++ b/tools/benchmark/phase09-historical.ts
+@@ -12,7 +12,7 @@ import { assertConserved, memorySample, observeGc, socioeconomicMetrics, sourceP
+ import type { EnduranceBoundary, EnduranceManifest } from './phase07-endurance';
+ import { observeRecoveryCitizen } from './phase09-scenarios';
+ 
+-const VERSION = 'phase09-historical-v1';
++const VERSION = 'phase09-onset-ablation-v1';
+ interface Digest { sha256: string; bytes: number }
+ export interface HistoricalRecoveryOptions09 {
+   directory: string; output: string; prefixDay?: number; slot?: string; minutes?: number;
+@@ -144,13 +144,13 @@ export async function runHistoricalRecovery09(options: HistoricalRecoveryOptions
+     const store = new VerifiedHistoricalStore09(readonlyStorage, nodeSha256, { cacheBytes: 0, maxSegmentBytes: manifest.config.segmentBytes });
+     demand(await readonlyStorage.active(boundary.slot) === boundary.commitId, 'Historical slot pointer differs from its confirmed metadata');
+     if (options.signal?.aborted) throw options.signal.reason ?? Error('Caller cancelled historical probe before loading');
+-    stage = 'load'; simulation = await measure('loadVerifyAndActivate', () => Simulation.fromCheckpoint(store, boundary.slot, recovery ? { recovery: true } : {}));
++    stage = 'load'; simulation = await measure('loadVerifyAndActivate', () => Simulation.fromCheckpoint(store, boundary.slot, { recovery }));
+     demand(simulation, 'Historical checkpoint was not found');
+     demand(store.original?.sha256 === boundary.portableSha256 && store.original.bytes === boundary.portableBytes, 'Full original checkpoint hash/bytes differ from historical evidence');
+     demand(simulation.world.time === boundary.time && simulation.world.revision === boundary.revision, 'Historical source clock/revision differs');
+     stage = 'initial-integrity'; await measure('initialIntegrity', () => { assertWorldIntegrity(simulation!.world); assertConserved(simulation!.world, manifest.initialTotals); assert.deepEqual(simulation!.bus.errors, []); });
+     initialHash = await measure('initialActivatedExport', () => digest(simulation!));
+-    if (!recovery) demand(initialHash.sha256 === boundary.portableSha256 && initialHash.bytes === boundary.portableBytes, 'Conventional activation changed the historical canonical state');
++    if (recovery) demand(initialHash.sha256 === boundary.portableSha256 && initialHash.bytes === boundary.portableBytes, 'ARP-active activation changed the historical canonical state');
+     for (const id of actorIds) if (Object.hasOwn(simulation.world.citizens, id)) observations.set(id, observeRecoveryCitizen(simulation, id));
+     const actors = () => actorIds.map(id => {
+       const actor = Object.hasOwn(simulation!.world.citizens, id) ? simulation!.world.citizens[id] : undefined; if (!actor) return { id, missing: true };
+@@ -169,7 +169,7 @@ export async function runHistoricalRecovery09(options: HistoricalRecoveryOptions
+       const cost = process.cpuUsage(cpu);
+       turns.push({ at: simulation.world.time, minutes: step, wallMs: performance.now() - wall, cpuUserMs: cost.user / 1000, cpuSystemMs: cost.system / 1000 });
+       assertConserved(simulation.world, manifest.initialTotals); assert.deepEqual(simulation.bus.errors, []);
+-      samples.push({ at: simulation.world.time, elapsedMinutes: completedMinutes, actors: actors(), recovery: simulation.recovery.metrics(), food: food.counters(), memory: memorySample(), queue: simulation.scheduler.pendingCount });
++      samples.push({ at: simulation.world.time, elapsedMinutes: completedMinutes, city: socioeconomicMetrics(simulation.world), actors: actors(), recovery: simulation.recovery.metrics(), food: food.counters(), memory: memorySample(), queue: simulation.scheduler.pendingCount });
+       await atomicReport(output, partial()); await new Promise<void>(done => setImmediate(done));
+     }
+     stage = 'final-integrity'; await measure('finalIntegrity', () => { assertWorldIntegrity(simulation!.world); assertConserved(simulation!.world, manifest.initialTotals); assert.deepEqual(simulation!.bus.errors, []); });

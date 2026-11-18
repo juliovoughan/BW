@@ -1,0 +1,12 @@
+diff --git a/packages/simulation/src/population/engine.ts b/packages/simulation/src/population/engine.ts
+--- a/packages/simulation/src/population/engine.ts
++++ b/packages/simulation/src/population/engine.ts
+@@ -380,7 +380,7 @@
+     if (this.recovery && !this.recovery.mayAttemptMeal(citizen.id, stagedRecovery)) {
+       // Remove only the actually failed, still infeasible option. Existing
+       // scores, needs and normal paid work/rest routines remain unchanged.
+-      context = { ...context, blockedMeal: true };
++      // Probe-only: observe the same guard but allow ordinary meal choice.
+       commands.push({ type: 'recovery.stats', key: 'preventedRetries', delta: 1 });
+     }
+     const intention = this.decide(current, brain, context);
