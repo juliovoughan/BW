@@ -99,6 +99,9 @@ export function mayRetryRecoveryAction(actor: RecoveryActor, context: RecoveryCo
   if (memory === undefined) return true;
   if (context.at < actor.updatedAt) return false;
   if (memory.action === 'eat' && context.ownedFood.some(food => food.quantity > 0 && food.nutrition > 0)) return true;
+  // An unexplained failure of a funded routine meal does not establish that
+  // every food route is impossible. Leave the ordinary timed attempt eligible.
+  if (action === 'eat' && targetId === undefined && memory.reason === 'UNKNOWN_FAILURE' && context.cashCents > 0) return true;
   if (memory.reason === 'INSUFFICIENT_FUNDS') {
     const prices = context.options.filter(option => option.kind === 'buy-known' && option.knownPriceCents !== undefined && (targetId === undefined || option.targetId === targetId)).map(option => option.knownPriceCents!);
     const price = prices.length > 0 ? Math.min(...prices) : memory.requiredCents;
