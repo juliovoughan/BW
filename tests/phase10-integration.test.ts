@@ -187,6 +187,32 @@ describe('Phase10 predictive household food in the complete urban simulation', (
     } finally { trace.dispose(); next.dispose(); }
   });
 
+  it('finishes a paid-for meal before replanning recovery at the same scheduler tick', () => {
+    const { save, before } = prepare(evening, { hunger: 94, cashless: true });
+    const next = Simulation.fromSave(save, { workload: 'phase10' });
+    const trace = observeFood(next);
+    try {
+      const at = next.world.time;
+      expect(next.recovery.recordFailure({ id: 'food10:prior-failed-meal', at, actorId: resident,
+        action: 'eat', level: 5, priority: 'CRITICAL', trueReason: 'INSUFFICIENT_FUNDS',
+        perceivedReason: 'INSUFFICIENT_FUNDS', observableByActor: true })).toBe(true);
+      commit(next, [
+        { type: 'goods.adjust', ownerId: shop, goodId: 'bread', delta: -1, reason: 'Transfer one existing serving to the resident' },
+        { type: 'goods.adjust', ownerId: resident, goodId: 'bread', delta: 1, reason: 'Resident now owns a serving' },
+      ]);
+      advance(next, 1);
+      const citizen = next.world.citizens[resident]!;
+      expect(citizen.activity).toMatchObject({ kind: 'eating', startedAt: at + 1, until: at + 21 });
+      expect(next.recovery.actor(resident)?.nextAt).toBe(at + 21);
+      advance(next, 20);
+      expect(trace.meals).toEqual([at + 21]);
+      expect(next.world.life!.inventories[resident]!.bread).toBe(0);
+      expect(next.world.citizens[resident]!.needs.hunger).toBeLessThan(65);
+      expect(next.recovery.actor(resident)?.subgoals.every(goal => goal.status === 'completed' || goal.status === 'abandoned')).toBe(true);
+      verify(next, before);
+    } finally { trace.dispose(); next.dispose(); }
+  });
+
   it('upgrades a Phase09 save without inventing stock and resumes a stocked pantry and pending ARP exactly', async () => {
     const { save, before, homeId } = prepare();
     const original = serializeSave(save);

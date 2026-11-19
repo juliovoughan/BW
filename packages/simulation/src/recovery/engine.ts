@@ -171,7 +171,13 @@ export class AdaptiveRecoveryEngine {
   }
   private update(id: string): void {
     const { world } = this.ctx, citizen = world.citizens[id]!, original = world.recovery!.actors[id]!, now = world.time;
-    const ongoing = world.life?.activeActions[id]?.endsAt ?? (isInTransit(world, id) ? world.mobility!.journeys[id]!.eta : citizen.activity.kind !== 'idle' && citizen.activity.until > now ? citizen.activity.until : undefined);
+    // In Phase10 the population task owns the pending outcome of a routine.
+    // Recovery has higher scheduler priority, so replacing an activity right
+    // on its completion minute can drop the meal, wage or other effect.
+    const completionDue = world.simulationConfig?.workload === 'phase10' && citizen.activity.until === now;
+    const routinePending = citizen.activity.kind !== 'idle' && (citizen.activity.until > now || completionDue);
+    const ongoing = world.life?.activeActions[id]?.endsAt
+      ?? (isInTransit(world, id) ? world.mobility!.journeys[id]!.eta : routinePending ? citizen.activity.until : undefined);
     if (ongoing !== undefined) {
       this.commit([{ type: 'recovery.actor', actor: { ...original, updatedAt: now, nextAt: Math.max(now + 1, ongoing + 1) } }]); return;
     }
