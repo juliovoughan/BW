@@ -2,6 +2,8 @@ BLACKWATER ENGINE — FASE 11
 Orçamento doméstico, estratégias, validade e viagens
 
 CÓDIGO
+9b1f3f4 — limita a compra extra perante um preço elevado no balcão.
+7dcedd4 — verifica a meta completa ao classificar uma extensão.
 eec53f2 — corrige seleção do controlador para os ensaios antigos.
 92add6b — orçamento, abastecimento, lotes com validade e paragens em viagens.
 53dd564 — base verificada da Fase 10.
@@ -20,13 +22,22 @@ respeitam o dinheiro comprometido.
 
 VALIDAÇÃO INICIAL
 A referência da Fase 10 voltou a passar 638 testes em 95 ficheiros.
-A suíte integrada passou 661 testes em 100 ficheiros, tipos e build.
+A suíte final passou 664 testes em 100 ficheiros, TypeScript, catálogos e build.
 Passaram 22 testes focados de orçamento, estratégia, validade, compras,
 paragens e restauro. Passaram os ensaios de 10, 100, 300 e 1.000
-habitantes por três dias. O par de 100 habitantes observou 484 para 451
-viagens, 155 para 130 partidas exclusivas de abastecimento e 4,53%
-para 4,28% de fome >=90 por hora. O diagnóstico da fase
-acompanha o ensaio principal de 3.000 habitantes por 30 dias.
+habitantes por três dias. Antes da correção do preço, o par de 100 habitantes observou 484 para
+451 viagens e 4,53% para 4,28% de fome >=90 por hora. Com a correção,
+a fome ficou em 4,53% nos dois modos, houve 484 para 486 viagens
+totais e 155 para 153 partidas exclusivas de abastecimento. As duas
+séries têm três dias. O resultado mensal será medido em 3.000 habitantes.
+
+CORREÇÃO SOB CARGA
+A primeira execução de 3.000 habitantes esgotou o pão dos cinco mercados
+no segundo dia, antes de qualquer expiração. Uma correção na quantidade
+comprada durante picos de preço manteve 2.184 pães disponíveis naquele dia.
+No checkpoint do dia 3, a fome >=90 caiu de 1.058 para 595 residentes.
+O primeiro ensaio ficou registado até seis dias, após interrupção
+explícita para repetir com a correção.
 
 DADOS E REPRODUÇÃO
 PHASE11.md

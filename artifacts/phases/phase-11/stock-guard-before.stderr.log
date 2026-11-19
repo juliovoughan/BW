@@ -1,0 +1,25 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase11-integration.test.ts > Phase 11 household provisioning in the scheduled city > fills only the imminent food gap while the counter asks a premium price
+AssertionError: expected [ 3, 3 ] to deeply equal [ 3, 1 ]
+
+- Expected
++ Received
+
+  [
+    3,
+-   1,
++   3,
+  ]
+
+ ❯ tests/phase11-integration.test.ts:137:26
+    135|         } finally { trace.dispose(); }
+    136|       }
+    137|       expect(quantities).toEqual([3, 1]);
+       |                          ^
+    138|     } finally { engines.forEach(engine => engine.dispose()); old.dispo…
+    139|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

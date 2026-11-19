@@ -1,16 +1,16 @@
 # Execução e retoma da Fase 11
 
-A implementação do runtime é `92add6b286dfacdeea0919ca3a9eb080aa6fb4af`. O controlador atualizado `eec53f2` preserva a configuração anterior e inicia os ensaios finais. Os checkpoints exigem a assinatura exata do runtime e da instrumentação. Tratar cada revisão que altere a simulação como uma trajetória distinta. A referência de comparação é a execução de 30 dias da Fase 10, com seed `phase06-endurance-v1`. [Baseline](baseline.json) · [Estado inicial](matched-initial-state.json)
+A fonte operacional corrigida é `9b1f3f4cb64642f09b3f9d1bfd2d6bf699a5abf4`. O primeiro ensaio integrou o runtime de `92add6b`, foi interrompido explicitamente após seis dias confirmados e permanece no diretório `phase11-main-3000-30d`. A repetição começa no dia zero em um diretório próprio, com a mesma seed. Os checkpoints exigem a assinatura exata do runtime e da instrumentação. Tratar cada revisão que altere a simulação como uma trajetória distinta. A referência de comparação é a execução de 30 dias da Fase 10, com seed `phase06-endurance-v1`. [Baseline](baseline.json) · [Estado inicial](matched-initial-state.json)
 
-O ensaio principal de 30 dias usa `/workspace/blackwater11-runs/phase11-main-3000-30d`. O campo `boundary` de `progress.json` indica o último checkpoint confirmado. O worker inicial tem limite de sete blocos. O controlador seguinte confirma blocos de até dez dias e conserva os registos de cada tentativa. Os processos precisam do ambiente ativo. Depois do fim ou reinício do ambiente, verificar o manifesto e o proprietário vivo antes de retomar.
+O ensaio principal de 30 dias usa `/workspace/blackwater11-runs/phase11-guarded-3000-30d`. O campo `boundary` de `progress.json` indica o último checkpoint confirmado. O worker inicial tem limite de sete blocos. O controlador seguinte confirma blocos de até dez dias e conserva os registos de cada tentativa. Os processos precisam do ambiente ativo. Depois do fim ou reinício do ambiente, verificar o manifesto e o proprietário vivo antes de retomar.
 
 ```sh
 export NODE_OPTIONS='--max-old-space-size=5120'
 node --import tsx tools/benchmark/phase07-endurance-supervisor.ts \
-  --worker-script phase11 --directory /workspace/blackwater11-runs/phase11-main-3000-30d \
+  --worker-script phase11 --directory /workspace/blackwater11-runs/phase11-guarded-3000-30d \
   --resume true --max-blocks 7 --hard-timeout-ms 7200000
 python3 -B tools/benchmark/phase09-complete.py \
-  --directory /workspace/blackwater11-runs/phase11-main-3000-30d \
+  --directory /workspace/blackwater11-runs/phase11-guarded-3000-30d \
   --output /workspace/blackwater11-runs/phase11-main-resume-report.json
 ```
 
@@ -20,18 +20,22 @@ Quando o dia 30 estiver confirmado, a extensão separada para 60 dias parte do c
 
 ```sh
 python3 -B tools/benchmark/extend-endurance.py \
-  --directory /workspace/blackwater11-runs/phase11-main-3000-30d \
-  --output-directory /workspace/blackwater11-runs/phase11-extended-3000-60d --days 60
+  --directory /workspace/blackwater11-runs/phase11-guarded-3000-30d \
+  --output-directory /workspace/blackwater11-runs/phase11-guarded-3000-60d --days 60
 node --import tsx tools/benchmark/phase07-endurance-supervisor.ts \
-  --worker-script phase11 --directory /workspace/blackwater11-runs/phase11-extended-3000-60d \
+  --worker-script phase11 --directory /workspace/blackwater11-runs/phase11-guarded-3000-60d \
   --resume true --max-blocks 3 --hard-timeout-ms 7200000
 python3 -B tools/benchmark/phase09-complete.py \
-  --directory /workspace/blackwater11-runs/phase11-extended-3000-60d \
+  --directory /workspace/blackwater11-runs/phase11-guarded-3000-60d \
   --output /workspace/blackwater11-runs/phase11-extended-resume-report.json
 python3 -B tools/report/phase11.py \
   --directory /workspace/blackwater10-runs/final-phase10-3000-30d \
-  --directory /workspace/blackwater11-runs/phase11-main-3000-30d \
+  --directory /workspace/blackwater11-runs/phase11-guarded-3000-30d \
   --output-directory artifacts/runs/phase11-report
 ```
 
 A atribuição por objetivo da viagem usa apenas as notificações de pernas aceites. O relatório confronta essa contagem com o ledger canónico. A Fase 10 histórica só dispõe dos totais canónicos para a série mensal. O par de 100 habitantes usa o mesmo observador dos dois lados e pode medir deslocações exclusivas de abastecimento.
+
+Os seis dias da primeira tentativa e a intervenção controlada do dia 1 ao dia 3 têm conjuntos próprios de evidência. [Paragem confirmada](pre-guard-stop.json) · [Comparação](price-guard-comparison.json) · [Extensão verificada](fork-validation.json)
+
+O ensaio corrigido de 1.000 habitantes retomou do checkpoint inicial depois de o PID que tinha o lock deixar de existir. A tentativa anterior ficou `INCOMPLETE` sem evidência de sinal ou OOM. A retoma confirmou os três dias. A fila de ensaios é registada em `/workspace/blackwater11-runs/continue-guarded.out`. [Retoma de 1.000 habitantes](guarded-1000-resume.stdout.log) · [Assinatura final](guarded-source.json)
