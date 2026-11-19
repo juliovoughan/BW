@@ -35,7 +35,10 @@ export function evaluateHouseholdSale(world: WorldState, citizen: Citizen, marke
   for (const good of Object.values(life.goods)) {
     const unitPriceCents = market.prices[good.id];
     if (good.nutrition < PANTRY_MIN_NUTRITION || !Number.isSafeInteger(unitPriceCents) || unitPriceCents! <= 0) continue;
-    const unitsAvailable = freshFoodQuantity(world, market.buildingId, good.id);
+    const stock = freshFoodQuantity(world, market.buildingId, good.id);
+    const immediateUnits = Math.max(Number(input.needsMealNow), Math.ceil(input.uncoveredNutrition / good.nutrition));
+    const premium = unitPriceCents! * 4 >= good.basePriceCents * 5;
+    const unitsAvailable = premium ? Math.min(stock, immediateUnits) : stock;
     const expiresAt = nextFoodExpiry(world, market.buildingId, good.id);
     if (unitsAvailable <= 0 || expiresAt === undefined) continue;
     offers.push({ goodId: good.id, unitPriceCents: unitPriceCents!, unitsAvailable, nutrition: good.nutrition, remainingLifeMinutes: expiresAt - world.time });

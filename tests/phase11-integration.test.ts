@@ -110,6 +110,34 @@ function valid(simulation: Simulation, totals: ReturnType<typeof conservedTotals
 }
 
 describe('Phase 11 household provisioning in the scheduled city', () => {
+  it('fills only the imminent food gap while the counter asks a premium price', () => {
+    const old = oldWorld({ at: evening, hunger: 65, place: 'counter' });
+    const engines: Simulation[] = [];
+    try {
+      commit(old, setCash(old.world, 5000));
+      const initial = old.snapshot();
+      const quantities: number[] = [];
+      for (const price of [200, 371]) {
+        const engine = Simulation.fromSave(initial, { workload: 'phase11' });
+        engines.push(engine);
+        commit(engine, [{ type: 'market.price', buildingId: shop, goodId: 'bread', priceCents: price }]);
+        const stock = engine.world.life!.inventories[shop]!.bread!;
+        expect(stock).toBeGreaterThanOrEqual(3);
+        const money = conservedTotals(engine.world);
+        const trace = traceFoodAndTravel(engine);
+        try {
+          next(engine, 12);
+          expect(trace.purchases).toHaveLength(1);
+          const plan = engine.world.citizens[resident]!.householdFood!;
+          expect(trace.purchases[0]!.cents).toBe(plan.purchasedUnits! * price);
+          quantities.push(plan.purchasedUnits!);
+          valid(engine, money);
+        } finally { trace.dispose(); }
+      }
+      expect(quantities).toEqual([3, 1]);
+    } finally { engines.forEach(engine => engine.dispose()); old.dispose(); }
+  });
+
   it('buys a serving with disposable cash and preserves the real near-term bill and lease', () => {
     const old = oldWorld({ at: evening, hunger: 65, place: 'counter' });
     const { world } = old;
