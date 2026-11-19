@@ -132,3 +132,9 @@ ARP opcional para ações dos níveis 4 e 5, subobjetivos limitados, backoff por
 [TXT curto da fase](CHANGELOG_FASE_09.txt) e [implementação, testes e limites](PHASE09.md).
 
 Suíte final de 615 testes aprovada. Resistência de 3.000 habitantes por 30 dias e stress de 10.000 por um dia aprovados.
+
+## Fase 10 — necessidades preditivas e despensa
+
+O workload `phase10` permite comprar e guardar uma reserva alimentar, comer fora do horário comercial e pedir recuperação ao ARP quando uma falha real impede o abastecimento. Uma colisão entre o ARP e a conclusão da refeição foi reproduzida e corrigida. Passaram **638 testes em 95 ficheiros**, TypeScript, catálogos e build. [Changelog curto](CHANGELOG_FASE_10.txt) · [Índice técnico](PHASE10.md) · [Relatório da fase](artifacts/phases/phase-10/phase-summary.md)
+
+Passaram 3.000 habitantes por 30 dias e 10.000 por um dia, com restauros verificados. A fome ≥90 observada por hora passou de 8,89% para 4,60% no A/B mensal. O consumo das 21h às 7h passou de 1.535 para 45.507 unidades, com mais viagens e um save 13,5% maior. [Pacote de evidências](artifacts/phase-10-evidence.zip)

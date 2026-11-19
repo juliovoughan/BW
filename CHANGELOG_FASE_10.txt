@@ -41,11 +41,31 @@ da despensa. No total da cidade, a fome grave ponderada nesse ensaio
 passou de 4,36% para 4,53%, apesar de uma média de fome mais baixa.
 
 ENSAIO PRINCIPAL
-A execução corrigida com 3.000 habitantes tem alvo de 30 dias.
-O checkpoint inicial coincide com o da Fase 09 corrigida, exceto
-o campo de workload. O teste de 10.000 habitantes aguarda esta execução.
+3.000 habitantes por 30 dias passaram, com retomas dos dias 7, 17 e 27.
+O estado inicial coincide com a Fase 09 corrigida exceto pelo workload.
+O restauro final confirmou o hash, o scheduler, o RNG e a conservação.
+O stress de 10.000 habitantes por um dia passou e teve restauro verificado.
+O teste preferencial de 60 dias ficou por executar.
+
+COMPARAÇÃO MENSAL (3.000 HABITANTES INICIAIS)
+Fome >=90 nas observações horárias: 8,89% -> 4,60%.
+Fome >=90 às 7h do dia 30: 627/2.979 -> 25/3.000.
+Consumo total: 168.673 -> 177.155 unidades.
+Consumo das 21h às 7h: 1.535 -> 45.507 unidades.
+177.155/177.155 refeições de rotina usaram comida própria na Fase 10.
+Nesse total, 46.772 refeições usaram a despensa e 130.383 o inventário pessoal.
+Falhas registadas pelo ARP: 328.041 -> 32.774.
+Viagens pessoais iniciadas: 186.473 -> 308.729 (+65,6%).
+CPU dos avanços: 81,37 -> 75,07 min. RSS de pico observado: 2,48 -> 3,55 GiB.
+Save final: 228.785.971 -> 259.751.547 bytes (+13,5%).
+
+O teste controlado prova o acesso a uma refeição depois de a loja fechar.
+O ensaio longo mede a previsão, a despensa e a correção de refeições em conjunto,
+numa seed. CPU e RSS descrevem as execuções observadas em épocas diferentes.
+A quantidade comprada especificamente por antecipação não foi isolada na série.
 
 DADOS E REPRODUÇÃO
 PHASE10.md
 docs/PREDICTIVE_FOOD10.md
 artifacts/phases/phase-10/
+artifacts/phase-10-evidence.zip

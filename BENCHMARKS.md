@@ -435,3 +435,17 @@ Na continuação de 24 horas do checkpoint real da Fase 08, cada um dos dois cid
 No replay 7→8 com amostragem V8, os módulos do ARP representaram 30,98% do tempo amostrado nas funções em execução. A criação do contexto do cidadão concentrou 19,50% do total. Seguiram-se a confirmação de operações de mobilidade (12,70%) e a validação da propriedade (9,93%). O perfil cobre 181.909 amostras de uma janela de avanço. [Atribuição por função](artifacts/phases/phase-09/replay-profile-attribution.json)
 
 Na comparação com o mesmo período e seed da Fase 08, a proporção de residentes com fome ≥90 foi superior na Fase 09 em 570 das 720 horas. O consumo caiu de 175.588 para 162.723 unidades enquanto o stock final de pão no retalho subiu de 8.684 para 11.520. Há uma deterioração alimentar observável nas duas trajetórias comparadas. A contribuição de cada regra continua por determinar. [Comparação das trajetórias](artifacts/phases/phase-09/paired-30d-observations.md)
+
+## Fase 10 — alimentação preditiva, 30 dias e stress
+
+A referência `a1161e9` foi ensaiada com a seed `phase06-endurance-v1`, resolução de observação de 60 minutos e checkpoints diários. O estado inicial de 3.000 habitantes foi comparado integralmente com o controlo corrigido da Fase 09, descontando o campo de workload. O stress e o ensaio principal têm a mesma assinatura de runtime. Cada linha descreve uma trajetória, em Node v24.19, com limite de heap de 5.120 MiB e quota de dois CPUs. [Ambiente](artifacts/phases/phase-10/environment.json) · [Prova de estado inicial](artifacts/phases/phase-10/matched-initial-state.json)
+
+| Workload | População inicial | Período | CPU dos avanços | Pico RSS observado | Save final | Resultado |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `phase09` corrigido | 3.000 | 30 dias | 81,37 min | 2,48 GiB | 228.785.971 B | `PASSED` |
+| `phase10` | 3.000 | 30 dias | 75,07 min | 3,55 GiB | 259.751.547 B | `PASSED` |
+| `phase10` | 10.000 | 1 dia | 11,19 min | 1,59 GiB | 86.673.287 B | `PASSED` |
+
+Nos 30 dias da Fase 10, os processos usaram 96,04 min de CPU e 90,87 min de parede incluindo persistência e observação. O novo workload iniciou 308.729 viagens pessoais, contra 186.473 no controlo, e executou 42.937 tarefas `recovery.cohort`, contra 99.049. As épocas e as regras de decisão diferem. Um processo do controlo histórico ficou sem medição de fecho, o que limita a comparação dos picos RSS. No ensaio curto com o mesmo driver, 100 habitantes por três dias, a CPU dos avanços passou de 6,06 para 6,30 s. [Relatório completo](artifacts/phases/phase-10/phase-summary.md) · [Perfis confirmados](artifacts/phases/phase-10/measurements/performance.json)
+
+Os dois últimos checkpoints foram relidos com verificação integral. A primeira tentativa de 3.000 da Fase 10 foi parada para corrigir uma regressão após 6 dias e 11 horas confirmadas. Os 60 dias ficaram `NOT_RUN`. [Estado dos ensaios](artifacts/phases/phase-10/measurements/endurance.json) · [Tentativa interrompida](artifacts/phases/phase-10/pre-fix-stop.json)

@@ -6,9 +6,11 @@ import { hasPantryAccess, isPantryInventoryId, pantryOwner, pantryUnits } from '
 import { CheckpointStore, jsonByteLengthBounded } from '../../../packages/core/src/storage/index.ts';
 import { NodeCheckpointStorage, nodeSha256 } from '../../../tools/storage/node.ts';
 
-const directories = process.argv.slice(2);
-assert.equal(directories.length, 2, 'Pass the Phase 09 and Phase 10 endurance directories');
-const day = 6;
+const [control, predictive, requestedDay = '6', ...extra] = process.argv.slice(2);
+assert(control && predictive && extra.length === 0, 'Pass the Phase 09 and Phase 10 endurance directories, and optionally the day');
+const directories = [control, predictive];
+const day = Number(requestedDay);
+assert(Number.isSafeInteger(day) && day >= 0, 'The requested day must be a nonnegative integer');
 const name = `block-${String(day).padStart(7, '0')}.json`;
 const size = value => jsonByteLengthBounded(value, 64 * 1024 * 1024);
 
@@ -86,6 +88,6 @@ console.log(JSON.stringify({
   measuredAt: new Date().toISOString(), node: process.version, day,
   method: 'Read detached paths through CheckpointStore.readPath with no page cache. The storage verifies the selected manifest SHA-256 and each selected page hash and length. Check the active slot and time/revision. Measure standalone compact UTF-8 JSON bytes with jsonByteLengthBounded, including the braces of an empty inventory map.',
   limits: 'Component estimates exclude page metadata, deduplication, unrelated saved state, runtime heap and temporary buffers. They describe one confirmed instant. The current-home access test applies the canonical rules to that instant. Home mismatches can regain access if residency changes; current-home access can change as travel, actions and hazards change.',
-  reproduction: `node --import tsx artifacts/phases/phase-10/checkpoint-components-day6.mjs ${directories.join(' ')}`,
+  reproduction: `node --import tsx artifacts/phases/phase-10/checkpoint-components-day6.mjs ${directories.join(' ')}${day === 6 ? '' : ` ${day}`}`,
   results,
 }, null, 2));

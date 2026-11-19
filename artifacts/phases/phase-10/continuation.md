@@ -2,7 +2,7 @@
 
 A fonte operacional é `a1161e94b267242a3d9c437f4d8148edbb1cbec8`, com a assinatura de runtime `062c94cc835bb4a49b3025abc2bd3efa44977db0bb5a096bdfe624b8240aded7`. Preservar essa fonte e as opções da execução durante a validação.
 
-O ensaio corrigido usa `/workspace/blackwater10-runs/final-phase10-3000-30d`. O `progress.json` aponta para o último checkpoint confirmado. A primeira invocação supervisionada executa sete blocos diários. O controlador depois executa blocos de até dez dias até ao dia 30. A fila executa a leitura integral do dia 30, o stress de 10.000 cidadãos por um dia e a agregação de resultados. O controlador e os processos precisam do ambiente ativo. Os checkpoints permitem retoma explícita.
+O ensaio corrigido em `/workspace/blackwater10-runs/final-phase10-3000-30d` completou 30 dias. O `progress.json` aponta para o último checkpoint confirmado. A primeira invocação confirmou sete blocos diários. O controlador retomou dos dias 7, 17 e 27, confirmou o dia 30 e libertou o lock. Foram depois verificados o restauro integral, o stress de 10.000 cidadãos por um dia e a agregação. O controlador e os processos precisam do ambiente ativo. Os checkpoints permitem retoma explícita. [Execuções e tentativas](measurements/endurance.json) · [Leitura integral](final-readback.json)
 
 Se um processo parar, verificar primeiro o estado, os logs do supervisor e se existe um proprietário vivo da execução. Caso tenha parado antes de confirmar o alvo, retomar com a mesma fonte e o heap original. O worker valida a fase, a configuração, o proprietário do lock e o checkpoint antes de avançar.
 
@@ -41,4 +41,4 @@ python3 -B tools/report/phase10-plots.py \
   --output artifacts/runs/phase10-report/trajectory.svg
 ```
 
-A leitura e o stress só devem iniciar depois de o mundo principal libertar o lock. Uma prova parcial inclui exclusivamente a cadeia confirmada. O artefacto de medições é gerado depois dos ensaios. [Prova comparável](matched-initial-state.json) · [Configuração e opções](../../../docs/PREDICTIVE_FOOD10.md)
+A leitura e o stress só devem iniciar depois de o mundo principal libertar o lock. Uma prova parcial inclui exclusivamente a cadeia confirmada. Os registos brutos permitem regenerar as medições sem carregar os checkpoints. [Prova comparável](matched-initial-state.json) · [Configuração e opções](../../../docs/PREDICTIVE_FOOD10.md) · [ZIP de registos](raw-endurance.zip)

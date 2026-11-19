@@ -6,7 +6,7 @@ O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo com
 
 ## Fase 10: alimentação preditiva
 
-O workload `phase10` separa a compra da refeição. Os residentes podem prever uma falta de comida, comprar uma pequena reserva, transportá-la e guardá-la em casa para consumir mais tarde. [Ativação e validação](PHASE10.md)
+O workload `phase10` separa a compra da refeição. Os residentes podem prever uma falta de comida, comprar uma pequena reserva, transportá-la e guardá-la em casa para consumir mais tarde. Foram concluídos 30 dias com 3.000 habitantes e um dia com 10.000. [Ativação e validação](PHASE10.md) · [Changelog curto](CHANGELOG_FASE_10.txt) · [Evidências em ZIP](artifacts/phase-10-evidence.zip)
 
 ## Fase 09: recuperação após falhas importantes
 
