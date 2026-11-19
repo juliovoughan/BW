@@ -1,0 +1,7 @@
+# Recomendações para a Fase 12
+
+1. Comparar fome e deslocações ao longo de várias seeds antes de ativar a Fase 11 por padrão. O ensaio curto de 100 habitantes reduziu 33 viagens e manteve acesso a refeições depois do fecho. A magnitude e a distribuição entre residentes precisam do percurso longo.
+2. Medir quantas oportunidades tinham mercado perto, rota segura, horário útil e compromisso elegível. O teste controlado confirma a paragem, enquanto os primeiros pilotos passaram sem uma oportunidade aceita. Usar os motivos observados para escolher entre adaptar o horário da visita à rotina e melhorar a seleção de candidatos conhecidos.
+3. Separar desperdício de stock herdado, stock comercial e compras por estratégia. Comparar a idade e o aproveitamento depois de os primeiros lotes expirarem. Afinar o tamanho de compra só depois de localizar os casos em que os produtos ficaram tempo demais no inventário.
+4. Comparar orçamento, défice e compras por emprego, renda, atrasados e posição. A diferença de caixa disponível pode ter causas distintas. O dinheiro reservado e o saldo pago devem conservar a mesma contabilidade se for necessário melhorar a antecipação de compromissos.
+5. Corrigir o caminho mais caro medido antes de alterar limites de memória ou guardar avaliações de todas as rotinas. Instrumentar o custo de reconstituir o índice de validade separadamente nos restauros. Manter a validação por hash e os casos de concorrência em qualquer otimização.

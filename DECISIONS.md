@@ -118,3 +118,10 @@ O TXT consolidado integral ultrapassa 100 MiB com as evidências desta fase. Par
 - Manter a reserva alimentar por residente e habitação, no inventário canónico. Uma despensa partilhada precisaria de regras adicionais de acesso e de propriedade. A comida permanece contabilizada após a perda de acesso.
 - Separar compra, depósito e consumo em operações verificáveis. O horário comercial permanece das 7h às 21h no ensaio principal e a previsão usa compromissos, alimento acessível e comércio conhecido.
 - Quando uma rotina da Fase 10 chega ao minuto de conclusão, aguardar pela sua consequência antes de permitir que o ARP a substitua. O limite anterior reproduziu um reinício repetido de refeição em execução real. [Prova e correção](artifacts/phases/phase-10/bugs-fixed.md)
+
+## Fase 11 — orçamento planeado e alimento datado
+
+- Usar a conta e as obrigações reais para a decisão de compra. A informação de salário futuro altera a previsão de risco e mantém as transações atuais dependentes de saldo.
+- Manter quatro porções na despensa e limitar a meta de abastecimento incluindo o transporte. Uma cobertura semanal precisa de caber fisicamente e de ser utilizável antes da validade.
+- Agrupar lotes por hora de validade e estratégia de origem, conservando quantidades e valor. Para um save anterior, a hora lógica do save é a origem determinística do alimento sem data. Transportar preserva prazo e propriedade. O desperdício entra no balanço de bens.
+- Guardar uma continuação de paragem no trajeto real de ida ao mercado. O desvio máximo é cinco minutos e 220 metros. A validade da segunda perna depende do estado no momento da partida.

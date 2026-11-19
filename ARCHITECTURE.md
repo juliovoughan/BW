@@ -195,3 +195,9 @@ Uma opção alimentar conhecida como impossível fica temporariamente indisponí
 O workload `phase10` acrescenta uma projeção curta ao processamento de decisão existente. O PNS estima a próxima oportunidade de compra a partir de compromissos e horários que o cidadão conhece. O abastecimento usa a mobilidade e a venda canónicas. O depósito é uma transferência de inventário validada no resolvedor, e a refeição efetiva retira uma porção e aplica a sua nutrição na conclusão da atividade.
 
 A reserva doméstica tem uma chave por cidadão e habitação no inventário `life`. As mesmas regras de acesso são usadas pela rotina e pelo ARP. A previsão é reconstruída a partir do estado corrente e da agenda. Nenhuma tarefa especulativa precisa de ser persistida para continuar após um checkpoint. [Contratos, ativação e descarte de hipóteses](docs/PREDICTIVE_FOOD10.md)
+
+## Fase 11 — orçamento, validade e paragem de abastecimento
+
+O `PopulationEngine` usa o orçamento doméstico na compra. O prazo estimado de salário limita a projeção e a venda continua a depender de fundos presentes. Um registo compacto no cidadão preserva a última avaliação e compra. Os índices de renda e despesas são derivados do estado canónico e as condições do ponto de venda são consultadas quando há uma decisão efetiva.
+
+A quantidade física continua em `LifeState.inventories`. `foodShelfLife` conserva lotes por detentor e produto, e acompanha a mudança de domínio para transporte ou porção reservada. Um único agendamento de validade é reconciliado após restauro. A rota normal pode guardar a continuação para casa ou trabalho no primeiro trajeto, com limites de distância, tempo e horário e confirmação da chegada. [Contratos e integração](docs/HOUSEHOLD_FOOD11.md)

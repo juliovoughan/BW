@@ -141,3 +141,7 @@ A prioridade seguinte é explicar a maior proporção de residentes com fome ≥
 Implementado no runtime por opção explícita `phase10`. A população pode prever a fome futura, adquirir alimento antes do fecho das lojas, guardar comida em casa e usar a reserva com o comércio fechado. A reserva, as viagens e a recuperação continuam após save/load. O ARP atua nos níveis 4 e 5. [Implementação e evidências](PHASE10.md)
 
 A despensa é privada e a distribuição continua dependente de saldo, produção, stock e deslocação. O destino do stock após mudança de residência ou morte, o efeito isolado de cada componente na fome e a aferição com mais seeds são trabalho futuro. [Recomendações para a Fase 11](artifacts/phases/phase-10/recommendations-phase11.md)
+
+## Fase 11 — orçamento doméstico
+
+O workload `phase11` acrescenta orçamento, estratégias limitadas, validade e uma paragem de mercado na rotina de viagem. As quantidades conservam a propriedade e os ensaios validam transporte, desperdício e continuidade. A avaliação de restaurante aguarda um comércio real de refeições prontas. [Resultados e reprodução](PHASE11.md) · [Recomendações](artifacts/phases/phase-11/recommendations-phase12.md)
