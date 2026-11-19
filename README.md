@@ -4,6 +4,10 @@ Protótipo original de uma engine de simulação persistente, determinística e 
 
 O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo completo descrito na visão de longo prazo.
 
+## Fase 10: alimentação preditiva
+
+O workload `phase10` separa a compra da refeição. Os residentes podem prever uma falta de comida, comprar uma pequena reserva, transportá-la e guardá-la em casa para consumir mais tarde. [Ativação e validação](PHASE10.md)
+
 ## Fase 09: recuperação após falhas importantes
 
 O complemento sobre alimentação reproduziu e corrigiu um bloqueio do ARP que provocava viagens repetidas entre casa e trabalho. A nova simulação de 30 dias terminou com 627 residentes em fome grave às 7h, contra 2.041 no ensaio original. A entrega original e a investigação estão disponíveis juntas. [Relatório em TXT](CHANGELOG_FASE_09_COMPLETO.txt) · [Pacote completo em ZIP](artifacts/phase-09-com-food.zip)

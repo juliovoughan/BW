@@ -1,0 +1,51 @@
+BLACKWATER ENGINE — FASE 10
+Previsão de fome, abastecimento e despensa
+
+CÓDIGO
+a1161e9 — conclui a rotina antes de o ARP poder substituí-la no mesmo minuto
+97c073e — introduz previsão, compra antecipada, transporte e consumo próprio
+17c82ad — referência corrigida da Fase 09
+
+O modo phase10 pode ser ativado ao iniciar a simulação ou em migração
+explícita de um save anterior. O cenário conserva lojas das 7h às 21h,
+taxas de fome e valores de nutrição. Comprar, guardar e consumir são
+ações distintas. A previsão usa horários conhecidos e compromissos e
+sugere até três porções. A despensa privada tem espaço para quatro.
+Em casa, o morador pode consumir essa comida após o fecho da loja.
+A falta de fundos pode acionar o ARP antes de se atingir fome grave.
+
+VALIDAÇÃO
+Fase 09 corrigida revalidada — 616 testes, 90 ficheiros.
+Fase 10 corrigida — 638 testes, 95 ficheiros. TypeScript, catálogos e
+build aprovados. A execução dos 10 habitantes por três dias e a dupla
+de 100 habitantes por três dias passaram. Os ensaios da Fase 10 com
+300 e 1.000 habitantes por um dia passaram.
+
+Um teste controlado comprou alimento às 18h34 com fome moderada, levou-o
+para casa, guardou-o e consumiu-o antes da abertura. Foram validadas compra
+com dinheiro finito, stock de loja, reserva privada, consumo durante
+tempestade e recuperação antecipada por falta de dinheiro. Uma despensa
+e uma recuperação pendente sobreviveram a JSON e checkpoint segmentado
+com o mesmo hash futuro.
+
+No primeiro ensaio longo, o ARP podia reiniciar a refeição no minuto em
+que devia ser concluída. A rotina não chegava a consumir a porção. O
+teste anterior reproduziu esta falha, a correção passou e o ensaio foi
+reiniciado com a mesma seed. Guardou-se a primeira execução até 6 dias
+e 11 horas confirmadas como evidência anterior à correção.
+
+COMPARAÇÃO CURTA (100 HABITANTES, 3 DIAS)
+Nas amostras das 21h às 7h, o consumo passou de 60 para 133 unidades.
+As 512 refeições de rotina na Fase 10 usaram comida própria, com 313
+da despensa. No total da cidade, a fome grave ponderada nesse ensaio
+passou de 4,36% para 4,53%, apesar de uma média de fome mais baixa.
+
+ENSAIO PRINCIPAL
+A execução corrigida com 3.000 habitantes tem alvo de 30 dias.
+O checkpoint inicial coincide com o da Fase 09 corrigida, exceto
+o campo de workload. O teste de 10.000 habitantes aguarda esta execução.
+
+DADOS E REPRODUÇÃO
+PHASE10.md
+docs/PREDICTIVE_FOOD10.md
+artifacts/phases/phase-10/
