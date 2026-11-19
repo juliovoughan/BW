@@ -1,4 +1,5 @@
 import type { Tick } from '../model';
+import type { FoodStrategyLabel } from '../food-shelf-life';
 
 export interface BusinessProject {
   id: string; kind: 'equipment' | 'opening'; startedAt: Tick; readyAt: Tick;
@@ -47,7 +48,7 @@ export type EconomicCommand =
   | { type: 'economic.review'; businessId: string }
   | { type: 'economic.invest'; businessId: string; ovens: number }
   | { type: 'economic.complete'; businessId: string; projectId: string }
-  | { type: 'economic.purchase'; actorId: string; businessId: string; goodId: string; quantity: number; sequence: number }
+  | { type: 'economic.purchase'; actorId: string; businessId: string; goodId: string; quantity: number; sequence: number; strategy?: FoodStrategyLabel }
   | { type: 'economic.payroll'; businessId: string; actorId: string; from: Tick; to: Tick; workedMinutes: number; wageCentsPerMinute: number }
   | { type: 'economic.hire'; businessId: string; actorId: string }
   | { type: 'economic.dismiss'; businessId: string; actorId: string }

@@ -10,10 +10,13 @@ export interface MobilityRoute {
   durationMinutes: number; feeCents: number;
 }
 export type JourneyPurpose = 'home' | 'work' | 'shop' | 'training' | 'social' | 'other';
+/** A bounded continuation of an existing routine after a physical market stop. */
+export interface FoodTripStop { destinationId: string; purpose: 'home' | 'work'; latestArrivalAt: Tick }
 export interface PersonJourney {
   id: string; sequence: number; actorId: string; purpose: JourneyPurpose; destinationId?: string;
   origin: Position; destination: Position; route: MobilityRoute; startedAt: Tick; eta: Tick;
   lastProgressAt: Tick; progressMeters: number; resumeAt: Tick; delayMinutes: number; status: 'in-transit' | 'arrived' | 'cancelled'; arrivedAt?: Tick; cancelledAt?: Tick;
+  foodStop?: FoodTripStop;
 }
 export interface ShipmentRequest { fromId: string; toId: string; goodId: string; quantity: number; unitPriceCents: number }
 export interface RegionalShipment extends ShipmentRequest {
@@ -39,6 +42,7 @@ export type MobilityCommand =
   | { type: 'mobility.close'; linkId: string; until: Tick };
 export interface JourneyPlan {
   ok: boolean; reason?: string; journey?: PersonJourney; commands: MobilityCommand[]; durationMinutes: number;
+  foodDetour?: { extraMeters: number; extraMinutes: number };
 }
 export interface ShipmentQuote {
   ok: boolean; reason?: string; route?: MobilityRoute; feeCents: number; totalCents: number; durationMinutes: number;

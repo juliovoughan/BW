@@ -34,6 +34,16 @@ export function conservedTotals(world: WorldState) {
   const economic = Reflect.get(world,'economics') as { nutritionCorrectionUnits: number; consumedGoods: Record<string,number>; businesses: Record<string,{ovens:number;project?:{status:string;ovens:number;materialQuantity:number}}> ; stats:{materialsConsumed:number} } | undefined;
   const businesses = Object.values(economic?.businesses ?? {});
   const cargo = regionalCargo(world), corrections = industryAccountingCorrections(world);
+  const spoilage = life.foodShelfLife?.wasteByGood;
+  const expiredFoodEquivalents = (spoilage?.bread?.units ?? 0) + 2 * (spoilage?.flour?.units ?? 0) + (spoilage?.cracker?.units ?? 0) / 2;
+  // Cargo holds annotate quantities already counted below. An action's prepared
+  // servings are physically in neither inventory nor freight until settlement.
+  let preparedFood = 0;
+  const shelf = life.foodShelfLife;
+  if (shelf) for (const [id, goods] of Object.entries(shelf.holds)) if (id.startsWith('food:action:')) {
+    for (const lot of goods.bread ?? []) preparedFood += lot[1];
+    for (const lot of goods.cracker ?? []) preparedFood += lot[1] / 2;
+  }
   const industrialFood = world.industry ? (cargo.bread ?? 0) + 2 * (cargo.flour ?? 0) + (cargo.cracker ?? 0) / 2
     + (corrections.bread ?? 0) + 2 * (corrections.flour ?? 0) + (corrections.cracker ?? 0) / 2 : 0;
   const industrialMaterials = world.industry ? (cargo['building-material'] ?? 0) + (corrections['building-material'] ?? 0)
@@ -43,7 +53,7 @@ export function conservedTotals(world: WorldState) {
       + (cargo[id] ?? 0) + (corrections[id] ?? 0)])) : undefined;
   return {
     moneyCents: Object.values(world.accounts).reduce((n, a) => n + a.balanceCents, 0),
-    foodEquivalents: industrialFood + inventory.reduce((n, g) => n + (g.bread ?? 0) + 2 * (g.flour ?? 0) + (g.cracker ?? 0) / 2, 0) + life.stats.consumed + (economic?.nutritionCorrectionUnits ?? 0) / 40
+    foodEquivalents: industrialFood + expiredFoodEquivalents + preparedFood + inventory.reduce((n, g) => n + (g.bread ?? 0) + 2 * (g.flour ?? 0) + (g.cracker ?? 0) / 2, 0) + life.stats.consumed + (economic?.nutritionCorrectionUnits ?? 0) / 40
       + orders.reduce((n, o) => n + o.cargoQuantity * (o.goodId === 'bread' ? 1 : o.goodId === 'flour' ? 2 : o.goodId === 'cracker' ? .5 : 0), 0),
     water: (cargo.water ?? 0) + (corrections.water ?? 0) + inventory.reduce((n, g) => n + (g.water ?? 0), 0) + orders.reduce((n, o) => n + (o.goodId === 'water' ? o.cargoQuantity : 0), 0) + (economic?.consumedGoods.water ?? 0),
     ...(economic ? {

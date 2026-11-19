@@ -1,6 +1,7 @@
 import type { AdaptiveRecoveryEngine } from '../recovery/engine';
 import { mealFailure } from '../recovery/failures';
-import { pantryAtHome, pantryInventoryId, isInTransit, planJourney, type JourneyPurpose, isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
+import { pantryAtHome, pantryInventoryId, isInTransit, isPredictiveFoodWorkload, findMobilityRoute, foodTripDestination,
+  FOOD_STOP_SERVICE_MINUTES, planJourney, type JourneyPurpose, isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
@@ -9,13 +10,24 @@ import { createFoodMetrics, edibleGood, planOwnedMeal } from '../food/meals';
 import { planProvisioning } from '../food/provisioning';
 import { PopulationProfiler } from './profiling';
 import { ownedMealAvailable, shelterContext } from './shelter-context';
+import type { HouseholdBudgetPlanner } from '../food/budget';
+import { createHouseholdFoodMetrics } from '../food/household-provision';
+import { pendingFoodTripStop, planFoodTripStop, resumeFoodTripStop } from '../food/trips';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
-export interface PopulationOptions { brainDistances?: BrainDistances; causal?: import('../causal').CausalTurnScheduler }
+export interface PopulationOptions { brainDistances?: BrainDistances; causal?: import('../causal').CausalTurnScheduler; householdBudget?: HouseholdBudgetPlanner }
 const COHORT_SIZE = 128;
 const TASK_KIND = 'population.cohort';
 const round = (value: number) => Math.round(Math.max(0, Math.min(100, value)) * 1000) / 1000;
 const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function routeWorld(world: WorldState, previous: Citizen, current: Citizen): WorldState {
+  if (current.position === previous.position) return world;
+  // Route planning uses direct actor lookups. A staged arrival needs no global copy.
+  const citizens = Object.create(world.citizens) as WorldState['citizens'];
+  Object.defineProperty(citizens, current.id, { value: current, enumerable: true });
+  return { ...world, citizens };
+}
 
 /** Three light shared decision engines, one persisted state per citizen, one central temporal queue. */
 export class PopulationEngine {
@@ -23,13 +35,17 @@ export class PopulationEngine {
   setRecovery(recovery: AdaptiveRecoveryEngine): void { this.recovery = recovery; }
   readonly profiling = new PopulationProfiler();
   private readonly food = createFoodMetrics();
+  private readonly householdFood = createHouseholdFoodMetrics();
+  private readonly householdBudget?: HouseholdBudgetPlanner;
 
   foodMetrics() { return { ...this.food, failureReasons: { ...this.food.failureReasons } }; }
+
+  householdFoodMetrics() { return { ...this.householdFood }; }
 
   foodReserves() {
     const { world } = this.ctx;
     let pantryUnits = 0, pantryCompartments = 0, carriedUnits = 0;
-    if (world.simulationConfig?.workload !== 'phase10' || !world.life) return { pantryUnits, pantryCompartments, carriedUnits };
+    if (!isPredictiveFoodWorkload(world.simulationConfig?.workload) || !world.life) return { pantryUnits, pantryCompartments, carriedUnits };
     for (const [ownerId, inventory] of Object.entries(world.life.inventories)) {
       if (ownerId.startsWith('pantry:')) {
         const units = Object.values(inventory).reduce((sum, n) => sum + n, 0);
@@ -57,6 +73,7 @@ export class PopulationEngine {
   constructor(private readonly ctx: PopulationContext, options: PopulationOptions = {}) {
     this.brainDistances = Object.freeze({ ...(options.brainDistances ?? BRAIN_DISTANCE) });
     this.causal = options.causal;
+    this.householdBudget = options.householdBudget;
     validateBrainDistances(this.brainDistances);
     this.ids = Object.keys(ctx.world.citizens).sort((a,b) => Number(!!ctx.world.demography?.admissions?.[a]) - Number(!!ctx.world.demography?.admissions?.[b]) || (a < b ? -1 : a > b ? 1 : 0));
     for (const [index, id] of this.ids.entries()) {
@@ -283,7 +300,7 @@ export class PopulationEngine {
   private updateCitizen(citizen: Citizen, brain: BrainTier, context: SharedContext, emergency: boolean): { patch: CitizenPatch; commands: WorldCommand[]; wages: number } {
     const { world } = this.ctx;
     const now = world.time;
-    const predictiveFood = world.simulationConfig?.workload === 'phase10';
+    const predictiveFood = isPredictiveFoodWorkload(world.simulationConfig?.workload);
     let consumed: Extract<WorldCommand, { type: 'economic.consume' }> | undefined;
     if (context.storm) context = { ...context, ...shelterContext(world, citizen) };
     const elapsed = Math.max(0, now - citizen.lastUpdateAt);
@@ -378,8 +395,8 @@ export class PopulationEngine {
           current.needs = { ...needs, hunger: round(needs.hunger - (meal.nutrition ?? world.life.goods.bread?.nutrition ?? 0)) };
           if (context.storm && context.shelteredAtHome) {
             context = { ...context, hasOwnedMeal: predictiveFood
-              ? !!(edibleGood(world, world.life.inventories[citizen.id], consumed?.pantry ? undefined : consumed?.goodId)
-                ?? edibleGood(world, pantryAtHome(world, current), consumed?.pantry ? consumed.goodId : undefined))
+              ? !!(edibleGood(world, world.life.inventories[citizen.id], consumed?.pantry ? undefined : consumed?.goodId, citizen.id)
+                ?? edibleGood(world, pantryAtHome(world, current), consumed?.pantry ? consumed.goodId : undefined, pantryInventoryId(citizen.id, citizen.homeId)))
               : ownedMealAvailable(world, citizen.id, consumed) };
           }
         } else if (predictiveFood) {
@@ -416,20 +433,35 @@ export class PopulationEngine {
     let provisioning: ReturnType<typeof planProvisioning>;
     let mealHere = false;
     let foodAtHome = false;
+    const shopVisit = this.householdBudget ? world.mobility?.journeys[citizen.id] : undefined;
+    const stopArrival = shopVisit?.foodStop && shopVisit.status === 'arrived' ? shopVisit.arrivedAt : undefined;
+    const shopping = !context.storm && stopArrival === now && pendingFoodTripStop(world, current);
+    const leavingStop = stopArrival !== undefined && stopArrival + FOOD_STOP_SERVICE_MINUTES === now;
+    const stop = leavingStop && !context.storm ? pendingFoodTripStop(world, current) : undefined;
+    const nextLeg = stop ? resumeFoodTripStop(routeWorld(world, citizen, current), current, stop) : undefined;
+    const onward = shopping ? foodTripDestination(world, current, shopping) : undefined;
+    const work = this.householdBudget && context.isWorkTime && contract ? world.buildings[contract.workplaceId] : undefined;
+    const workDeparture = !!work && (work.position.regionId !== current.position.regionId || distance(work.position, current.position) > 4);
     if (predictiveFood) {
       const mealThreshold = brain === 'individual' ? 56 : brain === 'batch' ? 73 : 76;
-      const held = edibleGood(world, world.life!.inventories[citizen.id], consumed?.pantry ? undefined : consumed?.goodId);
+      const pantryId = pantryInventoryId(citizen.id, citizen.homeId);
+      const held = edibleGood(world, world.life!.inventories[citizen.id], consumed?.pantry ? undefined : consumed?.goodId, citizen.id);
       const atHome = pantryAtHome(world, current);
-      const local = edibleGood(world, atHome, consumed?.pantry ? consumed.goodId : undefined);
-      foodAtHome = !!edibleGood(world, world.life!.inventories[pantryInventoryId(citizen.id, citizen.homeId)], consumed?.pantry ? consumed.goodId : undefined);
+      const local = edibleGood(world, atHome, consumed?.pantry ? consumed.goodId : undefined, pantryId);
+      foodAtHome = !!edibleGood(world, world.life!.inventories[pantryId], consumed?.pantry ? consumed.goodId : undefined, pantryId);
       mealHere = !!held || !!local;
       const start = performance.now();
       let forecastWorked = false;
-      provisioning = planProvisioning(world, current, this.marketIdsByRegion.get(current.position.regionId) ?? [], {
+      provisioning = leavingStop ? undefined : planProvisioning(world, current, this.marketIdsByRegion.get(current.position.regionId) ?? [], {
         storm: context.storm, isNight: context.isNight, isWorkTime: context.isWorkTime, mealThreshold,
         ...(consumed ? { plannedConsumption: { goodId: consumed.goodId, ...(consumed.pantry ? { pantry: true as const } : {}) } } : {}),
         canAttempt: (targetId?: string) => this.mayProvision(current, targetId, stagedRecovery),
         onForecast: (_forecast, elapsedMs) => { forecastWorked = true; this.food.forecasts++; this.food.forecastMs += elapsedMs; },
+        ...(this.householdBudget ? { household: { budget: this.householdBudget, metrics: this.householdFood,
+          onPlan: plan => { patch.householdFood = plan; }, workDeparture,
+          ...(shopping && shopVisit?.destinationId ? { stopMarketId: shopVisit.destinationId } : {}),
+          ...(onward ? { onwardFareCents: findMobilityRoute(world, current.position, onward.position, 'person')?.feeCents } : {}),
+        } } : {}),
       });
       this.food.provisionMs += performance.now() - start;
       if (forecastWorked && !provisioning) this.food.forecastsCancelled++;
@@ -459,12 +491,52 @@ export class PopulationEngine {
     this.profiling.finish('utility', utilityStart, brain);
     const planningStart = this.profiling.start();
     let result: { activity: Activity };
-    if (provisioning?.kind === 'purchase') {
+    let detour: ReturnType<typeof planFoodTripStop>;
+    if (this.householdBudget && !context.storm && provisioning?.kind === 'travel' && (intention.kind === 'work' || intention.kind === 'rest') && intention.targetId) {
+      const start = performance.now();
+      detour = planFoodTripStop(routeWorld(world, citizen, current), current, { buildingId: intention.targetId, purpose: intention.kind === 'work' ? 'work' : 'home' }, provisioning.targetId);
+      this.householdFood.tripCalls++;
+      this.householdFood.tripMs += performance.now() - start;
+      if (!detour && workDeparture && intention.kind === 'work' && current.needs.hunger < 90) {
+        provisioning = undefined;
+        this.householdFood.deferredForWork++;
+      }
+    }
+    const directAfterStop = stop && foodTripDestination(world, current, stop)?.position;
+    if (leavingStop) {
+      const reached = directAfterStop && current.position.regionId === directAfterStop.regionId && distance(current.position, directAfterStop) <= 4;
+      const boughtAtStop = current.householdFood?.lastPurchaseAt === stopArrival;
+      if ((reached || nextLeg?.ok) && boughtAtStop) this.householdFood.consolidatedCompleted++;
+      else this.householdFood.consolidatedAbandoned++;
+    }
+    if (nextLeg?.ok && nextLeg.journey) {
+      commands.push(...nextLeg.commands);
+      const { destination, destinationId, eta } = nextLeg.journey;
+      result = { activity: { kind: 'walking', startedAt: now, until: eta, destination, ...(destinationId ? { targetId: destinationId } : {}) } };
+    } else if (detour) {
+      commands.push(...detour.firstLeg.commands);
+      const { destination, destinationId, eta } = detour.firstLeg.journey;
+      result = { activity: { kind: 'walking', startedAt: now, until: eta, destination, ...(destinationId ? { targetId: destinationId } : {}) } };
+      this.food.raisedPriority++;
+      this.householdFood.consolidatedStarted++;
+      this.householdFood.detourMetres += detour.extraMeters;
+      this.householdFood.detourMinutes += detour.extraMinutes;
+    } else if (provisioning?.kind === 'purchase') {
       commands.push(...provisioning.commands);
+      if (provisioning.household) {
+        patch.householdFood = provisioning.household;
+        const kind = provisioning.household.strategy;
+        if (kind === 'DAILY') this.householdFood.purchasedDaily++;
+        else if (kind === 'SHORT') this.householdFood.purchasedShort++;
+        else if (kind === 'WEEKLY') this.householdFood.purchasedWeekly++;
+        else if (kind === 'EXTENDED') this.householdFood.purchasedExtended++;
+      }
       this.food.raisedPriority++; this.food.purchases++; this.food.purchasedUnits += provisioning.quantity;
       // Acquisition is a real transaction. A later decision may eat, carry
       // the food to work, or store it at home. No hunger effect occurs here.
-      result = { activity: { kind: 'idle', startedAt: now, until: now + 1 } };
+      result = { activity: { kind: 'idle', startedAt: now, until: now + FOOD_STOP_SERVICE_MINUTES } };
+    } else if (shopping) {
+      result = { activity: { kind: 'idle', startedAt: now, until: now + FOOD_STOP_SERVICE_MINUTES } };
     } else if (provisioning?.kind === 'travel') {
       this.food.raisedPriority++;
       result = this.activityFor(current, { kind: 'idle', targetId: provisioning.targetId, priority: 0, reason: 'visit a known food seller' }, context);
@@ -472,19 +544,11 @@ export class PopulationEngine {
       result = this.activityFor(current, intention, context);
     }
     this.profiling.finish('planning', planningStart, brain);
-    if (world.mobility && result.activity.kind === 'walking' && result.activity.destination) {
+    if (!detour && !nextLeg?.ok && world.mobility && result.activity.kind === 'walking' && result.activity.destination) {
       const purpose: JourneyPurpose = provisioning?.kind === 'travel' ? 'shop' : predictiveFood && intention.kind === 'eat' ? 'home' : intention.kind === 'work' ? 'work' : intention.kind === 'rest' || intention.kind === 'shelter' ? 'home' : intention.kind === 'eat' ? 'shop' : intention.kind === 'socialize' ? 'social' : 'other';
-      let routingWorld = world;
-      if (current.position !== citizen.position) {
-        // Only direct actor lookups are needed for route planning. The staged
-        // arrival must not copy the full population for this one departure.
-        const routingCitizens = Object.create(world.citizens) as Record<string, Citizen>;
-        Object.defineProperty(routingCitizens, citizen.id, { value: current, enumerable: true });
-        routingWorld = { ...world, citizens: routingCitizens };
-      }
       const targetId = result.activity.targetId;
       const permitted = this.recovery?.mayAttemptTravel(citizen.id, targetId) ?? true;
-      const plan = permitted ? planJourney(routingWorld, citizen.id, result.activity.destination, purpose, targetId) : undefined;
+      const plan = permitted ? planJourney(routeWorld(world, citizen, current), citizen.id, result.activity.destination, purpose, targetId) : undefined;
       if (plan?.ok && plan.journey) {
         commands.push(...plan.commands);
         result.activity = { ...result.activity, until: plan.journey.eta };
@@ -525,7 +589,9 @@ export class PopulationEngine {
     if (!memory || memory.retryAt <= world.time) return true;
     if (memory.reason === 'INSUFFICIENT_FUNDS') {
       const cash = world.accounts[citizen.accountId]?.balanceCents ?? 0;
-      if (cash >= (memory.requiredCents ?? 1)) return true;
+      if (cash >= (memory.requiredCents ?? 1) && (!this.householdBudget || this.householdBudget.plan(citizen, {
+        knownMealPriceCents: 0, mealNutrition: 40, ownedNutrition: 0,
+      }).disposableCents >= (memory.requiredCents ?? 1))) return true;
     }
     this.food.blockedChecks++;
     return false;
@@ -537,7 +603,7 @@ export class PopulationEngine {
       if (brain === 'batch') return this.collective.decide(citizen, preparedContext);
       return this.simple.decide(citizen, preparedContext);
     };
-    return this.causal && this.ctx.world.simulationConfig?.workload !== 'phase10' && !context.blockedMeal ? this.causal.decide(citizen, brain, context, execute) : execute(context);
+    return this.causal && !isPredictiveFoodWorkload(this.ctx.world.simulationConfig?.workload) && !context.blockedMeal ? this.causal.decide(citizen, brain, context, execute) : execute(context);
   }
 
   private foodProductionOpportunity(citizen: Citizen, context: SharedContext): boolean {

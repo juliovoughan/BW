@@ -32,8 +32,11 @@ import { AutonomyEngine, initializeAutonomy } from './autonomy';
 import { EcologicalEngine, initializeEcology } from './ecology';
 import { TransportEngine, initializeTransport, initializeEconomicTransport } from './transport';
 import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_METRES_PER_MINUTE } from './navigation';
+import { initializeFoodShelfLife } from '@blackwater/core';
+import { HouseholdBudgetPlanner } from './food/budget';
+import { FoodExpiryEngine } from './food/expiry';
 
-export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10';
+export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11';
 export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
 export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
@@ -78,6 +81,8 @@ export class Simulation {
   readonly transport?: TransportEngine;
   readonly demography?: DemographyEngine;
   readonly urban?: UrbanContextIndex;
+  private readonly householdBudget?: HouseholdBudgetPlanner;
+  private readonly foodExpiry?: FoodExpiryEngine;
   history?: HistoryController;
   private readonly playerNeeds: PlayerNeedsEngine;
   private advancing = false;
@@ -101,6 +106,10 @@ export class Simulation {
     }
     if (world.economics) this.urban = new UrbanContextIndex(world,this.bus);
     const context = { world, rng, scheduler, resolver: this.resolver, bus: this.bus, urban: this.urban, causal: this.causal };
+    if (world.life?.foodShelfLife) {
+      this.householdBudget = new HouseholdBudgetPlanner(world, this.bus);
+      this.foodExpiry = new FoodExpiryEngine(context);
+    }
     if (world.mobility) this.mobility = new MobilityEngine(context);
     if (world.industry) this.industry = new IndustryEngine(context);
     if (world.property) this.property = new PropertyEngine(context, {
@@ -109,7 +118,7 @@ export class Simulation {
       expand: (facility, project, units) => this.industry!.expand(facility, project, units),
     });
     this.environment = new EnvironmentEngine(context);
-    this.population = new PopulationEngine(context, { brainDistances: world.simulationConfig?.brainDistances, causal: this.causal });
+    this.population = new PopulationEngine(context, { brainDistances: world.simulationConfig?.brainDistances, causal: this.causal, householdBudget: this.householdBudget });
     this.narrative = new NarrativeEngine(context);
     this.economy = new EconomyEngine(context);
     this.employment = new EmploymentEngine(context);
@@ -119,13 +128,14 @@ export class Simulation {
     this.playerNeeds = new PlayerNeedsEngine(context);
     if (world.society) this.social = new SocialEngine(context, { seedEmploymentKnowledge: bootstrap });
     if (world.autonomy && this.social) this.autonomy = new AutonomyEngine(context, { society: this.social, objects: this.objects, employment: this.employment, economy: this.economy });
-    this.recovery = new AdaptiveRecoveryEngine(context, { employment: this.employment, society: this.social });
+    this.recovery = new AdaptiveRecoveryEngine(context, { employment: this.employment, society: this.social, householdBudget: this.householdBudget });
     this.population.setRecovery(this.recovery);
     if (world.ecology) this.ecology = new EcologicalEngine(context);
     if (world.transport) this.transport = new TransportEngine(context);
     if (world.demography) this.demography = new DemographyEngine(context);
     this.bus.on('simulation.interrupt', event => { if (this.advancing) this.interruptReason = event.reason; });
     this.mobility?.install();
+    this.foodExpiry?.install();
     this.environment.install();
     this.population.install();
     this.narrative.install();
@@ -139,20 +149,25 @@ export class Simulation {
 
   foodReserves() { return this.population.foodReserves(); }
 
+  householdFoodMetrics() { return this.population.householdFoodMetrics(); }
+
+  foodExpiryMetrics() { return this.foodExpiry?.metrics(); }
+
   static create(options: SimulationOptions = {}): Simulation {
     const seed = options.seed ?? 'blackwater-bay';
     const rng = new RandomStreams(seed);
     const world = createWorld(seed, options.population ?? 100, rng);
     initializeLife(world, options.creation);
     migrateDevelopment(world);
-    const predictiveFood = options.workload === 'phase10';
-    const urbanRecovery = predictiveFood || options.workload === 'phase09';
+    const workload = options.workload;
+    const urbanRecovery = workload === 'phase09' || workload === 'phase10' || workload === 'phase11';
     if ((options.workload ?? 'phase04') !== 'phase03') initializePhase04(world, options.brainDistances);
     else if (options.brainDistances) throw new Error('Custom brain distances require an expanded workload so they persist.');
     if (options.workload === 'phase05' || options.workload === 'phase06' || urbanRecovery) initializePhase05(world);
     if (options.workload === 'phase06' || urbanRecovery) initializePhase06(world);
-    if (urbanRecovery) world.simulationConfig!.workload = predictiveFood ? 'phase10' : 'phase09';
+    if (urbanRecovery) world.simulationConfig!.workload = workload;
     if (urbanRecovery || options.recovery !== undefined) world.recovery = createRecoveryState(world.time, { enabled: options.recovery ?? true });
+    if (workload === 'phase11') initializeFoodShelfLife(world);
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal);
   }
@@ -165,7 +180,7 @@ export class Simulation {
   private static restoreOwned(copy: SaveSnapshot, options: SimulationRestoreOptions, allowCold = false): Simulation {
     if ((copy.world.coldHistory || copy.world.warmArchive) && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
     validateSave(copy);
-    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 9, phase10: 10 } as const;
+    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 9, phase10: 10, phase11: 11 } as const;
     const needsLifeMigration = copy.world.life?.version !== 2;
     const current = copy.world.simulationConfig?.workload ?? 'phase03';
     const target = options.workload ?? current;
@@ -177,7 +192,8 @@ export class Simulation {
     if (rank[target] >= 4 && !copy.world.simulationConfig) initializePhase04(copy.world);
     if (rank[target] >= 5 && !copy.world.economics) initializePhase05(copy.world);
     if (rank[target] >= 6 && !copy.world.industry) initializePhase06(copy.world);
-    if (target === 'phase09' || target === 'phase10') { copy.world.simulationConfig!.workload = target; copy.world.recovery ??= createRecoveryState(copy.world.time); }
+    if (target === 'phase09' || target === 'phase10' || target === 'phase11') { copy.world.simulationConfig!.workload = target; copy.world.recovery ??= createRecoveryState(copy.world.time); }
+    if (target === 'phase11' && current !== 'phase11') initializeFoodShelfLife(copy.world);
     if (options.recovery !== undefined) {
       copy.world.recovery ??= createRecoveryState(copy.world.time);
       copy.world.recovery.settings.enabled = options.recovery;
@@ -399,6 +415,7 @@ export class Simulation {
   dispose(): void {
     if (this.disposed) return;
     this.recovery.dispose(); this.causal?.dispose();
+    this.foodExpiry?.dispose(); this.householdBudget?.dispose();
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();

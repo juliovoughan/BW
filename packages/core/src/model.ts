@@ -7,6 +7,7 @@ import type { ColdHistoryState } from './storage/cold-history';
 import type { EconomicCommand, EconomicState } from './economics/model';
 import type { DemographyCommand, DemographyState } from './demography/model';
 import type { LifeCommand, LifeState } from './life-model';
+import type { HouseholdFoodRecord } from './household-food';
 import type { SocietyCommand, SocietyState } from './society/model';
 import type { AutonomyCommand, AutonomyState } from './autonomy/model';
 import type { EcologyCommand, EcologyState } from './ecology/model';
@@ -29,6 +30,7 @@ export interface Citizen {
   homeId: EntityId; workplaceId?: EntityId; occupation: string; accountId: string; inventory: EntityId[];
   relationships: Record<EntityId, Relationship>; position: Position; brain: BrainTier; promotedUntil: Tick;
   activity: Activity; nextDecisionAt: Tick; lastUpdateAt: Tick; bornAt: Tick; alive: boolean;
+  householdFood?: HouseholdFoodRecord;
 }
 export interface CitizenArchive { id: string; name: string; age: number; bornAt: Tick; diedAt: Tick; cause: string; occupation: string; relationships: Record<string, Relationship>; biography: string[]; pendingConsequences: string[] }
 export interface Building { id: string; name: string; kind: 'home' | 'shop' | 'workplace' | 'clinic'; position: Position; capacity: number; residents: EntityId[]; employees: EntityId[]; jobs: number; ownerId?: EntityId; width: number; height: number; accountId: string }
@@ -46,7 +48,7 @@ export interface WorldState {
   industry?: IndustryState; property?: PropertyState; mobility?: MobilityState;
   economics?: EconomicState; demography?: DemographyState;
   society?: SocietyState; autonomy?: AutonomyState; ecology?: EcologyState; transport?: TransportState;
-  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10'; brainDistances?: { individual: number; batch: number; hysteresis: number } };
+  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11'; brainDistances?: { individual: number; batch: number; hysteresis: number } };
   recovery?: RecoveryState;
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;
@@ -55,7 +57,7 @@ export interface WorldState {
   log: WorldLogEntry[]; narrative: { occurrences: NarrativeOccurrence[]; cooldowns: Record<string, Tick>; flags: Record<string, boolean> };
   stats: { brainTransitions: number; decisions: number; events: number; wagesPaidCents: number };
 }
-export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills'>>;
+export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills' | 'householdFood'>>;
 export type RegionPatch = Partial<Omit<Region, 'id' | 'name' | 'biome' | 'center' | 'radius'>>;
 export type WorldCommand =
   | IndustryCommand | PropertyCommand | MobilityCommand
@@ -78,7 +80,7 @@ export type WorldCommand =
 export interface CommandProposal { id: string; source: string; priority: number; commands: WorldCommand[] }
 export interface Resolution { accepted: string[]; rejected: { id: string; reason: string }[] }
 export interface WorldEventMap {
-  'world.changed': { at: Tick; revision: number; source: string; commands: WorldCommand['type'][]; actorIds?: string[]; regionIds?: string[] };
+  'world.changed': { at: Tick; revision: number; source: string; commands: WorldCommand['type'][]; actorIds?: string[]; regionIds?: string[]; inventoryOwners?: string[] };
   'entity.moved': { actorId: string; from: Position; to: Position; at: Tick };
   'citizen.died': { citizenId: string; at: Tick };
   'weather.changed': { regionId: string; condition: Weather['condition']; previous: Weather['condition']; at: Tick };

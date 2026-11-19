@@ -1,4 +1,4 @@
-import { isInTransit, isUrbanResident, type LifeResult, type Needs, type WorldCommand, type WorldState } from '@blackwater/core';
+import { earliestOwnedFood, foodShelfLifeMinutes, freshFoodQuantity, isInTransit, isUrbanResident, type FoodStrategyLabel, type LifeResult, type Needs, type WorldCommand, type WorldState } from '@blackwater/core';
 import type { FailureReason } from '../../../core/src/recovery/model';
 
 export function actorFor(world: WorldState, id: string) {
@@ -25,7 +25,7 @@ export interface TradeFailure {
   perceivedTargetId?: string;
 }
 export interface TradePlan extends LifeResult { commands: WorldCommand[]; failure?: TradeFailure }
-export function planPurchase(world: WorldState, actorId: string, buildingId: string, goodId: string, quantity: number): TradePlan {
+export function planPurchase(world: WorldState, actorId: string, buildingId: string, goodId: string, quantity: number, strategy?: FoodStrategyLabel): TradePlan {
   const life = world.life, actor = actorFor(world, actorId), building = world.buildings[buildingId];
   const fail = (reason: string, trueReason: FailureReason, privateObservation = false): TradePlan => {
     const visible = !!actor && !!building && actor.position.regionId === building.position.regionId
@@ -48,17 +48,22 @@ export function planPurchase(world: WorldState, actorId: string, buildingId: str
     const dy = Math.max(0, Math.abs(actor.position.y - building.position.y) - building.height / 2);
     if (actor.position.regionId !== building.position.regionId || Math.hypot(dx, dy) > 80) return fail('Approach the market (80m).', 'ACCESS_DENIED', true);
   } else if (actor.position.regionId !== building.position.regionId) return fail('NPC market must be in the same region.', 'ACCESS_DENIED', true);
-  if ((life.inventories[buildingId]?.[goodId] ?? 0) < quantity) return fail('Out of stock.', 'ITEM_UNAVAILABLE');
+  else if (life.foodShelfLife && (isInTransit(world, actorId) || Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) > 4)) return fail('Approach the market counter.', 'ACCESS_DENIED', true);
+  if (freshFoodQuantity(world, buildingId, goodId) < quantity) return fail('Out of stock.', 'ITEM_UNAVAILABLE');
   const price = life.markets[buildingId]!.prices[goodId];
   if (!Number.isSafeInteger(price) || price! < 1 || !Number.isSafeInteger(price! * quantity)) return fail('Invalid market price.', 'PRECONDITION_CHANGED');
   const total = price! * quantity;
   if ((world.accounts[actor.accountId]?.balanceCents ?? 0) < total) return fail('Insufficient funds.', 'INSUFFICIENT_FUNDS', (world.accounts[actor.accountId]?.balanceCents ?? 0) === 0);
   if (actor.accountId === building.accountId) return fail('Cannot trade with the same account.', 'ACCESS_DENIED', true);
-  if (world.economics?.businesses[buildingId]) return { ok: true, commands: [{ type: 'economic.purchase', actorId, businessId: buildingId, goodId, quantity, sequence: world.economics.businesses[buildingId]!.saleSequence }] };
+  const strategyTag = life.foodShelfLife && strategy !== undefined ? { strategy } : {};
+  if (world.economics?.businesses[buildingId]) return { ok: true, commands: [{ type: 'economic.purchase', actorId, businessId: buildingId, goodId, quantity, sequence: world.economics.businesses[buildingId]!.saleSequence, ...strategyTag }] };
+  const transfer: WorldCommand[] = life.foodShelfLife && foodShelfLifeMinutes(world, goodId)
+    ? [{ type: 'food.transfer', fromId: building.id, toId: actor.id, goodId, quantity, priceCents: price!, ...strategyTag }]
+    : [{ type: 'goods.adjust', ownerId: building.id, goodId, delta: -quantity, reason: 'retail sale' },
+      { type: 'goods.adjust', ownerId: actor.id, goodId, delta: quantity, reason: 'retail purchase' }];
   return { ok: true, commands: [
     { type: 'money.transfer', from: actor.accountId, to: building.accountId, amountCents: total, reason: `Purchase: ${goodId} ×${quantity} from ${building.id}` },
-    { type: 'goods.adjust', ownerId: building.id, goodId, delta: -quantity, reason: 'retail sale' },
-    { type: 'goods.adjust', ownerId: actor.id, goodId, delta: quantity, reason: 'retail purchase' },
+    ...transfer,
     { type: 'life.stats', key: 'trades', delta: 1 },
   ] };
 }
@@ -68,11 +73,15 @@ export function planMeal(world: WorldState, actorId: string, marketIds?: readonl
   const life = world.life, actor = actorFor(world, actorId);
   if (!life || !actor || !life.goods.bread) return { fed: false, commands: [] };
   if (world.economics) {
+    if (life.foodShelfLife) {
+      const owned = earliestOwnedFood(world, actorId);
+      if (owned) return { fed: true, nutrition: life.goods[owned.goodId]!.nutrition, commands: [{ type: 'economic.consume', actorId, goodId: owned.goodId, quantity: 1 }] };
+    }
     const ids = marketIds ?? Object.keys(life.markets).sort();
     const foods = Object.values(life.goods).filter(g => g.nutrition >= 10).sort((a,b) => (life.inventories[actorId]?.[b.id] ?? 0) - (life.inventories[actorId]?.[a.id] ?? 0) || a.basePriceCents / a.nutrition - b.basePriceCents / b.nutrition || (a.id < b.id ? -1 : 1));
     for (const good of foods) {
       let purchase: TradePlan | undefined;
-      if ((life.inventories[actorId]?.[good.id] ?? 0) < 1) {
+      if (freshFoodQuantity(world, actorId, good.id) < 1) {
         const offers = ids.filter(id => (life.inventories[id]?.[good.id] ?? 0) > 0).sort((a,b) => (life.markets[a]?.prices[good.id] ?? Infinity) - (life.markets[b]?.prices[good.id] ?? Infinity) || (a < b ? -1 : 1));
         for (const id of offers) { const plan = planPurchase(world, actorId, id, good.id, 1); if (plan.ok) { purchase = plan; break; } }
         if (!purchase) continue;
@@ -132,7 +141,7 @@ export function observePurchaseFailure(world: WorldState, actorId: string, build
   const actor = actorFor(world, actorId), building = world.buildings[buildingId], social = world.society.actors[actorId];
   if (!actor || !building || !social || world.life.activeActions[actorId] || world.mobility?.journeys[actorId]?.status === 'in-transit') return [];
   if (actor.position.regionId !== building.position.regionId || Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) > world.society.settings.interactionRadius) return [];
-  if ((world.life.inventories[buildingId]?.[goodId] ?? 0) > 0 || !isMarketOpen(world, buildingId)) return [];
+  if (freshFoodQuantity(world, buildingId, goodId) > 0 || !isMarketOpen(world, buildingId)) return [];
   const id = `stockout:${actorId}:${buildingId}:${goodId}:${world.time}`;
   if (world.society.facts[id] || Object.keys(social.knowledge).length >= world.society.settings.maxKnowledge) return [];
   return [{ type: 'social.fact', fact: { id, at: world.time, regionId: building.position.regionId, entityIds: [actorId, buildingId],

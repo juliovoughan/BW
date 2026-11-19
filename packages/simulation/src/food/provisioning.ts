@@ -1,9 +1,10 @@
 import {
-  hasPantryAccess, isInTransit, isUrbanResident, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION, pantryInventoryId,
-  type ActionFailure, type Building, type Citizen, type FailureReason, type Market, type WorldCommand, type WorldState,
+  freshFoodQuantity, hasPantryAccess, isInTransit, isUrbanResident, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION, pantryInventoryId,
+  type ActionFailure, type Building, type Citizen, type FailureReason, type HouseholdFoodRecord, type Market, type WorldCommand, type WorldState,
 } from '@blackwater/core';
 import { isMarketOpen, planPurchase } from '../economy/planning';
 import { forecastFood, type FoodForecast } from './forecast';
+import { evaluateHouseholdSale, HOUSEHOLD_RESERVE_CAPACITY, type HouseholdProvisioning } from './household-provision';
 
 export interface ProvisioningContext {
   storm: boolean;
@@ -14,11 +15,12 @@ export interface ProvisioningContext {
   /** Use the existing recovery actor's backoff, when installed. */
   canAttempt?: (marketId: string) => boolean;
   onForecast?: (forecast: FoodForecast, elapsedMs: number) => void;
+  household?: HouseholdProvisioning;
 }
 
 export type ProvisionDecision =
   | { kind: 'travel'; targetId: string; forecast: FoodForecast }
-  | { kind: 'purchase'; targetId: string; commands: WorldCommand[]; forecast: FoodForecast; quantity: number }
+  | { kind: 'purchase'; targetId: string; commands: WorldCommand[]; forecast: FoodForecast; quantity: number; household?: HouseholdFoodRecord }
   | { kind: 'failure'; failure: ActionFailure; forecast: FoodForecast }
   | { kind: 'store'; commands: WorldCommand[]; quantity: number };
 
@@ -29,12 +31,14 @@ const PURCHASE_RADIUS = 4;
 const MAX_RESERVE_UNITS = 3;
 
 interface FoodHolding { units: number; nutrition: number }
-function holdings(world: WorldState, inventory: Readonly<Record<string, number>> | undefined, consumedGoodId?: string): FoodHolding {
+function holdings(world: WorldState, ownerId: string, consumedGoodId?: string): FoodHolding {
   let units = 0, nutrition = 0;
-  for (const [id, count] of Object.entries(inventory ?? {})) {
+  for (const [id, count] of Object.entries(world.life?.inventories[ownerId] ?? {})) {
     const food = world.life?.goods[id];
-    const remaining = Math.max(0, count - Number(consumedGoodId === id));
-    if (!food || food.nutrition < PANTRY_MIN_NUTRITION || !remaining) continue;
+    if (!food || food.nutrition < PANTRY_MIN_NUTRITION) continue;
+    const available = world.life?.foodShelfLife ? freshFoodQuantity(world, ownerId, id) : count;
+    const remaining = Math.max(0, available - Number(consumedGoodId === id));
+    if (!remaining) continue;
     units += remaining;
     nutrition += remaining * food.nutrition;
   }
@@ -93,7 +97,8 @@ function timePlan(world: WorldState, citizen: Citizen) {
 function stockAtHome(citizen: Citizen, world: WorldState, carried: FoodHolding, reserve: FoodHolding, context: ProvisioningContext, shiftStart?: number): ProvisionDecision | undefined {
   if (!carried.units || reserve.units >= PANTRY_CAPACITY || !hasPantryAccess(world, citizen)) return undefined;
   // Keep a serving to carry into the next imminent work commitment.
-  const keep = shiftStart !== undefined && shiftStart >= world.time && shiftStart - world.time <= 60 ? 1 : 0;
+  const nearShift = shiftStart !== undefined && shiftStart >= world.time && shiftStart - world.time <= (context.household ? 120 : 60);
+  const keep = nearShift ? context.household ? 2 : 1 : 0;
   let available = Math.min(carried.units - keep, PANTRY_CAPACITY - reserve.units);
   const initial = Math.max(0, available);
   const commands: WorldCommand[] = [];
@@ -102,7 +107,8 @@ function stockAtHome(citizen: Citizen, world: WorldState, carried: FoodHolding, 
     if (available <= 0) break;
     if ((world.life!.goods[goodId]?.nutrition ?? 0) < PANTRY_MIN_NUTRITION) continue;
     const consumed = !context.plannedConsumption?.pantry && context.plannedConsumption?.goodId === goodId ? 1 : 0;
-    const quantity = Math.min(available, Math.max(0, inventory[goodId]! - consumed));
+    const units = context.household ? freshFoodQuantity(world, citizen.id, goodId) : inventory[goodId]!;
+    const quantity = Math.min(available, Math.max(0, units - consumed));
     if (!quantity) continue;
     commands.push({ type: 'pantry.store', actorId: citizen.id, goodId, quantity });
     available -= quantity;
@@ -122,12 +128,13 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   const at = world.time;
   const home = world.buildings[citizen.homeId];
   const pantryId = pantryInventoryId(citizen.id, citizen.homeId);
-  const carried = holdings(world, life.inventories[citizen.id], context.plannedConsumption?.pantry ? undefined : context.plannedConsumption?.goodId);
-  const reserve = holdings(world, life.inventories[pantryId], context.plannedConsumption?.pantry ? context.plannedConsumption.goodId : undefined);
+  const carried = holdings(world, citizen.id, context.plannedConsumption?.pantry ? undefined : context.plannedConsumption?.goodId);
+  const reserve = holdings(world, pantryId, context.plannedConsumption?.pantry ? context.plannedConsumption.goodId : undefined);
   const timing = timePlan(world, citizen);
   const store = stockAtHome(citizen, world, carried, reserve, context, timing.shiftStart);
   if (store) return store;
-  if (context.storm || context.isNight || carried.units + reserve.units >= MAX_RESERVE_UNITS) return undefined;
+  const capacity = context.household ? HOUSEHOLD_RESERVE_CAPACITY : MAX_RESERVE_UNITS;
+  if (context.storm || context.isNight || carried.units + reserve.units >= capacity) return undefined;
 
   // Count household food when the resident can reach home between commitments.
   // It stays physically inaccessible away from home regardless of this estimate.
@@ -138,24 +145,25 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   const nearShift = timing.shiftStart !== undefined && timing.shiftEnd !== undefined && timing.shiftStart - at <= 60;
   const journey = world.mobility?.journeys[citizen.id];
   const shopArrival = journey?.purpose === 'shop' && journey.status === 'arrived' && journey.arrivedAt === at ? journey.destinationId : undefined;
-  if (context.isWorkTime && !needsMealNow && !shopArrival) return undefined;
-  const target = visitTarget(world, citizen, marketIds, home);
+  const workStop = context.household?.workDeparture && citizen.needs.hunger < 90;
+  if (context.isWorkTime && !needsMealNow && !shopArrival && !workStop) return undefined;
+  const target = visitTarget(world, citizen, context.household?.stopMarketId ? [context.household.stopMarketId] : marketIds, home);
   if (!target) return undefined;
   const { building, market, distance, window } = target;
   const finishingVisit = shopArrival === building.id && distance <= PURCHASE_RADIUS;
   // A completed arrival can finish a purchase at the counter, but may
   // not turn an active shift into a fresh journey toward another store.
-  if (context.isWorkTime && !needsMealNow && !finishingVisit) return undefined;
+  if (context.isWorkTime && !needsMealNow && !finishingVisit && !workStop) return undefined;
   const lead = 150 + Math.floor(citizen.personality.diligence * .6);
   const nearClosing = window.untilClose > 0 && window.untilClose <= lead;
-  if (!needsMealNow && !nearClosing && !nearShift && !finishingVisit) return undefined;
+  if (!needsMealNow && !nearClosing && !nearShift && !finishingVisit && !workStop) return undefined;
 
   const arrivalFromHere = Math.max(1, Math.ceil(distance / 80));
   // Estimate the next opportunity after the period this purchase would cover.
   // Near closing it is the next opening; on an upcoming shift it cannot be
   // inside the shift. No forecasting of real future stock or market prices.
   let nextChance = nearClosing || !window.untilClose ? window.nextOpen + arrivalFromHere : at + 20;
-  const shiftConflict = finishingVisit && timing.activeShiftEnd !== undefined && timing.activeShiftEnd > at
+  const shiftConflict = (finishingVisit || workStop) && timing.activeShiftEnd !== undefined && timing.activeShiftEnd > at
     ? timing.activeShiftEnd
     : timing.shiftStart !== undefined && (nearShift || timing.shiftStart <= nextChance) ? timing.shiftEnd : undefined;
   if (shiftConflict !== undefined && shiftConflict > nextChance) {
@@ -172,7 +180,8 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   const forecast = forecastFood(forecastInput);
   context.onForecast?.(forecast, performance.now() - forecastStartedAt);
   if (!needsMealNow && forecast.risk === 'low') return undefined;
-  const maxToBuy = Math.min(MAX_RESERVE_UNITS, Math.max(Number(needsMealNow), forecast.reserveTarget)) - carried.units - reserve.units;
+  const maxToBuy = context.household ? capacity - carried.units - reserve.units
+    : Math.min(MAX_RESERVE_UNITS, Math.max(Number(needsMealNow), forecast.reserveTarget)) - carried.units - reserve.units;
   if (maxToBuy <= 0) return undefined;
   if (context.canAttempt && !context.canAttempt(building.id)) return undefined;
 
@@ -194,6 +203,18 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   if (!cash) return needsMealNow || forecast.risk === 'critical' ? failure('INSUFFICIENT_FUNDS') : undefined;
   if (distance > PURCHASE_RADIUS) return { kind: 'travel', targetId: building.id, forecast };
   if (!isMarketOpen(world, building.id)) return failure('SHOP_CLOSED');
+
+  if (context.household) {
+    const priced = evaluateHouseholdSale(world, citizen, market, {
+      ownedUnits: carried.units + reserve.units, ownedNutrition: carried.nutrition + knownPantryNutrition,
+      uncoveredNutrition: forecast.uncoveredNutrition, needsMealNow,
+    }, context.household);
+    if (!priced.decision) return needsMealNow || forecast.risk === 'critical' ? failure(priced.failure) : undefined;
+    const { goodId, quantity, kind } = priced.decision;
+    const purchase = planPurchase(world, citizen.id, building.id, goodId, quantity, kind);
+    if (!purchase.ok) return failure(purchase.failure?.perceivedReason ?? 'UNKNOWN_FAILURE');
+    return { kind: 'purchase', targetId: building.id, commands: purchase.commands, forecast, quantity, household: priced.snapshot };
+  }
 
   let stocked = false, affordable = false;
   const offers = Object.values(life.goods).filter(good => good.nutrition >= PANTRY_MIN_NUTRITION && Number.isSafeInteger(market.prices[good.id]) && market.prices[good.id]! > 0);

@@ -1,0 +1,21 @@
+/** The latest household plan and transaction, retained across brains and saves. */
+export type HouseholdFoodStrategy = 'DAILY' | 'SHORT' | 'WEEKLY' | 'EXTENDED';
+
+export interface HouseholdFoodRecord {
+  evaluatedAt: number;
+  reviewAt: number;
+  foodBudgetCents: number;
+  essentialReserveCents: number;
+  expectedFoodCostCents: number;
+  anticipatedFoodDeficitCents: number;
+  nextIncomeAt?: number;
+  strategy?: HouseholdFoodStrategy;
+  lastPurchaseAt?: number;
+  purchasedUnits?: number;
+  spentCents?: number;
+  wasteUnitsAtPurchase?: number;
+}
+
+export function isPredictiveFoodWorkload(workload: string | undefined): boolean {
+  return workload === 'phase10' || workload === 'phase11';
+}

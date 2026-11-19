@@ -2,6 +2,7 @@ import { isUrbanResident, type Citizen, type LifeAction, type LifeResult, type N
 import type { EngineContext } from '../context';
 import { planWorkPayment } from '../economy';
 import { settlePlayerNeeds } from '../player-needs';
+import { foodShelfLifeMinutes, freshFoodQuantity, heldFoodIsFresh } from '@blackwater/core';
 
 const TASK_KIND = 'objects.complete';
 const clamp = (value: number) => Math.round(Math.max(0, Math.min(100, value)) * 1000) / 1000;
@@ -75,7 +76,8 @@ export class ObjectEngine {
     const commands: WorldCommand[] = [
       { type: 'object.reserve', objectId, actorId, until: action.endsAt },
       { type: 'action.start', action },
-      ...Object.entries(affordance.goodsCost).map(([goodId, quantity]): WorldCommand => ({ type: 'goods.adjust', ownerId: actorId, goodId, delta: -quantity, reason: `Preparing ${affordance.kind}: ${action.id}` })),
+      ...Object.entries(affordance.goodsCost).filter(([goodId]) => !(life.foodShelfLife && affordance.kind === 'eat' && foodShelfLifeMinutes(world, goodId)))
+        .map(([goodId, quantity]): WorldCommand => ({ type: 'goods.adjust', ownerId: actorId, goodId, delta: -quantity, reason: `Preparing ${affordance.kind}: ${action.id}` })),
     ];
     if (affordance.feeCents) commands.push({ type: 'money.transfer', from: this.actor(actorId)!.accountId, to: this.payee(object)!, amountCents: affordance.feeCents, reason: `Object access: ${action.id}` });
     const citizen = world.citizens[actorId];
@@ -106,6 +108,7 @@ export class ObjectEngine {
     const actor = this.actor(action.actorId);
     if (!actor) return fail('O participante não está disponível.');
     if (!interrupted && world.time < action.endsAt) return fail('A ação ainda não terminou.');
+    if (!interrupted && !heldFoodIsFresh(world, action.id)) { interrupted = true; cause = 'system'; }
     if (action.actorId === world.player.id) settlePlayerNeeds(this.ctx);
     const elapsed = Math.max(0, Math.min(world.time, action.endsAt) - action.startedAt);
     const fraction = interrupted ? elapsed / (action.endsAt - action.startedAt) : 1;
@@ -113,8 +116,11 @@ export class ObjectEngine {
     const needs = world.citizens[action.actorId] ? npcNeeds(world.citizens[action.actorId]!, elapsed) : { ...world.player.needs };
     if (!foodInterrupted) for (const key of Object.keys(affordance.needDeltas) as (keyof Needs)[]) needs[key] = clamp(needs[key] + affordance.needDeltas[key]! * fraction);
     const commands: WorldCommand[] = [{ type: 'action.finish', actorId: action.actorId, actionId: action.id, status: interrupted ? 'interrupted' : 'completed' }];
-    if (foodInterrupted) for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) commands.push({ type: 'goods.adjust', ownerId: action.actorId, goodId, delta: quantity, reason: `Meal interrupted before consumption: ${action.id}` });
-    else {
+    if (foodInterrupted) {
+      for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) if (!(life.foodShelfLife && foodShelfLifeMinutes(world, goodId))) {
+        commands.push({ type: 'goods.adjust', ownerId: action.actorId, goodId, delta: quantity, reason: `Meal interrupted before consumption: ${action.id}` });
+      }
+    } else {
       const quantity = Object.values(affordance.goodsCost).reduce((a, b) => a + b, 0);
       if (quantity) commands.push({ type: 'life.stats', key: 'consumed', delta: quantity });
     }
@@ -182,7 +188,7 @@ export class ObjectEngine {
     if (building?.kind === 'home' && homeId !== building.id) return 'Este objeto pertence a outra residência.';
     if (affordance.ownerOnly && object.ownerId && object.ownerId !== actorId) return 'Não tens acesso a este objeto.';
     if (affordance.kind === 'work' && (life.jobs[actorId]?.workplaceId !== object.buildingId || !this.remainingShift(actorId))) return 'É necessário um contrato e um turno de trabalho ativo.';
-    for (const [good, quantity] of Object.entries(affordance.goodsCost)) if ((life.inventories[actorId]?.[good] ?? 0) < quantity) return `Falta o recurso: ${good}.`;
+    for (const [good, quantity] of Object.entries(affordance.goodsCost)) if (freshFoodQuantity(world, actorId, good) < quantity) return `Falta o recurso: ${good}.`;
     if (affordance.feeCents && (!this.payee(object) || this.payee(object) === actor.accountId || world.accounts[actor.accountId]!.balanceCents < affordance.feeCents)) return 'Não é possível pagar a utilização.';
     return undefined;
   }

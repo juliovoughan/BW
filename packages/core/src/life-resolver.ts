@@ -6,7 +6,9 @@ import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, v
 import { DevelopmentDraft } from './development/resolver';
 import type { DevelopmentCommand } from './development-model';
 import { isUrbanResident, reservedImmigrationJobs } from './demography/selectors';
-import { hasPantryAccess, pantryInventoryId, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
+import { hasPantryAccess, isPantryInventoryId, pantryInventoryId, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
+import { foodActionHold, foodShelfLifeMinutes, FOOD_STRATEGIES, type FoodStrategyLabel } from './food-shelf-life';
+import { FoodShelfLifeDraft } from './food-shelf-life-draft';
 
 interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean; isTravelling?(id: string): boolean }
 type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
@@ -21,6 +23,7 @@ export class LifeDraft {
   private challenge?: LifeState['challenge'];
   private readonly actionCounts = new Map<string, Partial<Record<ObjectActionKind, number>>>();
   private readonly development: DevelopmentDraft;
+  private food?: FoodShelfLifeDraft;
   constructor(private readonly host: Host) { this.development = new DevelopmentDraft(host); }
   private get life(): LifeState { invariant(this.host.world.life, 'Life extension is not initialized'); return this.host.world.life; }
   private get<K extends Collection>(key: K, id: string): Entry<K> | undefined {
@@ -39,6 +42,43 @@ export class LifeDraft {
   }
   changedInventoryOwners(): Iterable<string> { return this.changes.get('inventories')?.keys() ?? []; }
   inventory(id: string): Readonly<Record<string, number>> | undefined { return this.get('inventories', id); }
+  private changeQuantity(ownerId: string, goodId: string, delta: number): void {
+    const current = this.get('inventories', ownerId);
+    const inventory = current ? this.edit('inventories', ownerId) : {};
+    const next = (inventory[goodId] ?? 0) + delta;
+    integer(next, 'stock quantity');
+    inventory[goodId] = next;
+    if (!current) this.set('inventories', ownerId, inventory);
+  }
+  private shelfLife(): FoodShelfLifeDraft {
+    invariant(this.life.foodShelfLife, 'Food shelf life is not enabled');
+    return this.food ??= new FoodShelfLifeDraft({ world: this.host.world, inventory: ownerId => this.inventory(ownerId),
+      changeQuantity: (ownerId, goodId, delta) => this.changeQuantity(ownerId, goodId, delta) });
+  }
+  private perishable(goodId: string): boolean {
+    return !!this.life.foodShelfLife && !!foodShelfLifeMinutes(this.host.world, goodId);
+  }
+  consumeFood(actorId: string, goodId: string, quantity: number): void {
+    if (this.perishable(goodId)) this.shelfLife().consume(actorId, goodId, quantity);
+    else this.apply({ type: 'goods.adjust', ownerId: actorId, goodId, delta: -quantity, reason: 'Actual food consumption' });
+  }
+  transferFood(fromId: string, toId: string, goodId: string, quantity: number, priceCents?: number, strategy?: FoodStrategyLabel): void {
+    const world = this.host.world;
+    inventoryOwner(world, fromId); inventoryOwner(world, toId);
+    integer(quantity, 'food transfer quantity', 1);
+    invariant(fromId !== toId && this.perishable(goodId), 'Food transfer requires distinct owners and perishable food');
+    if (priceCents !== undefined) integer(priceCents, 'food purchase unit price', 1);
+    invariant(strategy === undefined || priceCents !== undefined && FOOD_STRATEGIES.includes(strategy), 'Invalid food acquisition strategy');
+    this.shelfLife().transfer(fromId, toId, goodId, quantity, priceCents, strategy);
+  }
+  loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void {
+    inventoryOwner(this.host.world, fromId);
+    this.shelfLife().load(fromId, holdId, goodId, quantity, priceCents);
+  }
+  deliverFoodCargo(toId: string, holdId: string, goodId: string): number {
+    inventoryOwner(this.host.world, toId);
+    return this.shelfLife().deliver(toId, holdId, goodId);
+  }
   private actor(id: string): Player | Citizen { return this.host.actor(id); }
   private pantryKey(actorId: string, goodId: string, quantity: number): string {
     const world = this.host.world, citizen = this.host.citizen(actorId);
@@ -57,7 +97,9 @@ export class LifeDraft {
     const key = this.pantryKey(actorId, goodId, quantity);
     const stock = this.get('inventories', key);
     invariant(stock && (stock[goodId] ?? 0) >= quantity, 'Insufficient owned pantry food');
-    const inventory = this.edit('inventories', key), remaining = inventory[goodId]! - quantity;
+    const perishable = this.perishable(goodId);
+    if (perishable) this.shelfLife().consume(key, goodId, quantity);
+    const inventory = this.edit('inventories', key), remaining = inventory[goodId]! - (perishable ? 0 : quantity);
     if (remaining) inventory[goodId] = remaining;
     else delete inventory[goodId];
     if (!pantryUnits(inventory)) this.set('inventories', key, undefined);
@@ -69,15 +111,23 @@ export class LifeDraft {
         inventoryOwner(world, command.ownerId); lifeId(command.goodId, 'good');
         invariant(Object.hasOwn(this.life.goods, command.goodId), `Unknown good ${command.goodId}`);
         invariant(Number.isSafeInteger(command.delta) && command.delta !== 0, 'Goods delta must be a nonzero integer'); lifeId(command.reason, 'goods reason');
-        let inventory = this.get('inventories', command.ownerId);
-        if (!inventory) { inventory = {}; this.set('inventories', command.ownerId, inventory); } else inventory = this.edit('inventories', command.ownerId);
-        const next = (inventory[command.goodId] ?? 0) + command.delta;
-        integer(next, 'stock quantity'); inventory[command.goodId] = next; break;
+        if (this.perishable(command.goodId)) this.shelfLife().adjust(command.ownerId, command.goodId, command.delta);
+        else this.changeQuantity(command.ownerId, command.goodId, command.delta);
+        break;
       }
+      case 'food.transfer':
+        this.transferFood(command.fromId, command.toId, command.goodId, command.quantity, command.priceCents, command.strategy);
+        break;
+      case 'food.expire':
+        lifeId(command.ownerId, 'food owner');
+        this.shelfLife().expire(command.ownerId);
+        if (isPantryInventoryId(command.ownerId) && !pantryUnits(this.get('inventories', command.ownerId))) this.set('inventories', command.ownerId, undefined);
+        break;
       case 'pantry.store': {
         const { actorId, goodId, quantity } = command;
         const key = this.pantryKey(actorId, goodId, quantity), previous = this.get('inventories', key);
         invariant(pantryUnits(previous) + quantity <= PANTRY_CAPACITY, 'Pantry capacity exceeded');
+        if (this.perishable(goodId)) { this.shelfLife().transfer(actorId, key, goodId, quantity); break; }
         this.apply({ type: 'goods.adjust', ownerId: actorId, goodId, delta: -quantity, reason: 'Move owned food to home pantry' });
         const inventory = previous ? this.edit('inventories', key) : {};
         inventory[goodId] = (inventory[goodId] ?? 0) + quantity;
@@ -121,6 +171,9 @@ export class LifeDraft {
           const home = this.get('profiles', action.actorId)?.homeId ?? world.citizens[action.actorId]?.homeId;
           invariant(home === object.buildingId, 'Object belongs to another residence');
         }
+        if (this.life.foodShelfLife && action.kind === 'eat') for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) {
+          if (this.perishable(goodId)) this.shelfLife().load(action.actorId, foodActionHold(action.id), goodId, quantity);
+        }
         this.set('activeActions', action.actorId, structuredClone(action)); break;
       }
       case 'action.finish': {
@@ -128,6 +181,7 @@ export class LifeDraft {
         invariant(action && action.id === command.actionId, 'No matching active action');
         invariant(command.status === 'completed' || command.status === 'interrupted', 'Invalid action finish status');
         invariant(command.status === 'interrupted' || now >= action.endsAt, 'Action cannot complete early');
+        if (this.life.foodShelfLife && action.kind === 'eat') this.shelfLife().finishHeldAction(action.actorId, foodActionHold(action.id), command.status === 'interrupted');
         if (command.status === 'completed') {
           const counts = this.actionCounts.get(action.actorId) ?? { ...this.life.actionCounts?.[action.actorId] };
           const next = (counts[action.kind] ?? 0) + 1; integer(next, 'completed action count');
@@ -209,7 +263,10 @@ export class LifeDraft {
     if (action) {
       const object = this.edit('objects', action.objectId);
       const affordance = this.life.objectDefinitions[object.definitionId]?.actions.find(a => a.id === action.affordanceId);
-      if (action.kind === 'eat') for (const [goodId, count] of Object.entries(affordance?.goodsCost ?? {})) this.apply({ type: 'goods.adjust', ownerId: actorId, goodId, delta: count, reason: 'Prepared food returned after death' });
+      if (action.kind === 'eat') {
+        if (this.life.foodShelfLife) this.shelfLife().finishHeldAction(actorId, foodActionHold(action.id), true);
+        for (const [goodId, count] of Object.entries(affordance?.goodsCost ?? {})) if (!this.perishable(goodId)) this.apply({ type: 'goods.adjust', ownerId: actorId, goodId, delta: count, reason: 'Prepared food returned after death' });
+      }
       if (object.reservedBy === actorId) { delete object.reservedBy; delete object.reservedUntil; }
       this.set('activeActions', actorId, undefined);
     }
@@ -224,6 +281,7 @@ export class LifeDraft {
       if (value === undefined) delete target[id]; else target[id] = value;
     }
     for (const [key, value] of this.stats) this.life.stats[key] = value;
+    this.food?.commit();
     if (this.needsAt !== undefined) this.life.lastNeedsAt = this.needsAt;
     if (this.challenge !== undefined) this.life.challenge = this.challenge;
     if (this.actionCounts.size) {
@@ -236,7 +294,7 @@ export class LifeDraft {
 
 export function lifeResources(command: LifeCommand): string[] {
   switch (command.type) {
-    case 'goods.adjust': case 'life.stats': return [];
+    case 'goods.adjust': case 'life.stats': case 'food.transfer': case 'food.expire': return [];
     case 'pantry.store': return [`citizen:${command.actorId}:pantry`];
     case 'market.price': return [`market:${command.buildingId}:${command.goodId}`];
     case 'object.reserve': case 'object.release': return [`object:${command.objectId}`];

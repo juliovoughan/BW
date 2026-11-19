@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sequential Phase09/10 resume controller; metadata only, never loads a world.
+"""Sequential Phase09/10/11 resume controller; metadata only, never loads a world.
 
 Requires a live process/environment. It does not promise automatic continuation
 following environment shutdown. Existing checkpoints remain the recovery source.
@@ -62,7 +62,7 @@ def owner(directory):
         command = Path(f'/proc/{pid}/cmdline').read_bytes().decode().split('\0')
         args = dict(zip(command[command.index('--directory')::2], command[command.index('--directory') + 1::2]))
         valid = boot == value['bootId'] and stat[19] == value['startTick'] and stat[0] != 'Z'
-        valid = valid and any(Path(arg).name in ('phase09-run.ts', 'phase10-run.ts') for arg in command) and Path(args['--directory']).resolve() == directory
+        valid = valid and any(Path(arg).name in ('phase09-run.ts', 'phase10-run.ts', 'phase11-run.ts') for arg in command) and Path(args['--directory']).resolve() == directory
         if not valid:
             raise ValueError('Stale or incompatible run.lock; lock preserved')
     except (OSError, KeyError, IndexError) as error:
@@ -117,14 +117,16 @@ def run(args):
         frozen = identity(baseline)
         audit = read(directory / 'audit09-config.json')
         workload = frozen['config']['workload']
-        driver = 'phase10' if audit.get('version') == 'phase10-audit-v1' else 'phase09'
-        workloads = ('phase09', 'phase10') if driver == 'phase10' else ('phase09',)
+        audit_drivers = {'phase09-audit-v1': ('phase09', ('phase09',)),
+                         'phase10-audit-v1': ('phase10', ('phase09', 'phase10')),
+                         'phase11-audit-v1': ('phase11', ('phase10', 'phase11'))}
+        driver, workloads = audit_drivers.get(audit.get('version'), ('', ()))
         if baseline.get('format') != 'blackwater-endurance' or baseline.get('version') != 1 or workload not in workloads:
-            raise ValueError('Unsupported manifest; requires an existing Phase09/10 audit run')
-        if driver == 'phase10':
+            raise ValueError('Unsupported manifest; requires an existing Phase09/10/11 audit run')
+        if driver != 'phase09':
             if audit.get('workload') != workload or audit.get('recovery') != frozen['config'].get('recovery'):
-                raise ValueError('Phase10 audit configuration differs from the workload')
-            report.update(format='blackwater-phase10-completion')
+                raise ValueError(f'{driver} audit configuration differs from the workload')
+            report.update(format=f'blackwater-{driver}-completion')
         report.update(identity=frozen, auditConfig=audit)
         environment = dict(os.environ, NODE_OPTIONS=audit['nodeOptions'])
         while True:

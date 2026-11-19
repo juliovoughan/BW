@@ -47,6 +47,7 @@ export class ProductionMarketEngine {
         this.signatures.set(id, signature); if (current) this.workerBusiness.set(id, current); else this.workerBusiness.delete(id);
       }
       if (event.commands.includes('transport.arrive') || event.commands.includes('goods.adjust')) for (const id of Object.keys(world.economics!.businesses)) affected.add(id);
+      if (event.source === 'food-expiry') for (const id of event.inventoryOwners ?? []) if (world.economics!.businesses[id]) affected.add(id);
       for (const id of affected) this.must([{ type: 'economic.tick', businessId: id }]);
     }));
   }

@@ -27,3 +27,5 @@ export * from './computational-cache';
 export * from './recovery';
 
 export * from './pantry';
+export * from './household-food';
+export * from './food-shelf-life';

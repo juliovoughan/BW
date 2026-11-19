@@ -25,11 +25,25 @@ async function optionalJson<T>(path: string): Promise<T | undefined> {
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; return undefined; }
 }
 export interface Phase10RunOptions extends Omit<EnduranceOptions, 'workload' | 'diagnostics' | 'profilePopulation' | 'alignBlocksToStart'> {
-  workload?: 'phase09' | 'phase10';
+  workload?: FoodAuditWorkload;
   recovery?: boolean;
   sampleSize?: number;
   traceActors?: boolean;
   memorySampleIntervalMs?: number;
+  extension?: FoodAuditExtension;
+}
+
+type FoodAuditWorkload = 'phase09' | 'phase10' | 'phase11';
+export interface FoodAuditExtension {
+  driverFiles: readonly string[];
+  attach(simulation: Simulation): {
+    interval(): unknown;
+    boundary(complete: boolean): unknown;
+    dispose(): void;
+  };
+}
+function validWorkload(workload: string, extension: FoodAuditExtension | undefined): workload is FoodAuditWorkload {
+  return workload === 'phase10' || (extension ? workload === 'phase11' : workload === 'phase09');
 }
 
 type FoodCounters = ReturnType<Simulation['foodMetrics']>;
@@ -54,18 +68,19 @@ export async function runPhase10(options: Phase10RunOptions) {
   const configPath = await mutableReportOutput(join(resolve(options.directory), 'audit09-config.json'));
   const directory = dirname(configPath), auditDirectory = join(directory, 'audit09');
   await mkdir(auditDirectory, { recursive: true });
-  const driverFiles = ['tools/benchmark/phase10-run.ts', 'tools/benchmark/phase09-run.ts', 'tools/benchmark/phase07-endurance.ts', 'tools/audit/phase08-observer.ts', 'tools/audit/phase08-profiler.ts'];
+  const driverFiles = ['tools/benchmark/phase10-run.ts', 'tools/benchmark/phase09-run.ts', 'tools/benchmark/phase07-endurance.ts', 'tools/audit/phase08-observer.ts', 'tools/audit/phase08-profiler.ts', ...(options.extension?.driverFiles ?? [])];
   const instrumentation = Object.fromEntries(await Promise.all(driverFiles.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
-  const previousConfig = await optionalJson<{ recovery: boolean; sampleSize: number; traceActors: boolean; memorySampleIntervalMs: number; workload: 'phase09' | 'phase10' }>(configPath);
+  const previousConfig = await optionalJson<{ recovery: boolean; sampleSize: number; traceActors: boolean; memorySampleIntervalMs: number; workload: FoodAuditWorkload }>(configPath);
   const recovery = options.recovery ?? previousConfig?.recovery ?? true;
-  const workload = options.workload ?? previousConfig?.workload ?? 'phase10';
-  const config = { version: 'phase10-audit-v1', workload, recovery, sampleSize: options.sampleSize ?? previousConfig?.sampleSize ?? 10, traceActors: options.traceActors ?? previousConfig?.traceActors ?? false,
+  const workload = options.workload ?? previousConfig?.workload ?? (options.extension ? 'phase11' : 'phase10');
+  if (!validWorkload(workload, options.extension)) throw Error(`Unsupported food audit workload: ${workload}`);
+  const config = { version: options.extension ? 'phase11-audit-v1' : 'phase10-audit-v1', workload, recovery, sampleSize: options.sampleSize ?? previousConfig?.sampleSize ?? 10, traceActors: options.traceActors ?? previousConfig?.traceActors ?? false,
     hourMinutes: 60, memorySampleIntervalMs: options.memorySampleIntervalMs ?? previousConfig?.memorySampleIntervalMs ?? 1000, alignedDailyBoundaries: true,
     ctsEnabled: false, computationalCachesInstantiated: false, journalInstantiated: false,
     instrumentation, nodeOptions: process.env.NODE_OPTIONS ?? '', heapLimitBytes: getHeapStatistics().heap_size_limit };
   if (!Number.isSafeInteger(config.sampleSize) || config.sampleSize < 1 || config.sampleSize > 100) throw Error('sampleSize must be between 1 and 100');
   if (!Number.isSafeInteger(config.memorySampleIntervalMs) || config.memorySampleIntervalMs < 1) throw Error('memorySampleIntervalMs must be positive');
-  if (previousConfig) assert.deepEqual(config, previousConfig, 'Phase10 observer/configuration changed; choose a new run');
+  if (previousConfig) assert.deepEqual(config, previousConfig, 'Food observer/configuration changed; choose a new run');
   else {
     if (options.resume) throw Error('Phase10 observer configuration missing; refusing untracked resume');
     const handle = await open(configPath, 'wx');
@@ -74,7 +89,9 @@ export async function runPhase10(options: Phase10RunOptions) {
   const profiler = new AuditProfiler08(undefined, { sampleIntervalMs: config.memorySampleIntervalMs });
   const phases = new Map<string, AuditPhaseToken08>(), streams = new Map<string, FileHandle>();
   let previousFood: FoodCounters | undefined;
+  let supplement: ReturnType<FoodAuditExtension['attach']> | undefined;
   let observer: Phase08Observer | undefined, attemptDirectory = '', startTime = 0, attemptId = '', attached = false;
+  let targetTime = 0;
   const row = async (name: string, value: unknown) => {
     const stream = streams.get(name); if (!stream) throw Error(`Missing Phase10 stream: ${name}`);
     await stream.writeFile(JSON.stringify(value) + '\n');
@@ -86,7 +103,7 @@ export async function runPhase10(options: Phase10RunOptions) {
     const currentFood = simulation.foodMetrics();
     const food = { interval: foodCounterDelta10(currentFood, previousFood ?? currentFood), reserve: simulation.foodReserves() };
     previousFood = currentFood;
-    await row('hourly', { ...aggregate, ...common, recovery: recoveryObservation09(simulation), food });
+    await row('hourly', { ...aggregate, ...common, recovery: recoveryObservation09(simulation), food, ...(supplement ? { household: supplement.interval() } : {}) });
     if (config.traceActors) await row('actors', { ...common, sampled, sampleTransitionTrace });
     await memory();
   };
@@ -101,6 +118,7 @@ export async function runPhase10(options: Phase10RunOptions) {
     },
     async start(simulation, context) {
       attemptId = context.attemptId; startTime = context.previous?.startTime ?? simulation.world.time;
+      targetTime = context.config.durationMinutes + startTime;
       attemptDirectory = join(auditDirectory, attemptId); await mkdir(attemptDirectory, { recursive: true });
       for (const name of ['hourly', 'performance', 'memory', 'turns', ...(config.traceActors ? ['actors'] : [])]) streams.set(name, await open(join(attemptDirectory, `${name}.jsonl`), 'wx'));
       const restored = context.previous ? await optionalJson<{ boundary: { portableSha256: string }; state: Phase08ObserverState }>(join(auditDirectory, `observer-${context.previous.boundary.commitId}.json`)) : undefined;
@@ -110,6 +128,7 @@ export async function runPhase10(options: Phase10RunOptions) {
       assert.equal(recoveryObservation09(simulation).enabled, recovery, 'Loaded canonical recovery mode differs from audit configuration');
       observer = new Phase08Observer(simulation, { sampleSize: config.sampleSize, ...(restored ? { state: restored.state } : {}) });
       profiler.attach(simulation); attached = true;
+      supplement = options.extension?.attach(simulation);
       await atomic(join(attemptDirectory, 'started.json'), { at: new Date().toISOString(), context, config, source: await sourceProvenance(), instrumentation,
         notes: ['One operational world; observation never consumes RNG or changes plans.', 'Hourly rows after the last confirmed checkpoint are unconfirmed evidence.',
           'ARP on/off changes behavior deliberately; do not require equal hashes between these two modes.', 'CTS and computational caches are not instantiated.',
@@ -123,6 +142,7 @@ export async function runPhase10(options: Phase10RunOptions) {
       const day = (boundary.time - startTime) / 1440, profile = profiler.daySummary(Math.floor(day));
       const record = { at: boundary.time, day, attemptId, boundary, profile, recovery: recoveryObservation09(simulation), canonical: detail,
         food: { attemptCumulative: simulation.foodMetrics(), reserve: simulation.foodReserves() },
+        ...(supplement ? { household: supplement.boundary(boundary.time === targetTime) } : {}),
         marketHours: Object.values(simulation.world.life?.markets ?? {}).map(({ buildingId, opensAt, closesAt }) => ({ buildingId, opensAt, closesAt })),
         journal: { active: false, entries: 0, bytes: 0 }, computationalCaches: { active: false, turnBytes: 0, worldBytes: 0 } };
       await row('performance', record); await streams.get('performance')!.sync();
@@ -133,6 +153,7 @@ export async function runPhase10(options: Phase10RunOptions) {
       try {
         if (attached) { await memory(); await atomic(join(attemptDirectory, 'ended.json'), { at: new Date().toISOString(), profile: profiler.summary(), lastObservedAt: observer!.snapshot().at }); }
       } finally {
+        supplement?.dispose(); supplement = undefined;
         observer?.dispose(); observer = undefined; profiler.dispose(); attached = false;
         for (const stream of streams.values()) { await stream.sync(); await stream.close(); } streams.clear();
       }
@@ -144,21 +165,22 @@ export async function runPhase10(options: Phase10RunOptions) {
   } finally { if (!attached) profiler.dispose(); }
 }
 
-export async function phase10RunCli(argv = process.argv.slice(2)) {
+export async function phase10RunCli(argv = process.argv.slice(2), extension?: FoodAuditExtension) {
   const args = argumentsMap(argv), directory = args.get('directory');
-  if (!directory) throw Error('Use --directory PATH [--workload phase10|phase09] [--population 3000 --days 30] [--resume true] [--recovery true|false]');
+  const supported = extension ? 'phase11|phase10' : 'phase10|phase09';
+  if (!directory) throw Error(`Use --directory PATH [--workload ${supported}] [--population 3000 --days 30] [--resume true] [--recovery true|false]`);
   if (args.get('inspect') === 'true') { const result = await inspectEndurance07(resolve(directory)); console.log(JSON.stringify(result)); return result; }
   if (args.has('days') && args.has('minutes')) throw Error('Choose --days or --minutes');
   if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw Error('--recovery must be true or false');
   const workload = args.get('workload');
-  if (workload !== undefined && workload !== 'phase09' && workload !== 'phase10') throw Error('Use --workload phase10|phase09');
+  if (workload !== undefined && !validWorkload(workload, extension)) throw Error(`Use --workload ${supported}`);
   const integer = (key: string) => args.has(key) ? integerArgument(args, key, 0) : undefined;
   const resume = args.get('resume') === 'true', controller = new AbortController();
   let interruption: { signal: string; receivedAt: string } | undefined;
   const abort = (signal: string) => { interruption = { signal, receivedAt: new Date().toISOString() }; controller.abort(Error(signal)); };
   const int = () => abort('SIGINT'), term = () => abort('SIGTERM'); process.on('SIGINT', int); process.on('SIGTERM', term);
   try {
-    const result = await runPhase10({ directory, resume, workload, seed: args.get('seed'), population: integer('population') ?? (resume ? undefined : 3000),
+    const result = await runPhase10({ directory, resume, workload, extension, seed: args.get('seed'), population: integer('population') ?? (resume ? undefined : 3000),
       durationMinutes: args.has('days') ? integerArgument(args, 'days', 0) * 1440 : integer('minutes') ?? (resume ? undefined : 30 * 1440),
       ...(args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {}),
       maxBlocks: integer('max-blocks'), budgetMs: integer('budget-ms'), sampleSize: integer('sample-size'),

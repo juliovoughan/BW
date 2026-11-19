@@ -1,4 +1,4 @@
-import { pantryAtHome, getEffectivePersonality, isInTransit, type WorldState } from '@blackwater/core';
+import { freshFoodQuantity, isPredictiveFoodWorkload, pantryAtHome, pantryInventoryId, getEffectivePersonality, isInTransit, type WorldState } from '@blackwater/core';
 import type { ActionFailure, RecoveryContext, RecoveryOption } from '../../../core/src/recovery/model';
 import { actorFor, isMarketOpen } from '../economy/planning';
 
@@ -6,6 +6,7 @@ export interface RecoveryContextOptions {
   /** Previously perceived options may be stale. Their remote sources are never refreshed here. */
   rememberedOptions?: readonly RecoveryOption[];
   maxOptions?: number;
+  foodCashCents?: number;
 }
 const lexical = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
 const DAY = 1440;
@@ -42,11 +43,13 @@ export function createRecoveryContext(world: WorldState, actorId: string, _failu
   const actor = actorFor(world, actorId), life = world.life;
   if (!actor || !life) return undefined;
   const citizen = world.citizens[actorId], social = world.society?.actors[actorId];
-  const cashCents = world.accounts[actor.accountId]?.balanceCents ?? 0;
+  const cashCents = settings.foodCashCents ?? world.accounts[actor.accountId]?.balanceCents ?? 0;
   const food = Object.values(life.goods).filter(good => good.nutrition >= 10).sort((a, b) => lexical(a.id, b.id));
-  const pantry = citizen && world.simulationConfig?.workload === 'phase10' ? pantryAtHome(world, citizen) : undefined;
+  const pantry = citizen && isPredictiveFoodWorkload(world.simulationConfig?.workload) ? pantryAtHome(world, citizen) : undefined;
   const ownedFood = food.flatMap(good => {
-    const quantity = (life.inventories[actorId]?.[good.id] ?? 0) + (pantry?.[good.id] ?? 0);
+    const quantity = life.foodShelfLife ? freshFoodQuantity(world, actorId, good.id, world.time + 20)
+      + (pantry && citizen ? freshFoodQuantity(world, pantryInventoryId(actorId, citizen.homeId), good.id, world.time + 20) : 0)
+      : (life.inventories[actorId]?.[good.id] ?? 0) + (pantry?.[good.id] ?? 0);
     return quantity > 0 ? [{ goodId: good.id, quantity, nutrition: good.nutrition }] : [];
   });
   const contract = life.jobs[actorId];
@@ -110,7 +113,8 @@ export function createRecoveryContext(world: WorldState, actorId: string, _failu
       for (const good of food) {
         const price = market.prices[good.id];
         if (!Number.isSafeInteger(price) || price! <= 0) continue;
-        const stocked = (life.inventories[building.id]?.[good.id] ?? 0) > 0;
+        const stocked = (life.foodShelfLife ? freshFoodQuantity(world, building.id, good.id, world.time + 20)
+          : life.inventories[building.id]?.[good.id] ?? 0) > 0;
         visibleSignals.push(`${building.id}:${good.id}:${price}:${Number(open)}:${Number(stocked)}`);
         options.set(`food:${building.id}:${good.id}`, {
           id: `food:${building.id}:${good.id}`, kind: 'buy-known', targetId: building.id, goodId: good.id,

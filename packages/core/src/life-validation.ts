@@ -3,6 +3,7 @@ import type { WorldState } from './model';
 import { invariant, range, tick, validatePosition } from './validation';
 import { assertDevelopmentIntegrity } from './development/validation';
 import { isPantryInventoryId, pantryOwner, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
+import { assertFoodShelfLifeIntegrity } from './food-shelf-life';
 
 export function lifeId(value: unknown, label: string): asserts value is string {
   invariant(typeof value === 'string' && value.trim().length > 0 && !['__proto__', 'prototype', 'constructor'].includes(value), `Invalid ${label}`);
@@ -21,7 +22,7 @@ export function knownActor(world: WorldState, id: string, living = false): void 
 }
 export function inventoryOwner(world: WorldState, id: string): void {
   lifeId(id, 'inventory owner');
-  invariant(world.simulationConfig?.workload !== 'phase10' || !isPantryInventoryId(id), 'Pantry compartments are private');
+  invariant(!isPantryInventoryId(id), 'Pantry compartments are private');
   invariant(id === 'world' || id === world.player.id || Object.hasOwn(world.citizens, id) || Object.hasOwn(world.buildings, id), `Unknown inventory owner ${id}`);
 }
 export function validateObjectDefinition(definition: ObjectDefinition, world: WorldState): void {
@@ -97,7 +98,8 @@ export function assertLifeIntegrity(world: WorldState): void {
     if (profile.homeId !== undefined) invariant(world.buildings[profile.homeId]?.kind === 'home', 'Profile home missing');
   }
   for (const [id, good] of Object.entries(life.goods)) { invariant(id === good.id, 'Good key mismatch'); lifeId(good.name, 'good name'); integer(good.basePriceCents, 'good price', 1); range(good.nutrition, 0, 100, 'good nutrition'); }
-  const hasPantries = world.simulationConfig?.workload === 'phase10';
+  const workload = world.simulationConfig?.workload;
+  const hasPantries = workload === 'phase10' || workload === 'phase11';
   for (const [owner, inventory] of Object.entries(life.inventories)) {
     const pantry = hasPantries && isPantryInventoryId(owner);
     if (pantry) {
@@ -113,6 +115,7 @@ export function assertLifeIntegrity(world: WorldState): void {
     }
     if (pantry) invariant(pantryUnits(inventory) <= PANTRY_CAPACITY, 'Pantry capacity exceeded');
   }
+  assertFoodShelfLifeIntegrity(world);
   for (const [id, market] of Object.entries(life.markets)) {
     invariant(id === market.buildingId && world.buildings[id]?.kind !== 'home' && Object.hasOwn(world.buildings, id), 'Market building missing');
     integer(market.opensAt, 'market opensAt'); integer(market.closesAt, 'market closesAt', 1); invariant(market.opensAt < 1440 && market.closesAt <= 1440 && market.opensAt !== market.closesAt, 'Invalid market hours');

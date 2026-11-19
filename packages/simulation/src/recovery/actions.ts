@@ -1,13 +1,15 @@
 import { shelterContext } from '../population/shelter-context';
-import { pantryAtHome, isInTransit, planJourney, type LifeResult, type WorldCommand } from '@blackwater/core';
+import { freshFoodQuantity, nextFoodExpiry, pantryAtHome, pantryInventoryId, isInTransit, planJourney, type LifeResult, type WorldCommand } from '@blackwater/core';
 import type { FailureReason, RecoveryActionKind, RecoveryOption } from '../../../core/src/recovery/model';
 import type { EngineContext } from '../context';
 import type { EmploymentEngine } from '../economy/employment';
 import { actorFor, observePurchaseFailure, planPurchase } from '../economy/planning';
+import type { HouseholdBudgetPlanner } from '../food/budget';
 
 export interface RecoveryActionServices {
   employment: Pick<EmploymentEngine, 'apply'>;
   society?: { discoverJob(actorId: string, workplaceId: string): LifeResult };
+  householdBudget?: HouseholdBudgetPlanner;
 }
 export interface RecoveryRouteExecution {
   ok: boolean;
@@ -52,11 +54,15 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
   if (world.life.activeActions[actorId]) return wait(Math.max(1, world.life.activeActions[actorId]!.endsAt - now), 'The current real object action must finish.');
   if (isInTransit(world, actorId)) return wait(Math.max(1, world.mobility!.journeys[actorId]!.eta - now), 'The current real journey must finish.');
   if (citizen.activity.until > now && citizen.activity.kind !== 'idle') return wait(citizen.activity.until - now, 'An existing activity remains in progress.');
+  const ownedQuantity = (goodId: string) => world.life!.foodShelfLife ? freshFoodQuantity(world, actorId, goodId, now + 20)
+    + (pantryAtHome(world, citizen) ? freshFoodQuantity(world, pantryInventoryId(actorId, citizen.homeId), goodId, now + 20) : 0)
+    : (world.life!.inventories[actorId]?.[goodId] ?? 0) + (pantryAtHome(world, citizen)?.[goodId] ?? 0);
 
   const approach = (targetId: string, purpose: 'shop' | 'work' | 'home'): RecoveryRouteExecution | undefined => {
     const building = world.buildings[targetId];
     if (!building) return fail('TARGET_UNAVAILABLE', 'The known destination no longer exists.', [], 'travel');
-    if (actor.position.regionId === building.position.regionId && Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) <= (purpose === 'home' ? 4 : 80)) return undefined;
+    const radius = purpose === 'home' || purpose === 'shop' && world.life?.foodShelfLife ? 4 : 80;
+    if (actor.position.regionId === building.position.regionId && Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) <= radius) return undefined;
     // All expanded worlds use the existing paid, persistent mobility service.
     // No instant arrival or ad-hoc position command is allowed as a fallback.
     const travel = planJourney(world, actorId, building.position, purpose, targetId);
@@ -79,15 +85,22 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
   switch (route.kind) {
     case 'consume-owned': {
       const good = route.goodId && world.life.goods[route.goodId];
-      if (!good || good.nutrition < 10 || (world.life.inventories[actorId]?.[good.id] ?? 0) + (pantryAtHome(world, citizen)?.[good.id] ?? 0) < 1) return fail('ITEM_UNAVAILABLE', 'The previously owned meal is no longer accessible.');
+      if (!good || good.nutrition < 10 || ownedQuantity(good.id) < 1) return fail('ITEM_UNAVAILABLE', 'The previously owned meal is no longer accessible.');
       return meal();
     }
     case 'buy-known': {
       if (!route.targetId || !route.goodId) return fail('NO_KNOWN_PROVIDER', 'No known seller and food are attached to this route.');
       const good = world.life.goods[route.goodId];
       if (!good || good.nutrition < 10) return fail('PRECONDITION_CHANGED', 'The proposed product is not a meal.');
-      if ((world.life.inventories[actorId]?.[route.goodId] ?? 0) > 0) return meal();
+      if ((world.life.foodShelfLife ? ownedQuantity(route.goodId) : world.life.inventories[actorId]?.[route.goodId] ?? 0) > 0) return meal();
       const travelling = approach(route.targetId, 'shop'); if (travelling) return travelling;
+      if (world.life.foodShelfLife && (nextFoodExpiry(world, route.targetId, route.goodId) ?? 0) <= now + 20) {
+        return fail('ITEM_UNAVAILABLE', 'The available food would expire before the meal.');
+      }
+      const price = world.life.markets[route.targetId]?.prices[route.goodId];
+      if (services.householdBudget && price && services.householdBudget.plan(citizen, {
+        knownMealPriceCents: price, mealNutrition: good.nutrition, ownedNutrition: 0,
+      }).disposableCents < price) return fail('INSUFFICIENT_FUNDS', 'Essential obligations leave no budget for this purchase.');
       const purchase = planPurchase(world, actorId, route.targetId, route.goodId, 1);
       if (!purchase.ok) return fail(purchase.failure?.perceivedReason ?? 'UNKNOWN_FAILURE', purchase.reason ?? 'The real purchase failed.', observePurchaseFailure(world, actorId, route.targetId, route.goodId));
       return meal(purchase.commands);

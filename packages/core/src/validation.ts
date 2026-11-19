@@ -7,6 +7,7 @@ import { assertColdHistoryIntegrity } from './storage/cold-history';
 import { assertEconomicIntegrity } from './economics';
 import { assertDemographyIntegrity, isUrbanResident } from './demography';
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
+import type { HouseholdFoodRecord } from './household-food';
 import { assertLifeIntegrity } from './life-validation';
 import { assertSocietyIntegrity } from './society';
 import { assertAutonomyIntegrity } from './autonomy';
@@ -36,6 +37,18 @@ export function validatePosition(value: Position, world: Pick<WorldState, 'regio
   invariant(value && typeof value === 'object', 'Position missing');
   finite(value.x, 'position.x'); finite(value.y, 'position.y');
   invariant(typeof value.regionId === 'string' && Object.hasOwn(world.regions, value.regionId), `Unknown region ${value.regionId}`);
+}
+export function validateHouseholdFood(plan: HouseholdFoodRecord, world: Pick<WorldState, 'simulationConfig' | 'time'>): void {
+  invariant(world.simulationConfig?.workload === 'phase11' && plan, 'Household food plan requires Phase11');
+  for (const value of [plan.evaluatedAt, plan.reviewAt, plan.foodBudgetCents, plan.essentialReserveCents, plan.expectedFoodCostCents, plan.anticipatedFoodDeficitCents]) tick(value, 'Household food plan');
+  invariant(plan.reviewAt >= plan.evaluatedAt && plan.evaluatedAt <= world.time, 'Invalid household review interval');
+  if (plan.nextIncomeAt !== undefined) tick(plan.nextIncomeAt, 'Household expected income');
+  if (plan.strategy !== undefined) invariant(plan.strategy === 'DAILY' || plan.strategy === 'SHORT' || plan.strategy === 'WEEKLY' || plan.strategy === 'EXTENDED', 'Invalid food strategy');
+  if (plan.lastPurchaseAt !== undefined) {
+    tick(plan.lastPurchaseAt, 'Household purchase date'); tick(plan.purchasedUnits, 'Household purchase quantity');
+    tick(plan.spentCents, 'Household purchase cost'); tick(plan.wasteUnitsAtPurchase, 'Household waste feedback');
+    invariant(plan.lastPurchaseAt <= plan.evaluatedAt && plan.strategy && plan.purchasedUnits! > 0 && plan.spentCents! > 0, 'Incomplete household purchase feedback');
+  }
 }
 export function validateCitizen(citizen: Citizen, world: Pick<WorldState, 'regions' | 'buildings' | 'accounts'> & Partial<Pick<WorldState,'demography'>>): void {
   invariant(typeof citizen.id === 'string' && citizen.id.length > 0, 'Citizen ID missing');
@@ -104,6 +117,7 @@ export function assertWorldIntegrity(world: WorldState): void {
   for (const [id, citizen] of Object.entries(world.citizens)) {
     invariant(id === citizen.id, `Citizen key mismatch ${id}`); invariant(!entityIds.has(id), `Duplicate entity ${id}`); entityIds.add(id);
     validateCitizen(citizen, world);
+    if (citizen.householdFood !== undefined) validateHouseholdFood(citizen.householdFood, world);
     if (citizen.alive) {
       if (isUrbanResident(world, id)) {
         invariant(world.buildings[citizen.homeId]!.residents.includes(id), `Home does not reference resident ${id}`);
@@ -188,11 +202,12 @@ export function assertWorldIntegrity(world: WorldState): void {
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
   if (world.simulationConfig) {
-    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
+    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
     if (world.simulationConfig.workload !== 'phase04') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
-    if ((world.simulationConfig.workload === 'phase06' || ['phase09', 'phase10'].includes(world.simulationConfig.workload))) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
-    if (['phase09', 'phase10'].includes(world.simulationConfig.workload)) invariant(world.recovery, 'Phase09 requires versioned recovery settings');
+    if (['phase06', 'phase09', 'phase10', 'phase11'].includes(world.simulationConfig.workload)) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
+    if (['phase09', 'phase10', 'phase11'].includes(world.simulationConfig.workload)) invariant(world.recovery, 'Phase09 requires versioned recovery settings');
+    if (world.simulationConfig.workload === 'phase11') invariant(world.life?.foodShelfLife, 'Phase11 requires canonical food shelf life');
     const distances = world.simulationConfig.brainDistances;
     if (distances) {
       for (const value of Object.values(distances)) invariant(Number.isFinite(value) && value >= 0, 'Invalid brain distance');

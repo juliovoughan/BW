@@ -1,3 +1,4 @@
+import { foodCargoHold, foodShelfLifeMinutes } from '../food-shelf-life';
 import type { WorldCommand, WorldState } from '../model';
 import { invariant, finite, tick } from '../validation';
 import type { FreightOrder, FreightRoute, TransportCommand, TransportState } from './model';
@@ -75,7 +76,10 @@ export function assertTransportIntegrity(world: WorldState): void {
 export class TransportDraft {
   private next?: TransportState;
   private ordersCopied = false;
-  constructor(private readonly host: { world: WorldState; apply(command: WorldCommand): void }, private readonly diagnosticOptions: { forceDeepCopy?: boolean } = {}) {}
+  constructor(private readonly host: { world: WorldState; apply(command: WorldCommand): void;
+    loadFoodCargo?(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void;
+    deliverFoodCargo?(toId: string, holdId: string, goodId: string): number;
+  }, private readonly diagnosticOptions: { forceDeepCopy?: boolean } = {}) {}
   private get copyOnWrite(): boolean { return !!this.host.world.economics && !this.diagnosticOptions.forceDeepCopy; }
   private edit(): TransportState {
     invariant(this.host.world.transport, 'Transport not initialized');
@@ -115,15 +119,24 @@ export class TransportDraft {
         invariant(Number.isSafeInteger(price), 'Freight payment overflow');
         this.host.apply({ type: 'money.transfer', from: order.direction === 'import' ? building.accountId : state.outsideAccountId, to: order.direction === 'import' ? state.outsideAccountId : building.accountId, amountCents: price, reason: `Freight ${order.direction}: ${order.goodId} ×${order.quantity}` });
         if (order.transportFeeCents > 0) this.host.apply({ type: 'money.transfer', from: building.accountId, to: state.outsideAccountId, amountCents: order.transportFeeCents, reason: `Freight transport: ${order.id}` });
-        this.host.apply({ type: 'goods.adjust', ownerId: order.direction === 'import' ? 'world' : order.marketId, goodId: order.goodId, delta: -order.quantity, reason: `Freight cargo loaded: ${order.id}` });
+        const from = order.direction === 'import' ? 'world' : order.marketId;
+        if (world.life!.foodShelfLife && foodShelfLifeMinutes(world, order.goodId)) {
+          invariant(this.host.loadFoodCargo, 'Perishable cargo requires transactional food holds');
+          this.host.loadFoodCargo(from, foodCargoHold('external', order.id), order.goodId, order.quantity, order.unitPriceCents);
+        } else this.host.apply({ type: 'goods.adjust', ownerId: from, goodId: order.goodId, delta: -order.quantity, reason: `Freight cargo loaded: ${order.id}` });
         this.writableOrders()[order.id] = structuredClone(order); state.nextOrderSequence++; state.stats.ordersPlaced++; state.stats.feesCents += order.transportFeeCents; break;
       }
       case 'transport.arrive': {
         const order = this.writableOrder(command.orderId); invariant(order?.status === 'in-transit' && command.at === world.time && command.at >= order.eta, 'Freight cannot arrive yet or twice');
         invariant(!isFreightRouteBlocked(world, state.routes[order.routeId]!), 'Freight route is blocked');
-        this.host.apply({ type: 'goods.adjust', ownerId: order.direction === 'import' ? order.marketId : 'world', goodId: order.goodId, delta: order.quantity, reason: `Freight delivered: ${order.id}` });
+        const to = order.direction === 'import' ? order.marketId : 'world';
+        let delivered = order.cargoQuantity;
+        if (world.life!.foodShelfLife && foodShelfLifeMinutes(world, order.goodId)) {
+          invariant(this.host.deliverFoodCargo, 'Perishable cargo requires transactional food holds');
+          delivered = this.host.deliverFoodCargo(to, foodCargoHold('external', order.id), order.goodId);
+        } else this.host.apply({ type: 'goods.adjust', ownerId: to, goodId: order.goodId, delta: order.quantity, reason: `Freight delivered: ${order.id}` });
         order.status = 'delivered'; order.cargoQuantity = 0; order.deliveredAt = command.at; state.stats.ordersDelivered++;
-        state.stats[order.direction === 'import' ? 'imported' : 'exported'] += order.quantity; break;
+        state.stats[order.direction === 'import' ? 'imported' : 'exported'] += delivered; break;
       }
       case 'transport.delay': {
         const order = this.writableOrder(command.orderId); invariant(order?.status === 'in-transit' && command.until > world.time && command.until > order.eta, 'Invalid freight delay');

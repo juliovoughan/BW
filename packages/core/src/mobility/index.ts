@@ -1,7 +1,8 @@
 import type { Citizen, Player, WorldCommand, WorldState } from '../model';
+import { foodCargoHold, foodShelfLifeMinutes } from '../food-shelf-life';
 import { finite, invariant, tick, validatePosition } from '../validation';
 import type { MobilityCommand, MobilityRoute, MobilityState, PersonJourney, RegionalShipment } from './model';
-import { isMobilityRouteBlocked, journeyPosition, planJourney, quoteShipment, remainingRoadCapacity } from './routes';
+import { FOOD_STOP_SERVICE_MINUTES, isMobilityRouteBlocked, journeyPosition, planJourney, quoteShipment, remainingRoadCapacity } from './routes';
 export * from './model';
 export * from './routes';
 
@@ -36,6 +37,14 @@ function validateJourney(journey: PersonJourney, world: WorldState): void {
   else invariant(journey.arrivedAt === undefined, 'Transit/cancelled journey has arrival');
   if (journey.status === 'cancelled') { tick(journey.cancelledAt, 'journey cancellation'); invariant(journey.cancelledAt! <= world.time, 'Future cancellation'); }
   else invariant(journey.cancelledAt === undefined, 'Noncancelled journey has cancellation');
+  if (journey.foodStop !== undefined) {
+    const stop = journey.foodStop;
+    invariant(world.simulationConfig?.workload === 'phase11' && world.citizens[journey.actorId] && journey.purpose === 'shop'
+      && journey.destinationId && world.life?.markets[journey.destinationId] && stop && world.buildings[stop.destinationId]
+      && (stop.purpose === 'home' || stop.purpose === 'work'), 'Invalid food trip continuation');
+    tick(stop.latestArrivalAt, 'food stop deadline');
+    invariant(stop.latestArrivalAt >= journey.startedAt + journey.route.durationMinutes + FOOD_STOP_SERVICE_MINUTES, 'Food stop deadline precedes shopping');
+  }
 }
 function validateShipment(shipment: RegionalShipment, world: WorldState): void {
   invariant(typeof shipment.id === 'string' && positiveInteger(shipment.sequence) && world.buildings[shipment.fromId] && world.buildings[shipment.toId] && shipment.fromId !== shipment.toId, 'Invalid shipment identity/endpoints');
@@ -77,7 +86,7 @@ export function assertMobilityIntegrity(world: WorldState): void {
   invariant(state.stats.journeysArrived + state.stats.journeysCancelled <= state.stats.journeysStarted, 'Invalid completed journey count');
 }
 
-interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; apply(command: WorldCommand): void; account(id: string): { balanceCents: number }; inventory?(id: string): Readonly<Record<string, number>> | undefined }
+interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; apply(command: WorldCommand): void; account(id: string): { balanceCents: number }; inventory?(id: string): Readonly<Record<string, number>> | undefined; loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void; deliverFoodCargo(toId: string, holdId: string, goodId: string): number }
 /** Stock, fare/payment, travel and cargo reservations participate in the existing atomic resolver. */
 export class MobilityDraft {
   private next?: MobilityState;
@@ -132,7 +141,7 @@ export class MobilityDraft {
         const journey = command.journey, actor = this.host.actor(journey.actorId);
         const view = { ...this.view(), accounts: shadowRecord(world.accounts, actor.accountId, { ...world.accounts[actor.accountId]!, balanceCents: this.host.account(actor.accountId).balanceCents }),
           ...(journey.actorId === world.player.id ? { player: actor as Player } : { citizens: shadowRecord(world.citizens, actor.id, actor as Citizen) }) };
-        const planned = planJourney(view, journey.actorId, journey.destination, journey.purpose, journey.destinationId);
+        const planned = planJourney(view, journey.actorId, journey.destination, journey.purpose, journey.destinationId, journey.foodStop);
         invariant(planned.ok && JSON.stringify(planned.journey) === JSON.stringify(journey), planned.reason ?? 'Journey does not match the canonical route/clock/sequence');
         validateJourney(journey, this.view());
         if (journey.route.feeCents > 0) this.host.apply({ type: 'money.transfer', from: actor.accountId, to: state.feeAccountId, amountCents: journey.route.feeCents, reason: `Regional travel: ${journey.id}` });
@@ -167,7 +176,8 @@ export class MobilityDraft {
         const seller = world.buildings[shipment.fromId]!;
         this.host.apply({ type: 'money.transfer', from: buyer.accountId, to: seller.accountId, amountCents: shipment.quantity * shipment.unitPriceCents, reason: `Regional goods: ${shipment.id}` });
         if (shipment.feeCents > 0) this.host.apply({ type: 'money.transfer', from: buyer.accountId, to: state.feeAccountId, amountCents: shipment.feeCents, reason: `Regional freight: ${shipment.id}` });
-        this.host.apply({ type: 'goods.adjust', ownerId: seller.id, goodId: shipment.goodId, delta: -shipment.quantity, reason: `Regional cargo loaded: ${shipment.id}` });
+        if (world.life!.foodShelfLife && foodShelfLifeMinutes(world, shipment.goodId)) this.host.loadFoodCargo(seller.id, foodCargoHold('regional', shipment.id), shipment.goodId, shipment.quantity, shipment.unitPriceCents);
+        else this.host.apply({ type: 'goods.adjust', ownerId: seller.id, goodId: shipment.goodId, delta: -shipment.quantity, reason: `Regional cargo loaded: ${shipment.id}` });
         this.reserve(shipment.route, shipment.quantity); this.shipments.set(shipment.id, structuredClone(shipment)); state.nextSequence++; state.stats.shipmentsStarted++; state.stats.feesCents += shipment.feeCents;
         break;
       }
@@ -175,8 +185,10 @@ export class MobilityDraft {
         invariant(command.at === world.time, 'Arrival must use logical time');
         if (command.kind === 'cargo') {
           const previous = this.shipment(command.id); invariant(previous?.status === 'in-transit' && command.at >= previous.eta && !isMobilityRouteBlocked(this.view(), previous.route), 'Cargo cannot arrive early, blocked or twice');
-          this.host.apply({ type: 'goods.adjust', ownerId: previous.toId, goodId: previous.goodId, delta: previous.cargoQuantity, reason: `Regional cargo delivered: ${previous.id}` });
-          this.shipments.set(command.id, { ...previous, status: 'delivered', cargoQuantity: 0, deliveredAt: command.at }); this.reserve(previous.route, -previous.quantity); state.stats.shipmentsDelivered++; state.stats.goodsDelivered += previous.quantity;
+          let delivered = previous.cargoQuantity;
+          if (world.life!.foodShelfLife && foodShelfLifeMinutes(world, previous.goodId)) delivered = this.host.deliverFoodCargo(previous.toId, foodCargoHold('regional', previous.id), previous.goodId);
+          else this.host.apply({ type: 'goods.adjust', ownerId: previous.toId, goodId: previous.goodId, delta: previous.cargoQuantity, reason: `Regional cargo delivered: ${previous.id}` });
+          this.shipments.set(command.id, { ...previous, status: 'delivered', cargoQuantity: 0, deliveredAt: command.at }); this.reserve(previous.route, -previous.quantity); state.stats.shipmentsDelivered++; state.stats.goodsDelivered += delivered;
         } else {
           const previous = this.journey(command.id); invariant(previous?.status === 'in-transit' && command.at >= previous.eta && !isMobilityRouteBlocked(this.view(), previous.route), 'Person cannot arrive early, blocked or twice');
           this.host.actor(previous.actorId); this.settleNeeds(previous.actorId);

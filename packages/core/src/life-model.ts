@@ -1,5 +1,6 @@
 import type { Needs, Position, Tick } from './model';
 import type { DevelopmentCommand, DevelopmentState } from './development-model';
+import type { FoodShelfLifeState, FoodStrategyLabel } from './food-shelf-life';
 
 export interface CharacterAppearance { gender: 'female' | 'male' | 'nonbinary'; hairStyle: string; face: string; skin: number; hair: number; shirt: number }
 export interface AcquiredTrait { id: string; source: 'scenario' | 'creation' | 'challenge' | 'gameplay'; acquiredAt: Tick }
@@ -18,6 +19,7 @@ export interface ChallengeState { definitionId: string; startedAt: Tick; complet
 export interface LifeState {
   version: 1 | 2; development?: DevelopmentState; profiles: Record<string, CharacterProfile>; goods: Record<string, GoodDefinition>;
   inventories: Record<string, Record<string, number>>; markets: Record<string, Market>;
+  foodShelfLife?: FoodShelfLifeState;
   objectDefinitions: Record<string, ObjectDefinition>; objects: Record<string, UsableObject>;
   activeActions: Record<string, LifeAction>; jobs: Record<string, EmploymentContract>;
   actionCounts?: Record<string, Partial<Record<ObjectActionKind, number>>>;
@@ -28,6 +30,8 @@ export interface LifeState {
 export type LifeCommand =
   | DevelopmentCommand
   | { type: 'goods.adjust'; ownerId: string; goodId: string; delta: number; reason: string }
+  | { type: 'food.transfer'; fromId: string; toId: string; goodId: string; quantity: number; priceCents?: number; strategy?: FoodStrategyLabel }
+  | { type: 'food.expire'; ownerId: string }
   | { type: 'pantry.store'; actorId: string; goodId: string; quantity: number }
   | { type: 'market.price'; buildingId: string; goodId: string; priceCents: number }
   | { type: 'object.reserve'; objectId: string; actorId: string; until: Tick }

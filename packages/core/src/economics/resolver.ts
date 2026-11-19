@@ -7,8 +7,10 @@ import type { BusinessState, EconomicCommand, EconomicState } from './model';
 import { newBusiness } from './initialize';
 import { openingCapitalRequirement, prepareProduction, shiftOverlap } from './production';
 import { validateBusiness } from './validation';
+import { foodShelfLifeMinutes, type FoodStrategyLabel } from '../food-shelf-life';
+import { isInTransit } from '../mobility/routes';
 
-interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; account(id: string): Account; apply(command: WorldCommand): void; consumePantry(actorId: string, goodId: string, quantity: number): void; inventory?(id: string): Readonly<Record<string, number>> | undefined }
+interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; account(id: string): Account; apply(command: WorldCommand): void; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; inventory?(id: string): Readonly<Record<string, number>> | undefined; isTravelling?(id: string): boolean }
 const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
 /** Uses the existing copy-on-write world transaction; no second money/stock ledger is created. */
 export class EconomicDraft {
@@ -32,10 +34,16 @@ export class EconomicDraft {
     invariant(Number.isSafeInteger(delta) && delta !== 0, 'Invalid economic goods change');
     const stock = this.inventory(ownerId);
     // The life draft may already have moved a purchase into a pantry in this proposal.
-    const base = this.host.world.simulationConfig?.workload === 'phase10' && this.host.inventory
+    const workload = this.host.world.simulationConfig?.workload;
+    const base = (workload === 'phase10' || workload === 'phase11') && this.host.inventory
       ? this.host.inventory(ownerId) : stock;
     const next = (base?.[goodId] ?? 0) + delta; invariant(integer(next), 'Economic stock shortage/overflow');
     stock[goodId] = next; this.host.apply({ type: 'goods.adjust', ownerId, goodId, delta, reason });
+  }
+  private transferFood(fromId: string, toId: string, goodId: string, quantity: number, priceCents?: number, strategy?: FoodStrategyLabel): void {
+    this.host.apply({ type: 'food.transfer', fromId, toId, goodId, quantity, ...(priceCents === undefined ? {} : { priceCents }), ...(strategy === undefined ? {} : { strategy }) });
+    this.inventory(fromId)[goodId] = this.host.inventory?.(fromId)?.[goodId] ?? 0;
+    this.inventory(toId)[goodId] = this.host.inventory?.(toId)?.[goodId] ?? 0;
   }
   private transfer(from: string, to: string, amountCents: number, reason: string): void { if (amountCents) this.host.apply({ type: 'money.transfer', from, to, amountCents, reason }); }
   private tick(b: BusinessState): void {
@@ -60,8 +68,11 @@ export class EconomicDraft {
           if (!actor || ('alive' in actor && !actor.alive) || !isUrbanResident(world, actorId)) continue;
           if (world.life!.activeActions[actorId]?.kind === 'eat') continue;
           if (actor.needs.hunger < 70 || Object.values(world.life!.goods).some(g => g.nutrition >= 10 && (this.inventory(actor.id)[g.id] ?? 0) > 0)) continue;
-          this.goods(b.id, b.productId, -1, 'Staff meal retention benefit from actual production');
-          this.goods(actor.id, b.productId, 1, 'Earned staff meal; must still be consumed');
+          if (world.life!.foodShelfLife) this.transferFood(b.id, actor.id, b.productId, 1);
+          else {
+            this.goods(b.id, b.productId, -1, 'Staff meal retention benefit from actual production');
+            this.goods(actor.id, b.productId, 1, 'Earned staff meal; must still be consumed');
+          }
           state.stats.staffMealsProvided++; available--;
         }
       }
@@ -94,7 +105,7 @@ export class EconomicDraft {
         social: clamp(actor.needs.social - elapsed * .018), safety: clamp(actor.needs.safety + elapsed * .08) };
       if (action.kind !== 'eat') for (const key of Object.keys(affordance.needDeltas) as (keyof Citizen['needs'])[]) actor.needs[key] = clamp(actor.needs[key] + affordance.needDeltas[key]! * fraction);
       if (action.kind === 'eat') {
-        for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) if (quantity > 0) this.goods(actor.id, goodId, quantity, 'Prepared meal returned on business closure');
+        for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) if (quantity > 0 && !(world.life!.foodShelfLife && foodShelfLifeMinutes(world, goodId))) this.goods(actor.id, goodId, quantity, 'Prepared meal returned on business closure');
       } else {
         for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) if (quantity > 0) {
           this.host.apply({ type: 'life.stats', key: 'consumed', delta: quantity });
@@ -197,6 +208,7 @@ export class EconomicDraft {
       const good = world.life!.goods[command.goodId]; invariant(good && good.nutrition > 0 && integer(command.quantity) && command.quantity > 0 && command.quantity <= 1000, 'Invalid consumption');
       invariant(command.pantry === undefined || command.pantry === true, 'Invalid food source');
       if (command.pantry) this.host.consumePantry(actor.id, good.id, command.quantity);
+      else if (world.life!.foodShelfLife && foodShelfLifeMinutes(world, good.id)) this.host.consumeFood(actor.id, good.id, command.quantity);
       else this.goods(actor.id, good.id, -command.quantity, 'Actual food consumption');
       this.host.apply({ type: 'life.stats', key: 'consumed', delta: command.quantity });
       state.consumedGoods[good.id] = (state.consumedGoods[good.id] ?? 0) + command.quantity; state.nutritionCorrectionUnits += command.quantity * ((good.id === 'water' ? 0 : good.nutrition) - 40); return;
@@ -210,8 +222,11 @@ export class EconomicDraft {
       const actor = this.host.actor(command.actorId), premises = this.host.building(b.id), market = world.life!.markets[b.id]!, price = market.prices[command.goodId];
       invariant(isUrbanResident(world, actor.id) && actor.position.regionId === premises.position.regionId && shiftOverlap(now, now + 1, market.opensAt, market.closesAt) === 1 && !world.life!.activeActions[actor.id] && price && integer(price) && actor.accountId !== premises.accountId, 'Purchase access/preconditions failed');
       if (actor.id === world.player.id) invariant(Math.hypot(Math.max(0, Math.abs(actor.position.x - premises.position.x) - premises.width / 2), Math.max(0, Math.abs(actor.position.y - premises.position.y) - premises.height / 2)) <= 80, 'Approach the market');
+      else if (world.life!.foodShelfLife) invariant(!(this.host.isTravelling?.(actor.id) ?? isInTransit(world, actor.id)) && Math.hypot(actor.position.x - premises.position.x, actor.position.y - premises.position.y) <= 4, 'Approach the market before purchase');
       this.transfer(actor.accountId, premises.accountId, price * command.quantity, `Purchase: ${command.goodId} ×${command.quantity} from ${b.id}`);
-      this.goods(b.id, command.goodId, -command.quantity, 'Retail sale'); this.goods(actor.id, command.goodId, command.quantity, 'Retail purchase'); this.host.apply({ type: 'life.stats', key: 'trades', delta: 1 });
+      if (world.life!.foodShelfLife && foodShelfLifeMinutes(world, command.goodId)) this.transferFood(b.id, actor.id, command.goodId, command.quantity, price, command.strategy);
+      else { this.goods(b.id, command.goodId, -command.quantity, 'Retail sale'); this.goods(actor.id, command.goodId, command.quantity, 'Retail purchase'); }
+      this.host.apply({ type: 'life.stats', key: 'trades', delta: 1 });
       const equivalents = command.goodId === 'cracker' ? command.quantity / 2 : command.goodId === 'bread' ? command.quantity : 0;
       b.periodSales += equivalents; b.totalSales += equivalents; b.periodRevenueCents += price * command.quantity; b.totalRevenueCents += price * command.quantity; b.saleSequence++;
       prepareProduction(world, b, this.inventory(b.id)); return;

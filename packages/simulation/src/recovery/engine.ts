@@ -1,5 +1,5 @@
 import {
-  isInTransit, isUrbanResident, mayRetryRecoveryAction, planRecovery, reactivateRecovery, recordRecoveryFailure,
+  FOOD_STOP_SERVICE_MINUTES, isInTransit, isPredictiveFoodWorkload, isUrbanResident, mayRetryRecoveryAction, planRecovery, reactivateRecovery, recordRecoveryFailure,
   type ActionFailure, type RecoveryActionKind, type RecoveryActor, type RecoveryContext, type RecoveryResult, type RecoveryStats,
   type ScheduledTask, type TaskOutcome, type WorldCommand,
 } from '@blackwater/core';
@@ -35,9 +35,13 @@ export class AdaptiveRecoveryEngine {
       scheduledCohorts: [...this.cohorts.keys()].filter(key => this.ctx.scheduler.getTask(this.taskId(key))).length };
   }
   private context(id: string, failure?: ActionFailure, actor = this.ctx.world.recovery?.actors[id]): RecoveryContext | undefined {
-    return createRecoveryContext(this.ctx.world, id, failure, {
+    const { world } = this.ctx, citizen = world.citizens[id];
+    const foodCash = citizen && this.services.householdBudget && (failure?.action ?? actor?.objective?.action ?? actor?.failures.at(-1)?.action) === 'eat'
+      ? this.services.householdBudget.plan(citizen, { knownMealPriceCents: 0, mealNutrition: 40, ownedNutrition: 0 }).disposableCents : undefined;
+    return createRecoveryContext(world, id, failure, {
       rememberedOptions: actor?.subgoals.flatMap(goal => goal.route ? [goal.route] : []),
       maxOptions: this.ctx.world.recovery?.settings.maxOptions,
+      ...(foodCash !== undefined ? { foodCashCents: foodCash } : {}),
     });
   }
   /** Commands let a failed routine and its recovery memory commit atomically. */
@@ -174,10 +178,12 @@ export class AdaptiveRecoveryEngine {
     // In Phase10 the population task owns the pending outcome of a routine.
     // Recovery has higher scheduler priority, so replacing an activity right
     // on its completion minute can drop the meal, wage or other effect.
-    const completionDue = world.simulationConfig?.workload === 'phase10' && citizen.activity.until === now;
+    const completionDue = isPredictiveFoodWorkload(world.simulationConfig?.workload) && citizen.activity.until === now;
     const routinePending = citizen.activity.kind !== 'idle' && (citizen.activity.until > now || completionDue);
+    const journey = world.mobility?.journeys[id];
+    const shopping = journey?.foodStop && journey.status === 'arrived' && journey.arrivedAt !== undefined && now <= journey.arrivedAt + FOOD_STOP_SERVICE_MINUTES;
     const ongoing = world.life?.activeActions[id]?.endsAt
-      ?? (isInTransit(world, id) ? world.mobility!.journeys[id]!.eta : routinePending ? citizen.activity.until : undefined);
+      ?? (isInTransit(world, id) ? journey!.eta : routinePending ? citizen.activity.until : shopping ? journey!.arrivedAt! + FOOD_STOP_SERVICE_MINUTES : undefined);
     if (ongoing !== undefined) {
       this.commit([{ type: 'recovery.actor', actor: { ...original, updatedAt: now, nextAt: Math.max(now + 1, ongoing + 1) } }]); return;
     }

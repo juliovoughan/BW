@@ -1,3 +1,4 @@
+import { foodShelfLifeMinutes } from '../food-shelf-life';
 import type { Account, Building, Citizen, Player, WorldCommand, WorldState } from '../model';
 import { invariant, validateCitizen, assertWorldIntegrity } from '../validation';
 import { admissionComponents, immigrantId, nextImmigrantSequence, type AdmissionComponents } from './admission';
@@ -61,7 +62,7 @@ export class DemographyDraft {
         social: clamp(citizen.needs.social - objectElapsed * .018), safety: clamp(citizen.needs.safety + objectElapsed * .08) };
       if (action.kind !== 'eat') for (const key of Object.keys(affordance.needDeltas) as (keyof Citizen['needs'])[]) citizen.needs[key] = clamp(citizen.needs[key] + affordance.needDeltas[key]! * fraction);
       if (action.kind === 'eat') {
-        for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) if (quantity) this.host.apply({ type: 'goods.adjust', ownerId: citizen.id, goodId, delta: quantity, reason: 'Unconsumed meal returned before relocation' });
+        for (const [goodId, quantity] of Object.entries(affordance.goodsCost)) if (quantity && !(world.life!.foodShelfLife && foodShelfLifeMinutes(world, goodId))) this.host.apply({ type: 'goods.adjust', ownerId: citizen.id, goodId, delta: quantity, reason: 'Unconsumed meal returned before relocation' });
       }
       if ((action.kind === 'read' || action.kind === 'work') && objectElapsed > 0 && world.life?.development?.actors[citizen.id]) this.host.apply({ type: 'development.record', evidence: {
         id: `${action.id}:practice`, actorId: citizen.id, kind: 'practice', targetId: action.kind === 'read' ? 'study' : 'service', at: now, minutes: objectElapsed, cause: 'system',

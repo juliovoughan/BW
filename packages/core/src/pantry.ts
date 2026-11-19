@@ -35,7 +35,7 @@ interface PantryAccess {
 }
 
 export function hasPantryAccess(world: WorldState, citizen: Citizen, staged: PantryAccess = {}): boolean {
-  if (world.simulationConfig?.workload !== 'phase10' || !citizen.alive || citizen.age < 18) return false;
+  if (!(world.simulationConfig?.workload === 'phase10' || world.simulationConfig?.workload === 'phase11') || !citizen.alive || citizen.age < 18) return false;
   if (!(staged.resident ?? isUrbanResident(world, citizen.id)) || (staged.travelling ?? isInTransit(world, citizen.id))) return false;
   if (staged.busy ?? !!world.life?.activeActions[citizen.id]) return false;
   const home = world.buildings[citizen.homeId], at = citizen.position;

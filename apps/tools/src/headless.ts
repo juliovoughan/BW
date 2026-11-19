@@ -10,7 +10,7 @@ const args = argumentsMap();
 const workload = args.get('workload');
 if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw new Error('--recovery must be true or false');
 const recovery = args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {};
-if (workload !== undefined && workload !== 'phase03' && workload !== 'phase04' && workload !== 'phase05' && workload !== 'phase06' && workload !== 'phase09' && workload !== 'phase10') throw new Error('--workload must be phase03, phase04, phase05, phase06, phase09 or phase10.');
+if (workload !== undefined && workload !== 'phase03' && workload !== 'phase04' && workload !== 'phase05' && workload !== 'phase06' && workload !== 'phase09' && workload !== 'phase10' && workload !== 'phase11') throw new Error('--workload must be phase03, phase04, phase05, phase06, phase09, phase10 or phase11.');
 if ((args.has('load') || args.has('load-checkpoint') || args.has('load-journal')) && (args.has('scenario') || args.has('challenge'))) throw new Error('A loaded character cannot be recreated.');
 const creation = args.has('challenge') ? creationOptionsSchema.parse({ mode: 'challenge', challengeId: args.get('challenge') })
   : ['scenario', 'name', 'trait', 'gender'].some(key => args.has(key)) ? creationOptionsSchema.parse({
@@ -92,7 +92,8 @@ console.log(JSON.stringify({
   urban: simulation.urban?.city(),
   clock: calendarAt(simulation.world.time), advance, elapsedMs, durabilityMs, batches,
   ...(simulation.world.recovery ? { recovery: simulation.recovery.metrics() } : {}),
-  ...(simulation.world.simulationConfig?.workload === 'phase10' ? { food: simulation.foodMetrics(), reserves: simulation.foodReserves() } : {}),
+  ...(simulation.world.simulationConfig?.workload === 'phase10' || simulation.world.simulationConfig?.workload === 'phase11' ? { food: simulation.foodMetrics(), reserves: simulation.foodReserves() } : {}),
+  ...(simulation.world.simulationConfig?.workload === 'phase11' ? { householdFood: simulation.householdFoodMetrics(), foodExpiry: simulation.foodExpiryMetrics() } : {}),
   brains: simulation.population.brainCounts(), stats: simulation.world.stats,
   player: { ...simulation.world.player, profile: simulation.world.life?.profiles[simulation.world.player.id], goods: simulation.world.life?.inventories[simulation.world.player.id], job: simulation.world.life?.jobs[simulation.world.player.id] },
   life: { stats: simulation.world.life?.stats, challenge: simulation.challenges.status(), expenses: simulation.world.life?.expenses },

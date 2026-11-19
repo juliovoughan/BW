@@ -7,11 +7,11 @@ import { EventBus } from './events';
 import { LifeDraft, lifeResources } from './life-resolver';
 import type { LifeCommand } from './life-model';
 import { ExtensionDraft, extensionResources, isExtensionCommand } from './extension-draft';
-import { finite, invariant, tick, validateCitizen, validatePosition, validateRegion } from './validation';
+import { finite, invariant, tick, validateCitizen, validateHouseholdFood, validatePosition, validateRegion } from './validation';
 import { isUrbanResident } from './demography/selectors';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
-const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills']);
+const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood']);
 const allowedRegionFields = new Set(['weather', 'soilMoisture', 'vegetation', 'flood', 'fire', 'wildlife', 'lastUpdateAt', 'nextUpdateAt', 'revision']);
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
@@ -40,6 +40,9 @@ class Draft {
   changedInventoryOwners(): Iterable<string> { return this.lifeDraft.changedInventoryOwners(); }
   inventory(id: string): Readonly<Record<string, number>> | undefined { return this.lifeDraft.inventory(id); }
   consumePantry(actorId: string, goodId: string, quantity: number): void { this.lifeDraft.consumePantry(actorId, goodId, quantity); }
+  consumeFood(actorId: string, goodId: string, quantity: number): void { this.lifeDraft.consumeFood(actorId, goodId, quantity); }
+  loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void { this.lifeDraft.loadFoodCargo(fromId, holdId, goodId, quantity, priceCents); }
+  deliverFoodCargo(toId: string, holdId: string, goodId: string): number { return this.lifeDraft.deliverFoodCargo(toId, holdId, goodId); }
   housingReservations(id: string): readonly string[] { return this.extensionDraft?.housingReservations(id) ?? this.world.demography?.housingReservations[id] ?? []; }
   id(prefix: string): string { return `${prefix}:${this.nextId++}`; }
   stageCitizen(citizen: Citizen, account: Account): void {
@@ -106,6 +109,7 @@ class Draft {
         invariant(command.patch && typeof command.patch === 'object', 'Citizen patch missing');
         for (const key of Object.keys(command.patch)) invariant(allowedCitizenFields.has(key), `Disallowed citizen field ${key}`);
         invariant(this.world.life?.version !== 2 || command.patch.skills === undefined, 'Skills are derived from development in life v2');
+        if (command.patch.householdFood !== undefined) validateHouseholdFood(command.patch.householdFood, this.world);
         const previousBrain = citizen.brain;
         Object.assign(citizen, structuredClone(command.patch));
         invariant(this.isUrbanResident(citizen.id) || citizen.activity.kind === 'idle', 'Nonresident cannot execute an urban routine');
@@ -312,7 +316,10 @@ export class StateResolver {
             actorIds: [...new Set(proposal.commands.flatMap(command => 'actorId' in command ? [command.actorId] : 'citizenId' in command ? [command.citizenId] : (command.type === 'development.actor' || command.type === 'recovery.actor') ? [command.actor.actorId] : command.type === 'social.encounter' ? [command.a, command.b] : command.type === 'development.record' ? [command.evidence.actorId] : this.world.demography && 'actorIds' in command ? command.actorIds : this.world.demography && command.type === 'demography.arrive' ? this.world.demography.trips[command.tripId]?.actorIds ?? [] : []).concat(this.world.economics ? [...draft.citizens.keys()] : [], this.world.recovery ? [...draft.accounts.values()].map(account => account.ownerId).concat([...draft.changedInventoryOwners()], proposal.commands.flatMap(command => command.type === 'social.fact' ? command.witnessIds : command.type === 'social.advice' ? [command.learnerId, command.mentorId] : [])).filter(id => id === this.world.player.id || Object.hasOwn(this.world.citizens, id)) : []))].sort(),
             regionIds: [...new Set(proposal.commands.flatMap(command => command.type === 'region.update' ? [command.regionId] : []))].sort(),
           } : {};
-          resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected } });
+          const inventoryOwners = this.world.life?.foodShelfLife ? [...draft.changedInventoryOwners()] : undefined;
+          resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected,
+            ...(inventoryOwners?.length ? { inventoryOwners } : {}),
+          } });
         } catch (error) { resolution.rejected.push({ id: proposal.id, reason: error instanceof Error ? error.message : String(error) }); }
       }
     } finally { this.resolving = false; }
