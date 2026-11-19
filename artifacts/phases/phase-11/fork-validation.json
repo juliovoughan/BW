@@ -1,0 +1,184 @@
+{
+  "status": "PASSED",
+  "at": "2026-11-19T18:28:51.890749+00:00",
+  "scope": "A 10-resident Phase11 control, one day forked to two, versus a fresh two-day control. This evidence does not certify completion of the 60-day run.",
+  "directory": "/workspace/blackwater11-runs/final-fork-proof-F1gJ",
+  "configuration": {
+    "seed": "phase11-tooling-control",
+    "population": 10,
+    "workload": "phase11",
+    "durationMinutes": 2880,
+    "blockMinutes": 1440,
+    "turnMinutes": 60,
+    "segmentBytes": 524288,
+    "recovery": true
+  },
+  "source": {
+    "commit": "f4139d781a41c34a2dee418b274f14e5c20194ef",
+    "runtimeDirty": false,
+    "runtimeSha256": "41ed7d8a889a9eb1d8f8528408a97407aa18c25865fbf8f975546dd34a87fbf0",
+    "fingerprintFiles": 196
+  },
+  "parent": {
+    "runId": "9f7d6172-492f-4fc5-a291-632acc00e21a",
+    "confirmedBoundary": {
+      "index": 1,
+      "slot": "b1-eb067308-b26a-44d9-a2fb-26acf9bf0b63",
+      "commitId": "59ed360d281f9b64d417e3b98a3742e6ae89b8c79d51165bdf5c86da7b313ee5",
+      "time": 1860,
+      "revision": 2490,
+      "portableSha256": "5cff07d89ba87eee81f402a985b1cd0ba761019e96af12e753fcd73e77a54847",
+      "portableBytes": 150336,
+      "confirmedAt": "2026-11-19T18:27:16.987Z"
+    },
+    "manifestSha256": "46f66e802f7bbb1cde59acdcd7ad42d8f5cd1f620c017515deef80b90b34886d"
+  },
+  "fork": {
+    "runId": "95d59c62-ca28-49a5-af1a-070f32cf47fc",
+    "confirmedBoundary": {
+      "index": 2,
+      "slot": "b2-26c9dd74-943b-46be-9fb4-a46683d65821",
+      "commitId": "9be8d4244adedcffb8821dc981327998e0dec842ef365491915b9be627674486",
+      "time": 3300,
+      "revision": 5021,
+      "portableSha256": "7794b8af6f70fe649059bf9ba81eb856596ecff82c2193469778113845bb394d",
+      "portableBytes": 192750,
+      "confirmedAt": "2026-11-19T18:28:17.021Z"
+    }
+  },
+  "continuous": {
+    "runId": "c77d266c-4396-4f74-935b-ec3b36d1200a",
+    "confirmedBoundary": {
+      "index": 2,
+      "slot": "b2-2cc1e268-20ab-4867-be2e-14b7229ac0e0",
+      "commitId": "9be8d4244adedcffb8821dc981327998e0dec842ef365491915b9be627674486",
+      "time": 3300,
+      "revision": 5021,
+      "portableSha256": "7794b8af6f70fe649059bf9ba81eb856596ecff82c2193469778113845bb394d",
+      "portableBytes": 192750,
+      "confirmedAt": "2026-11-19T18:28:19.156Z"
+    }
+  },
+  "checks": {
+    "unchangedParentFiles": 27,
+    "immutableSharedFiles": 4,
+    "independentMetadataOrPointers": 23,
+    "samePortableHashAndBytes": true,
+    "sameRunOptionsExceptDuration": true,
+    "exactMobilityCoverage": true,
+    "canonicalTravelAcrossTwoDays": {
+      "journeysStarted": 53,
+      "journeysArrived": 53,
+      "journeysCancelled": 0
+    }
+  },
+  "controllerRegression": {
+    "previousRevision": "eec53f2",
+    "oldStatusBeforeDirectResume": "PASSED",
+    "fixedStatusBeforeDirectResume": "INCOMPLETE",
+    "confirmedDaysAtThatPoint": 1.0,
+    "basis": "The fork inherited a passed parent boundary. Resume the fork directly with the worker before using this controller.",
+    "fixedStatusAfterDirectResume": "PASSED",
+    "testCommand": [
+      "npx",
+      "vitest",
+      "run",
+      "tests/audit09-completion.test.ts"
+    ],
+    "testsPassed": 8
+  },
+  "legacyDetachedSmoke": {
+    "directory": "/workspace/blackwater11-runs/tooling-freeze-oXpl",
+    "workload": "phase10",
+    "parentDay": 1,
+    "extendedDay": 2,
+    "portableSha256": "9c343bd142788c6031d9c9de85c49491e55ff7d6ee8c73510f47387cb44b4596",
+    "samePortableHashAndBytes": true
+  },
+  "commands": [
+    [
+      "node",
+      "--import",
+      "tsx",
+      "tools/benchmark/phase07-endurance-supervisor.ts",
+      "--worker-script",
+      "phase11",
+      "--directory",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/one",
+      "--workload",
+      "phase11",
+      "--population",
+      "10",
+      "--days",
+      "1",
+      "--seed",
+      "phase11-tooling-control",
+      "--hard-timeout-ms",
+      "60000"
+    ],
+    [
+      "python3",
+      "-B",
+      "tools/benchmark/extend-endurance.py",
+      "--directory",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/one",
+      "--output-directory",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/fork",
+      "--days",
+      "2"
+    ],
+    [
+      "python3",
+      "-B",
+      "tools/benchmark/phase09-complete.py",
+      "--directory",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/fork",
+      "--output",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/fixed-controller-before.json"
+    ],
+    [
+      "node",
+      "--import",
+      "tsx",
+      "tools/benchmark/phase07-endurance-supervisor.ts",
+      "--worker-script",
+      "phase11",
+      "--directory",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/fork",
+      "--resume",
+      "true",
+      "--max-blocks",
+      "1",
+      "--hard-timeout-ms",
+      "60000"
+    ],
+    [
+      "python3",
+      "-B",
+      "tools/benchmark/phase09-complete.py",
+      "--directory",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/fork",
+      "--output",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/fixed-controller-after.json"
+    ],
+    [
+      "node",
+      "--import",
+      "tsx",
+      "tools/benchmark/phase11-run.ts",
+      "--directory",
+      "/workspace/blackwater11-runs/final-fork-proof-F1gJ/two",
+      "--workload",
+      "phase11",
+      "--population",
+      "10",
+      "--days",
+      "2",
+      "--seed",
+      "phase11-tooling-control"
+    ]
+  ],
+  "environment": {
+    "nodeOptions": "--max-old-space-size=5120"
+  }
+}

@@ -78,6 +78,34 @@ with tempfile.TemporaryDirectory() as root:
     assert all(pathlib.Path(row['stdoutPath']).exists() and pathlib.Path(row['stderrPath']).exists() for row in report['workers'])
     assert m.read(directory/'progress.json')['source']['runtimeSha256']=='frozen-sha'
 `));
+  it('requires a direct worker resume after a finished parent is forked to a longer target', () => check(String.raw`
+with tempfile.TemporaryDirectory() as root:
+    directory,output=setup(root,30)
+    manifest=m.read(directory/'progress.json')
+    manifest['config'].update(workload='phase11', recovery=True, durationMinutes=86400)
+    manifest.update(targetTime=86820)
+    save(directory/'progress.json',manifest)
+    save(directory/'audit09-config.json',{'version':'phase11-audit-v1','workload':'phase11','recovery':True,'nodeOptions':'--max-old-space-size=5120'})
+    save(directory/'fork.json',{'parentRunId':'passed-month','forkRunId':manifest['runId']})
+    save(directory/'attempts/previous/ended.json',{'status':'PASSED'})
+    frozen=(directory/'progress.json').read_bytes()
+    with patch.object(m.subprocess,'Popen') as spawn:
+        assert m.run(args(directory,output))==1; spawn.assert_not_called()
+    report=m.read(output)
+    assert report['status']=='INCOMPLETE' and report['completedDays']==30 and 'Resume the fork directly' in report['basis']
+    assert (directory/'progress.json').read_bytes()==frozen
+`));
+  it('keeps inconsistent pass records incomplete', () => check(String.raw`
+for manifest_status, attempt_status, day in [('PASSED','PASSED',29),('PASSED','INCOMPLETE',30),('INCOMPLETE','PASSED',30)]:
+    with tempfile.TemporaryDirectory() as root:
+        directory,output=setup(root,day)
+        manifest=m.read(directory/'progress.json'); manifest['status']=manifest_status
+        save(directory/'progress.json',manifest)
+        save(directory/'attempts/previous/ended.json',{'status':attempt_status})
+        with patch.object(m.subprocess,'Popen') as spawn:
+            assert m.run(args(directory,output))==1; spawn.assert_not_called()
+        assert m.read(output)['status']=='INCOMPLETE'
+`));
   it('stops on timeout, failed outcomes and external interruption without retrying', () => check(String.raw`
 for status in ['TIMED_OUT','FAILED_INTEGRITY','FAILED_RUNTIME','FAILED_OOM','EXTERNALLY_INTERRUPTED','NOT_RUN']:
     with tempfile.TemporaryDirectory() as root:

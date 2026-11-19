@@ -22,6 +22,9 @@ Quando o dia 30 estiver confirmado, a extensão separada para 60 dias parte do c
 python3 -B tools/benchmark/extend-endurance.py \
   --directory /workspace/blackwater11-runs/phase11-main-3000-30d \
   --output-directory /workspace/blackwater11-runs/phase11-extended-3000-60d --days 60
+node --import tsx tools/benchmark/phase07-endurance-supervisor.ts \
+  --worker-script phase11 --directory /workspace/blackwater11-runs/phase11-extended-3000-60d \
+  --resume true --max-blocks 3 --hard-timeout-ms 7200000
 python3 -B tools/benchmark/phase09-complete.py \
   --directory /workspace/blackwater11-runs/phase11-extended-3000-60d \
   --output /workspace/blackwater11-runs/phase11-extended-resume-report.json

@@ -72,8 +72,14 @@ def owner(directory):
 
 def admission(directory, manifest):
     end = read(directory / 'attempts' / manifest['lastAttemptId'] / 'ended.json')
-    if manifest['status'] == 'PASSED' and end['status'] == 'PASSED' and manifest['boundary']['time'] == manifest['targetTime']:
-        return 'PASSED', 'Entire configured duration confirmed by the existing runner'
+    if 'PASSED' in (manifest['status'], end['status']):
+        reached_target = manifest['boundary']['time'] == manifest['targetTime']
+        if manifest['status'] == 'PASSED' and end['status'] == 'PASSED' and reached_target:
+            return 'PASSED', 'Entire configured duration confirmed by the existing runner'
+        if (manifest['status'] == 'INCOMPLETE' and end['status'] == 'PASSED'
+                and manifest['boundary']['time'] < manifest['targetTime'] and (directory / 'fork.json').is_file()):
+            return 'INCOMPLETE', 'The fork inherited a passed parent boundary. Resume the fork directly with the worker before using this controller.'
+        return 'INCOMPLETE', 'Conflicting completion evidence: both records must pass at the configured target'
     if manifest['status'] != 'INCOMPLETE' or end['status'] != 'INCOMPLETE':
         status = end['status'] if end['status'] != 'INCOMPLETE' else manifest['status']
         return status, end.get('stopReason', 'Attempt did not end at a normal invocation limit')
