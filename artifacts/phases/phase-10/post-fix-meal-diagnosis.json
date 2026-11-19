@@ -1,0 +1,475 @@
+{
+  "at": "2026-11-19T09:10:57.588Z",
+  "fixtureRevision": "97c073e1ca923d59e8a0ec9b83f0fbd7d9a1f0d4",
+  "fixtureRuntime": {
+    "commit": "97c073e1ca923d59e8a0ec9b83f0fbd7d9a1f0d4",
+    "runtimeDirty": false,
+    "runtimeSha256": "88e256c34cf7e7f9dd44b15bf1fd71d32b7427cc182f2d947f3dd529b7a28b51",
+    "fingerprintFiles": 188
+  },
+  "checkpoint": {
+    "boundary": {
+      "index": 6,
+      "slot": "b6-607d4ef0-4093-4fe1-b752-3d6b295cf270",
+      "commitId": "6e1f6658bf8882bd319d53e99b26f3a50edddfcd18ef73ba6e7a9148a74e4354",
+      "time": 9060,
+      "revision": 1687043,
+      "portableSha256": "2fce3a80b82598ec30ebb12e98837a6b5ab7f912b85b4f014c49a1edd5c6df2d",
+      "portableBytes": 75783393,
+      "confirmedAt": "2026-11-19T09:10:48.431Z"
+    },
+    "source": {
+      "commit": "a1161e94b267242a3d9c437f4d8148edbb1cbec8",
+      "runtimeDirty": false,
+      "runtimeSha256": "062c94cc835bb4a49b3025abc2bd3efa44977db0bb5a096bdfe624b8240aded7",
+      "fingerprintFiles": 188
+    },
+    "eating": 10,
+    "eatingWithFood": 0,
+    "sharedDueTickWithHeldFood": 0,
+    "matchedStoredHungerAtLeast90": 0,
+    "matchedUnupdatedForAtLeast480Minutes": 0,
+    "examples": [],
+    "method": "Detached, content-verified components from one confirmed commit. Match an eating actor with carried edible food and a waiting food recovery route when both decision timestamps equal the ordinary meal end and the ARP update equals its start. This is a snapshot of a scheduling signature. The separate controlled run traces the actual replacement."
+  },
+  "reproduction": {
+    "setup": "One resident in a new Phase 10 world. Fixture sets hunger to 96 and records a prior edible-stock failure with the documented ARP API. Existing owned bread satisfies the later recovery route.",
+    "trace": [
+      {
+        "at": 420,
+        "activity": {
+          "kind": "idle",
+          "startedAt": 420,
+          "until": 421
+        },
+        "nextDecisionAt": 421,
+        "recoveryNextAt": 420,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 0
+      },
+      {
+        "at": 421,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 421,
+          "until": 441
+        },
+        "nextDecisionAt": 441,
+        "recoveryNextAt": 441,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 440,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 421,
+          "until": 441
+        },
+        "nextDecisionAt": 441,
+        "recoveryNextAt": 441,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 441,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 441,
+          "until": 461
+        },
+        "nextDecisionAt": 461,
+        "recoveryNextAt": 461,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 2
+      },
+      {
+        "at": 460,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 441,
+          "until": 461
+        },
+        "nextDecisionAt": 461,
+        "recoveryNextAt": 461,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 2
+      },
+      {
+        "at": 461,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 461,
+          "until": 481
+        },
+        "nextDecisionAt": 481,
+        "recoveryNextAt": 481,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 3
+      },
+      {
+        "at": 481,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 481,
+          "until": 501
+        },
+        "nextDecisionAt": 501,
+        "recoveryNextAt": 501,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 4
+      },
+      {
+        "at": 501,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 501,
+          "until": 521
+        },
+        "nextDecisionAt": 521,
+        "recoveryNextAt": 521,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 5
+      }
+    ],
+    "conserved": true,
+    "integrity": true
+  },
+  "observation": "Checkpoint is from the corrected 3,000-NPC run. The frozen reader also emits an independent pre-fix one-NPC fixture. The additional paired fixture below runs both workloads with the corrected runtime fingerprint.",
+  "workloadScope": {
+    "source": {
+      "commit": "099aa303967b28410e5727665e41c2851c64553e",
+      "runtimeDirty": false,
+      "runtimeSha256": "062c94cc835bb4a49b3025abc2bd3efa44977db0bb5a096bdfe624b8240aded7",
+      "fingerprintFiles": 188
+    },
+    "phase09": {
+      "setup": "One resident in a new Phase 09 world. Fixture sets hunger to 96 and records a prior edible-stock failure with the documented ARP API. Existing owned bread satisfies the later recovery route.",
+      "trace": [
+        {
+          "at": 420,
+          "activity": {
+            "kind": "idle",
+            "startedAt": 420,
+            "until": 421
+          },
+          "nextDecisionAt": 421,
+          "recoveryNextAt": 420,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 0
+        },
+        {
+          "at": 421,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 421,
+            "until": 441
+          },
+          "nextDecisionAt": 441,
+          "recoveryNextAt": 441,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 440,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 421,
+            "until": 441
+          },
+          "nextDecisionAt": 441,
+          "recoveryNextAt": 441,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 441,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 441,
+            "until": 461
+          },
+          "nextDecisionAt": 461,
+          "recoveryNextAt": 461,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 2
+        },
+        {
+          "at": 460,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 441,
+            "until": 461
+          },
+          "nextDecisionAt": 461,
+          "recoveryNextAt": 461,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 2
+        },
+        {
+          "at": 461,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 461,
+            "until": 481
+          },
+          "nextDecisionAt": 481,
+          "recoveryNextAt": 481,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 3
+        },
+        {
+          "at": 481,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 481,
+            "until": 501
+          },
+          "nextDecisionAt": 501,
+          "recoveryNextAt": 501,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 4
+        },
+        {
+          "at": 501,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 501,
+            "until": 521
+          },
+          "nextDecisionAt": 521,
+          "recoveryNextAt": 521,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 5
+        }
+      ],
+      "conserved": true,
+      "integrity": true
+    },
+    "phase10": {
+      "setup": "One resident in a new Phase 10 world. Fixture sets hunger to 96 and records a prior edible-stock failure with the documented ARP API. Existing owned bread satisfies the later recovery route.",
+      "trace": [
+        {
+          "at": 420,
+          "activity": {
+            "kind": "idle",
+            "startedAt": 420,
+            "until": 421
+          },
+          "nextDecisionAt": 421,
+          "recoveryNextAt": 420,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 0
+        },
+        {
+          "at": 421,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 421,
+            "until": 441
+          },
+          "nextDecisionAt": 441,
+          "recoveryNextAt": 441,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 440,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 421,
+            "until": 441
+          },
+          "nextDecisionAt": 441,
+          "recoveryNextAt": 441,
+          "hunger": 96,
+          "carriedBread": 3,
+          "consumedUnits": 0,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 0,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 441,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 441,
+            "until": 461
+          },
+          "nextDecisionAt": 461,
+          "recoveryNextAt": 441,
+          "hunger": 57.47,
+          "carriedBread": 2,
+          "consumedUnits": 1,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 1,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 460,
+          "activity": {
+            "kind": "eating",
+            "startedAt": 441,
+            "until": 461
+          },
+          "nextDecisionAt": 461,
+          "recoveryNextAt": 441,
+          "hunger": 57.47,
+          "carriedBread": 2,
+          "consumedUnits": 1,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 1,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 461,
+          "activity": {
+            "kind": "idle",
+            "startedAt": 461,
+            "until": 480
+          },
+          "nextDecisionAt": 480,
+          "recoveryNextAt": 441,
+          "hunger": 18.87,
+          "carriedBread": 1,
+          "consumedUnits": 2,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 1,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 481,
+          "activity": {
+            "kind": "working",
+            "startedAt": 481,
+            "until": 541,
+            "targetId": "work-coast-0001"
+          },
+          "nextDecisionAt": 501,
+          "recoveryNextAt": 441,
+          "hunger": 20.27,
+          "carriedBread": 1,
+          "consumedUnits": 2,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 1,
+          "recoveryExecutions": 1
+        },
+        {
+          "at": 501,
+          "activity": {
+            "kind": "working",
+            "startedAt": 481,
+            "until": 541,
+            "targetId": "work-coast-0001"
+          },
+          "nextDecisionAt": 521,
+          "recoveryNextAt": 441,
+          "hunger": 21.67,
+          "carriedBread": 1,
+          "consumedUnits": 2,
+          "selectedRoute": "buy-known",
+          "mealRecoveriesCompleted": 1,
+          "recoveryExecutions": 1
+        }
+      ],
+      "conserved": true,
+      "integrity": true
+    },
+    "interpretation": "The isolated fixture demonstrates the same latent collision in the unchanged phase09 path and settlement in phase10. It does not estimate how often the collision occurred in the historical full-size Phase 09 control."
+  },
+  "matchedPhase10Runs": {
+    "initialPortableSha256": "aca47bd32fe4d1e6bd6c4fe5c53cfe052a781fae2eedd821f6d3d972cffd9d74",
+    "config": {
+      "seed": "phase06-endurance-v1",
+      "population": 3000,
+      "workload": "phase10",
+      "durationMinutes": 43200,
+      "blockMinutes": 1440,
+      "turnMinutes": 60,
+      "segmentBytes": 524288,
+      "recovery": true
+    },
+    "startTime": 420,
+    "preFixSource": {
+      "commit": "97c073e1ca923d59e8a0ec9b83f0fbd7d9a1f0d4",
+      "runtimeDirty": false,
+      "runtimeSha256": "88e256c34cf7e7f9dd44b15bf1fd71d32b7427cc182f2d947f3dd529b7a28b51",
+      "fingerprintFiles": 188
+    },
+    "postFixSource": {
+      "commit": "a1161e94b267242a3d9c437f4d8148edbb1cbec8",
+      "runtimeDirty": false,
+      "runtimeSha256": "062c94cc835bb4a49b3025abc2bd3efa44977db0bb5a096bdfe624b8240aded7",
+      "fingerprintFiles": 188
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "measuredAt": "2026-11-19T09:16:42.908Z",
+  "node": "v24.19.0",
+  "day": 6,
+  "method": "Read detached paths through CheckpointStore.readPath with no page cache. The storage verifies the selected manifest SHA-256 and each selected page hash and length. Check the active slot and time/revision. Measure standalone compact UTF-8 JSON bytes with jsonByteLengthBounded, including the braces of an empty inventory map.",
+  "limits": "Component estimates exclude page metadata, deduplication, unrelated saved state, runtime heap and temporary buffers. They describe one confirmed instant. The current-home access test applies the canonical rules to that instant. Home mismatches can regain access if residency changes; current-home access can change as travel, actions and hazards change.",
+  "reproduction": "node --import tsx artifacts/phases/phase-10/checkpoint-components-day6.mjs /workspace/blackwater09-runs/food09-corrected-3000-30d /workspace/blackwater10-runs/final-phase10-3000-30d",
+  "results": [
+    {
+      "directory": "/workspace/blackwater09-runs/food09-corrected-3000-30d",
+      "source": {
+        "commit": "278bb66b966e55f57a96115608004cefedc8733a",
+        "runtimeDirty": true,
+        "runtimeSha256": "db21e8b04f19df933f1f9d6f304b8a1d713e029214437fa920411508ccbe2358",
+        "fingerprintFiles": 184
+      },
+      "config": {
+        "seed": "phase06-endurance-v1",
+        "population": 3000,
+        "workload": "phase09",
+        "durationMinutes": 43200,
+        "blockMinutes": 1440,
+        "turnMinutes": 60,
+        "segmentBytes": 524288,
+        "recovery": true
+      },
+      "boundary": {
+        "index": 6,
+        "slot": "b6-26188232-4162-43b8-9935-59cb29d2cd6a",
+        "commitId": "acb9e357c21a54d24c7517b304d89a8981bd7a64a0f8ddfaf058c26cdf38aaa0",
+        "time": 9060,
+        "revision": 1622233,
+        "portableSha256": "e501b9afb2f137c5bf38748a0a98cf664da5abe18ea5a90e3363c89e5f90744c",
+        "portableBytes": 69535008,
+        "confirmedAt": "2026-11-18T13:32:16.646Z"
+      },
+      "inspectedPaths": [
+        "world.life.inventories",
+        "world.recovery"
+      ],
+      "blockMetadata": {
+        "path": "attempts/26188232-4162-43b8-9935-59cb29d2cd6a/block-0000006.json",
+        "sha256": "635f4dfa468f83b64696976d6255fb481c25939d48920e2d8cbc5adc1b9d726b"
+      },
+      "pantry": {
+        "standaloneJsonBytes": 2,
+        "compartments": 0,
+        "owners": 0,
+        "units": 0,
+        "categories": {
+          "currentHomeAccessible": {
+            "compartments": 0,
+            "units": 0
+          },
+          "currentHomeInaccessible": {
+            "compartments": 0,
+            "units": 0
+          },
+          "previousHomeInaccessible": {
+            "compartments": 0,
+            "units": 0
+          },
+          "ownerRecordMissing": {
+            "compartments": 0,
+            "units": 0
+          }
+        }
+      },
+      "recovery": {
+        "standaloneJsonBytes": 6566371,
+        "actorMapJsonBytes": 6565835,
+        "actorRecords": 3000
+      }
+    },
+    {
+      "directory": "/workspace/blackwater10-runs/final-phase10-3000-30d",
+      "source": {
+        "commit": "a1161e94b267242a3d9c437f4d8148edbb1cbec8",
+        "runtimeDirty": false,
+        "runtimeSha256": "062c94cc835bb4a49b3025abc2bd3efa44977db0bb5a096bdfe624b8240aded7",
+        "fingerprintFiles": 188
+      },
+      "config": {
+        "seed": "phase06-endurance-v1",
+        "population": 3000,
+        "workload": "phase10",
+        "durationMinutes": 43200,
+        "blockMinutes": 1440,
+        "turnMinutes": 60,
+        "segmentBytes": 524288,
+        "recovery": true
+      },
+      "boundary": {
+        "index": 6,
+        "slot": "b6-607d4ef0-4093-4fe1-b752-3d6b295cf270",
+        "commitId": "6e1f6658bf8882bd319d53e99b26f3a50edddfcd18ef73ba6e7a9148a74e4354",
+        "time": 9060,
+        "revision": 1687043,
+        "portableSha256": "2fce3a80b82598ec30ebb12e98837a6b5ab7f912b85b4f014c49a1edd5c6df2d",
+        "portableBytes": 75783393,
+        "confirmedAt": "2026-11-19T09:10:48.431Z"
+      },
+      "inspectedPaths": [
+        "world.life.inventories",
+        "world.recovery",
+        "world.player.id",
+        "world.citizens",
+        "world.buildings",
+        "world.regions",
+        "world.demography.residency",
+        "world.mobility.journeys",
+        "world.life.activeActions"
+      ],
+      "blockMetadata": {
+        "path": "attempts/607d4ef0-4093-4fe1-b752-3d6b295cf270/block-0000006.json",
+        "sha256": "81b1b537d6a44ccb19323d5ced5cd06fff9c13beb66cb4fdf484dab32e5a46cb"
+      },
+      "pantry": {
+        "standaloneJsonBytes": 1507,
+        "compartments": 26,
+        "owners": 26,
+        "units": 26,
+        "categories": {
+          "currentHomeAccessible": {
+            "compartments": 25,
+            "units": 25
+          },
+          "currentHomeInaccessible": {
+            "compartments": 1,
+            "units": 1
+          },
+          "previousHomeInaccessible": {
+            "compartments": 0,
+            "units": 0
+          },
+          "ownerRecordMissing": {
+            "compartments": 0,
+            "units": 0
+          }
+        }
+      },
+      "recovery": {
+        "standaloneJsonBytes": 7854054,
+        "actorMapJsonBytes": 7853519,
+        "actorRecords": 2642
+      }
+    }
+  ]
+}

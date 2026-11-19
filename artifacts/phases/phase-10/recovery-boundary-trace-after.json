@@ -1,0 +1,178 @@
+{
+  "status": "PASSED",
+  "method": "Exactly the same one-resident fixture from pre-fix-meal-diagnosis.mjs, using the corrected Phase10 implementation. Referenced world checkpoint remains the immutable pre-fix checkpoint. No world state modified outside the fixture.",
+  "source": {
+    "commit": "099aa303967b28410e5727665e41c2851c64553e",
+    "runtimeDirty": false,
+    "runtimeSha256": "062c94cc835bb4a49b3025abc2bd3efa44977db0bb5a096bdfe624b8240aded7",
+    "fingerprintFiles": 188
+  },
+  "beforeAtCompletion": {
+    "at": 441,
+    "activity": {
+      "kind": "eating",
+      "startedAt": 441,
+      "until": 461
+    },
+    "nextDecisionAt": 461,
+    "recoveryNextAt": 461,
+    "hunger": 96,
+    "carriedBread": 3,
+    "consumedUnits": 0,
+    "selectedRoute": "buy-known",
+    "mealRecoveriesCompleted": 0,
+    "recoveryExecutions": 2
+  },
+  "afterAtCompletion": {
+    "at": 441,
+    "activity": {
+      "kind": "eating",
+      "startedAt": 441,
+      "until": 461
+    },
+    "nextDecisionAt": 461,
+    "recoveryNextAt": 441,
+    "hunger": 57.47,
+    "carriedBread": 2,
+    "consumedUnits": 1,
+    "selectedRoute": "buy-known",
+    "mealRecoveriesCompleted": 1,
+    "recoveryExecutions": 1
+  },
+  "reproduction": {
+    "setup": "One resident in a new Phase 10 world. Fixture sets hunger to 96 and records a prior edible-stock failure with the documented ARP API. Existing owned bread satisfies the later recovery route.",
+    "trace": [
+      {
+        "at": 420,
+        "activity": {
+          "kind": "idle",
+          "startedAt": 420,
+          "until": 421
+        },
+        "nextDecisionAt": 421,
+        "recoveryNextAt": 420,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 0
+      },
+      {
+        "at": 421,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 421,
+          "until": 441
+        },
+        "nextDecisionAt": 441,
+        "recoveryNextAt": 441,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 440,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 421,
+          "until": 441
+        },
+        "nextDecisionAt": 441,
+        "recoveryNextAt": 441,
+        "hunger": 96,
+        "carriedBread": 3,
+        "consumedUnits": 0,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 0,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 441,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 441,
+          "until": 461
+        },
+        "nextDecisionAt": 461,
+        "recoveryNextAt": 441,
+        "hunger": 57.47,
+        "carriedBread": 2,
+        "consumedUnits": 1,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 1,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 460,
+        "activity": {
+          "kind": "eating",
+          "startedAt": 441,
+          "until": 461
+        },
+        "nextDecisionAt": 461,
+        "recoveryNextAt": 441,
+        "hunger": 57.47,
+        "carriedBread": 2,
+        "consumedUnits": 1,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 1,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 461,
+        "activity": {
+          "kind": "idle",
+          "startedAt": 461,
+          "until": 480
+        },
+        "nextDecisionAt": 480,
+        "recoveryNextAt": 441,
+        "hunger": 18.87,
+        "carriedBread": 1,
+        "consumedUnits": 2,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 1,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 481,
+        "activity": {
+          "kind": "working",
+          "startedAt": 481,
+          "until": 541,
+          "targetId": "work-coast-0001"
+        },
+        "nextDecisionAt": 501,
+        "recoveryNextAt": 441,
+        "hunger": 20.27,
+        "carriedBread": 1,
+        "consumedUnits": 2,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 1,
+        "recoveryExecutions": 1
+      },
+      {
+        "at": 501,
+        "activity": {
+          "kind": "working",
+          "startedAt": 481,
+          "until": 541,
+          "targetId": "work-coast-0001"
+        },
+        "nextDecisionAt": 521,
+        "recoveryNextAt": 441,
+        "hunger": 21.67,
+        "carriedBread": 1,
+        "consumedUnits": 2,
+        "selectedRoute": "buy-known",
+        "mealRecoveriesCompleted": 1,
+        "recoveryExecutions": 1
+      }
+    ],
+    "conserved": true,
+    "integrity": true
+  }
+}

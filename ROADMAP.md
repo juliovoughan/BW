@@ -135,3 +135,9 @@ Limites: horas produtivas por unidade e motivos de cada intenção não foram re
 - **TESTADO em escala:** 1.000 e 10.000 habitantes durante um dia e 3.000 durante 30 dias. O replay 7→8 reproduziu o hash integral da trajetória. A suíte final passou 615 testes em 89 ficheiros. No fim do dia 30, 68,06% dos residentes tinham fome ≥90 às 07:00. Investigar os bloqueios de acesso e as decisões que afetam o consumo. O ensaio opcional de 60 dias com ARP fica pendente.
 
 A prioridade seguinte é explicar a maior proporção de residentes com fome ≥90 em 570 das 720 horas comparadas. Verificar se o bloqueio da refeição permanece válido quando o cidadão volta a ter acesso e se chega a observar as alternativas disponíveis. Medir a construção do contexto sobre o mesmo checkpoint. Esta função ocupou 19,50% do tempo amostrado no replay do dia 7 ao 8. [Comparação alimentar](artifacts/phases/phase-09/paired-30d-observations.md) · [Perfil do replay](artifacts/phases/phase-09/replay-profile-attribution.json)
+
+## Fase 10 — necessidades preditivas e despensa
+
+Implementado no runtime por opção explícita `phase10`. A população pode prever a fome futura, adquirir alimento antes do fecho das lojas, guardar comida em casa e usar a reserva com o comércio fechado. A reserva, as viagens e a recuperação continuam após save/load. O ARP atua nos níveis 4 e 5. [Implementação e evidências](PHASE10.md)
+
+A despensa é privada e a distribuição continua dependente de saldo, produção, stock e deslocação. O destino do stock após mudança de residência ou morte, o efeito isolado de cada componente na fome e a aferição com mais seeds são trabalho futuro. [Recomendações para a Fase 11](artifacts/phases/phase-10/recommendations-phase11.md)

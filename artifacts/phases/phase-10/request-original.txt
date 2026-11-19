@@ -1,0 +1,1989 @@
+# BLACKWATER ENGINE — FASE 10
+## Necessidades Preditivas, Abastecimento Doméstico e Integração com o Adaptive Recovery Planner
+
+### MISSÃO
+
+És o engenheiro principal responsável pela evolução da Blackwater Engine.
+
+Esta é a **Fase 10**.
+
+A Fase 09 implementou o Adaptive Recovery Planner — ARP — e revelou problemas importantes na interação entre fome, horários comerciais, conhecimento local e tentativas de recuperação.
+
+A Fase 10 tem um objetivo central:
+
+> **Os NPCs não devem esperar uma necessidade tornar-se crítica para começar a agir, nem depender de uma loja aberta para cada refeição individual.**
+
+A engine deve aprender a distinguir:
+
+1. **Necessidade atual.**
+2. **Necessidade futura previsível.**
+3. **Disponibilidade de recursos próprios.**
+4. **Necessidade de abastecimento antecipado.**
+5. **Consumo doméstico posterior.**
+6. **Falha de preparação.**
+7. **Recovery através do ARP.**
+
+Não transformar esta fase numa expansão geral do jogo.
+
+Não adicionar doenças, mortalidade por fome, governo, educação, criminalidade expandida, culinária complexa, agricultura nova ou novas grandes mecânicas.
+
+O foco é:
+
+- alimentação;
+- previsão de necessidades;
+- abastecimento;
+- armazenamento doméstico;
+- consumo;
+- comportamento;
+- ARP;
+- performance;
+- estabilidade.
+
+---
+
+# 1. BASELINE
+
+Confirmar primeiro o estado real do repositório.
+
+Estado conhecido ao final da Fase 09 + complemento:
+
+- Correção de alimentação: commit `6c952d6`.
+- 616 testes aprovados em 90 ficheiros.
+- TypeScript aprovado.
+- Validação de conteúdo aprovada.
+- Build aprovado.
+
+No ensaio corrigido de 30 dias:
+
+- População inicial: 3.000.
+- Residentes no final: 2.979.
+- Fome >=90 às 07:00 do dia 30:
+  - Fase 09 original: 2.041 / 2.999.
+  - Fase 09 corrigida: 627 / 2.979.
+- Prevalência horária ponderada de fome >=90:
+  - Original: 13,78%.
+  - Corrigida: 8,89%.
+- Fome média final:
+  - Original: 89,79.
+  - Corrigida: 79,11.
+- Consumo:
+  - Original: 162.723 unidades.
+  - Corrigido: 168.673.
+- Produção:
+  - Original: 164.622.
+  - Corrigida: 167.230.
+- Consumo 17h–21h:
+  - Original: 16.584.
+  - Corrigido: 29.112.
+- No último dia:
+  - 170 → 1.115 unidades entre 17h–21h.
+- Após as 21h:
+  - consumo observado: zero.
+- Operações de viagem:
+  - 267.452 → 186.473.
+- CPU dos 720 turnos:
+  - 97,00 min → 81,37 min.
+- Pico RSS observado:
+  - 3,14 GiB → 2,48 GiB.
+- Save portátil:
+  - 234.013.691 B → 228.785.971 B.
+
+Não tratar estes números como metas obrigatórias.
+
+São baseline histórico.
+
+Reproduzir apenas o necessário para estabelecer comparação válida.
+
+---
+
+# 2. PROBLEMA ARQUITETURAL A INVESTIGAR
+
+A engine parece tratar alimentação predominantemente de forma reativa:
+
+```text
+hunger aumenta
+↓
+hunger ultrapassa limiar
+↓
+NPC decide comer
+↓
+procura comércio
+↓
+compra
+↓
+come
+```
+
+Esse modelo cria dependência excessiva entre:
+
+- instante em que a fome ultrapassa o limiar;
+- horário de decisão;
+- abertura da loja;
+- tempo necessário para deslocação;
+- duração da compra/refeição.
+
+Foi demonstrado experimentalmente que estender temporariamente o fecho das lojas de 21h para 22h reduziu a fome crítica da manhã seguinte de 2.041 para 180 residentes num ensaio controlado.
+
+**NÃO alterar permanentemente o horário comercial como solução nesta fase.**
+
+O horário original deve permanecer no cenário principal para testar se a nova arquitetura resolve o problema sem ampliar artificialmente a janela comercial.
+
+---
+
+# 3. NOVO PRINCÍPIO — NECESSIDADE NÃO É APENAS UM MEDIDOR
+
+Os NPCs não devem interpretar fome apenas como:
+
+```text
+hunger = 58
+```
+
+e concluir:
+
+```text
+ainda não é urgente
+```
+
+A decisão deve poder considerar:
+
+- fome atual;
+- taxa esperada de crescimento;
+- duração até próxima oportunidade de alimentação;
+- próxima atividade;
+- sono;
+- trabalho;
+- deslocação;
+- horário conhecido dos estabelecimentos;
+- alimento próprio;
+- alimento armazenado na residência;
+- dinheiro disponível;
+- capacidade de abastecimento.
+
+O objetivo não é criar previsão perfeita.
+
+É permitir planejamento limitado e plausível.
+
+---
+
+# 4. PREDICTIVE NEED SYSTEM — PNS
+
+Implementar uma camada de previsão simples para necessidades importantes.
+
+Nome recomendado:
+
+**Predictive Need System — PNS**
+
+Inicialmente aplicar prioritariamente à alimentação.
+
+Projetar de maneira genérica o suficiente para no futuro poder ser usada por:
+
+- descanso;
+- hidratação;
+- saúde;
+- outras necessidades;
+
+mas **não implementar esses novos sistemas agora**.
+
+---
+
+# 5. PREVISÃO DE FOME
+
+A engine pode estimar:
+
+```text
+currentHunger
++
+expectedHungerIncrease
+-
+foodCoverageAvailable
+=
+projectedRisk
+```
+
+Não precisa usar exatamente esta fórmula.
+
+Adaptar aos contratos reais.
+
+A previsão deve ser barata.
+
+Não simular horas inteiras do futuro para cada NPC.
+
+Utilizar dados como:
+
+- taxa atual/conhecida de crescimento de fome;
+- próxima oportunidade previsível de alimentação;
+- duração aproximada do sono;
+- compromissos programados;
+- disponibilidade alimentar própria.
+
+Exemplo:
+
+```text
+18:30
+fome = 58
+lojas fecham 21:00
+NPC dormirá aproximadamente 23:00–07:00
+comida armazenada = 0
+```
+
+O sistema pode concluir:
+
+```text
+risco de fome crítica antes da próxima oportunidade comercial = alto
+```
+
+e aumentar a prioridade de abastecimento.
+
+Isso não significa:
+
+```text
+comer imediatamente
+```
+
+Pode significar:
+
+```text
+comprar comida agora para consumir mais tarde
+```
+
+---
+
+# 6. O NPC NÃO CONHECE O FUTURO PERFEITAMENTE
+
+O PNS deve operar sobre informação disponível ao NPC.
+
+Pode conhecer:
+
+- sua própria fome;
+- rotina prevista;
+- horário conhecido da loja;
+- comida que possui;
+- comida em casa;
+- dinheiro;
+- compromissos próprios.
+
+Não pode conhecer automaticamente:
+
+- stock futuro real;
+- preços futuros desconhecidos;
+- acidentes futuros;
+- ações futuras de outros NPCs;
+- eventos que ainda não foram previstos por mecanismos válidos.
+
+Previsão não é omniscência.
+
+É expectativa.
+
+---
+
+# 7. SEPARAR “OBTER COMIDA” DE “COMER”
+
+Esta separação é obrigatória.
+
+Hoje, onde existir acoplamento excessivo entre compra e refeição, refatorar cuidadosamente.
+
+Criar semanticamente:
+
+## ACQUIRE FOOD
+
+Obter alimento através de uma fonte.
+
+## STORE FOOD
+
+Guardar alimento próprio.
+
+## EAT FOOD
+
+Consumir alimento já possuído.
+
+Uma refeição não deve exigir uma nova compra se o NPC já possui alimento adequado.
+
+---
+
+# 8. HOUSEHOLD FOOD STORAGE
+
+Implementar armazenamento doméstico de alimento.
+
+Nome recomendado:
+
+**Household Food Reserve / Pantry**
+
+Não criar ainda um sistema culinário completo.
+
+Não exigir receitas, ingredientes complexos, frigoríficos, fogões ou preparação detalhada nesta fase.
+
+Começar com uma abstração funcional.
+
+Exemplo conceitual:
+
+```ts
+householdFoodUnits
+```
+
+ou estrutura equivalente já compatível com inventários existentes.
+
+Adaptar ao modelo real do projeto.
+
+O armazenamento deve representar alimento que:
+
+- foi realmente comprado;
+- foi realmente produzido;
+- foi realmente recebido;
+- existe fisicamente;
+- pertence ao NPC/agregado;
+- pode posteriormente ser consumido.
+
+---
+
+# 9. INDIVIDUAL VS RESIDENCE STORAGE
+
+Inspecionar a arquitetura existente antes de decidir.
+
+Pode existir:
+
+- inventário pessoal;
+- inventário da residência;
+- household;
+- tenancy;
+- occupancy;
+- ownership.
+
+Não criar duplicação desnecessária.
+
+A regra deve deixar claro:
+
+```text
+comida pessoal
+```
+
+vs.
+
+```text
+comida disponível na residência
+```
+
+Se vários residentes partilharem habitação, usar as regras de propriedade/partilha já existentes quando possível.
+
+Não assumir automaticamente que qualquer morador pode consumir qualquer propriedade privada sem regra.
+
+Se o projeto ainda não possui household ownership adequado, implementar a solução mínima necessária, documentando limitações.
+
+---
+
+# 10. PROVISIONING
+
+Adicionar comportamento de abastecimento antecipado.
+
+O NPC pode decidir:
+
+```text
+não estou criticamente faminto,
+mas não tenho comida suficiente para atravessar o próximo período
+```
+
+Então cria objetivo:
+
+```text
+RESTOCK FOOD
+```
+
+Isso é diferente de:
+
+```text
+EAT NOW
+```
+
+---
+
+# 11. RESERVE TARGET
+
+Cada NPC deve poder determinar uma reserva alimentar desejada.
+
+Começar com uma heurística simples.
+
+Exemplo conceitual:
+
+```text
+foodReserveTarget =
+necessidade prevista até próxima oportunidade segura
++
+pequena margem
+```
+
+Não introduzir números arbitrários gigantes.
+
+Não fazer todos comprarem comida para semanas.
+
+A reserva deve respeitar:
+
+- capacidade financeira;
+- necessidade prevista;
+- armazenamento;
+- informação disponível;
+- rotina;
+- frequência de compras.
+
+---
+
+# 12. EVITAR HOARDING IRRACIONAL
+
+O novo sistema não pode transformar todos os residentes em acumuladores.
+
+Evitar:
+
+```text
+tenho €500
+↓
+compro €500 de pão
+```
+
+porque:
+
+```text
+food reserve < target
+```
+
+Criar limites plausíveis.
+
+Considerar:
+
+- target;
+- orçamento;
+- outras despesas;
+- quantidade já armazenada;
+- disponibilidade comercial;
+- necessidade projetada.
+
+Não garantir que todos consigam montar reserva.
+
+Um NPC pobre pode desejar mais comida do que consegue comprar.
+
+Isso é comportamento válido.
+
+---
+
+# 13. COMPRA EM QUANTIDADE
+
+Uma compra não deve necessariamente equivaler a uma única refeição.
+
+Permitir que o NPC compre múltiplas unidades quando:
+
+- possui dinheiro;
+- existe stock;
+- possui necessidade prevista;
+- existe capacidade de armazenamento.
+
+O comércio deve contabilizar cada unidade.
+
+Não criar stock.
+
+Não criar dinheiro.
+
+Não alterar conservação económica.
+
+---
+
+# 14. CONSUMO DOMÉSTICO
+
+Quando um NPC precisa comer:
+
+Prioridade sugerida:
+
+```text
+1. alimento pessoal imediatamente disponível
+2. alimento disponível na residência
+3. aquisição externa
+4. ARP se aquisição falhar ou for impossível
+```
+
+Adaptar conforme contexto.
+
+Se o NPC está no trabalho e a comida está em casa, não teletransportar alimento.
+
+Pode:
+
+- esperar;
+- voltar para casa;
+- comprar externamente;
+- usar comida carregada consigo;
+
+dependendo da Utility AI.
+
+---
+
+# 15. COMER FORA DO HORÁRIO COMERCIAL
+
+Se existe alimento próprio disponível, o NPC pode comer:
+
+- à noite;
+- antes das lojas abrirem;
+- durante tempestade, se estiver seguro;
+- durante fins de semana;
+- durante períodos sem comércio;
+
+desde que:
+
+- esteja fisicamente acessível;
+- a ação seja permitida;
+- o NPC consiga executar a refeição.
+
+O horário da loja só deve limitar **aquisição comercial**, não consumo de alimento já adquirido.
+
+---
+
+# 16. INTERAÇÃO COM SONO
+
+Investigar especificamente o crescimento noturno da fome.
+
+Não impedir automaticamente alguém de dormir por fome pequena.
+
+Mas o sistema deve poder perceber:
+
+```text
+vou dormir 8 horas
++
+não tenho comida
++
+fome prevista pela manhã será crítica
+```
+
+e considerar abastecimento ou refeição antes de dormir.
+
+Não criar comportamento compulsivo em que NPCs interrompem sono constantemente por fome moderada.
+
+Medir.
+
+---
+
+# 17. INTERAÇÃO COM TRABALHO
+
+O PNS deve permitir planejamento antes de compromissos longos.
+
+Exemplo:
+
+```text
+07:00
+trabalho 08:00–17:00
+comida disponível em casa = 0
+```
+
+O NPC pode:
+
+- comer antes;
+- comprar algo;
+- carregar comida;
+- planejar refeição durante oportunidade conhecida.
+
+Não criar automaticamente “lunch break” novo se isso não existir.
+
+Usar oportunidades já presentes.
+
+---
+
+# 18. FOOD CARRIED BY NPC
+
+Se o inventário individual já suporta objetos/recursos, permitir que alguma comida seja carregada.
+
+Não transformar isto num sistema complexo de mochila.
+
+A quantidade deve respeitar contratos existentes.
+
+Isso permite:
+
+```text
+comprar comida
+↓
+levar consigo
+↓
+comer posteriormente
+```
+
+sem depender da residência.
+
+---
+
+# 19. ARP PASSA A SER PLANO B
+
+A arquitetura desejada é:
+
+```text
+PNS
+↓
+prevê necessidade
+
+PROVISIONING
+↓
+obtém recurso antecipadamente
+
+PANTRY / INVENTORY
+↓
+guarda alimento
+
+NEED
+↓
+a fome aumenta
+
+EAT
+↓
+consome alimento próprio
+```
+
+O ARP entra quando:
+
+```text
+abastecimento falha
+```
+
+ou:
+
+```text
+consumo esperado não é possível
+```
+
+ou:
+
+```text
+NPC ficou sem recursos
+```
+
+---
+
+# 20. ARP + PNS
+
+Exemplo:
+
+```text
+fome prevista para manhã = crítica
+pantry = 0
+cash = 0
+```
+
+O PNS identifica risco.
+
+O provisioning tenta preparar solução.
+
+Falha:
+
+```text
+INSUFFICIENT_FUNDS
+```
+
+O ARP recebe:
+
+```text
+objetivo:
+SECURE_FOOD
+
+causa:
+NO MONEY
+```
+
+Então pode criar:
+
+```text
+obter rendimento
+```
+
+ou outra rota plausível.
+
+Isso pode acontecer **antes** do NPC atingir fome 90+.
+
+Essa é uma melhoria intencional.
+
+---
+
+# 21. NÃO USAR ARP DESNECESSARIAMENTE
+
+Se o NPC simplesmente:
+
+```text
+tem alimento em casa
+```
+
+não deve ativar ARP.
+
+Se:
+
+```text
+loja ainda está fechada,
+mas abre antes de a comida ser necessária
+```
+
+não precisa necessariamente de recovery.
+
+Evitar transformar previsão numa tempestade de planning.
+
+---
+
+# 22. EVENT-DRIVEN REEVALUATION
+
+Evitar recalcular constantemente previsão completa.
+
+Reavaliar quando eventos relevantes ocorrerem.
+
+Exemplos:
+
+- fome cruza banda significativa;
+- refeição concluída;
+- comida adquirida;
+- comida consumida;
+- dinheiro muda;
+- rotina muda;
+- próximo compromisso muda;
+- loja conhecida abre/fecha;
+- NPC chega a casa;
+- NPC sai de casa;
+- previsão anterior expira.
+
+Também permitir verificação periódica barata.
+
+---
+
+# 23. BANDAS DE NECESSIDADE
+
+Não necessariamente alterar a variável `hunger`.
+
+Mas considerar múltiplas zonas comportamentais.
+
+Exemplo conceitual:
+
+```text
+LOW
+MODERATE
+PREPARE
+HIGH
+CRITICAL
+```
+
+Não usar números arbitrários sem validar.
+
+O importante é separar:
+
+```text
+não preciso comer agora
+```
+
+de:
+
+```text
+preciso preparar alimento
+```
+
+---
+
+# 24. NÃO RESOLVER ISSO APENAS BAIXANDO O THRESHOLD
+
+Proibido tratar a fase como:
+
+```text
+antes comia em 60
+agora come em 40
+```
+
+Isso apenas deslocaria o problema.
+
+Queremos:
+
+**forecast + provisioning + storage + consumption**
+
+não apenas threshold menor.
+
+---
+
+# 25. NÃO ALTERAR HORÁRIO COMERCIAL NO CENÁRIO PRINCIPAL
+
+Manter o baseline:
+
+```text
+fecho às 21h
+```
+
+se este for realmente o horário atual.
+
+O teste de 22h continua como diagnóstico histórico.
+
+A Fase 10 deve demonstrar se a população consegue lidar melhor com a janela comercial existente graças a:
+
+- compras antecipadas;
+- reservas;
+- consumo doméstico.
+
+---
+
+# 26. NÃO CRIAR COMIDA GRATUITA
+
+Toda unidade armazenada deve ter origem válida.
+
+Possibilidades existentes:
+
+- compra;
+- produção própria válida;
+- transferência;
+- ajuda;
+- outra origem canónica existente.
+
+Conservar:
+
+- stock;
+- dinheiro;
+- propriedade;
+- transações.
+
+---
+
+# 27. PRIMEIRO TESTE CAUSAL
+
+Criar um cenário mínimo:
+
+NPC:
+
+```text
+fome = moderada
+pantry = 0
+cash suficiente
+loja fecha em breve
+sono longo previsto
+```
+
+Sem PNS:
+
+```text
+não compra
+↓
+loja fecha
+↓
+fome crítica durante a noite
+```
+
+Com PNS:
+
+```text
+prevê risco
+↓
+compra antes do fecho
+↓
+guarda alimento
+↓
+come posteriormente
+```
+
+Confirmar:
+
+- dinheiro diminuído corretamente;
+- stock da loja diminuído;
+- alimento armazenado;
+- refeição posterior;
+- nutrição aplicada;
+- ausência de criação de recursos.
+
+---
+
+# 28. TESTE DOMÉSTICO
+
+NPC:
+
+```text
+fome alta
+loja fechada
+pantry > 0
+```
+
+Esperado:
+
+```text
+não tentar compra
+↓
+usar comida própria
+↓
+comer
+```
+
+O ARP não deve ser chamado.
+
+---
+
+# 29. TESTE DE POBREZA
+
+NPC:
+
+```text
+fome moderada
+pantry = 0
+cash = 0
+desempregado
+```
+
+PNS prevê fome crítica futura.
+
+Provisioning falha.
+
+ARP deve poder começar a trabalhar na causa antes da crise.
+
+Não dar comida.
+
+Não dar dinheiro.
+
+O NPC ainda pode terminar faminto.
+
+---
+
+# 30. TESTE DE STOCK
+
+NPC deseja reserva para três refeições.
+
+Loja possui apenas duas unidades.
+
+Compra duas.
+
+Não criar terceira.
+
+A reserva fica abaixo do target.
+
+O NPC pode tentar novamente mais tarde.
+
+---
+
+# 31. TESTE DE VÁRIOS CONSUMIDORES
+
+Vários NPCs tentam comprar reserva.
+
+Garantir:
+
+- atomicidade;
+- stock finito;
+- preço correto;
+- nenhuma duplicação;
+- nenhum overselling.
+
+---
+
+# 32. TESTE DE TEMPESTADE / INUNDAÇÃO
+
+Reproduzir um caso equivalente aos observados anteriormente.
+
+NPC possui reserva doméstica.
+
+Durante perigo:
+
+```text
+não pode sair
+```
+
+mas:
+
+```text
+pode comer alimento armazenado
+```
+
+Comparar com NPC sem reserva.
+
+Não eliminar o perigo ambiental.
+
+---
+
+# 33. TESTE DE CONHECIMENTO
+
+NPC não conhece mercado B.
+
+Mercado A está fechado.
+
+Não escolher automaticamente B apenas porque existe.
+
+Provisioning e ARP continuam limitados por conhecimento.
+
+---
+
+# 34. TESTE DE SAVE/LOAD
+
+Salvar com:
+
+- pantry;
+- alimento pessoal;
+- previsão ativa;
+- próximo provisioning;
+- ARP relacionado.
+
+Carregar.
+
+O comportamento deve continuar deterministicamente.
+
+---
+
+# 35. TESTE DE MIGRAÇÃO
+
+Carregar save da Fase 09 que não possui pantry.
+
+Criar estado inicial compatível:
+
+```text
+pantry vazio
+```
+
+ou equivalente.
+
+Não gerar comida retroativamente.
+
+Não invalidar saves.
+
+---
+
+# 36. TESTE DE DETERMINISMO
+
+Mesma:
+
+- seed;
+- estado;
+- ações;
+- configuração.
+
+Resultados devem permanecer idênticos.
+
+Executar:
+
+- contínuo;
+- save/load;
+- checkpoint/resume.
+
+Comparar hashes.
+
+---
+
+# 37. TELEMETRIA NOVA
+
+Adicionar métricas compactas.
+
+## Forecast
+
+- previsões realizadas;
+- previsões que elevaram prioridade;
+- previsões que resultaram em abastecimento;
+- previsões canceladas;
+- CPU do PNS.
+
+## Pantry
+
+- alimento comprado para reserva;
+- alimento armazenado;
+- alimento consumido de casa;
+- alimento consumido do inventário pessoal;
+- reserva média;
+- stockouts domésticos.
+
+## Refeições
+
+Separar:
+
+- compra + consumo imediato;
+- consumo de alimento carregado;
+- consumo doméstico;
+- refeição após ARP;
+- refeição antecipada.
+
+## Falhas
+
+- provisioning failures;
+- insufficient funds;
+- store closed;
+- no stock;
+- inaccessible food;
+- ARP triggers.
+
+---
+
+# 38. MÉTRICA PRINCIPAL
+
+Uma das métricas mais importantes da Fase 10:
+
+> **percentagem de refeições concluídas sem interação comercial naquele instante porque o alimento já era propriedade do NPC/agregado.**
+
+Essa métrica deve ser reportada.
+
+---
+
+# 39. DISTRIBUIÇÃO HORÁRIA
+
+Comparar consumo por hora.
+
+Especial atenção:
+
+- 07h–09h;
+- 11h–13h;
+- 17h–21h;
+- 21h–07h.
+
+Queremos descobrir se o novo sistema reduz a concentração artificial de refeições imediatamente antes/depois de períodos comerciais.
+
+Não impor distribuição alvo.
+
+Medir comportamento emergente.
+
+---
+
+# 40. FOME HORÁRIA
+
+Medir:
+
+- fome média;
+- fome >=90;
+- fome >=70;
+- média por hora;
+- p95;
+- máximos.
+
+Comparar com Fase 09 corrigida.
+
+Não avaliar apenas o snapshot das 07h.
+
+---
+
+# 41. A/B PRINCIPAL — MESMA SEED
+
+Executar comparação:
+
+## A
+
+Fase 09 corrigida.
+
+## B
+
+Fase 10.
+
+Mesma:
+
+- seed;
+- população;
+- estado inicial;
+- workload;
+- horários comerciais;
+- produção inicial;
+- ambiente.
+
+Não alterar múltiplas variáveis externas.
+
+---
+
+# 42. TESTE DE 30 DIAS
+
+Obrigatório se viável.
+
+Executar:
+
+**3.000 habitantes / 30 dias**
+
+Comparar:
+
+- residentes;
+- fome;
+- consumo;
+- produção;
+- compras;
+- refeições domésticas;
+- dinheiro;
+- estoques;
+- falhas;
+- viagens;
+- ARP;
+- CPU;
+- RAM;
+- save;
+- checkpoint.
+
+---
+
+# 43. TESTE DE 60 DIAS
+
+Executar apenas depois do cenário de 30 dias estar estável.
+
+Preferível, mas pode ser retomável se o tempo da sessão for limitado.
+
+Não sacrificar correctness para completar 60 dias.
+
+Se não terminar:
+
+- preservar checkpoint;
+- marcar INCOMPLETE;
+- fornecer comando de resume.
+
+---
+
+# 44. 10.000 NPCs
+
+Executar um teste curto apenas depois da validação menor.
+
+Exemplo:
+
+```text
+10.000 / 1 dia
+```
+
+Objetivo:
+
+verificar escalabilidade e regressões graves.
+
+Não usar para tuning comportamental.
+
+---
+
+# 45. PERFORMANCE
+
+A nova inteligência pode reduzir ARP/retries, mas também pode introduzir overhead.
+
+Medir:
+
+- CPU PNS;
+- CPU provisioning;
+- CPU pantry;
+- CPU ARP;
+- CPU scheduler;
+- CPU population;
+- CPU persistence.
+
+Comparar com baseline.
+
+---
+
+# 46. HIPÓTESE DE PERFORMANCE
+
+Testar a hipótese:
+
+```text
+preparar antecipadamente
+```
+
+pode ser mais barato que:
+
+```text
+esperar crise
+↓
+falhar
+↓
+ARP
+↓
+retry
+↓
+viagem
+↓
+falhar
+```
+
+Não assumir que será verdade.
+
+Medir.
+
+---
+
+# 47. RAM
+
+Medir:
+
+- RSS;
+- heapUsed;
+- heapTotal;
+- external;
+- arrayBuffers;
+- pantry data;
+- forecast data;
+- ARP data;
+- picos.
+
+O PNS não deve manter previsões gigantes por NPC.
+
+Preferir:
+
+- estado compacto;
+- timestamps;
+- valores derivados;
+- reconstrução barata.
+
+---
+
+# 48. NÃO GUARDAR PLANOS FUTUROS GIGANTES
+
+Não armazenar:
+
+```text
+simulação completa das próximas 12 horas
+```
+
+por cidadão.
+
+Guardar apenas o necessário.
+
+Exemplo:
+
+```text
+predictedNeedAt
+riskBand
+reserveTarget
+lastForecastAt
+```
+
+ou equivalente.
+
+---
+
+# 49. OTIMIZAÇÕES
+
+Durante implementação, procurar:
+
+- recalculações redundantes;
+- scans completos;
+- forecast repetido sem mudança;
+- polling;
+- compras duplicadas;
+- agendas duplicadas;
+- ARP desnecessário;
+- loops.
+
+Corrigir bugs encontrados.
+
+Criar testes de regressão.
+
+---
+
+# 50. INTERAÇÃO COM ECONOMIA
+
+Compras antecipadas podem alterar:
+
+- demanda;
+- timing das vendas;
+- stock;
+- produção;
+- encomendas;
+- preço;
+- importações.
+
+Isso é esperado.
+
+Não tentar forçar a economia a permanecer idêntica à Fase 09.
+
+Mas conservar contabilidade e recursos.
+
+---
+
+# 51. EVITAR OSCILAÇÃO DE DEMANDA ARTIFICIAL
+
+Se todos os NPCs decidirem simultaneamente:
+
+```text
+às 18h comprar exatamente 3 refeições
+```
+
+isso cria sincronização artificial.
+
+Utilizar:
+
+- rotinas individuais;
+- horários existentes;
+- disponibilidade;
+- personalidade;
+- estado atual;
+- pequenas variações determinísticas já existentes;
+
+sem inserir aleatoriedade não determinística.
+
+---
+
+# 52. PERSONALIDADE — USO LIMITADO
+
+Se simples e compatível, permitir que traços existentes influenciem levemente:
+
+- margem de reserva;
+- frequência de compras;
+- tolerância a risco.
+
+Mas isso é secundário.
+
+Não atrasar o núcleo da fase.
+
+Não adicionar novos traços.
+
+---
+
+# 53. OPCIONAL — RESERVA POR PERFIL
+
+Somente se o sistema básico estiver estável.
+
+Exemplos:
+
+NPC organizado:
+
+```text
+mantém reserva maior
+```
+
+NPC impulsivo:
+
+```text
+compra mais perto da necessidade
+```
+
+NPC pobre:
+
+```text
+limite financeiro domina
+```
+
+Não caricaturar personalidade.
+
+---
+
+# 54. OPCIONAL — PERISHABILITY
+
+**Não implementar por padrão nesta fase.**
+
+Comida estragar-se adicionaria:
+
+- datas;
+- desperdício;
+- refrigeração;
+- decisões de consumo;
+- custos.
+
+Pode ser anotado como futura melhoria.
+
+Nesta fase, foco em provar o modelo de provisioning.
+
+---
+
+# 55. OPCIONAL — COZINHAR
+
+Não implementar culinária completa.
+
+Se a arquitetura já possuir objetos alimentares preparados, reutilizar.
+
+Senão usar abstração de alimento consumível.
+
+Culinária será fase futura.
+
+---
+
+# 56. BUG HUNT
+
+Enquanto implementa, procurar:
+
+- alimentos duplicados;
+- comida consumida duas vezes;
+- pantry negativo;
+- stock negativo;
+- dinheiro duplicado;
+- compra repetida no mesmo turno;
+- provisioning loop;
+- forecast loop;
+- ARP loop;
+- reserva crescente sem limite;
+- NPC viajando continuamente para comprar comida já possuída;
+- comida inacessível sendo consumida;
+- NPC em outro local consumindo pantry remoto;
+- save/load divergente;
+- emigrante levando/abandonando recurso incorretamente.
+
+---
+
+# 57. PROPRIEDADE DA COMIDA
+
+Definir claramente o destino em:
+
+- mudança residencial;
+- emigração;
+- morte já existente;
+- divisão de residência;
+- saída temporária.
+
+Não criar sistema sucessório novo.
+
+Usar regra simples e consistente com propriedade existente.
+
+---
+
+# 58. TESTES UNITÁRIOS
+
+Criar testes para:
+
+- forecast;
+- reserve target;
+- provisioning;
+- purchase;
+- pantry;
+- consumption;
+- insufficient funds;
+- closed shop;
+- no stock;
+- ARP integration;
+- save/load;
+- migration.
+
+---
+
+# 59. TESTES DE INTEGRAÇÃO
+
+Testar fluxo completo:
+
+```text
+fome futura prevista
+↓
+abastecimento
+↓
+transação
+↓
+transporte
+↓
+armazenamento
+↓
+espera
+↓
+consumo
+↓
+redução de fome
+```
+
+---
+
+# 60. ENDURANCE
+
+Reutilizar runner retomável.
+
+Registrar:
+
+- hashes;
+- checkpoints;
+- metrics;
+- readback.
+
+Nenhuma execução longa deve depender de única sessão Codex.
+
+---
+
+# 61. CHECKPOINTS E SAVE
+
+A Fase 10 não deve reabrir uma grande refatoração de persistência salvo bug confirmado.
+
+Mas medir se pantry/forecast aumentam:
+
+- save;
+- checkpoint;
+- RSS.
+
+Manter dados compactos.
+
+---
+
+# 62. BCCS
+
+Não é foco principal.
+
+Não alterar CTS.
+
+Não ativar CTS por padrão.
+
+Pode usar caches existentes normalmente.
+
+---
+
+# 63. CRITÉRIOS DE ACEITAÇÃO FUNCIONAL
+
+A fase deve demonstrar:
+
+- NPCs conseguem prever necessidade alimentar futura.
+- NPCs conseguem comprar antes da fome crítica.
+- NPCs podem comprar múltiplas unidades.
+- Alimento pode ser armazenado.
+- Alimento armazenado pode ser consumido posteriormente.
+- Lojas fechadas não impedem consumo de alimento próprio.
+- ARP continua funcionando quando preparação falha.
+- Conhecimento limitado é preservado.
+- Economia continua conservativa.
+- Saves antigos carregam.
+- Determinismo continua válido.
+
+---
+
+# 64. CRITÉRIOS DE ACEITAÇÃO COMPORTAMENTAL
+
+Precisamos responder:
+
+1. NPCs ainda esperam fome alta demais?
+2. Quanto alimento é comprado antecipadamente?
+3. Quantas refeições usam comida própria?
+4. O pico de fome das 07h diminuiu?
+5. O consumo fica menos dependente das 21h?
+6. Há menos tentativas após fechamento?
+7. Há menos ARP desnecessário?
+8. NPCs pobres continuam enfrentando restrições reais?
+9. Reservas criam escassez artificial excessiva?
+10. A economia responde à nova distribuição da demanda?
+
+---
+
+# 65. CRITÉRIOS DE ACEITAÇÃO DE PERFORMANCE
+
+Reportar:
+
+- CPU antes/depois.
+- RSS antes/depois.
+- heap antes/depois.
+- viagens antes/depois.
+- ARP calls antes/depois.
+- retries antes/depois.
+- save antes/depois.
+- checkpoint antes/depois.
+
+Não exigir ganho universal.
+
+Se comportamento melhorar e CPU subir moderadamente, reportar honestamente.
+
+---
+
+# 66. NÃO USAR “FOME MENOR” COMO ÚNICO CRITÉRIO
+
+A cidade pode ter fome menor por razões erradas.
+
+Verificar que:
+
+- comida foi produzida;
+- comida foi comprada;
+- comida foi armazenada;
+- comida foi consumida;
+- dinheiro foi pago;
+- stock diminuiu.
+
+Não permitir redução de fome sem evento de nutrição válido.
+
+---
+
+# 67. COMPARAÇÃO COM HORÁRIO 22H
+
+O cenário de lojas até 22h pode continuar como controlo diagnóstico.
+
+Não como configuração final.
+
+Comparar opcionalmente:
+
+```text
+Fase 09 + 21h
+Fase 09 + 22h diagnóstico
+Fase 10 + 21h
+```
+
+Pergunta:
+
+> A Fase 10 com horário original aproxima-se do comportamento que antes só era possível estendendo o horário?
+
+Essa comparação é extremamente relevante.
+
+---
+
+# 68. RELATÓRIO FINAL
+
+Produzir:
+
+## Report 1 — Executive
+
+- implementado;
+- testes;
+- população;
+- principais resultados.
+
+## Report 2 — Predictive Needs
+
+- previsões;
+- precisão prática;
+- custo;
+- triggers.
+
+## Report 3 — Household Food
+
+- compras antecipadas;
+- pantry;
+- consumo doméstico;
+- reservas.
+
+## Report 4 — Hunger
+
+- distribuição horária;
+- >=90;
+- média;
+- comparação Fase 09.
+
+## Report 5 — Economy
+
+- produção;
+- consumo;
+- stock;
+- preço;
+- compras;
+- importação.
+
+## Report 6 — ARP
+
+- calls;
+- failures;
+- recoveries;
+- retries;
+- relação com PNS.
+
+## Report 7 — Performance
+
+- CPU;
+- RAM;
+- scheduler;
+- viagens;
+- persistência.
+
+## Report 8 — Bugs
+
+- encontrados;
+- corrigidos;
+- abertos.
+
+## Report 9 — Phase 11 Recommendations
+
+Não implementar recomendações futuras.
+
+---
+
+# 69. ARTEFACTOS
+
+Usar:
+
+```text
+artifacts/phases/phase-10/
+```
+
+Sugestão:
+
+- baseline.json
+- predictive-needs.json
+- household-food.json
+- hourly-hunger.csv
+- meal-sources.csv
+- economy.json
+- arp.json
+- performance.json
+- memory.json
+- bugs-fixed.md
+- bugs-open.md
+- endurance.json
+- phase-summary.md
+- recommendations-phase11.md
+
+Dados brutos grandes podem ser comprimidos.
+
+---
+
+# 70. ORDEM DE IMPLEMENTAÇÃO
+
+## 10-A — Baseline
+
+- confirmar Fase 09 corrigida;
+- rodar testes;
+- reproduzir cenário pequeno.
+
+## 10-B — Separar acquire/store/eat
+
+Antes de forecast complexo.
+
+## 10-C — Household Storage
+
+Implementar reserva doméstica.
+
+## 10-D — Predictive Need System
+
+Adicionar previsão barata.
+
+## 10-E — Provisioning
+
+Comprar antecipadamente.
+
+## 10-F — ARP Integration
+
+Failure recovery quando provisioning falhar.
+
+## 10-G — Small Tests
+
+10 / 100 / 300 NPCs.
+
+## 10-H — 1.000
+
+Verificar integração.
+
+## 10-I — 3.000 / 30 dias
+
+A/B principal.
+
+## 10-J — Performance / Bugfix
+
+Corrigir regressões.
+
+## 10-K — 3.000 / 60 dias
+
+Se estável e viável.
+
+## 10-L — 10.000 / 1 dia
+
+Verificação curta de escala.
+
+---
+
+# 71. SUBAGENTES
+
+Se disponíveis:
+
+### Agent A — Needs
+
+Predictive Need System.
+
+### Agent B — Household
+
+Pantry, ownership, provisioning.
+
+### Agent C — Behavior
+
+Utility AI e ARP integration.
+
+### Agent D — Economy
+
+Stocks, compras, conservação.
+
+### Agent E — Performance
+
+CPU, RAM e profiling.
+
+### Agent F — Integrity
+
+RNG, save/load, determinismo.
+
+Coordenador deve definir interfaces antes de trabalho paralelo.
+
+---
+
+# 72. NÃO FAZER
+
+Não:
+
+- mudar o horário principal para 22h;
+- reduzir artificialmente a taxa de fome;
+- aumentar nutrição por unidade só para melhorar números;
+- dar comida gratuita;
+- dar dinheiro gratuito;
+- criar produção infinita;
+- criar doença;
+- criar morte por fome;
+- criar culinária completa;
+- criar frigorífico;
+- criar novo sistema criminal;
+- reescrever Utility AI;
+- substituir ARP;
+- ativar CTS;
+- adicionar UI.
+
+---
+
+# 73. QUESTÃO CENTRAL DA FASE
+
+A Fase 10 deve responder experimentalmente:
+
+> **A fome noturna elevada existe porque os NPCs esperam até precisar de comer para então tentar adquirir alimento?**
+
+E:
+
+> **Permitir previsão limitada, compra antecipada e armazenamento doméstico reduz esse problema sem alterar artificialmente oferta, fome ou horários comerciais?**
+
+---
+
+# 74. RESULTADO DESEJADO
+
+Não queremos NPCs que pensem:
+
+```text
+fome = 59
+não importa
+
+fome = 60
+PRECISO DE UMA PADARIA
+```
+
+Queremos algo mais próximo de:
+
+```text
+não estou faminto ainda
+
+mas vou dormir em algumas horas
+
+não tenho comida em casa
+
+as lojas fecham antes da próxima oportunidade
+
+portanto devo abastecer-me agora
+```
+
+Depois:
+
+```text
+22:30
+lojas fechadas
+
+fome subiu
+
+tenho comida em casa
+
+como
+```
+
+Sem ARP.
+
+Sem viagem.
+
+Sem loja aberta.
+
+Sem comida criada.
+
+Sem omniscência.
+
+---
+
+# 75. PRINCÍPIO FINAL
+
+**Uma necessidade inteligente não deve apenas reagir ao presente.**
+
+Ela deve ser capaz de antecipar consequências previsíveis.
+
+**Uma cidade funcional não deve exigir que cada refeição seja comprada no instante em que é consumida.**
+
+O comércio abastece cidadãos.
+
+Os cidadãos armazenam recursos.
+
+Os recursos são consumidos posteriormente.
+
+O ARP entra quando o plano normal falha.
+
+A Fase 10 deve transformar alimentação de:
+
+```text
+FOME → COMPRAR → COMER
+```
+
+em:
+
+```text
+PREVER
+↓
+ABASTECER
+↓
+ARMAZENAR
+↓
+CONSUMIR QUANDO NECESSÁRIO
+```
+
+com:
+
+```text
+ARP
+```
+
+como recuperação quando a cadeia normal falhar.
+
+Implementa, valida, mede, corrige bugs e compara com a Fase 09 corrigida.
+
+**INICIA A FASE 10 — NECESSIDADES PREDITIVAS E ECONOMIA DOMÉSTICA.**

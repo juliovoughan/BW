@@ -80,7 +80,14 @@ def consumption_by_window(hours):
     for start, end in HOURS:
         duration = (end - start) % 24
         rows = [row for row in hours if 1 <= (row['at'] // 60 - start) % 24 <= duration]
-        windows[f'{start:02d}h–{end:02d}h'] = {'hours': len(rows), 'units': sum(row['interval']['consumedFoodUnits'] for row in rows)}
+        critical = sum(row['needs']['storedHunger']['atLeast90'] for row in rows)
+        observed = sum(row['residents'] for row in rows)
+        windows[f'{start:02d}h–{end:02d}h'] = {
+            'hours': len(rows), 'units': sum(row['interval']['consumedFoodUnits'] for row in rows),
+            'residentObservations': observed, 'criticalResidentObservations': critical,
+            'criticalFraction': proportion(critical, observed),
+            'observedRoutineFailures': sum(row['interval']['failedRoutineAttempts'] for row in rows),
+        }
     return windows
 
 
@@ -105,6 +112,13 @@ def paired_hunger(a, b):
             'maximumStoredHunger': max((row['max'] for row in needs if row['max'] is not None), default=None),
             'mealsByWindow': consumption_by_window(hours),
             'canonicalFoodUnits': sum(row['interval']['consumedFoodUnits'] for row in hours),
+            'observedFoodPurchases': sum(row['interval']['foodPurchases'] for row in hours),
+            'observedFoodPurchasedUnits': sum(row['interval']['foodPurchasedUnits'] for row in hours),
+            'observedFoodPurchaseCents': sum(row['interval']['foodPurchaseCents'] for row in hours),
+            'observedRoutineFailures': sum(row['interval']['failedRoutineAttempts'] for row in hours),
+            'observedInterruptedMeals': sum(row['interval']['interruptedRoutineAttempts'] for row in hours),
+            'criticalWithCarriedFoodObservations': sum(row['conflicts']['hungryWithOwnedMeal'] for row in hours),
+            'criticalShelteringObservations': sum(row['conflicts']['hungrySheltering'] for row in hours),
         }
 
     def critical_share(row):
@@ -177,6 +191,11 @@ def main():
                 'hungerAtLeast70': needs['atLeast70'], 'hungerAtLeast90': needs['atLeast90'],
                 'projectedHungerAtLeast90': projected['atLeast90'],
                 'foodUnitsConsumed': row['interval']['consumedFoodUnits'],
+                'foodPurchases': row['interval']['foodPurchases'],
+                'foodPurchasedUnits': row['interval']['foodPurchasedUnits'],
+                'failedRoutineMeals': row['interval']['failedRoutineAttempts'],
+                'hungryWithCarriedMeal': row['conflicts']['hungryWithOwnedMeal'],
+                'hungrySheltering': row['conflicts']['hungrySheltering'],
             })
     atomic_text(output / 'hourly-hunger.csv', csv_text(hunger, list(hunger[0]) if hunger else ['runId', 'at']))
     meals = []
@@ -202,7 +221,8 @@ def main():
     ])
     write(output / 'economy.json', [
         {'runId': run['manifest']['runId'], 'initialTotals': run['manifest']['initialTotals'], 'days': [
-            {'day': day, 'metrics': point['metrics'], 'marketHours': get(run['profiles'].get(day, {}), 'marketHours')}
+            {'day': day, 'metrics': point['metrics'], 'marketHours': get(run['profiles'].get(day, {}), 'marketHours'),
+             'mobility': get(run['hours'].get(point['boundary']['time'], {}), 'canonicalCounters.mobility')}
             for day, point in sorted(run['blocks'].items())
         ]} for run in runs
     ])

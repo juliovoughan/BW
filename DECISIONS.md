@@ -111,3 +111,10 @@ O TXT consolidado integral ultrapassa 100 MiB com as evidências desta fase. Par
 - Preservar uma tarefa ARP já presente no save, incluindo `dueAt == now` após interrupção WEGO. O instalador só cria cohorts ausentes: deslocar uma tarefa devida para o minuto seguinte alterava a ordem futura. A reprodução e os testes de continuidade acompanham `49f494c`; a suíte operacional passou 610 testes em 88 ficheiros.
 - Congelar a fonte por trajetória longa. A revisão final usa runtime `be00288d…08cd`; v1 cancelada e revisão intermédia conservam os próprios hashes e resultados. Reinícios do ambiente são epochs de medição separados, sem somar dias de trajetórias diferentes.
 - Encadear processos limitados só depois de um fim normal por limite de blocos. O controlador lê metadados; não altera manifestos, não carrega mundos nem retenta automaticamente timeouts, cancelamentos ou falhas. Checkpoints confirmados, não a presença de um processo, determinam o progresso.
+
+## Fase 10 — abastecimento e reserva alimentar
+
+- Usar `phase10` para ativar as novas regras, com migração explícita de saves anteriores. O checkpoint preserva a configuração do workload.
+- Manter a reserva alimentar por residente e habitação, no inventário canónico. Uma despensa partilhada precisaria de regras adicionais de acesso e de propriedade. A comida permanece contabilizada após a perda de acesso.
+- Separar compra, depósito e consumo em operações verificáveis. O horário comercial permanece das 7h às 21h no ensaio principal e a previsão usa compromissos, alimento acessível e comércio conhecido.
+- Quando uma rotina da Fase 10 chega ao minuto de conclusão, aguardar pela sua consequência antes de permitir que o ARP a substitua. O limite anterior reproduziu um reinício repetido de refeição em execução real. [Prova e correção](artifacts/phases/phase-10/bugs-fixed.md)

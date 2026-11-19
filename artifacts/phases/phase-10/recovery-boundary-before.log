@@ -1,0 +1,40 @@
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ❯ tests/phase10-integration.test.ts (5 tests | 1 failed | 4 skipped) 456ms
+   ↓ Phase10 predictive household food in the complete urban simulation > changes a moderate evening need into a paid trip and advance purchase, then consumes owned food with the shop closed
+   ↓ Phase10 predictive household food in the complete urban simulation > takes a real domestic meal during a storm with the shop closed, without buying or triggering ARP for that meal
+   ↓ Phase10 predictive household food in the complete urban simulation > makes an actual cash constraint enter ARP before hunger is critical, with no free resources
+   × Phase10 predictive household food in the complete urban simulation > finishes a paid-for meal before replanning recovery at the same scheduler tick 454ms
+     → expected [] to deeply equal [ 1131 ]
+   ↓ Phase10 predictive household food in the complete urban simulation > upgrades a Phase09 save without inventing stock and resumes a stocked pantry and pending ARP exactly
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase10-integration.test.ts > Phase10 predictive household food in the complete urban simulation > finishes a paid-for meal before replanning recovery at the same scheduler tick
+AssertionError: expected [] to deeply equal [ 1131 ]
+
+- Expected
++ Received
+
+- [
+-   1131,
+- ]
++ []
+
+ ❯ tests/phase10-integration.test.ts:208:27
+    206|       expect(next.recovery.actor(resident)?.nextAt).toBe(at + 21);
+    207|       advance(next, 20);
+    208|       expect(trace.meals).toEqual([at + 21]);
+       |                           ^
+    209|       expect(next.world.life!.inventories[resident]!.bread).toBe(0);
+    210|       expect(next.world.citizens[resident]!.needs.hunger).toBeLessThan…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  08:49:47
+   Duration  4.02s (transform 2.08s, setup 0ms, collect 3.12s, tests 456ms, environment 0ms, prepare 194ms)
+
