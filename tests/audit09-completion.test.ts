@@ -51,6 +51,21 @@ function check(code: string) {
 }
 
 describe('Phase09 metadata-only sequential completion controller', () => {
+  it('selects the Phase11 worker for a matching versioned observer while preserving the manifest', () => check(String.raw`
+with tempfile.TemporaryDirectory() as root:
+    directory, output=setup(root,20)
+    progress=m.read(directory/'progress.json')
+    progress['config'].update(workload='phase11',recovery=True)
+    save(directory/'progress.json',progress)
+    save(directory/'audit09-config.json',{'version':'phase11-audit-v1','workload':'phase11','recovery':True,'nodeOptions':'--max-old-space-size=5120'})
+    Fake,calls,_=fake_worker(directory)
+    def worker(command,**kwargs):
+        assert command[command.index('--worker-script')+1]=='phase11'
+        return Fake(command,**kwargs)
+    with patch.object(m.subprocess,'Popen',worker): assert m.run(args(directory,output))==0
+    assert calls==[10] and m.read(output)['format']=='blackwater-phase11-completion'
+    assert m.read(directory/'progress.json')['config']==progress['config']
+`));
   it('chains bounded workers and confirms the real target without rounding partial days', () => check(String.raw`
 with tempfile.TemporaryDirectory() as root:
     directory, output=setup(root,7.25)

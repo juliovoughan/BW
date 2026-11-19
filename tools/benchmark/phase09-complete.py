@@ -120,7 +120,7 @@ def run(args):
         audit_drivers = {'phase09-audit-v1': ('phase09', ('phase09',)),
                          'phase10-audit-v1': ('phase10', ('phase09', 'phase10')),
                          'phase11-audit-v1': ('phase11', ('phase10', 'phase11'))}
-        driver, workloads = audit_drivers.get(audit.get('version'), ('', ()))
+        driver, workloads = audit_drivers.get(audit.get('version', 'phase09-audit-v1'), ('', ()))
         if baseline.get('format') != 'blackwater-endurance' or baseline.get('version') != 1 or workload not in workloads:
             raise ValueError('Unsupported manifest; requires an existing Phase09/10/11 audit run')
         if driver != 'phase09':
