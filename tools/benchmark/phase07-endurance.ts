@@ -61,7 +61,7 @@ export interface EnduranceResult {
 class IntegrityFailure extends Error { override name = 'EnduranceIntegrityError'; }
 
 const hashPattern = /^[a-f0-9]{64}$/;
-const workloads: readonly SimulationWorkload[] = ['phase03', 'phase04', 'phase05', 'phase06', 'phase09'];
+const workloads: readonly SimulationWorkload[] = ['phase03', 'phase04', 'phase05', 'phase06', 'phase09', 'phase10'];
 function positive(value: number, label: string): void { if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${label} must be a positive safe integer`); }
 function nonnegative(value: number | undefined, label: string): void { if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) throw new Error(`${label} must be a nonnegative safe integer`); }
 function configuration(options: Partial<Configuration>): Configuration {
@@ -92,13 +92,17 @@ async function syncedJson(path: string, value: unknown, exclusive = false): Prom
   try { await directory.sync(); } finally { await directory.close(); }
 }
 interface ProcessOwner { pid: number; bootId?: string; startTick?: string }
-async function processOwner(pid: number): Promise<ProcessOwner> {
-  const owner: ProcessOwner = { pid };
+async function processOwner(pid: number): Promise<ProcessOwner & { exited?: true }> {
+  const owner: ProcessOwner & { exited?: true } = { pid };
   if (process.platform !== 'linux') return owner;
   try {
     const [bootId, stat] = await Promise.all([readFile('/proc/sys/kernel/random/boot_id', 'utf8'), readFile(`/proc/${pid}/stat`, 'utf8')]);
-    const startTick = stat.slice(stat.lastIndexOf(')') + 2).trim().split(/\s+/)[19];
-    if (startTick && /^\d+$/.test(startTick)) { owner.bootId = bootId.trim(); owner.startTick = startTick; }
+    const fields = stat.slice(stat.lastIndexOf(')') + 2).trim().split(/\s+/);
+    const startTick = fields[19];
+    if (startTick && /^\d+$/.test(startTick)) {
+      owner.bootId = bootId.trim(); owner.startTick = startTick;
+      if (fields[0] === 'Z' || fields[0] === 'X') owner.exited = true;
+    }
   } catch { /* Unsupported process introspection falls back to conservative PID ownership. */ }
   return owner;
 }
@@ -121,7 +125,11 @@ async function lockDirectory(directory: string): Promise<() => Promise<void>> {
         const current = await processOwner(owner.pid);
         const reused = !!owner.bootId && !!owner.startTick && !!current.bootId && !!current.startTick
           && (owner.bootId !== current.bootId || owner.startTick !== current.startTick);
-        if (reused) { await rm(path); continue; }
+        // kill(pid, 0) also succeeds for zombies. Only a verified process
+        // identity may use Linux's exited state as terminal evidence.
+        const exited = current.exited && !!owner.bootId && !!owner.startTick
+          && owner.bootId === current.bootId && owner.startTick === current.startTick;
+        if (reused || exited) { await rm(path); continue; }
         try { process.kill(owner.pid, 0); throw new Error('Another endurance process owns this directory'); }
         catch (failure) { if ((failure as NodeJS.ErrnoException).code !== 'ESRCH') throw failure; }
         await rm(path);

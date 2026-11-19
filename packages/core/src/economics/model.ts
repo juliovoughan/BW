@@ -41,7 +41,7 @@ export interface EconomicState {
     dismissals: number; closures: number; openings: number; fixedCostsCents: number; capitalGoodsConsumed: number; materialsConsumed: number; staffMealsProvided: number };
 }
 export type EconomicCommand =
-  | { type: 'economic.consume'; actorId: string; goodId: string; quantity: number }
+  | { type: 'economic.consume'; actorId: string; goodId: string; quantity: number; pantry?: true }
   | { type: 'economic.product'; businessId: string; productId: 'bread' | 'cracker' }
   | { type: 'economic.tick'; businessId: string }
   | { type: 'economic.review'; businessId: string }

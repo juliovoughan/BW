@@ -188,11 +188,11 @@ export function assertWorldIntegrity(world: WorldState): void {
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
   if (world.simulationConfig) {
-    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
+    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
     if (world.simulationConfig.workload !== 'phase04') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
-    if ((world.simulationConfig.workload === 'phase06' || world.simulationConfig.workload === 'phase09')) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
-    if (world.simulationConfig.workload === 'phase09') invariant(world.recovery, 'Phase09 requires versioned recovery settings');
+    if ((world.simulationConfig.workload === 'phase06' || ['phase09', 'phase10'].includes(world.simulationConfig.workload))) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
+    if (['phase09', 'phase10'].includes(world.simulationConfig.workload)) invariant(world.recovery, 'Phase09 requires versioned recovery settings');
     const distances = world.simulationConfig.brainDistances;
     if (distances) {
       for (const value of Object.values(distances)) invariant(Number.isFinite(value) && value >= 0, 'Invalid brain distance');

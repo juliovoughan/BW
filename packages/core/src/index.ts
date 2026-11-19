@@ -25,3 +25,5 @@ export * from './memory/budget';
 export * from './storage/warm-archive';
 export * from './computational-cache';
 export * from './recovery';
+
+export * from './pantry';

@@ -1,4 +1,4 @@
-import { getEffectivePersonality, isInTransit, type WorldState } from '@blackwater/core';
+import { pantryAtHome, getEffectivePersonality, isInTransit, type WorldState } from '@blackwater/core';
 import type { ActionFailure, RecoveryContext, RecoveryOption } from '../../../core/src/recovery/model';
 import { actorFor, isMarketOpen } from '../economy/planning';
 
@@ -44,8 +44,11 @@ export function createRecoveryContext(world: WorldState, actorId: string, _failu
   const citizen = world.citizens[actorId], social = world.society?.actors[actorId];
   const cashCents = world.accounts[actor.accountId]?.balanceCents ?? 0;
   const food = Object.values(life.goods).filter(good => good.nutrition >= 10).sort((a, b) => lexical(a.id, b.id));
-  const ownedFood = food.filter(good => (life.inventories[actorId]?.[good.id] ?? 0) > 0)
-    .map(good => ({ goodId: good.id, quantity: life.inventories[actorId]![good.id]!, nutrition: good.nutrition }));
+  const pantry = citizen && world.simulationConfig?.workload === 'phase10' ? pantryAtHome(world, citizen) : undefined;
+  const ownedFood = food.flatMap(good => {
+    const quantity = (life.inventories[actorId]?.[good.id] ?? 0) + (pantry?.[good.id] ?? 0);
+    return quantity > 0 ? [{ goodId: good.id, quantity, nutrition: good.nutrition }] : [];
+  });
   const contract = life.jobs[actorId];
   // This is the employee's own already-earned claim, not an inference from the employer's cash/status.
   const unpaidWagesCents = contract ? world.economics?.businesses[contract.workplaceId]?.wageArrears[actorId] ?? 0 : 0;

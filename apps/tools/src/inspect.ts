@@ -7,7 +7,7 @@ const args = argumentsMap();
 const workload = args.get('workload');
 if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw new Error('--recovery must be true or false');
 const recovery = args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {};
-if (workload !== undefined && !['phase03','phase04','phase05','phase06','phase09'].includes(workload)) throw new Error('Unsupported workload');
+if (workload !== undefined && !['phase03','phase04','phase05','phase06','phase09','phase10'].includes(workload)) throw new Error('Unsupported workload');
 const simulation = args.has('load')
   ? Simulation.fromSave(parseSave(await readFile(args.get('load')!, 'utf8')), { workload: workload as SimulationWorkload | undefined, ...recovery })
   : createSimulation({ population: integerArgument(args, 'population', 100), seed: args.get('seed') ?? 'blackwater-bay', workload: workload as SimulationWorkload | undefined, ...recovery });

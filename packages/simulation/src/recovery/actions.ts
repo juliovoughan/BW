@@ -1,5 +1,5 @@
 import { shelterContext } from '../population/shelter-context';
-import { isInTransit, planJourney, type LifeResult, type WorldCommand } from '@blackwater/core';
+import { pantryAtHome, isInTransit, planJourney, type LifeResult, type WorldCommand } from '@blackwater/core';
 import type { FailureReason, RecoveryActionKind, RecoveryOption } from '../../../core/src/recovery/model';
 import type { EngineContext } from '../context';
 import type { EmploymentEngine } from '../economy/employment';
@@ -79,7 +79,7 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
   switch (route.kind) {
     case 'consume-owned': {
       const good = route.goodId && world.life.goods[route.goodId];
-      if (!good || good.nutrition < 10 || (world.life.inventories[actorId]?.[good.id] ?? 0) < 1) return fail('ITEM_UNAVAILABLE', 'The previously owned meal is no longer in the personal inventory.');
+      if (!good || good.nutrition < 10 || (world.life.inventories[actorId]?.[good.id] ?? 0) + (pantryAtHome(world, citizen)?.[good.id] ?? 0) < 1) return fail('ITEM_UNAVAILABLE', 'The previously owned meal is no longer accessible.');
       return meal();
     }
     case 'buy-known': {

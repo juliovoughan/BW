@@ -8,7 +8,7 @@ import { newBusiness } from './initialize';
 import { openingCapitalRequirement, prepareProduction, shiftOverlap } from './production';
 import { validateBusiness } from './validation';
 
-interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; account(id: string): Account; apply(command: WorldCommand): void }
+interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; account(id: string): Account; apply(command: WorldCommand): void; consumePantry(actorId: string, goodId: string, quantity: number): void; inventory?(id: string): Readonly<Record<string, number>> | undefined }
 const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
 /** Uses the existing copy-on-write world transaction; no second money/stock ledger is created. */
 export class EconomicDraft {
@@ -30,7 +30,11 @@ export class EconomicDraft {
   private inventory(id: string): Record<string, number> { let s = this.stocks.get(id); if (!s) { s = { ...this.host.world.life!.inventories[id] }; this.stocks.set(id, s); } return s; }
   private goods(ownerId: string, goodId: string, delta: number, reason: string): void {
     invariant(Number.isSafeInteger(delta) && delta !== 0, 'Invalid economic goods change');
-    const stock = this.inventory(ownerId), next = (stock[goodId] ?? 0) + delta; invariant(integer(next), 'Economic stock shortage/overflow');
+    const stock = this.inventory(ownerId);
+    // The life draft may already have moved a purchase into a pantry in this proposal.
+    const base = this.host.world.simulationConfig?.workload === 'phase10' && this.host.inventory
+      ? this.host.inventory(ownerId) : stock;
+    const next = (base?.[goodId] ?? 0) + delta; invariant(integer(next), 'Economic stock shortage/overflow');
     stock[goodId] = next; this.host.apply({ type: 'goods.adjust', ownerId, goodId, delta, reason });
   }
   private transfer(from: string, to: string, amountCents: number, reason: string): void { if (amountCents) this.host.apply({ type: 'money.transfer', from, to, amountCents, reason }); }
@@ -191,7 +195,10 @@ export class EconomicDraft {
     if (command.type === 'economic.consume') {
       const actor = this.host.actor(command.actorId); invariant(isUrbanResident(world, actor.id), 'Nonresident cannot consume urban food');
       const good = world.life!.goods[command.goodId]; invariant(good && good.nutrition > 0 && integer(command.quantity) && command.quantity > 0 && command.quantity <= 1000, 'Invalid consumption');
-      this.goods(actor.id, good.id, -command.quantity, 'Actual food consumption'); this.host.apply({ type: 'life.stats', key: 'consumed', delta: command.quantity });
+      invariant(command.pantry === undefined || command.pantry === true, 'Invalid food source');
+      if (command.pantry) this.host.consumePantry(actor.id, good.id, command.quantity);
+      else this.goods(actor.id, good.id, -command.quantity, 'Actual food consumption');
+      this.host.apply({ type: 'life.stats', key: 'consumed', delta: command.quantity });
       state.consumedGoods[good.id] = (state.consumedGoods[good.id] ?? 0) + command.quantity; state.nutritionCorrectionUnits += command.quantity * ((good.id === 'water' ? 0 : good.nutrition) - 40); return;
     }
     const b = this.business(command.businessId); this.tick(b);
@@ -260,6 +267,6 @@ export class EconomicDraft {
 export function economicsResources(command: EconomicCommand): string[] {
   if (command.type === 'economic.entry-check') return ['economic:entry'];
   if (command.type === 'economic.open') return ['economic:entry', `economic:business:${command.premisesId}`, `citizen:${command.investorId}:*`];
-  if (command.type === 'economic.consume') return [];
+  if (command.type === 'economic.consume') return command.pantry ? [`citizen:${command.actorId}:pantry`] : [];
   return [`economic:business:${command.businessId}`];
 }

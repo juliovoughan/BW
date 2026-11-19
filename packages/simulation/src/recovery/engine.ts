@@ -91,7 +91,7 @@ export class AdaptiveRecoveryEngine {
       }
       if (event.source === 'recovery') return;
       if (event.commands.includes('economic.payroll')) for (const id of event.actorIds ?? []) this.observePayroll(id);
-      if (!event.commands.some(command => ['money.transfer', 'goods.adjust', 'economic.purchase', 'economic.payroll', 'economic.tick', 'job.assign', 'social.encounter', 'social.fact', 'social.discover-job', 'social.advice', 'action.finish', 'demography.arrive'].includes(command))) return;
+      if (!event.commands.some(command => ['money.transfer', 'goods.adjust', 'pantry.store', 'economic.purchase', 'economic.payroll', 'economic.tick', 'job.assign', 'social.encounter', 'social.fact', 'social.discover-job', 'social.advice', 'action.finish', 'demography.arrive'].includes(command))) return;
       for (const id of event.actorIds ?? []) this.wake(id);
     }));
     this.subscriptions.push(bus.on('entity.moved', event => {

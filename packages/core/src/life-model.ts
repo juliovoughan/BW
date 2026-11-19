@@ -28,6 +28,7 @@ export interface LifeState {
 export type LifeCommand =
   | DevelopmentCommand
   | { type: 'goods.adjust'; ownerId: string; goodId: string; delta: number; reason: string }
+  | { type: 'pantry.store'; actorId: string; goodId: string; quantity: number }
   | { type: 'market.price'; buildingId: string; goodId: string; priceCents: number }
   | { type: 'object.reserve'; objectId: string; actorId: string; until: Tick }
   | { type: 'object.release'; objectId: string; actorId: string }

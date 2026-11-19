@@ -6,6 +6,7 @@ import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, v
 import { DevelopmentDraft } from './development/resolver';
 import type { DevelopmentCommand } from './development-model';
 import { isUrbanResident, reservedImmigrationJobs } from './demography/selectors';
+import { hasPantryAccess, pantryInventoryId, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
 
 interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean; isTravelling?(id: string): boolean }
 type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
@@ -39,6 +40,28 @@ export class LifeDraft {
   changedInventoryOwners(): Iterable<string> { return this.changes.get('inventories')?.keys() ?? []; }
   inventory(id: string): Readonly<Record<string, number>> | undefined { return this.get('inventories', id); }
   private actor(id: string): Player | Citizen { return this.host.actor(id); }
+  private pantryKey(actorId: string, goodId: string, quantity: number): string {
+    const world = this.host.world, citizen = this.host.citizen(actorId);
+    integer(quantity, 'pantry quantity', 1);
+    invariant(hasPantryAccess(world, citizen, {
+      resident: this.host.isUrbanResident?.(actorId) ?? isUrbanResident(world, actorId),
+      travelling: this.host.isTravelling?.(actorId) ?? isInTransit(world, actorId),
+      busy: !!this.get('activeActions', actorId),
+    }), 'Pantry requires safe physical access to the resident’s current home');
+    invariant(Object.hasOwn(this.life.goods, goodId) && this.life.goods[goodId]!.nutrition >= PANTRY_MIN_NUTRITION, 'Pantry may contain only food');
+    return pantryInventoryId(actorId, citizen.homeId);
+  }
+  /** Called by EconomicDraft only, so removing food and recording consumption
+   * are in the same proposal and use the same checked inventory. */
+  consumePantry(actorId: string, goodId: string, quantity: number): void {
+    const key = this.pantryKey(actorId, goodId, quantity);
+    const stock = this.get('inventories', key);
+    invariant(stock && (stock[goodId] ?? 0) >= quantity, 'Insufficient owned pantry food');
+    const inventory = this.edit('inventories', key), remaining = inventory[goodId]! - quantity;
+    if (remaining) inventory[goodId] = remaining;
+    else delete inventory[goodId];
+    if (!pantryUnits(inventory)) this.set('inventories', key, undefined);
+  }
   apply(command: LifeCommand): void {
     const world = this.host.world, now = world.time;
     switch (command.type) {
@@ -50,6 +73,16 @@ export class LifeDraft {
         if (!inventory) { inventory = {}; this.set('inventories', command.ownerId, inventory); } else inventory = this.edit('inventories', command.ownerId);
         const next = (inventory[command.goodId] ?? 0) + command.delta;
         integer(next, 'stock quantity'); inventory[command.goodId] = next; break;
+      }
+      case 'pantry.store': {
+        const { actorId, goodId, quantity } = command;
+        const key = this.pantryKey(actorId, goodId, quantity), previous = this.get('inventories', key);
+        invariant(pantryUnits(previous) + quantity <= PANTRY_CAPACITY, 'Pantry capacity exceeded');
+        this.apply({ type: 'goods.adjust', ownerId: actorId, goodId, delta: -quantity, reason: 'Move owned food to home pantry' });
+        const inventory = previous ? this.edit('inventories', key) : {};
+        inventory[goodId] = (inventory[goodId] ?? 0) + quantity;
+        if (!previous) this.set('inventories', key, inventory);
+        break;
       }
       case 'market.price': {
         invariant(Object.hasOwn(this.life.goods, command.goodId), 'Unknown priced good'); integer(command.priceCents, 'market price', 1);
@@ -204,6 +237,7 @@ export class LifeDraft {
 export function lifeResources(command: LifeCommand): string[] {
   switch (command.type) {
     case 'goods.adjust': case 'life.stats': return [];
+    case 'pantry.store': return [`citizen:${command.actorId}:pantry`];
     case 'market.price': return [`market:${command.buildingId}:${command.goodId}`];
     case 'object.reserve': case 'object.release': return [`object:${command.objectId}`];
     case 'action.start': return [`citizen:${command.action.actorId}:action`, `object:${command.action.objectId}`];

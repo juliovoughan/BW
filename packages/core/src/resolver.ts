@@ -39,6 +39,7 @@ class Draft {
   isUrbanResident(id: string): boolean { return this.extensionDraft?.urbanResident(id) ?? isUrbanResident(this.world,id); }
   changedInventoryOwners(): Iterable<string> { return this.lifeDraft.changedInventoryOwners(); }
   inventory(id: string): Readonly<Record<string, number>> | undefined { return this.lifeDraft.inventory(id); }
+  consumePantry(actorId: string, goodId: string, quantity: number): void { this.lifeDraft.consumePantry(actorId, goodId, quantity); }
   housingReservations(id: string): readonly string[] { return this.extensionDraft?.housingReservations(id) ?? this.world.demography?.housingReservations[id] ?? []; }
   id(prefix: string): string { return `${prefix}:${this.nextId++}`; }
   stageCitizen(citizen: Citizen, account: Account): void {
