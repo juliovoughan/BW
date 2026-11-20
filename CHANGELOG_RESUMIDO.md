@@ -138,3 +138,9 @@ Suíte final de 615 testes aprovada. Resistência de 3.000 habitantes por 30 dia
 O workload `phase10` permite comprar e guardar uma reserva alimentar, comer fora do horário comercial e pedir recuperação ao ARP quando uma falha real impede o abastecimento. Uma colisão entre o ARP e a conclusão da refeição foi reproduzida e corrigida. Passaram **638 testes em 95 ficheiros**, TypeScript, catálogos e build. [Changelog curto](CHANGELOG_FASE_10.txt) · [Índice técnico](PHASE10.md) · [Relatório da fase](artifacts/phases/phase-10/phase-summary.md)
 
 Passaram 3.000 habitantes por 30 dias e 10.000 por um dia, com restauros verificados. A fome ≥90 observada por hora passou de 8,89% para 4,60% no A/B mensal. O consumo das 21h às 7h passou de 1.535 para 45.507 unidades, com mais viagens e um save 13,5% maior. [Pacote de evidências](artifacts/phase-10-evidence.zip)
+
+## Fase 11 — orçamento doméstico, validade e viagens
+
+O workload `phase11` limita compras pela verba disponível após despesas obrigatórias, roda lotes pela validade e permite paragens físicas numa viagem já prevista. Passaram **674 testes em 102 ficheiros**, TypeScript, catálogos e build. [Changelog curto](CHANGELOG_FASE_11.txt) · [Relatórios e reprodução](PHASE11.md)
+
+Passaram 3.000 habitantes por 30 e 60 dias e 10.000 por um dia, com restauros verificados. No par mensal, as viagens caíram 9,4% e a fome crítica horária passou de 4,60% para 5,35%. O modo continua opt-in. [Pacote de evidências](artifacts/phase-11-evidence.zip)

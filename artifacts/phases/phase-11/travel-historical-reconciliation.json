@@ -1,0 +1,703 @@
+{
+  "version": "phase11-travel-historical-reconciliation-v1",
+  "recordedAt": "2026-11-20T07:34:58.138Z",
+  "method": "Read-only selective checkpoint reads with manifest/page checksum verification and exact canonical counter reconciliation. No runtime files were changed.",
+  "inputs": {
+    "travelMetricSha256": "d44268e8b222979531006bff1972e6ee9b3f2ec604105310b40c1aa69abd5b87",
+    "travelMetricFile": "measurements/travel-consolidation.json",
+    "enduranceFile": "measurements/endurance.json"
+  },
+  "runs": [
+    {
+      "runId": "9d058176-b48c-4b8a-a6c3-74007e00598d",
+      "directory": "/workspace/blackwater10-runs/final-phase10-3000-30d",
+      "workload": "phase10",
+      "completedDays": 30,
+      "status": "PASSED",
+      "source": {
+        "commit": "a1161e94b267242a3d9c437f4d8148edbb1cbec8",
+        "runtimeDirty": false,
+        "runtimeSha256": "062c94cc835bb4a49b3025abc2bd3efa44977db0bb5a096bdfe624b8240aded7",
+        "fingerprintFiles": 188
+      },
+      "selectedSlot": "b30-418e4613-a55d-46d5-806c-2438894fa8f1",
+      "selectedCommitId": "ce6c598c1fc9b961d6edeace8c0b980ab8188f97b3839ba9f9acb03ceb0dd2e4",
+      "epoch": {
+        "time": 43620,
+        "revision": 7966419
+      },
+      "portableSha256": "f1bdd2260b2a9d55543a666cae2103802097ae7fd029aa2ccfb0d4d716469a3a",
+      "portableBytes": 259751547,
+      "progressSha256": "e7669e43d12e6529eb5eb5864576beb2c692f26865a63f0362778cd689f85dc3",
+      "canonicalStats": {
+        "journeysStarted": 308729,
+        "journeysArrived": 307910,
+        "journeysCancelled": 12,
+        "shipmentsStarted": 472,
+        "shipmentsDelivered": 472,
+        "goodsDelivered": 135573,
+        "feesCents": 257581,
+        "delays": 101
+      },
+      "reconciliation": {
+        "started": 308729,
+        "arrived": 307910,
+        "cancelled": 12,
+        "startedMinusArrivedMinusCancelled": 807,
+        "actualInTransitRecords": 807,
+        "exact": true
+      },
+      "latestRecordScope": {
+        "records": 3000,
+        "inTransit": 807,
+        "arrived": 2193,
+        "cancelled": 0,
+        "notACompleteHistoricalJourneyLedger": true,
+        "zeroDistanceRecords": 0,
+        "zeroDistanceArrivedRecords": 0
+      },
+      "timingAndMotion": {
+        "allLatestRecordTimingViolations": [],
+        "minimumAllowedPlannedDurationMinutes": 1,
+        "allLatestRouteDurations": {
+          "count": 3000,
+          "min": 1,
+          "median": 5,
+          "p95": 8,
+          "max": 36,
+          "sum": 14743
+        },
+        "retainedArrivedElapsedMinutes": {
+          "count": 2193,
+          "min": 1,
+          "median": 5,
+          "p95": 8,
+          "max": 36,
+          "sum": 10734
+        },
+        "retainedArrivedExtraElapsedBeyondEtaMinutes": {
+          "count": 2193,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "retainedCancelledElapsedMinutes": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "sum": 0
+        },
+        "retainedCancelledRecordedProgressMeters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "sum": 0
+        },
+        "inTransitElapsedMinutes": {
+          "count": 807,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "inTransitEtaRemainingMinutes": {
+          "count": 807,
+          "min": 1,
+          "median": 5,
+          "p95": 8,
+          "max": 10,
+          "sum": 4009
+        },
+        "inTransitDelayMinutes": {
+          "count": 807,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "inTransitRecordedProgressMeters": {
+          "count": 807,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "inTransitWithRecordedPositiveProgress": 0,
+        "inTransitWithNoRecordedPositiveProgress": 807,
+        "inTransitWithActiveDelay": 0
+      },
+      "scheduler": {
+        "pendingPersonTasks": 807,
+        "inTransitWithoutPersonTask": [],
+        "personTaskWithoutInTransit": [],
+        "dueAtBeforeNowForPersonTasks": [],
+        "nextDueInMinutes": {
+          "count": 807,
+          "min": 1,
+          "median": 5,
+          "p95": 8,
+          "max": 10,
+          "sum": 4009
+        }
+      },
+      "historicalAttribution": null,
+      "historicalAttributionTotals": null,
+      "verification": {
+        "selectedManifestAndPayloadPagesChecksumVerified": true,
+        "slotEqualsManifestCommit": true,
+        "epochEqualsConfirmedBoundary": true,
+        "schedulerClockEqualsSelectedEpoch": true,
+        "progressUnchanged": true
+      },
+      "limitations": [
+        "Selective immutable mobility/scheduler subtrees only; no Simulation, World hydration, time advance or RNG draws.",
+        "Only the latest journey per actor survives in canonical mobility.journeys. Terminal records here are not the complete travel history.",
+        "Person-journey counters count accepted logical legs, including a leg that is cancelled before movement. Rejected requests and route quotations do not increment them.",
+        "Minimum route duration is1logicalminute, even for zero-distance routes allowed by the route API. Not every accepted start proves positive spatial displacement."
+      ]
+    },
+    {
+      "runId": "ecbcb067-9db4-41c5-a008-a0204069491b",
+      "directory": "/workspace/blackwater11-runs/phase11-guarded-3000-30d",
+      "workload": "phase11",
+      "completedDays": 30,
+      "status": "PASSED",
+      "source": {
+        "commit": "9b1f3f4cb64642f09b3f9d1bfd2d6bf699a5abf4",
+        "runtimeDirty": false,
+        "runtimeSha256": "268c841aae6edb884a8ccbde6eb09ab8794fab2442e3aa63cb45fc73357a8f58",
+        "fingerprintFiles": 196
+      },
+      "selectedSlot": "b30-d114131f-3ecf-4549-94ea-3bec749248ff",
+      "selectedCommitId": "4c8115c13218011e7a8c41d9d0c2f45d6a00ecae3c59ec296d9b868cec31fbe6",
+      "epoch": {
+        "time": 43620,
+        "revision": 8013190
+      },
+      "portableSha256": "2ba7dbf34e3c4a4ed66a754da4d73a97acde36d7440907d565535aac47aca2a0",
+      "portableBytes": 252487080,
+      "progressSha256": "29070c4d7f3be74079cbf28259945c545b017b426f941d71be672a49ecd316d7",
+      "canonicalStats": {
+        "journeysStarted": 279598,
+        "journeysArrived": 279457,
+        "journeysCancelled": 12,
+        "shipmentsStarted": 455,
+        "shipmentsDelivered": 455,
+        "goodsDelivered": 135492,
+        "feesCents": 258283,
+        "delays": 113
+      },
+      "reconciliation": {
+        "started": 279598,
+        "arrived": 279457,
+        "cancelled": 12,
+        "startedMinusArrivedMinusCancelled": 129,
+        "actualInTransitRecords": 129,
+        "exact": true
+      },
+      "latestRecordScope": {
+        "records": 3000,
+        "inTransit": 129,
+        "arrived": 2871,
+        "cancelled": 0,
+        "notACompleteHistoricalJourneyLedger": true,
+        "zeroDistanceRecords": 0,
+        "zeroDistanceArrivedRecords": 0
+      },
+      "timingAndMotion": {
+        "allLatestRecordTimingViolations": [],
+        "minimumAllowedPlannedDurationMinutes": 1,
+        "allLatestRouteDurations": {
+          "count": 3000,
+          "min": 1,
+          "median": 5,
+          "p95": 9,
+          "max": 37,
+          "sum": 15295
+        },
+        "retainedArrivedElapsedMinutes": {
+          "count": 2871,
+          "min": 1,
+          "median": 5,
+          "p95": 9,
+          "max": 12,
+          "sum": 14595
+        },
+        "retainedArrivedExtraElapsedBeyondEtaMinutes": {
+          "count": 2871,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "retainedCancelledElapsedMinutes": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "sum": 0
+        },
+        "retainedCancelledRecordedProgressMeters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "sum": 0
+        },
+        "inTransitElapsedMinutes": {
+          "count": 129,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 30,
+          "sum": 60
+        },
+        "inTransitEtaRemainingMinutes": {
+          "count": 129,
+          "min": 1,
+          "median": 5,
+          "p95": 9,
+          "max": 9,
+          "sum": 640
+        },
+        "inTransitDelayMinutes": {
+          "count": 129,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "inTransitRecordedProgressMeters": {
+          "count": 129,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 2396.8415329461727,
+          "sum": 4776.92866402974
+        },
+        "inTransitWithRecordedPositiveProgress": 2,
+        "inTransitWithNoRecordedPositiveProgress": 127,
+        "inTransitWithActiveDelay": 0
+      },
+      "scheduler": {
+        "pendingPersonTasks": 129,
+        "inTransitWithoutPersonTask": [],
+        "personTaskWithoutInTransit": [],
+        "dueAtBeforeNowForPersonTasks": [],
+        "nextDueInMinutes": {
+          "count": 129,
+          "min": 1,
+          "median": 5,
+          "p95": 9,
+          "max": 9,
+          "sum": 640
+        }
+      },
+      "historicalAttribution": {
+        "hours": 720,
+        "wholeConfirmedRun": true,
+        "canonicalCountsDuringHours": {
+          "started": 279598,
+          "arrived": 279457,
+          "cancelled": 12
+        },
+        "observedCounts": {
+          "started": 279598,
+          "arrived": 279457,
+          "cancelled": 12
+        },
+        "exactCoverageAcrossHours": {
+          "started": true,
+          "arrived": true,
+          "cancelled": true
+        },
+        "mismatchHours": [],
+        "byPurpose": {
+          "training": {
+            "started": 1917,
+            "arrived": 1898,
+            "cancelled": 0,
+            "plannedMeters": 547361.1385886208,
+            "plannedMinutes": 7895,
+            "arrivedMeters": 534812.6994924853,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 7726,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 90,
+            "scheduledDelayMinutesAtTermination": 0
+          },
+          "shop": {
+            "started": 98640,
+            "arrived": 98518,
+            "cancelled": 12,
+            "plannedMeters": 27547497.527692407,
+            "plannedMinutes": 389180,
+            "arrivedMeters": 27506040.06055724,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 388780,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 0,
+            "scheduledDelayMinutesAtTermination": 180
+          },
+          "work": {
+            "started": 89041,
+            "arrived": 89041,
+            "cancelled": 0,
+            "plannedMeters": 24457269.070081078,
+            "plannedMinutes": 346889,
+            "arrivedMeters": 24457269.070081078,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 346889,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 0,
+            "scheduledDelayMinutesAtTermination": 0
+          },
+          "home": {
+            "started": 90000,
+            "arrived": 90000,
+            "cancelled": 0,
+            "plannedMeters": 33114319.92128786,
+            "plannedMinutes": 458211,
+            "arrivedMeters": 33114319.921287823,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 458391,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 80,
+            "scheduledDelayMinutesAtTermination": 180
+          }
+        },
+        "dedicatedFoodStarts": 98346,
+        "consolidatedShopStarts": 198,
+        "otherOrUnknownShopStarts": 96
+      },
+      "historicalAttributionTotals": {
+        "started": 279598,
+        "arrived": 279457,
+        "cancelled": 12,
+        "plannedMeters": 85666447.65764996,
+        "plannedMinutes": 1202175,
+        "arrivedMeters": 85612441.75141862,
+        "recordedCancelledMeters": 0,
+        "elapsedMinutesToArrive": 1201786,
+        "elapsedMinutesToCancel": 0,
+        "scheduledDelayMinutesAtTermination": 360
+      },
+      "verification": {
+        "selectedManifestAndPayloadPagesChecksumVerified": true,
+        "slotEqualsManifestCommit": true,
+        "epochEqualsConfirmedBoundary": true,
+        "schedulerClockEqualsSelectedEpoch": true,
+        "progressUnchanged": true
+      },
+      "limitations": [
+        "Selective immutable mobility/scheduler subtrees only; no Simulation, World hydration, time advance or RNG draws.",
+        "Only the latest journey per actor survives in canonical mobility.journeys. Terminal records here are not the complete travel history.",
+        "Person-journey counters count accepted logical legs, including a leg that is cancelled before movement. Rejected requests and route quotations do not increment them.",
+        "Minimum route duration is1logicalminute, even for zero-distance routes allowed by the route API. Not every accepted start proves positive spatial displacement."
+      ]
+    },
+    {
+      "runId": "ce442d44-13cd-4cd3-821c-262c4c0d9a82",
+      "directory": "/workspace/blackwater11-runs/phase11-guarded-3000-60d",
+      "workload": "phase11",
+      "completedDays": 60,
+      "status": "PASSED",
+      "source": {
+        "commit": "9b1f3f4cb64642f09b3f9d1bfd2d6bf699a5abf4",
+        "runtimeDirty": false,
+        "runtimeSha256": "268c841aae6edb884a8ccbde6eb09ab8794fab2442e3aa63cb45fc73357a8f58",
+        "fingerprintFiles": 196
+      },
+      "selectedSlot": "b60-e631800b-f7c7-4bd0-b269-131422c483f6",
+      "selectedCommitId": "1fb20637e496723468dcca46a26698b612208f0691dc035ccb1b3206df91f4bc",
+      "epoch": {
+        "time": 86820,
+        "revision": 14972361
+      },
+      "portableSha256": "0dc5b0c745d4f515fac22fd40f0c119f0b291787b1f4e483e0d573808b21d985",
+      "portableBytes": 385917942,
+      "progressSha256": "0b408df619d6ca47dfe0d1080d95703cea87c418c56a35fd9f3f9b0f707d6a92",
+      "canonicalStats": {
+        "journeysStarted": 558715,
+        "journeysArrived": 558607,
+        "journeysCancelled": 12,
+        "shipmentsStarted": 896,
+        "shipmentsDelivered": 896,
+        "goodsDelivered": 270252,
+        "feesCents": 511335,
+        "delays": 113
+      },
+      "reconciliation": {
+        "started": 558715,
+        "arrived": 558607,
+        "cancelled": 12,
+        "startedMinusArrivedMinusCancelled": 96,
+        "actualInTransitRecords": 96,
+        "exact": true
+      },
+      "latestRecordScope": {
+        "records": 3000,
+        "inTransit": 96,
+        "arrived": 2904,
+        "cancelled": 0,
+        "notACompleteHistoricalJourneyLedger": true,
+        "zeroDistanceRecords": 0,
+        "zeroDistanceArrivedRecords": 0
+      },
+      "timingAndMotion": {
+        "allLatestRecordTimingViolations": [],
+        "minimumAllowedPlannedDurationMinutes": 1,
+        "allLatestRouteDurations": {
+          "count": 3000,
+          "min": 1,
+          "median": 5,
+          "p95": 9,
+          "max": 37,
+          "sum": 15244
+        },
+        "retainedArrivedElapsedMinutes": {
+          "count": 2904,
+          "min": 1,
+          "median": 5,
+          "p95": 9,
+          "max": 12,
+          "sum": 14668
+        },
+        "retainedArrivedExtraElapsedBeyondEtaMinutes": {
+          "count": 2904,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "retainedCancelledElapsedMinutes": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "sum": 0
+        },
+        "retainedCancelledRecordedProgressMeters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "sum": 0
+        },
+        "inTransitElapsedMinutes": {
+          "count": 96,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 30,
+          "sum": 63
+        },
+        "inTransitEtaRemainingMinutes": {
+          "count": 96,
+          "min": 1,
+          "median": 6,
+          "p95": 9,
+          "max": 9,
+          "sum": 513
+        },
+        "inTransitDelayMinutes": {
+          "count": 96,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "inTransitRecordedProgressMeters": {
+          "count": 96,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 2396.8415329461727,
+          "sum": 4776.92866402974
+        },
+        "inTransitWithRecordedPositiveProgress": 2,
+        "inTransitWithNoRecordedPositiveProgress": 94,
+        "inTransitWithActiveDelay": 0
+      },
+      "scheduler": {
+        "pendingPersonTasks": 96,
+        "inTransitWithoutPersonTask": [],
+        "personTaskWithoutInTransit": [],
+        "dueAtBeforeNowForPersonTasks": [],
+        "nextDueInMinutes": {
+          "count": 96,
+          "min": 1,
+          "median": 6,
+          "p95": 9,
+          "max": 9,
+          "sum": 513
+        }
+      },
+      "historicalAttribution": {
+        "hours": 1440,
+        "wholeConfirmedRun": true,
+        "canonicalCountsDuringHours": {
+          "started": 558715,
+          "arrived": 558607,
+          "cancelled": 12
+        },
+        "observedCounts": {
+          "started": 558715,
+          "arrived": 558607,
+          "cancelled": 12
+        },
+        "exactCoverageAcrossHours": {
+          "started": true,
+          "arrived": true,
+          "cancelled": true
+        },
+        "mismatchHours": [],
+        "byPurpose": {
+          "training": {
+            "started": 2927,
+            "arrived": 2914,
+            "cancelled": 0,
+            "plannedMeters": 966958.7501320769,
+            "plannedMinutes": 13760,
+            "arrivedMeters": 957042.0702844126,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 13627,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 390,
+            "scheduledDelayMinutesAtTermination": 0
+          },
+          "shop": {
+            "started": 171117,
+            "arrived": 171024,
+            "cancelled": 12,
+            "plannedMeters": 48295194.65438424,
+            "plannedMinutes": 681446,
+            "arrivedMeters": 48259830.91863294,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 681142,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 0,
+            "scheduledDelayMinutesAtTermination": 180
+          },
+          "work": {
+            "started": 200899,
+            "arrived": 200897,
+            "cancelled": 0,
+            "plannedMeters": 56566667.31896328,
+            "plannedMinutes": 804568,
+            "arrivedMeters": 56566081.36516403,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 804560,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 0,
+            "scheduledDelayMinutesAtTermination": 0
+          },
+          "home": {
+            "started": 183772,
+            "arrived": 183772,
+            "cancelled": 0,
+            "plannedMeters": 67986529.98808335,
+            "plannedMinutes": 940509,
+            "arrivedMeters": 67986529.98808326,
+            "recordedCancelledMeters": 0,
+            "elapsedMinutesToArrive": 940689,
+            "elapsedMinutesToCancel": 0,
+            "feesCents": 380,
+            "scheduledDelayMinutesAtTermination": 180
+          }
+        },
+        "dedicatedFoodStarts": 170755,
+        "consolidatedShopStarts": 201,
+        "otherOrUnknownShopStarts": 161
+      },
+      "historicalAttributionTotals": {
+        "started": 558715,
+        "arrived": 558607,
+        "cancelled": 12,
+        "plannedMeters": 173815350.71156293,
+        "plannedMinutes": 2440283,
+        "arrivedMeters": 173769484.34216464,
+        "recordedCancelledMeters": 0,
+        "elapsedMinutesToArrive": 2440018,
+        "elapsedMinutesToCancel": 0,
+        "scheduledDelayMinutesAtTermination": 360
+      },
+      "verification": {
+        "selectedManifestAndPayloadPagesChecksumVerified": true,
+        "slotEqualsManifestCommit": true,
+        "epochEqualsConfirmedBoundary": true,
+        "schedulerClockEqualsSelectedEpoch": true,
+        "progressUnchanged": true
+      },
+      "limitations": [
+        "Selective immutable mobility/scheduler subtrees only; no Simulation, World hydration, time advance or RNG draws.",
+        "Only the latest journey per actor survives in canonical mobility.journeys. Terminal records here are not the complete travel history.",
+        "Person-journey counters count accepted logical legs, including a leg that is cancelled before movement. Rejected requests and route quotations do not increment them.",
+        "Minimum route duration is1logicalminute, even for zero-distance routes allowed by the route API. Not every accepted start proves positive spatial displacement."
+      ]
+    }
+  ],
+  "interpretation": [
+    "The observed308729\u2192279598 reduction is29131 accepted personal journey legs (9.43578%), not a count of rejected attempts, physical departures, completed round trips or NPCs.",
+    "Completed/cancelled/in-flight counts reconcile exactly to the selected monthly canonical endpoints.",
+    "Historical Phase10 has no per-leg attribution, so its total duration, waiting/delay, distance, positive-progress start count and cancellation timing cannot be reconstructed exactly from counters or latest-per-actor records.",
+    "Phase11 historical observer has exact count coverage of all720/1440hours. Its12cancelled shop legs have total elapsed0 and recorded progress0: accepted starts can be cancelled before any elapsed time/recorded movement.",
+    "A consolidated shop stop is a shop leg; any subsequent work/home continuation is a separate accepted leg. ConsolidatedShopStarts is not a direct count of avoided legs or completed combined trips.",
+    "Planned metres/minutes include open and later-cancelled legs. Arrival elapsed times include delays and possible overdue execution. Their totals are different cohorts and must not be asserted equal."
+  ],
+  "comparison": {
+    "startedLegsDifference": 29131,
+    "startedLegsReductionPercent": 9.43578348648815,
+    "notARejectionCount": true,
+    "notAPhysicalDepartureCount": true,
+    "baselineExactWholeRunElapsedMinutes": null,
+    "baselineCancellationTiming": null,
+    "baselineWholeRunPositiveDistanceLegCount": null,
+    "cannotComputeExactWholeRunTravelTimeSavings": true
+  },
+  "sourceContracts": [
+    {
+      "commit": "a1161e94b267242a3d9c437f4d8148edbb1cbec8",
+      "file": "packages/core/src/mobility/index.ts",
+      "meaning": "F10acceptedtravelincrementsstarted;cancelrequiresonlyin-transit/currenttime;arrivalrequirescurrenttime>=eta"
+    },
+    {
+      "commit": "081b39a0d2fa0646740134edfc6910d844b6233f",
+      "file": "packages/core/src/mobility/index.ts",
+      "meaning": "SameaccountingcontractinF11;foodStopcontinuationisaseparateleg"
+    },
+    {
+      "commit": "081b39a0d2fa0646740134edfc6910d844b6233f",
+      "file": "packages/core/src/mobility/routes.ts",
+      "meaning": "durationMinutes>=1;eta=startedAt+duration;progressinitial0"
+    },
+    {
+      "commit": "081b39a0d2fa0646740134edfc6910d844b6233f",
+      "file": "tools/audit/phase11-observer.ts",
+      "meaning": "Countacceptedeventnotificationsandcheckhourlycanonicalcountercoverage;elapsedarrivalsandcancelsareseparate"
+    }
+  ],
+  "reproduction": {
+    "sourceFile": "travel-historical-reconciliation-source.mts",
+    "sourceSha256": "ecd878c03585a0e6cfc433543067240a792ed87d5c31204c6ccce280a907b4ab",
+    "command": "node --import tsx /workspace/travel-reconcile11.mts",
+    "scope": "Original read-only probe source preserved. Output is exclusive: select a fresh output filename when rerunning. Source imports use the recorded /workspace/blackwater-engine location."
+  }
+}

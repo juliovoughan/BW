@@ -6,7 +6,7 @@ O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo com
 
 ## Fase 11: orçamento, validade e deslocações
 
-Em `phase11`, o residente reserva dinheiro para despesas conhecidas, escolhe quantidades de comida com base no uso antes da validade e pode incluir uma paragem real no mercado numa viagem existente. [Regras e ativação](PHASE11.md) · [Changelog curto](CHANGELOG_FASE_11.txt)
+Em `phase11`, o residente reserva dinheiro para despesas conhecidas, escolhe quantidades de comida com base no uso antes da validade e pode incluir uma paragem real no mercado numa viagem existente. No par de 30 dias com 3.000 habitantes, houve 9,4% menos pernas de viagem aceites e a fome crítica por hora passou de 4,60% a 5,35%. O modo é opt-in. [Regras e ativação](PHASE11.md) · [Changelog curto](CHANGELOG_FASE_11.txt)
 
 ## Fase 10: alimentação preditiva
 

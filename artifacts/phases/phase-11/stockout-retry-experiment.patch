@@ -1,0 +1,21 @@
+diff --git a/packages/simulation/src/population/engine.ts b/packages/simulation/src/population/engine.ts
+index 9dec092..5e7491f 100644
+--- a/packages/simulation/src/population/engine.ts
++++ b/packages/simulation/src/population/engine.ts
+@@ -593,6 +593,16 @@ export class PopulationEngine {
+         knownMealPriceCents: 0, mealNutrition: 40, ownedNutrition: 0,
+       }).disposableCents >= (memory.requiredCents ?? 1))) return true;
+     }
++    if (this.householdBudget && memory.reason === 'ITEM_UNAVAILABLE' && citizen.needs.hunger >= 90
++      && targetId !== undefined && targetId === memory.targetId) {
++      const market = world.life?.markets[targetId];
++      if (market) {
++        const day = 1440;
++        const openMinutes = (market.closesAt - market.opensAt + day) % day || day;
++        const minutesSinceOpening = (world.time % day - market.opensAt + day) % day;
++        if (minutesSinceOpening < openMinutes && world.time - memory.at >= Math.ceil(openMinutes / 2)) return true;
++      }
++    }
+     this.food.blockedChecks++;
+     return false;
+   }

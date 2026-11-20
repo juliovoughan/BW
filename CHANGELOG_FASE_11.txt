@@ -8,38 +8,64 @@ eec53f2 — corrige seleção do controlador para os ensaios antigos.
 92add6b — orçamento, abastecimento, lotes com validade e paragens em viagens.
 53dd564 — base verificada da Fase 10.
 
-A opção phase11 reserva despesas conhecidas e considera a próxima renda
-sem a antecipar como dinheiro disponível. Compra e refeição continuam
-separadas. A venda exige presença no balcão. A despensa continua a guardar
-até quatro porções. A estratégia considera a validade e as porções que o
-residente já possui. O prazo acompanha a comida em compras, depósitos e
-transporte. A comida que expira é registada como desperdício.
+O workload phase11 reserva dinheiro para despesas conhecidas e prevê
+a próxima renda. Compra e refeição são separadas. A validade acompanha
+os alimentos em compras, despensa e transporte. A engine consome primeiro
+o que expira primeiro e regista as perdas. A despensa mantém quatro porções.
+Uma viagem de trabalho ou regresso a casa pode ter uma paragem física no
+mercado. O ARP fica reservado a falhas nos níveis 4 e 5.
 
-Uma viagem de trabalho ou de regresso a casa pode ter uma paragem no
-mercado, dentro do horário, com tempo e percurso validados. O ARP continua
-reservado a falhas importantes e vitais. As compras de recuperação também
-respeitam o dinheiro comprometido.
+TESTES E RESISTÊNCIA
+A referência da Fase 10 passou 638 testes em 95 ficheiros.
+A versão operacional passou 664 testes em 100 ficheiros. Com os 10
+casos de auditoria, passaram 674 testes em 102 ficheiros, TypeScript,
+validação de conteúdo e build. 10, 100, 300 e 1.000 habitantes passaram
+três dias. Passaram 3.000 habitantes por 30 e 60 dias e 10.000 por um dia.
+Os três checkpoints finais foram restaurados com os hashes completos,
+incluindo RNG e scheduler. Os 60 dias estendem a mesma trajetória.
 
-VALIDAÇÃO INICIAL
-A referência da Fase 10 voltou a passar 638 testes em 95 ficheiros.
-A suíte final passou 664 testes em 100 ficheiros, TypeScript, catálogos e build.
-Passaram 22 testes focados de orçamento, estratégia, validade, compras,
-paragens e restauro. Passaram os ensaios de 10, 100, 300 e 1.000
-habitantes por três dias. Antes da correção do preço, o par de 100 habitantes observou 484 para
-451 viagens e 4,53% para 4,28% de fome >=90 por hora. Com a correção,
-a fome ficou em 4,53% nos dois modos, houve 484 para 486 viagens
-totais e 155 para 153 partidas exclusivas de abastecimento. As duas
-séries têm três dias. O resultado mensal será medido em 3.000 habitantes.
+COMPARAÇÃO DE 30 DIAS — 3.000 HABITANTES
+Pernas de viagem aceites             308.729 -> 279.598 (-9,4%)
+Fome horária >=90                      4,60% -> 5,35%
+Fome >=90 às 07h do dia 30           25/3000 -> 37/3000
+Refeições de comida própria          177.155 -> 176.242
+Refeições das 21h às 07h              45.507 -> 49.652
+Falhas do ARP                         32.774 -> 35.700
+CPU nos avanços                        75,07 -> 73,41 min
+Pico de RSS                             3,55 -> 3,36 GiB
+Save portátil                    259.751.547 -> 252.487.080 bytes
+
+A Fase 11 iniciou 98.346 pernas exclusivas de abastecimento, 198 paragens
+consolidadas e completou compra e continuação em 196 delas. A série mensal
+antiga não tinha classificação por destino. Expiraram 11.495 porções.
+DAILY representou 86.501 compras planeadas e SHORT 1.228. O ganho de
+viagens veio acompanhado de mais fome crítica e mais falhas de provisão.
+O modo continua opt-in.
 
 CORREÇÃO SOB CARGA
-A primeira execução de 3.000 habitantes esgotou o pão dos cinco mercados
-no segundo dia, antes de qualquer expiração. Uma correção na quantidade
-comprada durante picos de preço manteve 2.184 pães disponíveis naquele dia.
-No checkpoint do dia 3, a fome >=90 caiu de 1.058 para 595 residentes.
-O primeiro ensaio ficou registado até seis dias, após interrupção
-explícita para repetir com a correção.
+A primeira execução esgotou o pão dos cinco mercados no segundo dia,
+antes da primeira expiração. No ensaio controlado, limitar quantidades
+quando o preço subiu manteve 2.184 pães disponíveis e reduziu a fome
+crítica de 14,88% para 8,51% nas 48 horas seguintes. A primeira tentativa
+continua arquivada com seis dias confirmados e uma interrupção explícita.
 
-DADOS E REPRODUÇÃO
+AUDITORIA DE VIAGENS
+Avaliações, cotações e propostas descartadas não aumentam o contador.
+Uma perna aceite entra no total antes do primeiro movimento no scheduler.
+Foram 12 cancelamentos no próprio minuto em que a Fase 11 os aceitou.
+As amostras independentes de 100 habitantes confirmaram todas as pernas
+que tiveram tempo de avançar. O cidadão npc-00087 fez 52 deslocações
+reais entre casa e loja por alternância de duas decisões de abastecimento.
+O comportamento não foi alterado durante a auditoria.
+
+LIMITES E DADOS
+Compras semanais ou prolongadas só foram verificadas em condições
+controladas. Refeições prontas e estratégias híbridas ficaram pendentes.
+A perda inicial de alimento em Wetland e a demora para retestar a loja
+depois de uma falha contribuem para as prioridades da próxima fase.
+
 PHASE11.md
 artifacts/phases/phase-11/phase-summary.md
 artifacts/phases/phase-11/continuation.md
+artifacts/phases/phase-11/travel-counter-audit.md
+artifacts/phase-11-evidence.zip

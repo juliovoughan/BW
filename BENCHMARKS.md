@@ -449,3 +449,18 @@ A referência `a1161e9` foi ensaiada com a seed `phase06-endurance-v1`, resoluç
 Nos 30 dias da Fase 10, os processos usaram 96,04 min de CPU e 90,87 min de parede incluindo persistência e observação. O novo workload iniciou 308.729 viagens pessoais, contra 186.473 no controlo, e executou 42.937 tarefas `recovery.cohort`, contra 99.049. As épocas e as regras de decisão diferem. Um processo do controlo histórico ficou sem medição de fecho, o que limita a comparação dos picos RSS. No ensaio curto com o mesmo driver, 100 habitantes por três dias, a CPU dos avanços passou de 6,06 para 6,30 s. [Relatório completo](artifacts/phases/phase-10/phase-summary.md) · [Perfis confirmados](artifacts/phases/phase-10/measurements/performance.json)
 
 Os dois últimos checkpoints foram relidos com verificação integral. A primeira tentativa de 3.000 da Fase 10 foi parada para corrigir uma regressão após 6 dias e 11 horas confirmadas. Os 60 dias ficaram `NOT_RUN`. [Estado dos ensaios](artifacts/phases/phase-10/measurements/endurance.json) · [Tentativa interrompida](artifacts/phases/phase-10/pre-fix-stop.json)
+
+## Fase 11 — orçamento alimentar, validade e viagens
+
+A revisão `9b1f3f4` foi medida em execução headless com a seed `phase06-endurance-v1`, compras entre as 07h e 21h, ARP ligado, CTS desligado, checkpoint diário e observação a cada hora lógica. Node v24.19.0, quota de dois CPUs, heap de 5.120 MiB e limite de container de 8 GiB. Os custos abaixo são trajetórias singulares. Os 60 dias incluem o mesmo prefixo de 30 dias. [Ambiente](artifacts/phases/phase-11/environment.json) · [Dados e comandos](artifacts/phases/phase-11/measurements/endurance.json)
+
+| Workload | População inicial | Período | CPU dos avanços | Pico RSS observado | Save final | Resultado |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `phase10` | 3.000 | 30 dias | 75,07 min | 3,55 GiB | 259.751.547 B | `PASSED` |
+| `phase11` | 3.000 | 30 dias | 73,41 min | 3,36 GiB | 252.487.080 B | `PASSED` |
+| `phase11` | 3.000 | 60 dias | 142,42 min | 5,05 GiB | 385.917.942 B | `PASSED` |
+| `phase11` | 10.000 | 1 dia | 10,32 min | 1,61 GiB | 87.404.433 B | `PASSED` |
+
+No par mensal, a CPU de avanço caiu 2,2% e o RSS observado 5,3%. A mediana por avanço subiu de 3,34 a 3,64 s, p95 caiu de 20,30 a 19,07 s e p99 subiu de 26,36 a 27,23 s. O checkpoint final demorou 44,23 s, face a 42,13 s no controlo. O piloto de 100 habitantes com o mesmo observador subiu de 6,13 a 6,56 s de CPU de avanço. O novo planeamento modifica o trabalho efetivamente simulado, logo os valores não isolam uma aceleração reproduzível. [Perfis](artifacts/phases/phase-11/measurements/performance.json) · [Persistência](artifacts/phases/phase-11/measurements/persistence.json)
+
+O save cresceu de 13,5 MB na fronteira inicial a 385,9 MB no dia 60. A CPU dos checkpoints nos últimos dez dias foi cerca de 6,9 vezes a dos primeiros dez. O avanço por janelas de dez dias não aumentou monotonamente. Cada restauro final reproduziu hash, bytes e invariantes. O teste de 10.000 habitantes por um dia registou 39 compras planeadas e zero expirações, com cobertura dos custos iniciais da população. [Relatório](artifacts/phases/phase-11/phase-summary.md) · [Memória](artifacts/phases/phase-11/measurements/memory.json)

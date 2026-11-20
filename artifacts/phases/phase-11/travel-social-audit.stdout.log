@@ -1,0 +1,21 @@
+
+> blackwater-engine@0.1.0 test
+> vitest run tests/phase11-travel-social-audit.test.ts
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+stdout | tests/phase11-travel-social-audit.test.ts > Phase 11 travel counters at the food stockout and social boundary > keeps six nearby trusted contacts outside the supported food recovery routes without logging a journey
+{"case":"six-trusted-food-holders","at":481,"actorId":"npc-00003","contacts":["npc-00001","npc-00002","npc-00004","npc-00005","npc-00006","npc-00007"],"socialCandidatesEvaluated":0,"contextOptions":5,"arpNodes":3,"physicalTripStarts":0,"legacyTripDelta":0}
+
+stdout | tests/phase11-travel-social-audit.test.ts > Phase 11 travel counters at the food stockout and social boundary > starts only the selected backup trip after a real market stockout and two independent route estimates
+{"case":"stockout-with-two-physical-market-backups","actorId":"npc-00003","initialMarket":"work-coast-0001","failedAt":481,"contextOptions":13,"feasibleBackupMarketOptions":2,"arpNodes":11,"independentPathQuotes":2,"selectedMarket":"work-forest-0001","newTripsStartedByQuotesAndPlan":0,"newTripsScheduled":1,"newTripsStarted":1,"newTripsCompleted":1,"newTripsCancelled":0,"legacyTripDelta":1}
+
+ ✓ tests/phase11-travel-social-audit.test.ts (2 tests) 961ms
+   ✓ Phase 11 travel counters at the food stockout and social boundary > keeps six nearby trusted contacts outside the supported food recovery routes without logging a journey  666ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  07:37:03
+   Duration  53.99s (transform 33.74s, setup 0ms, collect 49.70s, tests 961ms, environment 0ms, prepare 1.71s)
+

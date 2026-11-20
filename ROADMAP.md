@@ -144,4 +144,4 @@ A despensa é privada e a distribuição continua dependente de saldo, produçã
 
 ## Fase 11 — orçamento doméstico
 
-O workload `phase11` acrescenta orçamento, estratégias limitadas, validade e uma paragem de mercado na rotina de viagem. As quantidades conservam a propriedade e os ensaios validam transporte, desperdício e continuidade. A avaliação de restaurante aguarda um comércio real de refeições prontas. [Resultados e reprodução](PHASE11.md) · [Recomendações](artifacts/phases/phase-11/recommendations-phase12.md)
+O workload `phase11` acrescenta orçamento, estratégias limitadas, validade e uma paragem de mercado na rotina de viagem. As quantidades conservam a propriedade e os ensaios validam transporte, desperdício e continuidade. O ensaio de 3.000 habitantes atingiu 60 dias, com restauro validado. O próximo passo de comportamento é reduzir a fome crítica e o desperdício preservando o ganho de viagens. A avaliação de restaurante aguarda um comércio real de refeições prontas. [Resultados e reprodução](PHASE11.md) · [Recomendações](artifacts/phases/phase-11/recommendations-phase12.md)

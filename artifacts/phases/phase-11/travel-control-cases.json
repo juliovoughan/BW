@@ -1,0 +1,473 @@
+{
+  "seed": "phase11-travel-counter-audit",
+  "workload": "phase11",
+  "node": "v24.19.0",
+  "observation": "Positive canonical position changes from scheduled mobility progress/arrival, counted once per journey. A short route may have its first movement and terminal event on the same tick.",
+  "routeScope": "Explicit findMobilityRoute probes and preflight path queries by planTrip after the in-transit guard. Includes neither resolver revalidation nor ordinary planner distance estimates.",
+  "cases": {
+    "eight-market-options-one-trip": {
+      "counts": {
+        "optionsEvaluated": 8,
+        "routesEvaluated": 9,
+        "tripsPlanned": 1,
+        "tripsScheduled": 1,
+        "routeReplans": 0,
+        "discardedBeforeCommit": 0,
+        "tripsCancelledBeforeStart": 0,
+        "tripsCancelledAfterStart": 0,
+        "reportedTripsStarted": 1,
+        "physicalTripsStarted": 1,
+        "tripsCompleted": 1,
+        "tripsCancelled": 0,
+        "delayCount": 0
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "market-audit-0"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "market-audit-1"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "market-audit-2"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "market-audit-3"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "market-audit-4"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "market-audit-5"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "market-audit-6"
+        },
+        {
+          "at": 420,
+          "stage": "market-selected",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "accepted-and-scheduled",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 421,
+          "stage": "first-positive-movement",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 421,
+          "stage": "arrived",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        }
+      ]
+    },
+    "pantry-with-external-option": {
+      "counts": {
+        "optionsEvaluated": 1,
+        "routesEvaluated": 0,
+        "tripsPlanned": 0,
+        "tripsScheduled": 0,
+        "routeReplans": 0,
+        "discardedBeforeCommit": 0,
+        "tripsCancelledBeforeStart": 0,
+        "tripsCancelledAfterStart": 0,
+        "reportedTripsStarted": 0,
+        "physicalTripsStarted": 0,
+        "tripsCompleted": 0,
+        "tripsCancelled": 0,
+        "delayCount": 0
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "market-selected",
+          "target": "work-coast-0001"
+        }
+      ],
+      "mealsConsumed": 1
+    },
+    "discarded-before-resolver": {
+      "counts": {
+        "optionsEvaluated": 2,
+        "routesEvaluated": 1,
+        "tripsPlanned": 1,
+        "tripsScheduled": 0,
+        "routeReplans": 0,
+        "discardedBeforeCommit": 1,
+        "tripsCancelledBeforeStart": 0,
+        "tripsCancelledAfterStart": 0,
+        "reportedTripsStarted": 0,
+        "physicalTripsStarted": 0,
+        "tripsCompleted": 0,
+        "tripsCancelled": 0,
+        "delayCount": 0
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "market-selected",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "work-coast-0001"
+        }
+      ]
+    },
+    "resolver-accepted-then-cancelled-before-motion": {
+      "counts": {
+        "optionsEvaluated": 1,
+        "routesEvaluated": 1,
+        "tripsPlanned": 1,
+        "tripsScheduled": 1,
+        "routeReplans": 0,
+        "discardedBeforeCommit": 0,
+        "tripsCancelledBeforeStart": 1,
+        "tripsCancelledAfterStart": 0,
+        "reportedTripsStarted": 1,
+        "physicalTripsStarted": 0,
+        "tripsCompleted": 0,
+        "tripsCancelled": 1,
+        "delayCount": 0
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "market-selected",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "accepted-and-scheduled",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "cancelled",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        }
+      ]
+    },
+    "pre-commit-replacement-and-in-flight-delay": {
+      "counts": {
+        "optionsEvaluated": 0,
+        "routesEvaluated": 2,
+        "tripsPlanned": 2,
+        "tripsScheduled": 1,
+        "routeReplans": 1,
+        "discardedBeforeCommit": 1,
+        "tripsCancelledBeforeStart": 0,
+        "tripsCancelledAfterStart": 0,
+        "reportedTripsStarted": 1,
+        "physicalTripsStarted": 1,
+        "tripsCompleted": 1,
+        "tripsCancelled": 0,
+        "delayCount": 1
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-town-0001"
+        },
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 420,
+          "stage": "accepted-and-scheduled",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 435,
+          "stage": "first-positive-movement",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 435,
+          "stage": "delayed-same-journey",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 472,
+          "stage": "arrived",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        }
+      ],
+      "automaticRouteReplans": 0,
+      "originalArrivalAt": 457,
+      "delayedArrivalAt": 472
+    },
+    "explicit-cancel-and-replacement-after-movement": {
+      "counts": {
+        "optionsEvaluated": 0,
+        "routesEvaluated": 2,
+        "tripsPlanned": 2,
+        "tripsScheduled": 2,
+        "routeReplans": 0,
+        "discardedBeforeCommit": 0,
+        "tripsCancelledBeforeStart": 0,
+        "tripsCancelledAfterStart": 1,
+        "reportedTripsStarted": 2,
+        "physicalTripsStarted": 2,
+        "tripsCompleted": 1,
+        "tripsCancelled": 1,
+        "delayCount": 0
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 420,
+          "stage": "accepted-and-scheduled",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 435,
+          "stage": "first-positive-movement",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 435,
+          "stage": "cancelled",
+          "id": "journey:1",
+          "target": "work-forest-0001"
+        },
+        {
+          "at": 435,
+          "stage": "selected-journey-planned",
+          "id": "journey:2",
+          "target": "work-town-0001"
+        },
+        {
+          "at": 435,
+          "stage": "accepted-and-scheduled",
+          "id": "journey:2",
+          "target": "work-town-0001"
+        },
+        {
+          "at": 450,
+          "stage": "first-positive-movement",
+          "id": "journey:2",
+          "target": "work-town-0001"
+        },
+        {
+          "at": 465,
+          "stage": "arrived",
+          "id": "journey:2",
+          "target": "work-town-0001"
+        }
+      ],
+      "destinationChanges": 1,
+      "automaticRouteReplans": 0
+    },
+    "stock-failure-follow-up-evaluation": {
+      "counts": {
+        "optionsEvaluated": 2,
+        "routesEvaluated": 2,
+        "tripsPlanned": 1,
+        "tripsScheduled": 1,
+        "routeReplans": 0,
+        "discardedBeforeCommit": 0,
+        "tripsCancelledBeforeStart": 0,
+        "tripsCancelledAfterStart": 0,
+        "reportedTripsStarted": 1,
+        "physicalTripsStarted": 1,
+        "tripsCompleted": 1,
+        "tripsCancelled": 0,
+        "delayCount": 0
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "market-considered",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "market-selected",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "accepted-and-scheduled",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 421,
+          "stage": "first-positive-movement",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 421,
+          "stage": "arrived",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 421,
+          "stage": "market-considered",
+          "target": "work-coast-0001"
+        }
+      ],
+      "followUpOptions": [
+        {
+          "kind": "buy-known",
+          "targetId": "work-coast-0001",
+          "goodId": "bread"
+        },
+        {
+          "kind": "buy-known",
+          "targetId": "work-coast-0001",
+          "goodId": "cracker"
+        },
+        {
+          "kind": "wait-payment",
+          "targetId": "work-coast-0001"
+        },
+        {
+          "kind": "wait-provider",
+          "targetId": "work-coast-0001"
+        },
+        {
+          "kind": "rest",
+          "targetId": "home-coast-0001"
+        }
+      ],
+      "recoveryDecision": {
+        "at": 422,
+        "failureId": "npc-00001:provision:421:work-coast-0001",
+        "outcome": "waiting",
+        "routeId": "provider:work-coast-0001",
+        "reason": "no-immediate-solution-wait",
+        "nodes": 3,
+        "depth": 1,
+        "cycles": 0
+      },
+      "newTripsPlanned": 0,
+      "newTripsStarted": 0,
+      "followUpRouteProbes": 1
+    },
+    "zero-distance-direct-mobility-order": {
+      "counts": {
+        "optionsEvaluated": 0,
+        "routesEvaluated": 1,
+        "tripsPlanned": 1,
+        "tripsScheduled": 1,
+        "routeReplans": 0,
+        "discardedBeforeCommit": 0,
+        "tripsCancelledBeforeStart": 0,
+        "tripsCancelledAfterStart": 0,
+        "reportedTripsStarted": 1,
+        "physicalTripsStarted": 0,
+        "tripsCompleted": 1,
+        "tripsCancelled": 0,
+        "delayCount": 0
+      },
+      "timeline": [
+        {
+          "at": 420,
+          "stage": "selected-journey-planned",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 420,
+          "stage": "accepted-and-scheduled",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        },
+        {
+          "at": 421,
+          "stage": "arrived",
+          "id": "journey:1",
+          "target": "work-coast-0001"
+        }
+      ]
+    }
+  }
+}

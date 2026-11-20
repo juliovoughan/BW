@@ -39,3 +39,15 @@ A atribuição por objetivo da viagem usa apenas as notificações de pernas ace
 Os seis dias da primeira tentativa e a intervenção controlada do dia 1 ao dia 3 têm conjuntos próprios de evidência. [Paragem confirmada](pre-guard-stop.json) · [Comparação](price-guard-comparison.json) · [Extensão verificada](fork-validation.json)
 
 O ensaio corrigido de 1.000 habitantes retomou do checkpoint inicial depois de o PID que tinha o lock deixar de existir. A tentativa anterior ficou `INCOMPLETE` sem evidência de sinal ou OOM. A retoma confirmou os três dias. A fila de ensaios é registada em `/workspace/blackwater11-runs/continue-guarded.out`. [Retoma de 1.000 habitantes](guarded-1000-resume.stdout.log) · [Assinatura final](guarded-source.json)
+
+## Fronteiras finais validadas
+
+Os três ensaios maiores terminaram. Cada restauro isolado verificou o hash portátil completo, o número de bytes, a integridade e a conservação no checkpoint final. A série de 60 dias herda as fronteiras 0–30 do ensaio mensal. Os diretórios abaixo conservam os checkpoints no workspace, com os comandos anteriores para reproduzir ou estender outra execução.
+
+| Diretório sob `/workspace/blackwater11-runs` | Último dia | Minuto lógico | Estado |
+| --- | ---: | ---: | --- |
+| `phase11-guarded-3000-30d` | 30 | 43.620 | `PASSED` |
+| `phase11-guarded-3000-60d` | 60 | 86.820 | `PASSED` |
+| `phase11-guarded-10000-1d` | 1 | 1.860 | `PASSED` |
+
+A evidência portátil inclui manifestos, perfis, resultados por bloco e logs, sem o payload volumoso dos checkpoints. Os logs da tentativa interrompida continuam no arquivo como evidência parcial com seis dias confirmados. [Arquivo bruto](raw-endurance.zip) · [Restauro de 30 dias](guarded-main-readback.json) · [Restauro de 60 dias](guarded-60-readback.json) · [Restauro do stress](guarded-stress-readback.json)

@@ -56,11 +56,14 @@ def travel_summary(run, hours):
                        'mismatchHours': [row['at'] for row in attributed_hours if not row['household']['travel']['exactCountCoverage']],
                        'byPurpose': purposes, **starts}
     return {**identity(run), 'CanonicalPersonalTravel': canonical, 'attribution': attribution,
-            'limits': 'Attribution uses accepted person-journey notifications only. A consolidated trip may have two physical legs. '
+            'limits': 'The canonical started counter records accepted person legs that enter transit, before the first position update. '
+                      'Quotes, options, and rejected or discarded proposals never enter it. A leg cancelled before movement remains counted as accepted. '
+                      'Attribution uses accepted person-journey notifications only. A consolidated trip may have two physical legs. '
                       'Dedicated food starts are shop legs from population and recovery without a food stop. Other shop sources are separate, '
                       'including markets used as job or training destinations. Historic data may have canonical totals only. '
                       'Arrived distances and elapsed times describe terminal legs, with cancellation progress separately. '
-                      'Planned metres/minutes belong to starts and may include journeys that remain open.'}
+                      'Planned metres/minutes belong to accepted legs and may include journeys that remain open. '
+                      'pendingStopsByDay counts retained stop metadata, including records that may no longer be executable.'}
 
 
 def hunger_details(run, hours):
