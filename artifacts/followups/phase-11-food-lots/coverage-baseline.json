@@ -1,0 +1,61 @@
+{
+  "status": "REPRODUCED",
+  "source": "c2f753a (runtime 9b1f3f4)",
+  "node": "v24.19.0",
+  "physicalQuoteFixture": {
+    "lots": [
+      {
+        "units": 2,
+        "expiresInMinutes": 1440
+      },
+      {
+        "units": 50,
+        "expiresInMinutes": 5760
+      }
+    ]
+  },
+  "input": {
+    "budgetCents": 5000,
+    "capacityUnits": 6,
+    "ownedUnits": 0,
+    "ownedNutrition": 0,
+    "uncoveredNutrition": 200,
+    "needsMealNow": false,
+    "travelMinutes": 45,
+    "offers": [
+      {
+        "goodId": "bread",
+        "unitPriceCents": 150,
+        "unitsAvailable": 52,
+        "nutrition": 40,
+        "remainingLifeMinutes": 1440
+      }
+    ]
+  },
+  "decision": {
+    "kind": "DAILY",
+    "goodId": "bread",
+    "quantity": 2,
+    "costCents": 300,
+    "coverageMinutes": 1389,
+    "expectedTrips": 8,
+    "expectedWasteUnits": 0.4895098704038576,
+    "score": 1267.6417896196876
+  },
+  "forecastInput": {
+    "at": 0,
+    "hunger": 73,
+    "carriedNutrition": 0,
+    "pantryNutrition": 480,
+    "mealNutrition": 40,
+    "nextOpportunityAt": 1440
+  },
+  "forecast": {
+    "projectedHunger": 100,
+    "coveredHunger": 0,
+    "risk": "low",
+    "reserveTarget": 3,
+    "uncoveredNutrition": 0
+  },
+  "limits": "The strategy projection received only one expiry for a two-lot physical quote. This is not a claim that the canonical stock stored combined expiries."
+}

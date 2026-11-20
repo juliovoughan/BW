@@ -1,0 +1,27 @@
+
+> blackwater-engine@0.1.0 test
+> vitest run tests/phase11-lot-integrity.test.ts tests/phase11-expiry.test.ts tests/phase10-pantry.test.ts tests/mobility06.test.ts tests/logistics05.test.ts
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > keeps 100 old and 50 new breads distinct, then expires exactly the old lot
+{"event":"100+50-bread-audit","shelfLife":4320,"initialProductionAt":420,"secondProductionAt":3300,"observedAt":6180,"afterPurchase":[[4740,100,20000],[7620,50,10000]],"afterExpiry":[[7620,50,10000]],"waste":{"units":100,"valueCents":20000}}
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup
+{"event":"expired-freight-quote","raw":8,"usable":0,"regional":false,"exterior":false,"rejectedByResolver":false}
+
+ ✓ tests/phase11-lot-integrity.test.ts (4 tests) 567ms
+ ✓ tests/logistics05.test.ts (5 tests) 11782ms
+   ✓ phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery  11282ms
+ ✓ tests/phase11-expiry.test.ts (2 tests) 1229ms
+   ✓ Phase 11 dated food transactions > preserves expiry and paid inventory through regional cargo and save/load  1006ms
+ ✓ tests/mobility06.test.ts (11 tests) 1470ms
+   ✓ phase06 persistent regional mobility through the real resolver and scheduler > uses real NPC routines and keeps detailed journey effects equivalent after save/load and chunked advance  1117ms
+ ✓ tests/phase10-pantry.test.ts (5 tests) 564ms
+
+ Test Files  5 passed (5)
+      Tests  27 passed (27)
+   Start at  18:16:59
+   Duration  27.53s (transform 4.01s, setup 0ms, collect 9.44s, tests 15.61s, environment 1ms, prepare 675ms)
+

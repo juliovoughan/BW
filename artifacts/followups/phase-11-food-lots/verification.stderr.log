@@ -1,0 +1,55 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase11-travel-counter-audit.test.ts > Phase 11 travel counter through the real planner, resolver and scheduler > cannot substitute a second route while moving and delays the existing leg on blockage
+AssertionError: expected { optionsEvaluated: +0, …(12) } to match object { tripsPlanned: 2, …(7) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "delayCount": 1,
+    "discardedBeforeCommit": 1,
+    "physicalTripsStarted": 1,
+-   "reportedTripsStarted": 1,
++   "reportedTripsStarted": 2,
+    "routeReplans": 1,
+    "tripsCompleted": 1,
+    "tripsPlanned": 2,
+    "tripsScheduled": 1,
+  }
+
+ ❯ tests/phase11-travel-counter-audit.test.ts:248:27
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/phase11-travel-counter-audit.test.ts > Phase 11 travel counter through the real planner, resolver and scheduler > counts a new physical leg only after cancelling a moving leg and submitting a different destination
+AssertionError: expected { optionsEvaluated: +0, …(12) } to match object { tripsPlanned: 2, …(8) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  {
+    "physicalTripsStarted": 2,
+-   "reportedTripsStarted": 2,
++   "reportedTripsStarted": 3,
+    "routeReplans": 0,
+    "tripsCancelled": 1,
+    "tripsCancelledAfterStart": 1,
+    "tripsCancelledBeforeStart": 0,
+    "tripsCompleted": 1,
+
+ ❯ tests/phase11-travel-counter-audit.test.ts:273:27
+    271|       expect(h.summary()).toMatchObject({ reportedTripsStarted: 2, phy…
+    272|       h.advance(next.durationMinutes);
+    273|       expect(h.summary()).toMatchObject({ tripsPlanned: 2, tripsSchedu…
+       |                           ^
+    274|         tripsCancelled: 1, tripsCancelledBeforeStart: 0, tripsCancelle…
+    275|       h.record('explicit-cancel-and-replacement-after-movement', { des…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -1,0 +1,22 @@
+
+> blackwater-engine@0.1.0 test
+> vitest run tests/phase11-lot-integrity.test.ts
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > keeps 100 old and 50 new breads distinct, then expires exactly the old lot
+{"event":"100+50-bread-audit","shelfLife":4320,"initialProductionAt":420,"secondProductionAt":3300,"observedAt":6180,"afterPurchase":[[4740,100,20000],[7620,50,10000]],"afterExpiry":[[7620,50,10000]],"waste":{"units":100,"valueCents":20000}}
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup
+{"event":"expired-freight-quote","raw":8,"usable":0,"regional":false,"exterior":false,"rejectedByResolver":false}
+
+ ✓ tests/phase11-lot-integrity.test.ts (10 tests) 2180ms
+   ✓ Phase 11 physical food lot audit > migrates a historical Phase 10 aggregate without touching the source and preserves dated Phase 11 lots  350ms
+   ✓ Phase 11 physical food lot audit > keeps both expiries, ownership and deterministic continuation through portable and segmented saves  1091ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  18:20:06
+   Duration  11.32s (transform 5.61s, setup 0ms, collect 8.01s, tests 2.18s, environment 0ms, prepare 505ms)
+

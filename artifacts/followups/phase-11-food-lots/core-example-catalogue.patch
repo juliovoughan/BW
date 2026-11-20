@@ -1,0 +1,13 @@
+diff --git a/packages/core/src/food-shelf-life.ts b/packages/core/src/food-shelf-life.ts
+index ec3e72c..b2eb20c 100644
+--- a/packages/core/src/food-shelf-life.ts
++++ b/packages/core/src/food-shelf-life.ts
+@@ -30,7 +30,7 @@ export interface FoodShelfLifeState {
+ /** Shelf life for existing prepared products. Bottled water and recipe inputs
+  * remain stable in their current catalogues. Future edible goods get a medium lifetime. */
+ export function shelfLifeMinutes(goodId: string, nutrition?: number): number | undefined {
+-  if (goodId === 'bread') return 3 * DAY;
++  if (goodId === 'bread') return 5 * DAY;
+   if (goodId === 'cracker') return 14 * DAY;
+   return nutrition !== undefined && nutrition >= 10 ? 3 * DAY : undefined;
+ }

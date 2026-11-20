@@ -1,0 +1,19 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase11-integration.test.ts > Phase 11 household provisioning in the scheduled city > finishes the meal already selected at home before starting a preventive visit
+AssertionError: expected 'walking' to be 'eating' // Object.is equality
+
+Expected: "eating"
+Received: "walking"
+
+ ❯ tests/phase11-integration.test.ts:231:66
+    229|     try {
+    230|       next(simulation, 1);
+    231|       expect(simulation.world.citizens[resident]!.activity.kind).toBe(…
+       |                                                                  ^
+    232|       next(simulation, 20);
+    233|       expect(trace.meals).toEqual([evening + 21]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

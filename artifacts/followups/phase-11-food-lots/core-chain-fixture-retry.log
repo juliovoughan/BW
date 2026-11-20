@@ -1,0 +1,47 @@
+
+> blackwater-engine@0.1.0 test
+> vitest run tests/phase11-lot-integrity.test.ts
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > keeps 100 old and 50 new breads distinct, then expires exactly the old lot
+{"event":"100+50-bread-audit","shelfLife":4320,"initialProductionAt":420,"secondProductionAt":3300,"observedAt":6180,"afterPurchase":[[4740,100,20000],[7620,50,10000]],"afterExpiry":[[7620,50,10000]],"waste":{"units":100,"valueCents":20000}}
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup
+{"event":"expired-freight-quote","raw":8,"usable":0,"regional":false,"exterior":false,"rejectedByResolver":false}
+
+ ❯ tests/phase11-lot-integrity.test.ts (9 tests | 1 failed) 824ms
+   ✓ Phase 11 physical food lot audit > keeps 100 old and 50 new breads distinct, then expires exactly the old lot 143ms
+   ✓ Phase 11 physical food lot audit > migrates a historical Phase 10 aggregate without touching the source and preserves dated Phase 11 lots 281ms
+   ✓ Phase 11 physical food lot audit > splits a multi-lot retail sale and consumes the earliest expiry before a newer portion 19ms
+   ✓ Phase 11 physical food lot audit > coalesces equivalent lots and uses one lot for either a single serving or 100 units 22ms
+   × Phase 11 physical food lot audit > keeps both expiries, ownership and deterministic continuation through portable and segmented saves 27ms
+     → Simulation has been disposed.
+   ✓ Phase 11 physical food lot audit > preserves the production date through two days of physical cargo, retail, pantry, and real consumption 107ms
+   ✓ Phase 11 physical food lot audit > keeps the original lot in external paid movements and wastes expired cargo at arrival 121ms
+   ✓ Phase 11 physical food lot audit > withdraws FEFO from the private home pantry and retains each lot’s expiry on the round trip 15ms
+   ✓ Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup 71ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > keeps both expiries, ownership and deterministic continuation through portable and segmented saves
+Error: Simulation has been disposed.
+ ❯ Simulation.ensureActive packages/simulation/src/runtime.ts:427:59
+    425|   }
+    426| 
+    427|   private ensureActive(): void { if (this.disposed) throw new Error('S…
+       |                                                           ^
+    428| }
+    429| 
+ ❯ Simulation.snapshot packages/simulation/src/runtime.ts:389:10
+ ❯ tests/phase11-lot-integrity.test.ts:150:74
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  18:19:31
+   Duration  4.84s (transform 2.32s, setup 0ms, collect 3.45s, tests 824ms, environment 0ms, prepare 124ms)
+

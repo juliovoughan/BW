@@ -1,0 +1,79 @@
+
+> blackwater-engine@0.1.0 test
+> vitest run tests/phase11-lot-integrity.test.ts
+
+
+ RUN  v3.2.7 /workspace/blackwater-phase11-lots-ref
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > keeps 100 old and 50 new breads distinct, then expires exactly the old lot
+{"event":"100+50-bread-audit","shelfLife":4320,"initialProductionAt":420,"secondProductionAt":3300,"observedAt":6180,"afterPurchase":[[4740,100,20000],[7620,50,10000]],"afterExpiry":[[7620,50,10000]],"waste":{"units":100,"valueCents":20000}}
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup
+{"event":"expired-freight-quote","raw":8,"usable":0,"regional":false,"exterior":true,"rejectedByResolver":false}
+
+ ❯ tests/phase11-lot-integrity.test.ts (4 tests | 2 failed) 202ms
+   ✓ Phase 11 physical food lot audit > keeps 100 old and 50 new breads distinct, then expires exactly the old lot 82ms
+   ✓ Phase 11 physical food lot audit > migrates a historical Phase 10 aggregate without touching the source and preserves dated Phase 11 lots 60ms
+   × Phase 11 physical food lot audit > withdraws FEFO from the private home pantry and retains each lot’s expiry on the round trip 45ms
+     → expected [ { id: 'food-lot-audit:7', …(1) } ] to deeply equal []
+   × Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup 13ms
+     → expected { ok: true, unitPriceCents: 200, …(9) } to match object { ok: false, availableQuantity: +0 }
+(9 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > withdraws FEFO from the private home pantry and retains each lot’s expiry on the round trip
+AssertionError: expected [ { id: 'food-lot-audit:7', …(1) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "id": "food-lot-audit:7",
++     "reason": "Cannot read properties of undefined (reading 'startsWith')",
++   },
++ ]
+
+ ❯ apply tests/phase11-lot-integrity.test.ts:14:49
+     12| 
+     13| function apply(simulation: Simulation, ...commands: WorldCommand[]) {
+     14|   expect(commit(simulation, commands).rejected).toEqual([]);
+       |                                                 ^
+     15| }
+     16| 
+ ❯ tests/phase11-lot-integrity.test.ts:113:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup
+AssertionError: expected { ok: true, unitPriceCents: 200, …(9) } to match object { ok: false, availableQuantity: +0 }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "availableQuantity": 0,
+-   "ok": false,
++   "availableQuantity": 8,
++   "ok": true,
+  }
+
+ ❯ tests/phase11-lot-integrity.test.ts:138:22
+    136|       rejectedByResolver: regional.ok && commit(simulation, regional.c…
+    137|     expect(regional.ok).toBe(false);
+    138|     expect(exterior).toMatchObject({ ok: false, availableQuantity: 0 }…
+       |                      ^
+    139|   });
+    140| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  18:15:17
+   Duration  3.30s (transform 1.83s, setup 0ms, collect 2.70s, tests 202ms, environment 0ms, prepare 111ms)
+

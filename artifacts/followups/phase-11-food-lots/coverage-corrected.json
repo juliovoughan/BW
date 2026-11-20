@@ -1,0 +1,65 @@
+{
+  "status": "VERIFIED",
+  "node": "v24.19.0",
+  "input": {
+    "budgetCents": 5000,
+    "capacityUnits": 6,
+    "ownedUnits": 0,
+    "ownedNutrition": 0,
+    "ownedLots": [],
+    "uncoveredNutrition": 200,
+    "needsMealNow": false,
+    "travelMinutes": 45,
+    "offers": [
+      {
+        "goodId": "bread",
+        "unitPriceCents": 150,
+        "unitsAvailable": 52,
+        "nutrition": 40,
+        "remainingLifeMinutes": 1440,
+        "lots": [
+          {
+            "quantity": 2,
+            "nutrition": 40,
+            "expiresInMinutes": 1440
+          },
+          {
+            "quantity": 50,
+            "nutrition": 40,
+            "expiresInMinutes": 5760
+          }
+        ]
+      }
+    ]
+  },
+  "baselineWholeQuoteUsesFirstLotExpiry": {
+    "kind": "DAILY",
+    "goodId": "bread",
+    "quantity": 2,
+    "costCents": 300,
+    "coverageMinutes": 1389,
+    "expectedTrips": 8,
+    "expectedWasteUnits": 0.4895098704038576,
+    "score": 1267.6417896196876
+  },
+  "lotAwareQuote": {
+    "kind": "SHORT",
+    "goodId": "bread",
+    "quantity": 6,
+    "costCents": 900,
+    "coverageMinutes": 4166,
+    "expectedTrips": 3,
+    "expectedWasteUnits": 0.4895098704038576,
+    "score": 434.15989563968753
+  },
+  "pantry": {
+    "physicalUnits": 12,
+    "validUnits": 12,
+    "firstMealInMinutes": 720,
+    "horizonMinutes": 7200,
+    "forecastUsableUnits": 8,
+    "forecastUsableNutrition": 320,
+    "forecastUsableUnitsWithinFirstDay": 2
+  },
+  "limits": "Pure projection with two lots. Unit-level transaction tests verify the purchased prefix and exact expiry separately."
+}

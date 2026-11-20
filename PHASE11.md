@@ -10,3 +10,7 @@ O resultado mensal foi de **29.131 pernas aceites a menos (−9,4%)**, com fome 
 - [Prova das condições iniciais](artifacts/phases/phase-11/matched-initial-state.json)
 - [Pacote de evidências e testes](artifacts/phase-11-evidence.zip)
 - [Auditoria de contagem de viagens](artifacts/phases/phase-11/travel-counter-audit.md)
+
+## Complemento de perecibilidade por lotes
+
+A auditoria confirmou lotes físicos separados e encontrou uma agregação indevida no planeador de compras. A correção usa prefixos FEFO reais e preserva uma refeição acessível já escolhida pela Utility AI. O caso das 52 pernas foi reproduzido e corrigido em replay sem alterar a validade nominal, os horários ou a taxa de fome. [Complemento, testes e ensaios](artifacts/followups/phase-11-food-lots/phase-summary.md)

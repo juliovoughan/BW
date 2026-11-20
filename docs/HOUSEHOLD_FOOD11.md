@@ -35,3 +35,9 @@ A deslocação para a loja conserva na sua ficha a continuação para casa ou tr
 ## Compatibilidade
 
 Carregar um save da Fase 10 mantém as regras que esse save declara. Usar `workload: 'phase11'` em `Simulation.fromSave` ou `fromCheckpoint` ativa a migração numa cópia. O mesmo arquivo passa a incluir prazos de alimento, medidas de desperdício, estratégias e paragens em curso. O checkpoint segue a serialização normal do scheduler e dos sistemas físicos. [Ensaios e retoma](../artifacts/phases/phase-11/continuation.md)
+
+## Complemento obrigatório de lotes
+
+A previsão e a venda usam a validade individual dos lotes. O PNS estima quantas porções estarão acessíveis e válidas quando puderem ser consumidas. A cotação de abastecimento no balcão examina a sequência FEFO em quantidades limitadas. As cotações de frete excluem stock vencido. O resolvedor conserva o prazo ao transferir ou dividir a quantidade. A retirada de uma despensa própria usa a mesma verificação de acesso do depósito. Os saves existentes conservam as suas datas.
+
+Uma refeição já escolhida pela Utility AI com alimento utilizável onde o cidadão está precede uma nova viagem preventiva. Uma porção que expira antes do fim dos 20 minutos da ação não faz essa guarda. O minuto de serviço de uma paragem já confirmada continua disponível. O deferimento termina com o ciclo normal de ação, quando o cidadão pode avaliar comprar novamente. [Auditoria, testes e revalidação](../artifacts/followups/phase-11-food-lots/phase-summary.md)
