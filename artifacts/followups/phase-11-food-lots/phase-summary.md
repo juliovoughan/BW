@@ -34,13 +34,15 @@ No mesmo checkpoint do cidadão `npc-00087`, a alteração isolada da prioridade
 
 Uma comparação isolou a mesma correção de prioridade em 3.000 habitantes, durante 30 horas. As pernas passaram de 13.071 para 11.967 e os residentes em fome crítica na fronteira final de 601 para 603. A versão integrada registou 12.451 pernas e 681 residentes críticos naquela fronteira. A prioridade explica uma parte da redução de viagens. O restante conjunto de alterações alterou o resultado alimentar na mesma janela. [Teste emparelhado de prioridade](priority-isolation.md)
 
-O problema físico da validade, a escolha da ação e o deferimento têm evidências separadas. O ledger já conservava os lotes. A previsão e a escolha de precedência foram corrigidas. O deferimento usa a ação temporizada de refeição já na engine. Um adiamento genérico de intenções e a supressão de novas viagens preventivas após toda e qualquer visita infrutífera continuam fora do modelo atual.
+O ledger já conservava os lotes. A previsão e a escolha de precedência foram corrigidas. O deferimento usa a ação temporizada de refeição já na engine. Um adiamento genérico de intenções e a supressão de novas viagens preventivas após toda e qualquer visita infrutífera continuam fora do modelo atual.
 
 ## Integridade, migração e testes
 
 Saves da Fase 10 continuam a poder usar as suas regras antigas e migrar de forma explícita. Stock antigo sem data recebe uma referência determinística da hora lógica do save só na migração. Uma carga normal de um save da Fase 11 conserva a informação de origem que já existe. O caminho exterior de reserva finita originalmente sem data mantém o acordo de começar a envelhecer à saída física. O formato dos lotes é o mesmo. Os casos dirigidos validam conservação e igualdade de hashes ao avançar após load portátil ou checkpoint segmentado. O replay de 100 habitantes em modo da Fase 10 reproduziu exatamente o hash de referência do dia 3. [Suite de cadeia](core-corrected-chain.log) · [Replay legado](matched-loop-phase10.json)
 
 Dois casos de auditoria de viagens revelaram um desvio da intenção da fixture durante a verificação geral. Uma chegada podia reativar uma rotina normal da cidade e gerar uma perna adicional no contador global. A fixture agora desliga apenas o reenfileiramento dessa rotina, mantendo as operações reais de mobilidade e as suas asserções. Os oito casos passaram de novo. [Primeira execução](verification.stderr.log) · [Reexecução dirigida](travel-isolation-verification.stdout.log)
+
+A verificação final aprovou **692 testes em 104 ficheiros**, TypeScript, validação de conteúdo e build. Os casos dirigidos incluem divisão de lotes em compras, FEFO, coalescência, desperdício, retirada da despensa, cadeia de produção e frete, migração, save portátil e checkpoint segmentado. [Comando](verification-final.command.json) · [Log integral](checks.log) · [Resultado por teste](vitest.json)
 
 ## Desempenho
 
@@ -50,4 +52,38 @@ As comparações emparelhadas de 100, 300, 1.000 e 3.000 habitantes avançaram 3
 
 O replay de Wetland partiu exatamente da fronteira confirmada do dia 7. A fome crítica manteve-se em 3.792 de 14.280 observações num dia, com zero novas unidades expiradas na região. Foram observadas 196 falhas no balcão com o mercado fisicamente vazio. Entre os 3.651 bloqueios de nova tentativa, 2.861 ocorreram com a loja aberta e alimento válido até à conclusão da refeição. O prazo de repetição continuava em vigor mesmo após a reposição. O diagnóstico lê a verdade física para a comparar com os mecanismos de conhecimento e espera do cidadão. [Replay, stock e tentativas](wetland-audit.md)
 
-O ensaio mensal recomeça com a mesma população, seed, cenário, horário e parâmetros de necessidade. O hash portátil do estado inicial das duas revisões da Fase 11 é idêntico. As três versões começam às 07h com os mesmos recursos, seed e parâmetros do cenário. Os resultados anteriores de fome, desperdício e viagens descrevem apenas a revisão anterior. [Prova das condições iniciais](initial-controls.json) [Série histórica da janela](wetland-historical.json) · [Comandos do ensaio](commands-endurance.sh)
+### Ensaio de 3.000 habitantes durante 30 dias
+
+**PASSED em integridade e recuperação.** O ensaio partiu da mesma seed `phase06-endurance-v1`, recursos, cenário, horário comercial de 07h–21h, parâmetros de fome e nutrição. A Fase 11 anterior e o complemento partilham o mesmo hash portátil inicial. CTS desligado e ARP ativo. O runner confirmou 30 fronteiras diárias após o estado inicial e 720 observações horárias. O processo restaurou as fronteiras dos dias 7, 17 e 27 durante o ensaio. A leitura integral do dia 30 reproduziu o SHA-256 `c04ab8ce8d5bfc87fc02d63d456c364f49c70acf5e627e70e87a826a1dd28b9f` e os 252.384.632 bytes do estado portátil. [Condições iniciais](initial-controls.json) · [Restauro final](final-3000-readback.json) · [Comandos](commands-endurance.sh)
+
+| Métrica | Fase 10 | Fase 11 anterior | Fase 11 com complemento |
+| --- | ---: | ---: | ---: |
+| Pernas pessoais aceites | 308.729 | 279.598 | 277.492 |
+| Pernas exclusivas de abastecimento | Não medido | 98.346 | 97.429 |
+| Paragens consolidadas iniciadas / concluídas | Não medido | 198 / 196 | 276 / 197 |
+| Fome ≥90 nas observações horárias | 4,60% | 5,35% | 5,60% |
+| Fome média nas observações horárias | 58,30 | 58,50 | 58,72 |
+| Fome ≥90 entre as 21h e as 07h | 4,73% | 5,49% | 5,64% |
+| Fome ≥90 às 07h do dia 30 | 25/3.000 | 37/3.000 | 38/3.000 |
+| Fome p95 às 07h do dia 30 | 70,64 | 70,50 | 70,43 |
+| Refeições de inventário próprio ou despensa | 177.155 | 176.242 | 175.938 |
+| Refeições entre as 21h e as 07h | 45.507 | 49.652 | 50.124 |
+| Porções na despensa no checkpoint final | 162 | 4.033 | 4.584 |
+| Porções expiradas | Não medido | 11.495 | 12.731 |
+| Valor contabilístico expirado, em cêntimos | Não medido | 1.967.046 | 2.301.193 |
+| Falhas do ARP | 32.774 | 35.700 | 36.911 |
+| CPU dos avanços confirmados, min | 75,07 | 73,41 | 88,47 |
+| Pico RSS observado, GiB | 3,55 | 3,36 | 3,44 |
+| Save portátil final, bytes | 259.751.547 | 252.487.080 | 252.384.632 |
+
+O complemento registou **2.106 pernas aceites a menos (−0,75%)** que a Fase 11 anterior e **31.237 a menos (−10,12%)** que a Fase 10. O contador inclui pernas que entraram em trânsito, mesmo se canceladas antes da primeira atualização de posição. A atribuição por finalidade cobre as 720 horas nas duas versões da Fase 11. Nesta seed, a fome crítica subiu **0,25 pontos percentuais** em relação à Fase 11 anterior, o desperdício subiu **1.236 porções** e houve mais **1.211 falhas do ARP**. O critério comportamental de reduzir viagens com fome igual ou menor continua por cumprir nesta comparação. [Comparação](monthly/comparison.json) · [Definições de mobilidade](../../phases/phase-11/travel-counter-audit.md) · [Série diária CSV](monthly/daily-comparison.csv) · [Gráfico](monthly/trajectory.svg)
+
+As compras `DAILY` passaram de 86.501 para 89.960 e `SHORT` de 1.228 para 1.404. A compra semanal ou prolongada foi exercitada em testes controlados e teve zero compras neste cenário. As medições registaram 67.826 avaliações de balcão sem oferta alimentar física elegível, 3.353 recusas classificadas por cobertura ou capacidade e 246 por orçamento. São avaliações do planeador, que podem repetir-se por cidadão. Entre as 276 paragens iniciadas, 197 completaram a compra e a continuação do percurso, e 79 foram abandonadas. [Orçamentos](measurements/budgets.json) · [Estratégias](measurements/strategies.json) · [Mobilidade](measurements/travel-consolidation.json) · [Planeador](measurements/planner-timings.json)
+
+O desperdício de Wetland no mês diminuiu de 3.179 para 2.988 unidades, enquanto o total da cidade aumentou. A fome crítica da região baixou de 39,14% para 38,54% nos primeiros oito dias e de 14,68% para 14,30% no mês. A Fase 10 ficou em 28,47% e 10,90%, respetivamente. A trajetória mensal confirma que a região continua vulnerável. O replay controlado confirma que escassez física e prazo de repetição após reposição podem coexistir. O aumento global de fome e desperdício não demonstra causalidade para uma regra isolada. [Replays](wetland-audit.md) · [Totais por região](monthly/comparison.json) · [Desperdício diário](measurements/perishability.json)
+
+O novo mês acumulou 114,58 min de CPU e 109,14 min de parede nas tentativas terminadas, incluindo restauros e persistência. Os 720 avanços tiveram mediana de 4,86 s e p95 de 22,13 s. O estágio de checkpoint do último bloco usou 175,44 s e o de hash e exportação 72,38 s. A comparação curta emparelhada de 3.000 habitantes, no mesmo tipo de CPU, registou mais 40,3% de CPU de avanço, menos 1,5% de pico RSS e mais 1,2% no save. O ensaio mensal histórico e o novo usaram processadores diferentes. As diferenças de comportamento também alteram o trabalho efetuado. [CPU e latência](measurements/performance.json) · [Memória](measurements/memory.json) · [Persistência](measurements/persistence.json) · [Comparação curta](benchmark-summary.md)
+
+Os dados, o CSV e o gráfico foram regenerados a partir do arquivo bruto verificado. Na primeira comparação, o SVG tinha identificadores e data de geração variáveis. O script passou a gerar identificadores estáveis e a omitir a data do ficheiro gráfico. [Arquivo bruto](raw-endurance.zip) · [Reprodução](archive-reproduction.log)
+
+O ensaio opcional de 60 dias ficou `NOT_RUN` por capacidade de armazenamento. O formato de lotes permaneceu v1 e o stress de 10.000 habitantes mantém evidência histórica da revisão anterior. A revalidação atual até 3.000 habitantes confirma as correções e a compatibilidade. A subida da fome, desperdício e CPU merece investigação dirigida antes de usar estas métricas como critério de encerramento comportamental da Fase 11. [Decisão de capacidade](extension-decision.json) · [Retoma e reprodução](continuation.md)

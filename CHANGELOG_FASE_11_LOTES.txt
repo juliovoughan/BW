@@ -1,0 +1,63 @@
+BLACKWATER ENGINE — FASE 11
+Complemento de perecibilidade por lotes, FEFO e cadeia alimentar
+
+VEREDITO INICIAL — PARCIALMENTE CONFIRMADO
+O armazenamento físico já separava lotes. A cotação de compra tratava
+o prazo do primeiro lote como prazo de toda a oferta. A previsão também
+contava comida válida agora que não duraria até à refeição prevista.
+Algumas cotações de frete podiam incluir stock expirado.
+
+CORREÇÕES — RUNTIME 5c2f1ac
+- A previsão estima porções consumíveis antes do prazo. A cotação usa
+  lotes FEFO, quantidade e capacidade reais.
+- Produção, transporte, venda, despensa e consumo preservam a validade
+  física. As transferências dividem lotes e mantêm quantidade e valor.
+- No caso controlado de 100 pães com prazo no dia 5 e mais 50 com prazo
+  no dia 9, o dia 6 apresenta 100 expirados e 50 válidos. O teste passou
+  antes e depois da correção. Comprar uma ou 100 unidades do mesmo lote
+  pode usar uma só entrada. O catálogo operacional conserva os prazos.
+- Uma refeição selecionada pela Utility AI, disponível e válida até
+  terminar, tem precedência sobre o abastecimento preventivo. No replay
+  de npc-00087, as 52 pernas deram lugar a uma refeição completa e uma
+  ida ao mercado, com compra aceite.
+
+COMPARAÇÃO DE 3.000 HABITANTES DURANTE 30 DIAS
+Seed phase06-endurance-v1. Lojas abertas 07h–21h. ARP ativo, CTS desligado.
+                             Fase 10       Fase 11 antes   Com complemento
+Pernas pessoais aceites       308.729             279.598           277.492
+Exclusivas por alimento    não medido              98.346            97.429
+Fome horária >=90               4,60%               5,35%             5,60%
+Fome >=90 no dia 30 às 07h     25/3000             37/3000           38/3000
+Refeições próprias            177.155             176.242           175.938
+Porções expiradas          não medido              11.495            12.731
+Falhas do ARP                  32.774              35.700            36.911
+CPU dos avanços, min            75,07               73,41             88,47
+RSS observado, GiB               3,55                3,36              3,44
+Save final, bytes         259.751.547         252.487.080       252.384.632
+
+O complemento reduziu 2.106 pernas aceites (0,75%) perante a revisão
+anterior. A fome crítica subiu 0,25 ponto percentual. O replay Wetland
+registou 196 falhas com stock fisicamente vazio e 2.861 esperas de nova
+tentativa apesar de a loja estar aberta com comida ainda utilizável.
+A trajetória mensal usa processadores diferentes para as referências.
+Nos ensaios de 30 horas com 3.000 habitantes em checkpoints emparelhados,
+a CPU de avanço subiu de 253,81 a 356,17 s e o pico RSS caiu de 1.065,3 a
+1.049,8 MiB. Por despensa, a média de lotes passou de 0,034 a 0,112.
+
+TESTES E RECUPERAÇÃO
+692 testes em 104 ficheiros, TypeScript, catálogos e build aprovados.
+Aprovaram as oito execuções curtas com 100, 300, 1.000 e 3.000 habitantes.
+O ensaio mensal completou 30 dias e 720 horas observadas. O restauro
+integral reproduziu os bytes e o hash final, incluindo RNG e scheduler.
+Também foram verificadas a migração da Fase 10 e a leitura de checkpoints
+com lotes distintos. O teste opcional de 60 dias ficou NOT_RUN por espaço
+em disco. O stress de 10.000 habitantes não foi repetido, visto que o
+formato persistente dos lotes permaneceu na versão 1.
+
+FICHEIROS
+PHASE11.md
+artifacts/followups/phase-11-food-lots/phase-summary.md
+artifacts/followups/phase-11-food-lots/wetland-audit.md
+artifacts/followups/phase-11-food-lots/benchmark-summary.md
+artifacts/followups/phase-11-food-lots/monthly/daily-comparison.csv
+artifacts/phase-11-food-lots-evidence.zip

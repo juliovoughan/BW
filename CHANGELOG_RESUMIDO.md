@@ -144,3 +144,7 @@ Passaram 3.000 habitantes por 30 dias e 10.000 por um dia, com restauros verific
 O workload `phase11` limita compras pela verba disponível após despesas obrigatórias, roda lotes pela validade e permite paragens físicas numa viagem já prevista. Passaram **674 testes em 102 ficheiros**, TypeScript, catálogos e build. [Changelog curto](CHANGELOG_FASE_11.txt) · [Relatórios e reprodução](PHASE11.md)
 
 Passaram 3.000 habitantes por 30 e 60 dias e 10.000 por um dia, com restauros verificados. No par mensal, as viagens caíram 9,4% e a fome crítica horária passou de 4,60% para 5,35%. O modo continua opt-in. [Pacote de evidências](artifacts/phase-11-evidence.zip)
+
+### Complemento de perecibilidade por lotes
+
+O planeador passou a calcular cobertura com o prazo de cada lote e a deixar uma refeição própria disponível terminar antes de procurar mais comida. O replay do ciclo casa–mercado reduziu o caso de 52 pernas a uma ida após a refeição. Passaram 692 testes, TypeScript, conteúdo, build e o novo ensaio de 3.000 habitantes durante 30 dias. O ensaio registou 277.492 pernas aceites, 5,60% de fome crítica horária e 12.731 porções expiradas. [Changelog curto](CHANGELOG_FASE_11_LOTES.txt) · [Pacote de evidências](artifacts/phase-11-food-lots-evidence.zip)

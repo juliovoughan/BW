@@ -8,6 +8,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use('Agg')
+matplotlib.rcParams['svg.hashsalt'] = 'blackwater-phase11-food-lots'
 import matplotlib.pyplot as plt
 
 
@@ -38,7 +39,7 @@ def main():
     axes[0].legend()
     axes[-1].set_xlabel('Dia lógico confirmado')
     figure.suptitle('Blackwater Bay · Validade e abastecimento', fontweight='bold')
-    figure.savefig(args.output, metadata={'Creator': 'Blackwater Engine'})
+    figure.savefig(args.output, metadata={'Creator': 'Blackwater Engine', 'Date': None})
     plt.close(figure)
 
 
