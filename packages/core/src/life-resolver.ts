@@ -91,18 +91,22 @@ export class LifeDraft {
     invariant(Object.hasOwn(this.life.goods, goodId) && this.life.goods[goodId]!.nutrition >= PANTRY_MIN_NUTRITION, 'Pantry may contain only food');
     return pantryInventoryId(actorId, citizen.homeId);
   }
+
+  private clearEmptyPantryStock(key: string, goodId: string): void {
+    const inventory = this.edit('inventories', key);
+    if (!inventory[goodId]) delete inventory[goodId];
+    if (!pantryUnits(inventory)) this.set('inventories', key, undefined);
+  }
+
   /** Called by EconomicDraft only, so removing food and recording consumption
    * are in the same proposal and use the same checked inventory. */
   consumePantry(actorId: string, goodId: string, quantity: number): void {
     const key = this.pantryKey(actorId, goodId, quantity);
     const stock = this.get('inventories', key);
     invariant(stock && (stock[goodId] ?? 0) >= quantity, 'Insufficient owned pantry food');
-    const perishable = this.perishable(goodId);
-    if (perishable) this.shelfLife().consume(key, goodId, quantity);
-    const inventory = this.edit('inventories', key), remaining = inventory[goodId]! - (perishable ? 0 : quantity);
-    if (remaining) inventory[goodId] = remaining;
-    else delete inventory[goodId];
-    if (!pantryUnits(inventory)) this.set('inventories', key, undefined);
+    if (this.perishable(goodId)) this.shelfLife().consume(key, goodId, quantity);
+    else this.changeQuantity(key, goodId, -quantity);
+    this.clearEmptyPantryStock(key, goodId);
   }
   apply(command: LifeCommand): void {
     const world = this.host.world, now = world.time;
@@ -132,6 +136,18 @@ export class LifeDraft {
         const inventory = previous ? this.edit('inventories', key) : {};
         inventory[goodId] = (inventory[goodId] ?? 0) + quantity;
         if (!previous) this.set('inventories', key, inventory);
+        break;
+      }
+      case 'pantry.withdraw': {
+        const { actorId, goodId, quantity } = command;
+        const key = this.pantryKey(actorId, goodId, quantity);
+        invariant((this.get('inventories', key)?.[goodId] ?? 0) >= quantity, 'Insufficient owned pantry food');
+        if (this.perishable(goodId)) this.shelfLife().transfer(key, actorId, goodId, quantity);
+        else {
+          this.changeQuantity(key, goodId, -quantity);
+          this.changeQuantity(actorId, goodId, quantity);
+        }
+        this.clearEmptyPantryStock(key, goodId);
         break;
       }
       case 'market.price': {
@@ -295,7 +311,7 @@ export class LifeDraft {
 export function lifeResources(command: LifeCommand): string[] {
   switch (command.type) {
     case 'goods.adjust': case 'life.stats': case 'food.transfer': case 'food.expire': return [];
-    case 'pantry.store': return [`citizen:${command.actorId}:pantry`];
+    case 'pantry.store': case 'pantry.withdraw': return [`citizen:${command.actorId}:pantry`];
     case 'market.price': return [`market:${command.buildingId}:${command.goodId}`];
     case 'object.reserve': case 'object.release': return [`object:${command.objectId}`];
     case 'action.start': return [`citizen:${command.action.actorId}:action`, `object:${command.action.objectId}`];

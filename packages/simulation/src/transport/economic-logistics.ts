@@ -1,4 +1,4 @@
-import { externalUnitPrice, isFreightRouteBlocked, remainingFreightCapacity, type LifeResult, type WorldState } from '@blackwater/core';
+import { externalUnitPrice, freshFoodQuantity, isFreightRouteBlocked, remainingFreightCapacity, type LifeResult, type WorldState } from '@blackwater/core';
 
 /** Called only during explicit Phase05 creation/upgrade, after the economic catalogue is installed. */
 export function initializeEconomicTransport(world: WorldState): void {
@@ -33,7 +33,8 @@ export function externalFreightQuote(world: WorldState, marketId: string, goodId
   if (!route || !market) return { ...invalid, reason: 'Phase05 freight market unavailable.' };
   const weight = market.goodCapacityUnits[goodId] ?? 1, baseFee = market.routeBaseFeeCents[route.id]!, unitFee = weight * market.unitFeeCents;
   const feeCents = baseFee + quantity * unitFee;
-  const availableQuantity = Math.max(0, direction === 'import' ? life.inventories.world?.[goodId] ?? 0 : Math.min(life.inventories[marketId]?.[goodId] ?? 0, state.externalDemand[goodId] ?? 0));
+  const sourceQuantity = freshFoodQuantity(world, direction === 'import' ? 'world' : marketId, goodId);
+  const availableQuantity = Math.max(0, direction === 'import' ? sourceQuantity : Math.min(sourceQuantity, state.externalDemand[goodId] ?? 0));
   const capacityQuantity = Math.floor(remainingFreightCapacity(world, route.id) / weight);
   const balance = world.accounts[direction === 'import' ? building.accountId : state.outsideAccountId]?.balanceCents ?? 0;
   const affordableQuantity = direction === 'import' ? Math.max(0, Math.floor((balance - baseFee) / (unitPriceCents + unitFee))) : Math.max(0, Math.floor(balance / unitPriceCents));

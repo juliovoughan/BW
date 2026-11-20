@@ -169,7 +169,9 @@ export class MobilityDraft {
       }
       case 'mobility.ship': {
         const shipment = command.shipment, buyer = world.buildings[shipment.toId]; invariant(buyer, 'Unknown shipment customer');
-        const quote = quoteShipment({ ...this.freightView(shipment.fromId, shipment.toId), accounts: shadowRecord(world.accounts, buyer.accountId, { ...world.accounts[buyer.accountId]!, balanceCents: this.host.account(buyer.accountId).balanceCents }) }, shipment);
+        const view = this.freightView(shipment.fromId, shipment.toId);
+        const stagedStock = view.life?.inventories[shipment.fromId]?.[shipment.goodId] ?? 0;
+        const quote = quoteShipment({ ...view, accounts: shadowRecord(world.accounts, buyer.accountId, { ...world.accounts[buyer.accountId]!, balanceCents: this.host.account(buyer.accountId).balanceCents }) }, shipment, stagedStock);
         invariant(quote.ok && quote.route && shipment.id === `shipment:${state.nextSequence}` && shipment.sequence === state.nextSequence && !this.shipment(shipment.id), quote.reason ?? 'Duplicate shipment/sequence mismatch');
         invariant(shipment.placedAt === world.time && shipment.eta === world.time + quote.durationMinutes && shipment.status === 'in-transit' && shipment.cargoQuantity === shipment.quantity && shipment.delayMinutes === 0 && shipment.feeCents === quote.feeCents && JSON.stringify(shipment.route) === JSON.stringify(quote.route), 'Shipment quote or timing mismatch');
         validateShipment(shipment, this.view());

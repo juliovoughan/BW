@@ -1,5 +1,6 @@
-import { freshFoodQuantity, nextFoodExpiry, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION, type Citizen, type HouseholdFoodRecord, type Market, type WorldState } from '@blackwater/core';
+import { PANTRY_CAPACITY, PANTRY_MIN_NUTRITION, type Citizen, type HouseholdFoodRecord, type Market, type WorldState } from '@blackwater/core';
 import type { HouseholdBudgetPlanner } from './budget';
+import { foodCoverageLotsForGood, type FoodCoverageLot } from './coverage';
 import { planFoodStrategy } from './strategy';
 
 export const HOUSEHOLD_RESERVE_CAPACITY = PANTRY_CAPACITY + 2;
@@ -10,6 +11,7 @@ export function createHouseholdFoodMetrics() {
     consolidatedStarted: 0, consolidatedCompleted: 0, consolidatedAbandoned: 0,
     detourMetres: 0, detourMinutes: 0, plannedDeficits: 0, deferredForWork: 0,
     purchasedDaily: 0, purchasedShort: 0, purchasedWeekly: 0, purchasedExtended: 0,
+    retailNoStock: 0, retailExpiredStock: 0, retailCoverageRefusals: 0, retailBudgetRefusals: 0,
   };
 }
 
@@ -25,6 +27,8 @@ export interface HouseholdProvisioning {
 interface Inputs {
   ownedUnits: number;
   ownedNutrition: number;
+  ownedLots?: readonly FoodCoverageLot[];
+  firstMealInMinutes?: number;
   uncoveredNutrition: number;
   needsMealNow: boolean;
 }
@@ -32,22 +36,31 @@ interface Inputs {
 export function evaluateHouseholdSale(world: WorldState, citizen: Citizen, market: Market, input: Inputs, household: HouseholdProvisioning) {
   const life = world.life!;
   const offers = [];
+  const { metrics } = household;
+  const space = Math.max(0, HOUSEHOLD_RESERVE_CAPACITY - input.ownedUnits);
+  let physicalStock = false;
   for (const good of Object.values(life.goods)) {
     const unitPriceCents = market.prices[good.id];
     if (good.nutrition < PANTRY_MIN_NUTRITION || !Number.isSafeInteger(unitPriceCents) || unitPriceCents! <= 0) continue;
-    const stock = freshFoodQuantity(world, market.buildingId, good.id);
+    if ((life.inventories[market.buildingId]?.[good.id] ?? 0) <= 0) continue;
+    physicalStock = true;
     const immediateUnits = Math.max(Number(input.needsMealNow), Math.ceil(input.uncoveredNutrition / good.nutrition));
     const premium = unitPriceCents! * 4 >= good.basePriceCents * 5;
-    const unitsAvailable = premium ? Math.min(stock, immediateUnits) : stock;
-    const expiresAt = nextFoodExpiry(world, market.buildingId, good.id);
-    if (unitsAvailable <= 0 || expiresAt === undefined) continue;
-    offers.push({ goodId: good.id, unitPriceCents: unitPriceCents!, unitsAvailable, nutrition: good.nutrition, remainingLifeMinutes: expiresAt - world.time });
+    const lots = foodCoverageLotsForGood(world, market.buildingId, good.id, premium ? Math.min(space, immediateUnits) : space);
+    if (!lots.length) continue;
+    const unitsAvailable = lots.reduce((quantity, lot) => quantity + lot.quantity, 0);
+    offers.push({ goodId: good.id, unitPriceCents: unitPriceCents!, unitsAvailable, nutrition: good.nutrition,
+      remainingLifeMinutes: lots[0]!.expiresInMinutes, lots });
   }
   const quote = offers.reduce<(typeof offers)[number] | undefined>((best, offer) =>
     !best || offer.unitPriceCents / offer.nutrition < best.unitPriceCents / best.nutrition ? offer : best, undefined);
-  if (!quote) return { failure: 'ITEM_UNAVAILABLE' as const };
+  if (!quote) {
+    if (!physicalStock) metrics.retailNoStock++;
+    else if (space > 0 && (input.needsMealNow || input.uncoveredNutrition > 0)) metrics.retailExpiredStock++;
+    else metrics.retailCoverageRefusals++;
+    return { failure: 'ITEM_UNAVAILABLE' as const };
+  }
 
-  const { metrics } = household;
   const budgetStart = performance.now();
   const budget = household.budget.plan(citizen, { knownMealPriceCents: quote.unitPriceCents, mealNutrition: quote.nutrition,
     ownedNutrition: input.ownedNutrition, plannedEssentialFareCents: household.onwardFareCents });
@@ -80,5 +93,10 @@ export function evaluateHouseholdSale(world: WorldState, citizen: Citizen, marke
     purchasedUnits: decision.quantity, spentCents: decision.costCents, wasteUnitsAtPurchase: waste } };
   if (!previous || world.time >= previous.reviewAt || previous.foodBudgetCents !== snapshot.foodBudgetCents
     || previous.essentialReserveCents !== snapshot.essentialReserveCents) household.onPlan(snapshot);
-  return { failure: offers.some(offer => offer.unitPriceCents <= budget.foodBudgetCents) ? 'ITEM_UNAVAILABLE' as const : 'INSUFFICIENT_FUNDS' as const };
+  if (offers.some(offer => offer.unitPriceCents <= budget.foodBudgetCents)) {
+    metrics.retailCoverageRefusals++;
+    return { failure: 'ITEM_UNAVAILABLE' as const };
+  }
+  metrics.retailBudgetRefusals++;
+  return { failure: 'INSUFFICIENT_FUNDS' as const };
 }

@@ -6,7 +6,7 @@ import { pantryAtHome, pantryInventoryId, isInTransit, isPredictiveFoodWorkload,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
 import { planMeal, planWorkPayment } from '../economy';
-import { createFoodMetrics, edibleGood, planOwnedMeal } from '../food/meals';
+import { createFoodMetrics, edibleGood, planOwnedMeal, ROUTINE_MEAL_MINUTES } from '../food/meals';
 import { planProvisioning } from '../food/provisioning';
 import { PopulationProfiler } from './profiling';
 import { ownedMealAvailable, shelterContext } from './shelter-context';
@@ -442,17 +442,35 @@ export class PopulationEngine {
     const onward = shopping ? foodTripDestination(world, current, shopping) : undefined;
     const work = this.householdBudget && context.isWorkTime && contract ? world.buildings[contract.workplaceId] : undefined;
     const workDeparture = !!work && (work.position.regionId !== current.position.regionId || distance(work.position, current.position) > 4);
+    const mealThreshold = brain === 'individual' ? 56 : brain === 'batch' ? 73 : 76;
     if (predictiveFood) {
-      const mealThreshold = brain === 'individual' ? 56 : brain === 'batch' ? 73 : 76;
+      const mealAt = this.householdBudget ? now + ROUTINE_MEAL_MINUTES : now;
       const pantryId = pantryInventoryId(citizen.id, citizen.homeId);
-      const held = edibleGood(world, world.life!.inventories[citizen.id], consumed?.pantry ? undefined : consumed?.goodId, citizen.id);
+      const held = edibleGood(world, world.life!.inventories[citizen.id], consumed?.pantry ? undefined : consumed?.goodId, citizen.id, mealAt);
       const atHome = pantryAtHome(world, current);
-      const local = edibleGood(world, atHome, consumed?.pantry ? consumed.goodId : undefined, pantryId);
-      foodAtHome = !!edibleGood(world, world.life!.inventories[pantryId], consumed?.pantry ? consumed.goodId : undefined, pantryId);
+      const local = edibleGood(world, atHome, consumed?.pantry ? consumed.goodId : undefined, pantryId, mealAt);
+      foodAtHome = !!edibleGood(world, world.life!.inventories[pantryId], consumed?.pantry ? consumed.goodId : undefined, pantryId, mealAt);
       mealHere = !!held || !!local;
+      context = { ...context, blockedMeal: !mealHere && !foodAtHome, ...(context.shelteredAtHome ? { hasOwnedMeal: mealHere } : {}) };
+    } else if (this.recovery && !this.recovery.mayAttemptMeal(citizen.id, stagedRecovery)) {
+      // Preserve the original Phase09 policy for old saves and the control.
+      context = { ...context, blockedMeal: true };
+      commands.push({ type: 'recovery.stats', key: 'preventedRetries', delta: 1 });
+    }
+    let intention = this.decide(current, brain, context);
+    if (predictiveFood && intention.kind === 'eat' && mealHere) intention = { kind: 'eat', priority: intention.priority, reason: 'owned food at the present location' };
+    if (predictiveFood && intention.kind === 'rest' && mealHere && context.isNight && current.needs.hunger >= (brain === 'simple' ? 76 : 73)) {
+      intention = { kind: 'eat', priority: intention.priority, reason: 'use owned food before the longer rest' };
+    }
+    if (predictiveFood && context.blockedMeal && intention.kind === 'eat') intention = { kind: 'idle', priority: 0, reason: 'no accessible meal' };
+
+    // Existing shop stops retain their service minute. A new preventive visit
+    // can be considered after the selected meal has had time to complete.
+    const mealFirst = this.householdBudget && mealHere && intention.kind === 'eat' && !shopping;
+    if (predictiveFood && !leavingStop && !mealFirst) {
       const start = performance.now();
       let forecastWorked = false;
-      provisioning = leavingStop ? undefined : planProvisioning(world, current, this.marketIdsByRegion.get(current.position.regionId) ?? [], {
+      provisioning = planProvisioning(world, current, this.marketIdsByRegion.get(current.position.regionId) ?? [], {
         storm: context.storm, isNight: context.isNight, isWorkTime: context.isWorkTime, mealThreshold,
         ...(consumed ? { plannedConsumption: { goodId: consumed.goodId, ...(consumed.pantry ? { pantry: true as const } : {}) } } : {}),
         canAttempt: (targetId?: string) => this.mayProvision(current, targetId, stagedRecovery),
@@ -465,7 +483,6 @@ export class PopulationEngine {
       });
       this.food.provisionMs += performance.now() - start;
       if (forecastWorked && !provisioning) this.food.forecastsCancelled++;
-      context = { ...context, blockedMeal: !mealHere && !foodAtHome, ...(context.shelteredAtHome ? { hasOwnedMeal: mealHere } : {}) };
       if (provisioning?.kind === 'failure') {
         this.food.provisionFailures++;
         const { failure } = provisioning;
@@ -477,17 +494,7 @@ export class PopulationEngine {
         commands.push(...provisioning.commands);
         this.food.storedUnits += provisioning.quantity;
       }
-    } else if (this.recovery && !this.recovery.mayAttemptMeal(citizen.id, stagedRecovery)) {
-      // Preserve the original Phase09 policy for old saves and the control.
-      context = { ...context, blockedMeal: true };
-      commands.push({ type: 'recovery.stats', key: 'preventedRetries', delta: 1 });
     }
-    let intention = this.decide(current, brain, context);
-    if (predictiveFood && intention.kind === 'eat' && mealHere) intention = { kind: 'eat', priority: intention.priority, reason: 'owned food at the present location' };
-    if (predictiveFood && intention.kind === 'rest' && mealHere && context.isNight && current.needs.hunger >= (brain === 'simple' ? 76 : 73)) {
-      intention = { kind: 'eat', priority: intention.priority, reason: 'use owned food before the longer rest' };
-    }
-    if (predictiveFood && context.blockedMeal && intention.kind === 'eat') intention = { kind: 'idle', priority: 0, reason: 'no accessible meal' };
     this.profiling.finish('utility', utilityStart, brain);
     const planningStart = this.profiling.start();
     let result: { activity: Activity };
@@ -663,7 +670,7 @@ export class PopulationEngine {
         duration = Math.min(context.foodProductionOpportunity ? 10 : 60, untilShiftEnd || 1440); break;
       }
       case 'rest': kind = 'sleeping'; duration = context.isNight ? context.minuteOfDay >= 1320 ? 1440 - context.minuteOfDay + 390 : 390 - context.minuteOfDay : 90; break;
-      case 'eat': kind = 'eating'; duration = 20; break;
+      case 'eat': kind = 'eating'; duration = ROUTINE_MEAL_MINUTES; break;
       case 'socialize': kind = 'socializing'; duration = 30; break;
       case 'shelter': kind = 'sheltering'; duration = 20; break;
       default: kind = 'idle'; duration = 45;

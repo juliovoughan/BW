@@ -1,4 +1,5 @@
 import { industryStoredUnits, industryStorageEligible } from '../industry/selectors';
+import { freshFoodQuantity } from '../food-shelf-life';
 import type { Citizen, Position, WorldState } from '../model';
 import type { FoodTripStop, JourneyPlan, JourneyPurpose, MobilityRoute, PersonJourney, RegionalShipment, RoadLink, ShipmentPlan, ShipmentQuote, ShipmentRequest } from './model';
 
@@ -144,12 +145,14 @@ export function planJourney(world: WorldState, actorId: string, destination: Pos
   return { ok: true, journey, commands: [{ type: 'mobility.travel', journey }], durationMinutes: route.durationMinutes,
     ...(detour ? { foodDetour: { extraMeters: detour.extraMeters, extraMinutes: detour.extraMinutes } } : {}) };
 }
-export function quoteShipment(world: WorldState, request: ShipmentRequest): ShipmentQuote {
+/** Draft revalidation may supply staged physical stock. The subsequent cargo debit
+ * still enforces freshness against the same transaction's staged lots. */
+export function quoteShipment(world: WorldState, request: ShipmentRequest, stagedStock?: number): ShipmentQuote {
   const fail = (reason: string): ShipmentQuote => ({ ok: false, reason, feeCents: 0, totalCents: 0, durationMinutes: 0 });
   const from = world.buildings[request.fromId], to = world.buildings[request.toId], state = world.mobility;
   if (!state || !from || !to || from.id === to.id || !world.life?.goods[request.goodId]) return fail('Unknown or identical shipment endpoints/good');
   if (!Number.isSafeInteger(request.quantity) || request.quantity <= 0 || request.quantity > 10000 || !Number.isSafeInteger(request.unitPriceCents) || request.unitPriceCents <= 0) return fail('Invalid shipment quantity or price');
-  if ((world.life.inventories[from.id]?.[request.goodId] ?? 0) < request.quantity) return fail('Supplier stock unavailable');
+  if ((stagedStock ?? freshFoodQuantity(world, from.id, request.goodId)) < request.quantity) return fail('Supplier stock unavailable');
   if (!world.life.inventories[to.id]) return fail('Destination inventory missing');
   const facility = Object.values(world.industry?.facilities ?? {}).find(f => f.buildingId === to.id);
   if (facility && industryStorageEligible(request.goodId, world.industry?.recipes[facility.recipeId]?.equipmentGoodId)) {

@@ -33,6 +33,7 @@ export type LifeCommand =
   | { type: 'food.transfer'; fromId: string; toId: string; goodId: string; quantity: number; priceCents?: number; strategy?: FoodStrategyLabel }
   | { type: 'food.expire'; ownerId: string }
   | { type: 'pantry.store'; actorId: string; goodId: string; quantity: number }
+  | { type: 'pantry.withdraw'; actorId: string; goodId: string; quantity: number }
   | { type: 'market.price'; buildingId: string; goodId: string; priceCents: number }
   | { type: 'object.reserve'; objectId: string; actorId: string; until: Tick }
   | { type: 'object.release'; objectId: string; actorId: string }

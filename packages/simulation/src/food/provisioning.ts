@@ -3,8 +3,10 @@ import {
   type ActionFailure, type Building, type Citizen, type FailureReason, type HouseholdFoodRecord, type Market, type WorldCommand, type WorldState,
 } from '@blackwater/core';
 import { isMarketOpen, planPurchase } from '../economy/planning';
+import { estimateFoodCoverage, foodCoverageLots } from './coverage';
 import { forecastFood, type FoodForecast } from './forecast';
 import { evaluateHouseholdSale, HOUSEHOLD_RESERVE_CAPACITY, type HouseholdProvisioning } from './household-provision';
+import { ROUTINE_MEAL_MINUTES } from './meals';
 
 export interface ProvisioningContext {
   storm: boolean;
@@ -128,8 +130,10 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   const at = world.time;
   const home = world.buildings[citizen.homeId];
   const pantryId = pantryInventoryId(citizen.id, citizen.homeId);
-  const carried = holdings(world, citizen.id, context.plannedConsumption?.pantry ? undefined : context.plannedConsumption?.goodId);
-  const reserve = holdings(world, pantryId, context.plannedConsumption?.pantry ? context.plannedConsumption.goodId : undefined);
+  const usedCarried = context.plannedConsumption?.pantry ? undefined : context.plannedConsumption?.goodId;
+  const usedPantry = context.plannedConsumption?.pantry ? context.plannedConsumption.goodId : undefined;
+  const carried = holdings(world, citizen.id, usedCarried);
+  const reserve = holdings(world, pantryId, usedPantry);
   const timing = timePlan(world, citizen);
   const store = stockAtHome(citizen, world, carried, reserve, context, timing.shiftStart);
   if (store) return store;
@@ -138,10 +142,18 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
 
   // Count household food when the resident can reach home between commitments.
   // It stays physically inaccessible away from home regardless of this estimate.
-  const reserveReachable = home && (hasPantryAccess(world, citizen) || !context.isWorkTime
+  const pantryHere = home && hasPantryAccess(world, citizen);
+  const reserveReachable = home && (pantryHere || !context.isWorkTime
     && home.position.regionId === citizen.position.regionId);
   const knownPantryNutrition = reserveReachable ? reserve.nutrition : 0;
-  const needsMealNow = citizen.needs.hunger >= context.mealThreshold && carried.nutrition + knownPantryNutrition <= 0;
+  const ownedLots = context.household ? [
+    ...(carried.units ? foodCoverageLots(world, citizen.id, usedCarried) : []),
+    ...(reserveReachable && reserve.units ? foodCoverageLots(world, pantryId, usedPantry,
+      pantryHere ? 0 : Math.ceil(Math.hypot(home.position.x - citizen.position.x, home.position.y - citizen.position.y) / 80)) : []),
+  ] : undefined;
+  const canFinishOwnedMeal = ownedLots ? ownedLots.some(lot => lot.expiresInMinutes > (lot.availableInMinutes ?? 0) + ROUTINE_MEAL_MINUTES)
+    : carried.nutrition + knownPantryNutrition > 0;
+  const needsMealNow = citizen.needs.hunger >= context.mealThreshold && !canFinishOwnedMeal;
   const nearShift = timing.shiftStart !== undefined && timing.shiftEnd !== undefined && timing.shiftStart - at <= 60;
   const journey = world.mobility?.journeys[citizen.id];
   const shopArrival = journey?.purpose === 'shop' && journey.status === 'arrived' && journey.arrivedAt === at ? journey.destinationId : undefined;
@@ -171,12 +183,16 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
     const afterWindow = visitWindow(market, afterShift);
     nextChance = afterWindow.untilClose > 0 ? afterShift : afterWindow.nextOpen + arrivalFromHere;
   }
+  const forecastStartedAt = context.onForecast ? performance.now() : 0;
+  const firstMealInMinutes = ROUTINE_MEAL_MINUTES + Math.max(0, Math.ceil((context.mealThreshold - citizen.needs.hunger) / .07));
+  const effectiveNutrition = ownedLots ? estimateFoodCoverage(ownedLots, Math.min(DAY, nextChance - at + 20), firstMealInMinutes).nutrition
+    : carried.nutrition + knownPantryNutrition;
   const forecastInput = {
-    at, hunger: citizen.needs.hunger, carriedNutrition: carried.nutrition, pantryNutrition: knownPantryNutrition,
+    at, hunger: citizen.needs.hunger, carriedNutrition: ownedLots ? effectiveNutrition : carried.nutrition,
+    pantryNutrition: ownedLots ? 0 : knownPantryNutrition,
     mealNutrition: life.goods.bread?.nutrition ?? 40, nextOpportunityAt: nextChance,
     sleepStartsAt: timing.sleepStart, sleepEndsAt: timing.sleepEnd, marginMinutes: 20,
   };
-  const forecastStartedAt = context.onForecast ? performance.now() : 0;
   const forecast = forecastFood(forecastInput);
   context.onForecast?.(forecast, performance.now() - forecastStartedAt);
   if (!needsMealNow && forecast.risk === 'low') return undefined;
@@ -206,8 +222,8 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
 
   if (context.household) {
     const priced = evaluateHouseholdSale(world, citizen, market, {
-      ownedUnits: carried.units + reserve.units, ownedNutrition: carried.nutrition + knownPantryNutrition,
-      uncoveredNutrition: forecast.uncoveredNutrition, needsMealNow,
+      ownedUnits: carried.units + reserve.units, ownedNutrition: effectiveNutrition,
+      uncoveredNutrition: forecast.uncoveredNutrition, needsMealNow, ownedLots, firstMealInMinutes,
     }, context.household);
     if (!priced.decision) return needsMealNow || forecast.risk === 'critical' ? failure(priced.failure) : undefined;
     const { goodId, quantity, kind } = priced.decision;

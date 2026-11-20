@@ -1,13 +1,17 @@
-import { earliestOwnedFood, freshFoodQuantity, pantryAtHome, pantryInventoryId, type Citizen, type WorldState } from '@blackwater/core';
+import { earliestOwnedFood, freshFoodQuantity, nextFoodExpiry, pantryAtHome, pantryInventoryId, type Citizen, type WorldState } from '@blackwater/core';
 import { planMeal } from '../economy/planning';
 
+export const ROUTINE_MEAL_MINUTES = 20;
+
 /** Coverage for the current decision, including a meal staged in its transaction. */
-export function edibleGood(world: WorldState, inventory: Readonly<Record<string, number>> | undefined, spent?: string, ownerId?: string): string | undefined {
+export function edibleGood(world: WorldState, inventory: Readonly<Record<string, number>> | undefined, spent?: string, ownerId?: string, at = world.time): string | undefined {
   let choice: string | undefined;
   let quantity = 0;
   for (const key of Object.keys(inventory ?? {})) {
-    const available = ownerId && world.life?.foodShelfLife ? freshFoodQuantity(world, ownerId, key) : inventory![key]!;
-    const remaining = available - Number(key === spent);
+    const dated = ownerId && world.life?.foodShelfLife;
+    const available = dated ? freshFoodQuantity(world, ownerId, key, at) : inventory![key]!;
+    const spentStillCounted = key === spent && (!dated || at === world.time || (nextFoodExpiry(world, ownerId, key) ?? 0) > at);
+    const remaining = available - Number(spentStillCounted);
     if (remaining <= 0 || (world.life?.goods[key]?.nutrition ?? 0) < 10) continue;
     if (remaining > quantity || remaining === quantity && choice !== undefined && key < choice) {
       choice = key;
