@@ -30,10 +30,14 @@ def summarize(role, run, hours, reported, target):
     endpoint = run['blocks'][day]
     hourly = run['hours'][target]
     profile = run['profiles'][day]
-    planner, expiry = {}, {}
+    planner, expiry, daily_observations = {}, {}, {}
     for row in hours:
         sum_counters(planner, get(row, 'household.planner') or {})
         sum_counters(expiry, get(row, 'household.expiry') or {})
+        day_index = (row['at'] - start - 1) // 1440 + 1
+        count = daily_observations.setdefault(day_index, {'residentHours': 0, 'criticalResidentHours': 0})
+        count['residentHours'] += row['residents']
+        count['criticalResidentHours'] += row['needs']['storedHunger']['atLeast90']
     daily = []
     for boundary_day, block in sorted(run['blocks'].items()):
         if boundary_day > day:
@@ -41,9 +45,12 @@ def summarize(role, run, hours, reported, target):
         boundary, metrics = block['boundary'], block['metrics']
         at = boundary['time']
         waste = waste_summary(get(run['profiles'].get(boundary_day, {}), 'household.shelfLife'))
+        daily_hours = daily_observations.get(boundary_day)
+        fraction = daily_hours['criticalResidentHours'] / daily_hours['residentHours'] if daily_hours and daily_hours['residentHours'] else None
         daily.append({'role': role, 'day': int(boundary_day), 'at': at, 'residents': metrics['residents'],
                       'hungerMean': metrics['needs']['meanHunger'], 'hungerP95': metrics['needs']['hungerP95'],
                       'criticalAt07h': metrics['needs']['hungerAtLeast90'],
+                      'criticalHourlyFraction': fraction,
                       'expiredUnits': waste['expiredUnits'] if waste else None,
                       'producedUnits': get(metrics, 'life.produced'), 'consumedUnits': get(metrics, 'life.consumed'),
                       'journeysStarted': get(run['hours'][at], 'canonicalCounters.mobility.journeysStarted'),
