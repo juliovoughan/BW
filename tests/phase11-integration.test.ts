@@ -215,6 +215,53 @@ describe('Phase 11 household provisioning in the scheduled city', () => {
     } finally { trace.dispose(); old.dispose(); legacy.dispose(); upgraded.dispose(); }
   });
 
+  it('finishes the meal already selected at home before starting a preventive visit', () => {
+    const old = oldWorld({ at: evening, hunger: 80, place: 'home' });
+    const citizen = old.world.citizens[resident]!;
+    const pantry = pantryInventoryId(resident, citizen.homeId);
+    commit(old, [
+      ...moveFood(shop, resident, 'bread', 1),
+      { type: 'pantry.store', actorId: resident, goodId: 'bread', quantity: 1 },
+    ]);
+    const before = conservedTotals(old.world);
+    const simulation = Simulation.fromSave(old.snapshot(), { workload: 'phase11' });
+    const trace = traceFoodAndTravel(simulation);
+    try {
+      next(simulation, 1);
+      expect(simulation.world.citizens[resident]!.activity.kind).toBe('eating');
+      next(simulation, 20);
+      expect(trace.meals).toEqual([evening + 21]);
+      expect(trace.departures.every(journey => journey.startedAt >= trace.meals[0]!)).toBe(true);
+      expect(simulation.world.life!.inventories[pantry]?.bread ?? 0).toBe(0);
+      valid(simulation, before);
+    } finally { trace.dispose(); old.dispose(); simulation.dispose(); }
+  });
+
+  it('still visits the market if its own bread cannot last through the meal', () => {
+    const expiry = 3 * 1440 + 19 * 60;
+    const old = oldWorld({ at: expiry - 10, hunger: 95, place: 'home' });
+    const pantry = pantryInventoryId(resident, old.world.citizens[resident]!.homeId);
+    commit(old, [
+      ...moveFood(shop, resident, 'bread', 1),
+      { type: 'pantry.store', actorId: resident, goodId: 'bread', quantity: 1 },
+    ]);
+    const totals = conservedTotals(old.world);
+    const save = old.snapshot();
+    save.world.simulationConfig!.workload = 'phase11';
+    initializeFoodShelfLife(save.world);
+    save.world.life!.foodShelfLife!.lots[pantry]!.bread![0]![0] = expiry;
+    const simulation = Simulation.fromSave(save);
+    const trace = traceFoodAndTravel(simulation);
+    try {
+      next(simulation, 1);
+      expect(simulation.world.life!.inventories[pantry]?.bread).toBe(1);
+      expect(trace.departures).toHaveLength(1);
+      expect(trace.departures[0]).toMatchObject({ purpose: 'shop', destinationId: shop });
+      expect(trace.meals).toEqual([]);
+      valid(simulation, totals);
+    } finally { trace.dispose(); old.dispose(); simulation.dispose(); }
+  });
+
   it('accounts for an aged serving as waste when expiry coincides with the meal completion', () => {
     const expiry = 3 * 1440 + 21 * 60;
     const old = oldWorld({ at: expiry - 20, hunger: 94, place: 'home' });

@@ -41,6 +41,8 @@ function fixture(location: 'market' | 'home' | 'street' = 'street') {
   ]);
   // The real scheduler executes only the trip being measured. Fixture actions
   // choose when to query provisioning instead of running unrelated city tasks.
+  // Stop population wake handlers from recreating cancelled cohorts on arrival.
+  sim.population.dispose();
   for (const task of scheduler.pending) scheduler.cancel(task.id);
   const snapshot = () => serializeSave(sim.snapshot());
   const travelTask = () => scheduler.getTask(`mobility:person:${actorId}`);

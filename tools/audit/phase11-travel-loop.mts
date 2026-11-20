@@ -19,12 +19,13 @@ interface PopulationInternals {
   activityFor(citizen: Citizen, intention: Intention, context: SharedContext): { activity: Activity };
 }
 
-const [directoryArg, outputArg] = process.argv.slice(2);
-assert(directoryArg && outputArg, 'Usage: phase11-travel-loop.mts RUN_DIRECTORY OUTPUT_JSON');
+const [directoryArg, outputArg, mode = 'reference'] = process.argv.slice(2);
+assert(directoryArg && outputArg && (mode === 'reference' || mode === 'matched-origin'),
+  'Usage: phase11-travel-loop.mts RUN_DIRECTORY OUTPUT_JSON [reference|matched-origin]');
 const directory = resolve(directoryArg), output = await mutableReportOutput(resolve(outputArg));
 const manifest = JSON.parse(await readFile(join(directory, 'progress.json'), 'utf8'));
 const source = await sourceProvenance();
-assert.equal(source.runtimeSha256, manifest.source.runtimeSha256);
+if (mode === 'reference') assert.equal(source.runtimeSha256, manifest.source.runtimeSha256);
 assert.equal(manifest.config.population, 100);
 const confirmed: Boundary[] = [];
 for (const id of await readdir(join(directory, 'attempts'))) {
@@ -101,12 +102,13 @@ try {
   assert.deepEqual(await digest(), { sha256: origin.portableSha256, bytes: origin.portableBytes });
   for (let hour = 0; hour < 24; hour++) simulation.advance(60, { interruptible: false });
   const final = await digest();
-  assert.deepEqual(final, { sha256: expected.portableSha256, bytes: expected.portableBytes });
+  const sameFinalCheckpoint = final.sha256 === expected.portableSha256 && final.bytes === expected.portableBytes;
+  if (mode === 'reference') assert(sameFinalCheckpoint, 'Reference replay diverged from the confirmed checkpoint');
   assertWorldIntegrity(world);
   assertConserved(world, manifest.initialTotals);
   assert.deepEqual(simulation.bus.errors, []);
   await writeFile(output, JSON.stringify({ status: 'PASSED', directory, source, workload: manifest.config.workload,
-    actorId, origin, final, rows }, null, 2) + '\n', { flag: 'wx' });
+    actorId, mode, origin, referenceEndpoint: expected, sameFinalCheckpoint, final, rows }, null, 2) + '\n', { flag: 'wx' });
 } finally {
   hooks.updateCitizen = update;
   hooks.decide = decide;
