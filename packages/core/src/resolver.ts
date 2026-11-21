@@ -7,11 +7,11 @@ import { EventBus } from './events';
 import { LifeDraft, lifeResources } from './life-resolver';
 import type { LifeCommand } from './life-model';
 import { ExtensionDraft, extensionResources, isExtensionCommand } from './extension-draft';
-import { finite, invariant, tick, validateCitizen, validateHouseholdFood, validatePosition, validateRegion } from './validation';
+import { finite, invariant, tick, validateCitizen, validateFoodPurchaseRetry, validateHouseholdFood, validatePosition, validateRegion } from './validation';
 import { isUrbanResident } from './demography/selectors';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
-const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood']);
+const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood', 'foodPurchaseRetry']);
 const allowedRegionFields = new Set(['weather', 'soilMoisture', 'vegetation', 'flood', 'fire', 'wildlife', 'lastUpdateAt', 'nextUpdateAt', 'revision']);
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
@@ -110,8 +110,10 @@ class Draft {
         for (const key of Object.keys(command.patch)) invariant(allowedCitizenFields.has(key), `Disallowed citizen field ${key}`);
         invariant(this.world.life?.version !== 2 || command.patch.skills === undefined, 'Skills are derived from development in life v2');
         if (command.patch.householdFood !== undefined) validateHouseholdFood(command.patch.householdFood, this.world);
+        if (command.patch.foodPurchaseRetry != null) validateFoodPurchaseRetry(command.patch.foodPurchaseRetry, this.world);
         const previousBrain = citizen.brain;
         Object.assign(citizen, structuredClone(command.patch));
+        if (command.patch.foodPurchaseRetry === null) delete citizen.foodPurchaseRetry;
         invariant(this.isUrbanResident(citizen.id) || citizen.activity.kind === 'idle', 'Nonresident cannot execute an urban routine');
         invariant(this.mobilityDepth > 0 || !this.isTravelling(citizen.id) || ['idle','walking'].includes(citizen.activity.kind), 'A travelling citizen cannot perform an activity at the destination');
         validateCitizen(citizen, this.world);

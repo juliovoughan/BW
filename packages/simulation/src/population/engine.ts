@@ -1,6 +1,6 @@
 import type { AdaptiveRecoveryEngine } from '../recovery/engine';
 import { mealFailure } from '../recovery/failures';
-import { pantryAtHome, pantryInventoryId, isInTransit, isPredictiveFoodWorkload, findMobilityRoute, foodTripDestination,
+import { actionLevel, compareActionPriority, pantryAtHome, pantryInventoryId, isInTransit, isPredictiveFoodWorkload, findMobilityRoute, foodTripDestination,
   FOOD_STOP_SERVICE_MINUTES, planJourney, type JourneyPurpose, isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
@@ -13,6 +13,7 @@ import { ownedMealAvailable, shelterContext } from './shelter-context';
 import type { HouseholdBudgetPlanner } from '../food/budget';
 import { createHouseholdFoodMetrics } from '../food/household-provision';
 import { pendingFoodTripStop, planFoodTripStop, resumeFoodTripStop } from '../food/trips';
+import { deferredFoodPurchase, makeFoodPurchaseRetry, observesUsableMeal } from '../food/retry';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
 export interface PopulationOptions { brainDistances?: BrainDistances; causal?: import('../causal').CausalTurnScheduler; householdBudget?: HouseholdBudgetPlanner }
@@ -443,6 +444,14 @@ export class PopulationEngine {
     const work = this.householdBudget && context.isWorkTime && contract ? world.buildings[contract.workplaceId] : undefined;
     const workDeparture = !!work && (work.position.regionId !== current.position.regionId || distance(work.position, current.position) > 4);
     const mealThreshold = brain === 'individual' ? 56 : brain === 'batch' ? 73 : 76;
+    const queuedPurchase = this.householdBudget ? deferredFoodPurchase(world, current, undefined, stagedRecovery) : undefined;
+    if (this.householdBudget) {
+      context = { ...context, prioritizeActionLevels: true };
+      if (citizen.foodPurchaseRetry && consumed && current.needs.hunger < mealThreshold) {
+        patch.foodPurchaseRetry = null;
+        this.food.purchaseDeferralsCleared++;
+      }
+    }
     if (predictiveFood) {
       const mealAt = this.householdBudget ? now + ROUTINE_MEAL_MINUTES : now;
       const pantryId = pantryInventoryId(citizen.id, citizen.homeId);
@@ -466,14 +475,15 @@ export class PopulationEngine {
 
     // Existing shop stops retain their service minute. A new preventive visit
     // can be considered after the selected meal has had time to complete.
-    const mealFirst = this.householdBudget && mealHere && intention.kind === 'eat' && !shopping;
+    const mealFirst = this.householdBudget && (mealHere || queuedPurchase && foodAtHome) && intention.kind === 'eat' && !shopping;
     if (predictiveFood && !leavingStop && !mealFirst) {
       const start = performance.now();
       let forecastWorked = false;
       provisioning = planProvisioning(world, current, this.marketIdsByRegion.get(current.position.regionId) ?? [], {
         storm: context.storm, isNight: context.isNight, isWorkTime: context.isWorkTime, mealThreshold,
         ...(consumed ? { plannedConsumption: { goodId: consumed.goodId, ...(consumed.pantry ? { pantry: true as const } : {}) } } : {}),
-        canAttempt: (targetId?: string) => this.mayProvision(current, targetId, stagedRecovery),
+        canAttempt: (targetId, immediate) => this.mayProvision(current, targetId, stagedRecovery, intention, immediate,
+          !!shopping || workDeparture && intention.kind === 'work'),
         onForecast: (_forecast, elapsedMs) => { forecastWorked = true; this.food.forecasts++; this.food.forecastMs += elapsedMs; },
         ...(this.householdBudget ? { household: { budget: this.householdBudget, metrics: this.householdFood,
           onPlan: plan => { patch.householdFood = plan; }, workDeparture,
@@ -487,6 +497,13 @@ export class PopulationEngine {
         this.food.provisionFailures++;
         const { failure } = provisioning;
         this.food.failureReasons[failure.perceivedReason] = (this.food.failureReasons[failure.perceivedReason] ?? 0) + 1;
+        if (provisioning.deferPurchase) {
+          const retry = makeFoodPurchaseRetry(world, failure, queuedPurchase);
+          if (retry) {
+            patch.foodPurchaseRetry = retry;
+            this.food.purchaseDeferrals++;
+          }
+        }
         const recovered = this.recovery?.failureCommands(failure, stagedRecovery) ?? [];
         if (recovered.length) this.food.arpTriggers++;
         commands.push(...recovered);
@@ -530,6 +547,10 @@ export class PopulationEngine {
       this.householdFood.detourMinutes += detour.extraMinutes;
     } else if (provisioning?.kind === 'purchase') {
       commands.push(...provisioning.commands);
+      if (citizen.foodPurchaseRetry && patch.foodPurchaseRetry !== null) {
+        patch.foodPurchaseRetry = null;
+        this.food.purchaseDeferralsCleared++;
+      }
       if (provisioning.household) {
         patch.householdFood = provisioning.household;
         const kind = provisioning.household.strategy;
@@ -578,6 +599,11 @@ export class PopulationEngine {
         result.activity = { kind: 'idle', startedAt: now, until: now + 15 };
       }
     }
+    const retry = patch.foodPurchaseRetry === undefined ? queuedPurchase : patch.foodPurchaseRetry;
+    // The deadline may end a free waiting slot early. Completed actions keep
+    // their original duration and their effects are settled before retrying.
+    if (retry && retry.retryAt > now && retry.retryAt < result.activity.until && result.activity.kind === 'idle'
+      && !shopping && provisioning?.kind !== 'purchase') result.activity = { ...result.activity, until: retry.retryAt };
     patch.activity = result.activity;
     patch.emotion = emergency ? 'alert' : intention.kind === 'socialize' ? 'content' : intention.kind === 'rest' ? 'tired' : 'calm';
     patch.nextDecisionAt = this.nextDecision({ ...current, activity: result.activity }, brain, context, result.activity.until);
@@ -587,13 +613,36 @@ export class PopulationEngine {
     return { patch, commands, wages };
   }
 
-  /** Bound repeated paid procurement before invoking the full ARP context.
-   * A known private funds change can reactivate an unaffordable attempt. */
-  private mayProvision(citizen: Citizen, targetId?: string, staged?: import('@blackwater/core').RecoveryActor): boolean {
+  /** Only eligible actions enter priority arbitration. Private funds and
+   * locally observed stock can justify reconsideration of a suspended visit. */
+  private mayProvision(citizen: Citizen, targetId?: string, staged?: import('@blackwater/core').RecoveryActor,
+    routine?: Intention, immediate = false, existingTrip = false): boolean {
     const world = this.ctx.world;
     const record = staged ?? world.recovery?.actors[citizen.id];
     const memory = record && [...record.failures].reverse().find(item => item.action === 'eat' && (!item.targetId || !targetId || item.targetId === targetId));
+    if (this.householdBudget && targetId) {
+      const pending = deferredFoodPurchase(world, citizen, targetId, record);
+      const recheck = pending && (pending.retryAt <= world.time ? 'time' : observesUsableMeal(world, citizen, targetId) ? 'observation' : undefined);
+      if (pending && !recheck) {
+        this.food.blockedChecks++;
+        return false;
+      }
+      const level = pending?.level ?? (immediate ? actionLevel('obtain-meal') : actionLevel('buy-food'));
+      const priority = (pending ? pending.priority === 'CRITICAL' : citizen.needs.hunger >= 90) ? 150 : 110;
+      // A stop already on a real itinerary keeps its service slot. A new
+      // preventive purchase may still be combined with the work journey.
+      if (routine && !existingTrip && compareActionPriority(
+        { level, priority }, { level: actionLevel(routine.kind), priority: routine.priority },
+      ) > 0) {
+        if (pending) this.food.purchaseDeferredForPriority++;
+        return false;
+      }
+      if (recheck === 'time') this.food.purchaseRechecksByTime++;
+      if (recheck === 'observation') this.food.purchaseRechecksByObservation++;
+      if (pending && (!memory || memory.at <= pending.failedAt)) return true;
+    }
     if (!memory || memory.retryAt <= world.time) return true;
+    if (this.householdBudget && (memory.reason === 'ITEM_UNAVAILABLE' || memory.reason === 'SHOP_CLOSED')) return true;
     if (memory.reason === 'INSUFFICIENT_FUNDS') {
       const cash = world.accounts[citizen.accountId]?.balanceCents ?? 0;
       if (cash >= (memory.requiredCents ?? 1) && (!this.householdBudget || this.householdBudget.plan(citizen, {

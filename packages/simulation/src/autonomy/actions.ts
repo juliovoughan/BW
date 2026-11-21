@@ -2,6 +2,7 @@ import { planJourney, isUrbanResident, getActorSkillLevel, type Citizen, type Li
 import type { EngineContext } from '../context';
 import type { ObjectEngine } from '../objects';
 import type { EconomyEngine, EmploymentEngine } from '../economy';
+import { deferredFoodPurchase } from '../food/retry';
 
 export interface AutonomySocialPort {
   requestAdvice(actorId: string, sourceId: string, workplaceId?: string): LifeResult;
@@ -165,6 +166,9 @@ export class AutonomyActions {
       const markets = Object.values(world.life?.markets ?? {}).filter(m => world.buildings[m.buildingId]?.position.regionId === actor.position.regionId).sort((a, b) => distance(actor.position, world.buildings[a.buildingId]!.position) - distance(actor.position, world.buildings[b.buildingId]!.position) || (a.buildingId < b.buildingId ? -1 : 1));
       const market = markets[0], building = market ? world.buildings[market.buildingId] : undefined;
       if (!market || !building) return { nextAt: now + DAY, reason: 'No local market is known.', outcome: 'market-unavailable' };
+      const deferred = deferredFoodPurchase(world, actor, building.id);
+      if (deferred) return { nextAt: Math.max(now + 30, deferred.retryAt),
+        reason: 'The ordinary food routine is already responsible for retrying at this market.', outcome: 'waiting-food-retry' };
       if (distance(actor.position, building.position) > 60) return this.travel(actor, building.position, building.id);
       const quantity = Math.min(3 - pantry, world.life!.inventories[building.id]?.bread ?? 0, Math.floor(world.accounts[actor.accountId]!.balanceCents / (market.prices.bread ?? Infinity)));
       if (quantity <= 0) return { nextAt: now + DAY, reason: 'The purchase requires available stock and sufficient existing funds.', outcome: 'purchase-blocked' };

@@ -6,6 +6,7 @@ import { assertWorldIntegrity, CheckpointStore, freshFoodQuantity, isUrbanReside
   pantryInventoryId, type ActionFailure, type Citizen, type RecoveryActor, type RecoveryContext } from '@blackwater/core';
 import { Simulation } from '@blackwater/simulation';
 import { isMarketOpen } from '../../packages/simulation/src/economy/planning';
+import type { Intention } from '../../packages/simulation/src/population/brains';
 import { assertConserved, conservedTotals, sourceProvenance } from '../benchmark/phase05-common';
 import { NodeCheckpointStorage, nodeSha256 } from '../storage/node';
 
@@ -74,13 +75,17 @@ const counters = () => Object.fromEntries([...observed].sort(([a], [b]) => a < b
 // Retain all canonical arguments and return values. Inspect the actual gate so
 // retry policy decisions remain distinct from a purchase attempted at a counter.
 const population = engine.population as unknown as {
-  mayProvision(citizen: Citizen, target?: string, staged?: RecoveryActor): boolean;
+  mayProvision(citizen: Citizen, target?: string, staged?: RecoveryActor, routine?: Intention,
+    immediate?: boolean, existingTrip?: boolean): boolean;
 };
 const originalGate = population.mayProvision;
-population.mayProvision = function (citizen, target, staged) {
-  const allowed = originalGate.call(this, citizen, target, staged);
+population.mayProvision = function (...args) {
+  const [citizen, target, staged, routine] = args;
+  const allowed = originalGate.apply(this, args);
   if (!target || !marketSet.has(target)) return allowed;
   count(allowed ? 'gate.allowed' : 'gate.retry-suppressed');
+  const pending = citizen.foodPurchaseRetry?.marketId === target ? citizen.foodPurchaseRetry : undefined;
+  if (pending) count(`gate.pending.${allowed ? 'eligible' : 'ineligible'}`);
   if (!allowed || citizen.id === FOCAL) {
     const visible = harvest(target);
     const memory = [...((staged ?? world.recovery?.actors[citizen.id])?.failures ?? [])].reverse().find(item =>
@@ -88,7 +93,8 @@ population.mayProvision = function (citizen, target, staged) {
     if (!allowed) count(`gate.${memory?.reason ?? 'UNKNOWN'}.${visible.open ? 'open' : 'closed'}.${visible.category}`);
     if (citizen.id === FOCAL && focalTrace.length < 256) {
       focalTrace.push({ kind: 'known-target-retry-gate', at: world.time, allowed, hunger: citizen.needs.hunger,
-        retryAt: memory?.retryAt ?? null, rememberedReason: memory?.reason ?? null, diagnosticMarketTruth: visible });
+        retryAt: memory?.retryAt ?? null, rememberedReason: memory?.reason ?? null, pending: pending ?? null,
+        competingRoutine: routine?.kind ?? null, diagnosticMarketTruth: visible });
     }
   }
   return allowed;
@@ -146,6 +152,12 @@ engine.resolver.resolve = function (proposals) {
       } else if (command.type === 'mobility.travel' && command.journey.purpose === 'shop'
         && marketSet.has(command.journey.destinationId ?? '')) {
         count(command.journey.foodStop ? 'shop-legs.consolidated' : 'shop-legs.other');
+      } else if (command.type === 'citizen.update' && command.patch.foodPurchaseRetry
+        && marketSet.has(command.patch.foodPurchaseRetry.marketId)) {
+        count(`deferred.accepted.${command.patch.foodPurchaseRetry.reason}`);
+        if (command.citizenId === FOCAL && focalTrace.length < 256) {
+          focalTrace.push({ kind: 'deferred-purchase', at: world.time, ...command.patch.foodPurchaseRetry });
+        }
       }
     }
   }
@@ -153,7 +165,7 @@ engine.resolver.resolve = function (proposals) {
 };
 
 function census() {
-  let residents = 0, critical = 0, hunger = 0, criticalWithoutOwnedFood = 0, criticalWithRetry = 0;
+  let residents = 0, critical = 0, hunger = 0, criticalWithoutOwnedFood = 0, criticalWithRetry = 0, criticalWithDeferredPurchase = 0;
   for (const citizen of Object.values(world.citizens)) {
     if (!citizen.alive || citizen.position.regionId !== REGION || !isUrbanResident(world, citizen.id)) continue;
     residents++;
@@ -163,9 +175,10 @@ function census() {
     const pantryId = pantryInventoryId(citizen.id, citizen.homeId);
     if (!availableGoods.some(good => freshFoodQuantity(world, citizen.id, good) || freshFoodQuantity(world, pantryId, good))) criticalWithoutOwnedFood++;
     if (world.recovery?.actors[citizen.id]?.failures.some(item => item.action === 'eat' && item.retryAt > world.time && marketSet.has(item.targetId ?? ''))) criticalWithRetry++;
+    if (citizen.foodPurchaseRetry && marketSet.has(citizen.foodPurchaseRetry.marketId)) criticalWithDeferredPurchase++;
   }
   return { at: world.time, residents, critical, meanHunger: residents ? hunger / residents : null,
-    criticalWithoutOwnedFood, criticalWithRetry, wasted: { ...world.life!.foodShelfLife!.wasteByRegion[REGION] },
+    criticalWithoutOwnedFood, criticalWithRetry, criticalWithDeferredPurchase, wasted: { ...world.life!.foodShelfLife!.wasteByRegion[REGION] },
     markets: marketIds.map(harvest), city: { food: { ...world.life!.stats }, journeysStarted: world.mobility!.stats.journeysStarted,
       recovery: { ...world.recovery!.stats } } };
 }
@@ -191,7 +204,8 @@ try {
     status: 'PASSED', startedAt, endedAt: new Date().toISOString(), source, seed: world.seed, region: REGION, hours,
     origin, final, startBoundary: start, historicalEnd: oldEnd, rows, tickWindows, focalTrace,
     cpuUsage: process.cpuUsage(startedCpu), processMaxRssBytes: process.resourceUsage().maxRSS * 1024,
-    note: 'Read-only diagnostic. Gate calls are observations of an actual choice of known target, not actual visits or successful transactions. Regional physical market truth is a separate observer field, never used as decision input. Failure hook measures observed/planned failures before acceptance; purchases, meals and mobility use accepted commands.',
+    provisioningMetrics: engine.population.foodMetrics(),
+    note: 'Read-only diagnostic. Gate calls count decisions on selected known targets and include priority arbitration. Market truth is collected independently of perception. The failure hook counts reported failures. Purchases, meals, deferrals and mobility count accepted commands.',
   }, null, 2));
 } finally {
   population.mayProvision = originalGate;

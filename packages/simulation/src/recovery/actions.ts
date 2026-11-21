@@ -3,7 +3,7 @@ import { freshFoodQuantity, nextFoodExpiry, pantryAtHome, pantryInventoryId, isI
 import type { FailureReason, RecoveryActionKind, RecoveryOption } from '../../../core/src/recovery/model';
 import type { EngineContext } from '../context';
 import type { EmploymentEngine } from '../economy/employment';
-import { actorFor, observePurchaseFailure, planPurchase } from '../economy/planning';
+import { actorFor, isMarketOpen, observePurchaseFailure, planPurchase } from '../economy/planning';
 import type { HouseholdBudgetPlanner } from '../food/budget';
 
 export interface RecoveryActionServices {
@@ -94,8 +94,12 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
       if (!good || good.nutrition < 10) return fail('PRECONDITION_CHANGED', 'The proposed product is not a meal.');
       if ((world.life.foodShelfLife ? ownedQuantity(route.goodId) : world.life.inventories[actorId]?.[route.goodId] ?? 0) > 0) return meal();
       const travelling = approach(route.targetId, 'shop'); if (travelling) return travelling;
-      if (world.life.foodShelfLife && (nextFoodExpiry(world, route.targetId, route.goodId) ?? 0) <= now + 20) {
-        return fail('ITEM_UNAVAILABLE', 'The available food would expire before the meal.');
+      if (world.life.foodShelfLife) {
+        if (!world.life.markets[route.targetId]) return fail('TARGET_UNAVAILABLE', 'The shop is no longer a seller.');
+        if (!isMarketOpen(world, route.targetId)) return fail('SHOP_CLOSED', 'The shop is closed.');
+        if ((nextFoodExpiry(world, route.targetId, route.goodId) ?? 0) <= now + 20) {
+          return fail('ITEM_UNAVAILABLE', 'There is no FEFO serving that will last through the meal.');
+        }
       }
       const price = world.life.markets[route.targetId]?.prices[route.goodId];
       if (services.householdBudget && price && services.householdBudget.plan(citizen, {

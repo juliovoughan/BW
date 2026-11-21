@@ -44,6 +44,8 @@ export function createFoodMetrics() {
     forecasts: 0, raisedPriority: 0, purchases: 0, purchasedUnits: 0, storedUnits: 0,
     carriedMeals: 0, pantryMeals: 0, immediateMeals: 0, recoveryMeals: 0, forecastsCancelled: 0,
     provisionFailures: 0, arpTriggers: 0, blockedChecks: 0, householdStockouts: 0,
+    purchaseDeferrals: 0, purchaseRechecksByObservation: 0, purchaseRechecksByTime: 0,
+    purchaseDeferredForPriority: 0, purchaseDeferralsCleared: 0,
     forecastMs: 0, provisionMs: 0, pantryMs: 0, failureReasons: {} as Record<string, number>,
   };
 }

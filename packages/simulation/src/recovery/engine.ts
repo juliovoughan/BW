@@ -1,9 +1,10 @@
 import {
-  FOOD_STOP_SERVICE_MINUTES, isInTransit, isPredictiveFoodWorkload, isUrbanResident, mayRetryRecoveryAction, planRecovery, reactivateRecovery, recordRecoveryFailure,
+  FOOD_STOP_SERVICE_MINUTES, isInTransit, isPredictiveFoodWorkload, isRecoveryActionLevel, isUrbanResident, mayRetryRecoveryAction, planRecovery, reactivateRecovery, recordRecoveryFailure,
   type ActionFailure, type RecoveryActionKind, type RecoveryActor, type RecoveryContext, type RecoveryResult, type RecoveryStats,
   type ScheduledTask, type TaskOutcome, type WorldCommand,
 } from '@blackwater/core';
 import type { EngineContext } from '../context';
+import { deferredFoodPurchase, makeFoodPurchaseRetry } from '../food/retry';
 import { createRecoveryContext } from './context';
 import { executeRecoveryRoute, type RecoveryActionServices } from './actions';
 
@@ -46,7 +47,7 @@ export class AdaptiveRecoveryEngine {
   }
   /** Commands let a failed routine and its recovery memory commit atomically. */
   failureCommands(failure: ActionFailure, previous?: RecoveryActor): WorldCommand[] {
-    if (!this.enabled || failure.level < 4) return [];
+    if (!this.enabled || !isRecoveryActionLevel(failure.level)) return [];
     const state = this.ctx.world.recovery!, context = this.context(failure.actorId, failure);
     if (!context) return [];
     const result = recordRecoveryFailure(previous ?? state.actors[failure.actorId], failure, context, state.settings);
@@ -188,24 +189,36 @@ export class AdaptiveRecoveryEngine {
       this.commit([{ type: 'recovery.actor', actor: { ...original, updatedAt: now, nextAt: Math.max(now + 1, ongoing + 1) } }]); return;
     }
     const context = this.context(id); if (!context) return;
-    const plan = planRecovery(original, context, world.recovery!.settings);
+    const pendingPurchase = deferredFoodPurchase(world, citizen, undefined, original);
+    // The routine owns this deferred market visit even once it becomes
+    // eligible. ARP can still eat owned food or use a different known seller.
+    const eligibleContext = pendingPurchase ? { ...context, options: context.options.filter(option =>
+      option.kind !== 'buy-known' || option.targetId !== pendingPurchase.marketId) } : context;
+    const plan = planRecovery(original, eligibleContext, world.recovery!.settings);
     if (!plan.changed) return;
     const selected = plan.actor.subgoals.find(goal => goal.status === 'ready' && goal.route) ?? plan.actor.subgoals.find(goal => goal.status === 'waiting' && goal.purpose === 'income' && goal.route) ?? plan.actor.subgoals.find(goal => goal.status === 'waiting' && goal.route);
     if (selected?.route) {
-      const execution = executeRecoveryRoute(this.ctx, id, selected.route, this.services); this.executions++;
+      const route = selected.route;
+      const execution = executeRecoveryRoute(this.ctx, id, route, this.services); this.executions++;
       plan.actor.nextAt = Math.max(now + 1, execution.nextAt);
       selected.retryAt = plan.actor.nextAt; selected.updatedAt = now; selected.reason = execution.reason ?? selected.reason;
       if (execution.state === 'completed') selected.status = 'completed';
       if (execution.state === 'started') selected.status = 'waiting';
       if (!execution.ok) {
         selected.status = 'blocked';
-        const failure: ActionFailure = { id: `${id}:recovery:${selected.route.id}:${now}`, actorId: id, at: now,
+        const failure: ActionFailure = { id: `${id}:recovery:${route.id}:${now}`, actorId: id, at: now,
           action: execution.failedAction ?? (selected.purpose === 'food' ? 'eat' : selected.purpose === 'income' ? 'income' : 'travel'),
           level: execution.failedLevel ?? (selected.purpose === 'food' ? 5 : 4), priority: selected.purpose === 'food' && citizen.needs.hunger >= 90 ? 'CRITICAL' : 'HIGH',
           sourceGoalId: selected.id,
           trueReason: execution.failureReason ?? 'UNKNOWN_FAILURE', perceivedReason: execution.failureReason ?? 'UNKNOWN_FAILURE', observableByActor: true,
-          ...(selected.route.targetId ? { perceivedTargetId: selected.route.targetId } : {}),
+          ...(route.targetId ? { perceivedTargetId: route.targetId } : {}),
         };
+        // A buy route reports a stock or closing-hours failure only after
+        // reaching the counter. Travel failures retain their own handling.
+        if (route.kind === 'buy-known' && failure.action === 'eat' && (!pendingPurchase || pendingPurchase.marketId === route.targetId)) {
+          const retry = makeFoodPurchaseRetry(world, failure, pendingPurchase);
+          if (retry) execution.commands.push({ type: 'citizen.update', citizenId: id, patch: { foodPurchaseRetry: retry } });
+        }
         const failed = recordRecoveryFailure(plan.actor, failure, this.context(id, failure, plan.actor)!, world.recovery!.settings);
         if (failed?.changed) {
           plan.actor = failed.actor;
@@ -213,6 +226,9 @@ export class AdaptiveRecoveryEngine {
           // Reconsider bounded alternatives; the denied target keeps its backoff.
           plan.actor.nextAt = now + 1;
         }
+      } else if (citizen.foodPurchaseRetry && route.kind === 'buy-known' && execution.commands.some(command =>
+        command.type === 'economic.purchase' || command.type === 'food.transfer' && command.toId === id && command.fromId === route.targetId)) {
+        execution.commands.push({ type: 'citizen.update', citizenId: id, patch: { foodPurchaseRetry: null } });
       }
       this.commit([...execution.commands, ...this.commands(plan)]);
     } else this.commit(this.commands(plan));

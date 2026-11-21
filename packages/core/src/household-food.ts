@@ -16,6 +16,16 @@ export interface HouseholdFoodRecord {
   wasteUnitsAtPurchase?: number;
 }
 
+/** One unresolved household purchase, suspended until a recheck is justified. */
+export interface FoodPurchaseRetry {
+  marketId: string;
+  failedAt: number;
+  retryAt: number;
+  level: 4 | 5;
+  priority: 'HIGH' | 'CRITICAL';
+  reason: 'ITEM_UNAVAILABLE' | 'SHOP_CLOSED';
+}
+
 export function isPredictiveFoodWorkload(workload: string | undefined): boolean {
   return workload === 'phase10' || workload === 'phase11';
 }

@@ -7,7 +7,7 @@ import type { ColdHistoryState } from './storage/cold-history';
 import type { EconomicCommand, EconomicState } from './economics/model';
 import type { DemographyCommand, DemographyState } from './demography/model';
 import type { LifeCommand, LifeState } from './life-model';
-import type { HouseholdFoodRecord } from './household-food';
+import type { FoodPurchaseRetry, HouseholdFoodRecord } from './household-food';
 import type { SocietyCommand, SocietyState } from './society/model';
 import type { AutonomyCommand, AutonomyState } from './autonomy/model';
 import type { EcologyCommand, EcologyState } from './ecology/model';
@@ -31,6 +31,7 @@ export interface Citizen {
   relationships: Record<EntityId, Relationship>; position: Position; brain: BrainTier; promotedUntil: Tick;
   activity: Activity; nextDecisionAt: Tick; lastUpdateAt: Tick; bornAt: Tick; alive: boolean;
   householdFood?: HouseholdFoodRecord;
+  foodPurchaseRetry?: FoodPurchaseRetry;
 }
 export interface CitizenArchive { id: string; name: string; age: number; bornAt: Tick; diedAt: Tick; cause: string; occupation: string; relationships: Record<string, Relationship>; biography: string[]; pendingConsequences: string[] }
 export interface Building { id: string; name: string; kind: 'home' | 'shop' | 'workplace' | 'clinic'; position: Position; capacity: number; residents: EntityId[]; employees: EntityId[]; jobs: number; ownerId?: EntityId; width: number; height: number; accountId: string }
@@ -57,7 +58,7 @@ export interface WorldState {
   log: WorldLogEntry[]; narrative: { occurrences: NarrativeOccurrence[]; cooldowns: Record<string, Tick>; flags: Record<string, boolean> };
   stats: { brainTransitions: number; decisions: number; events: number; wagesPaidCents: number };
 }
-export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills' | 'householdFood'>>;
+export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills' | 'householdFood'>> & { foodPurchaseRetry?: FoodPurchaseRetry | null };
 export type RegionPatch = Partial<Omit<Region, 'id' | 'name' | 'biome' | 'center' | 'radius'>>;
 export type WorldCommand =
   | IndustryCommand | PropertyCommand | MobilityCommand

@@ -1,10 +1,10 @@
 import type { Tick } from '../model';
+import type { ActionLevel } from '../action-priority';
+export type { ActionLevel } from '../action-priority';
 
 export const FAILURE_REASONS = ['INSUFFICIENT_FUNDS', 'PAYMENT_UNPAID', 'ITEM_UNAVAILABLE', 'SHOP_CLOSED', 'ROUTE_BLOCKED', 'TARGET_UNAVAILABLE', 'NO_CAPACITY', 'NO_KNOWN_PROVIDER', 'EMPLOYMENT_REQUIRED', 'RESOURCE_RESERVED', 'ACCESS_DENIED', 'WEATHER_UNSAFE', 'ACTION_INTERRUPTED', 'PRECONDITION_CHANGED', 'UNKNOWN_FAILURE'] as const;
 export type FailureReason = typeof FAILURE_REASONS[number];
 export type RecoveryPriority = 'CRITICAL' | 'HIGH' | 'NORMAL' | 'LOW';
-/** 1 futile, 2 optional social, 3 important social, 4 important, 5 vital. */
-export type ActionLevel = 1 | 2 | 3 | 4 | 5;
 export type RecoveryActionKind = 'eat' | 'rest' | 'shelter' | 'travel' | 'income';
 export type RetryClass = 'TRANSIENT' | 'ALTERNATIVE_AVAILABLE' | 'STRUCTURAL';
 export type RecoveryRouteKind = 'consume-owned' | 'buy-known' | 'seek-known-job' | 'wait-payment' | 'wait-provider' | 'wait-route' | 'wait-safe' | 'rest' | 'wait';

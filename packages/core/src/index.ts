@@ -1,5 +1,6 @@
 export * from './model';
 export * from './contracts';
+export * from './action-priority';
 export * from './rng';
 export * from './events';
 export * from './scheduler';

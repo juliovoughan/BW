@@ -7,7 +7,7 @@ import { assertColdHistoryIntegrity } from './storage/cold-history';
 import { assertEconomicIntegrity } from './economics';
 import { assertDemographyIntegrity, isUrbanResident } from './demography';
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
-import type { HouseholdFoodRecord } from './household-food';
+import type { FoodPurchaseRetry, HouseholdFoodRecord } from './household-food';
 import { assertLifeIntegrity } from './life-validation';
 import { assertSocietyIntegrity } from './society';
 import { assertAutonomyIntegrity } from './autonomy';
@@ -49,6 +49,16 @@ export function validateHouseholdFood(plan: HouseholdFoodRecord, world: Pick<Wor
     tick(plan.spentCents, 'Household purchase cost'); tick(plan.wasteUnitsAtPurchase, 'Household waste feedback');
     invariant(plan.lastPurchaseAt <= plan.evaluatedAt && plan.strategy && plan.purchasedUnits! > 0 && plan.spentCents! > 0, 'Incomplete household purchase feedback');
   }
+}
+export function validateFoodPurchaseRetry(retry: FoodPurchaseRetry, world: Pick<WorldState, 'simulationConfig' | 'time' | 'life' | 'buildings'>): void {
+  invariant(world.simulationConfig?.workload === 'phase11' && retry && typeof retry === 'object', 'Food purchase retry requires Phase11');
+  invariant(typeof retry.marketId === 'string' && Object.hasOwn(world.life?.markets ?? {}, retry.marketId)
+    && Object.hasOwn(world.buildings, retry.marketId), 'Food purchase retry references an unknown market');
+  tick(retry.failedAt, 'Food purchase failure time');
+  tick(retry.retryAt, 'Food purchase retry time');
+  invariant(retry.failedAt <= world.time && retry.retryAt > retry.failedAt, 'Invalid food purchase retry interval');
+  invariant((retry.level === 4 || retry.level === 5) && (retry.priority === 'HIGH' || retry.priority === 'CRITICAL'), 'Invalid food purchase priority');
+  invariant(retry.reason === 'ITEM_UNAVAILABLE' || retry.reason === 'SHOP_CLOSED', 'Invalid food purchase retry reason');
 }
 export function validateCitizen(citizen: Citizen, world: Pick<WorldState, 'regions' | 'buildings' | 'accounts'> & Partial<Pick<WorldState,'demography'>>): void {
   invariant(typeof citizen.id === 'string' && citizen.id.length > 0, 'Citizen ID missing');
@@ -118,6 +128,7 @@ export function assertWorldIntegrity(world: WorldState): void {
     invariant(id === citizen.id, `Citizen key mismatch ${id}`); invariant(!entityIds.has(id), `Duplicate entity ${id}`); entityIds.add(id);
     validateCitizen(citizen, world);
     if (citizen.householdFood !== undefined) validateHouseholdFood(citizen.householdFood, world);
+    if (citizen.foodPurchaseRetry !== undefined) validateFoodPurchaseRetry(citizen.foodPurchaseRetry, world);
     if (citizen.alive) {
       if (isUrbanResident(world, id)) {
         invariant(world.buildings[citizen.homeId]!.residents.includes(id), `Home does not reference resident ${id}`);

@@ -1,4 +1,4 @@
-import { isUrbanResident, getEffectivePersonality, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
+import { actionLevel, isUrbanResident, getEffectivePersonality, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { AutonomyActions, type AutonomyServices } from './actions';
 import { bucketFor, emptyActorAutonomy, personalGoal, type GoalOptions } from './goals';
@@ -149,7 +149,9 @@ export class AutonomyEngine {
     const choices = activeGoals(actor);
     if (!choices.length) { delete actor.activeGoalId; actor.nextAt = world.time; this.commit(actor, commands); return; }
     for (const goal of choices) goal.utility = this.utility(id, goal);
-    choices.sort((a, b) => b.utility - a.utility || lexical(a.id, b.id));
+    const prioritizeActionLevels = world.simulationConfig?.workload === 'phase11';
+    choices.sort((a, b) => (prioritizeActionLevels ? actionLevel(b.plan[b.step]?.kind ?? 'idle') - actionLevel(a.plan[a.step]?.kind ?? 'idle') : 0)
+      || b.utility - a.utility || lexical(a.id, b.id));
     const goal = choices[0]!;
     actor.activeGoalId = goal.id; actor.updates++;
     if (actor.lastBrain !== citizen.brain) { if (actor.lastBrain !== undefined) actor.brainTransitions++; actor.lastBrain = citizen.brain; }

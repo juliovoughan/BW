@@ -1,5 +1,6 @@
 import type { ActionFailure, FailureReason, RecoveryActionKind, RecoveryActor, RecoveryBlocker, RecoveryContext, RecoveryFailureMemory, RecoveryFingerprint, RecoveryOption, RecoveryResult, RecoverySettings, RecoverySubgoal, RetryClass } from './model';
 import { DEFAULT_RECOVERY_SETTINGS, RECOVERY_LIMITS } from './model';
+import { isRecoveryActionLevel } from '../action-priority';
 
 /** No clock/RNG/world access: identical perceptions always produce identical recovery. */
 function settingsWithBounds(settings: RecoverySettings): RecoverySettings {
@@ -55,7 +56,7 @@ function failureConditionChanged(actor: RecoveryActor, context: RecoveryContext,
 /** Only important, actually perceived failures enter persistent cognitive memory. */
 export function recordRecoveryFailure(previous: RecoveryActor | undefined, failure: ActionFailure, context: RecoveryContext, settings: RecoverySettings = DEFAULT_RECOVERY_SETTINGS): RecoveryResult | undefined {
   if (failure.actorId !== context.actorId || failure.at !== context.at) throw new Error('Recovery failure/context identity or clock mismatch');
-  if (!settings.enabled || ![4, 5].includes(failure.level) || failure.priority !== 'CRITICAL' && failure.priority !== 'HIGH') return previous === undefined ? undefined : { actor: previous, stats: {}, changed: false };
+  if (!settings.enabled || !isRecoveryActionLevel(failure.level) || failure.priority !== 'CRITICAL' && failure.priority !== 'HIGH') return previous === undefined ? undefined : { actor: previous, stats: {}, changed: false };
   if (previous !== undefined && (previous.actorId !== context.actorId || failure.at < previous.updatedAt || previous.recentFailureIds.includes(failure.id))) return { actor: previous, stats: {}, changed: false };
   const config = settingsWithBounds(settings);
   const actor = previous ?? newActor(context);
@@ -68,7 +69,7 @@ export function recordRecoveryFailure(previous: RecoveryActor | undefined, failu
   const repetitions = Math.min(1000000, (same?.repetitions ?? 0) + 1);
   const classification = classifyRecoveryFailure(reason, context);
   const prices = context.options.filter(option => option.kind === 'buy-known' && option.knownPriceCents !== undefined && (targetId === undefined || option.targetId === targetId)).map(option => option.knownPriceCents!);
-  const memory: RecoveryFailureMemory = { id: failure.id, at: failure.at, action: failure.action, level: failure.level as 4 | 5, priority: failure.priority, reason, ...classification, condition: conditionSignature({ action: failure.action, blocker: classification.blocker }, context), repetitions, retryAt: context.at + backoff(classification.retryClass, repetitions, config), ...(targetId === undefined ? {} : { targetId }), ...(failure.sourceGoalId === undefined ? {} : { sourceGoalId: failure.sourceGoalId }), ...(reason === 'INSUFFICIENT_FUNDS' && prices.length > 0 ? { requiredCents: Math.min(...prices) } : {}) };
+  const memory: RecoveryFailureMemory = { id: failure.id, at: failure.at, action: failure.action, level: failure.level, priority: failure.priority, reason, ...classification, condition: conditionSignature({ action: failure.action, blocker: classification.blocker }, context), repetitions, retryAt: context.at + backoff(classification.retryClass, repetitions, config), ...(targetId === undefined ? {} : { targetId }), ...(failure.sourceGoalId === undefined ? {} : { sourceGoalId: failure.sourceGoalId }), ...(reason === 'INSUFFICIENT_FUNDS' && prices.length > 0 ? { requiredCents: Math.min(...prices) } : {}) };
   const failures = [...actor.failures.filter(item => context.at - item.at <= config.memoryMinutes), memory].slice(-config.maxFailures);
   const objective = failure.sourceGoalId === undefined ? memory : actor.objective ?? latest(actor) ?? memory;
   return { actor: { ...actor, objective, subgoals: failure.sourceGoalId === undefined ? [] : actor.subgoals, failures, recentFailureIds: [...actor.recentFailureIds, failure.id].slice(-config.maxReceipts), updatedAt: context.at, nextAt: context.at, fingerprint: recoveryFingerprint(context) }, stats: { failures: 1, ...(same === undefined ? {} : { repeated: 1 }) }, changed: true };

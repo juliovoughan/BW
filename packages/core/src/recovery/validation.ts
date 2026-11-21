@@ -1,4 +1,5 @@
 import type { WorldState } from '../model';
+import { isRecoveryActionLevel } from '../action-priority';
 import type { RecoveryActor, RecoveryFailureMemory, RecoveryOption, RecoverySettings, RecoveryState } from './model';
 import { FAILURE_REASONS, RECOVERY_LIMITS } from './model';
 import { integer, lifeId } from '../life-validation';
@@ -30,7 +31,7 @@ function validateOption(option: RecoveryOption, world: WorldState): void {
 function validateMemory(memory: RecoveryFailureMemory, world: WorldState, updatedAt: number): void {
   object(memory, 'Recovery failure memory'); id(memory.id, 'recovery failure');
   past(memory.at, world, 'recovery failure time'); invariant(memory.at <= updatedAt, 'Failure newer than recovery actor');
-  invariant(actions.includes(memory.action) && [4, 5].includes(memory.level) && ['CRITICAL', 'HIGH'].includes(memory.priority) && FAILURE_REASONS.includes(memory.reason), 'Invalid recovery failure');
+  invariant(actions.includes(memory.action) && isRecoveryActionLevel(memory.level) && ['CRITICAL', 'HIGH'].includes(memory.priority) && FAILURE_REASONS.includes(memory.reason), 'Invalid recovery failure');
   invariant(['TRANSIENT', 'ALTERNATIVE_AVAILABLE', 'STRUCTURAL'].includes(memory.retryClass) && blockers.includes(memory.blocker), 'Invalid recovery classification');
   integer(memory.repetitions, 'recovery repetitions', 1); tick(memory.retryAt, 'recovery retry'); invariant(memory.retryAt > memory.at, 'Recovery backoff must advance time');
   for (const key of ['targetId', 'sourceGoalId'] as const) if (memory[key] !== undefined) id(memory[key], `failure ${key}`);

@@ -1,5 +1,5 @@
 import {
-  freshFoodQuantity, hasPantryAccess, isInTransit, isUrbanResident, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION, pantryInventoryId,
+  actionLevel, freshFoodQuantity, hasPantryAccess, isInTransit, isUrbanResident, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION, pantryInventoryId,
   type ActionFailure, type Building, type Citizen, type FailureReason, type HouseholdFoodRecord, type Market, type WorldCommand, type WorldState,
 } from '@blackwater/core';
 import { isMarketOpen, planPurchase } from '../economy/planning';
@@ -7,6 +7,7 @@ import { estimateFoodCoverage, foodCoverageLots } from './coverage';
 import { forecastFood, type FoodForecast } from './forecast';
 import { evaluateHouseholdSale, HOUSEHOLD_RESERVE_CAPACITY, type HouseholdProvisioning } from './household-provision';
 import { ROUTINE_MEAL_MINUTES } from './meals';
+import { marketCanSupplyMeal } from './retry';
 
 export interface ProvisioningContext {
   storm: boolean;
@@ -14,8 +15,7 @@ export interface ProvisioningContext {
   isWorkTime: boolean;
   mealThreshold: number;
   plannedConsumption?: { goodId: string; pantry?: true };
-  /** Use the existing recovery actor's backoff, when installed. */
-  canAttempt?: (marketId: string) => boolean;
+  canAttempt?: (marketId: string, immediateMeal: boolean) => boolean;
   onForecast?: (forecast: FoodForecast, elapsedMs: number) => void;
   household?: HouseholdProvisioning;
 }
@@ -23,7 +23,7 @@ export interface ProvisioningContext {
 export type ProvisionDecision =
   | { kind: 'travel'; targetId: string; forecast: FoodForecast }
   | { kind: 'purchase'; targetId: string; commands: WorldCommand[]; forecast: FoodForecast; quantity: number; household?: HouseholdFoodRecord }
-  | { kind: 'failure'; failure: ActionFailure; forecast: FoodForecast }
+  | { kind: 'failure'; failure: ActionFailure; forecast: FoodForecast; deferPurchase?: true }
   | { kind: 'store'; commands: WorldCommand[]; quantity: number };
 
 const DAY = 1440;
@@ -199,13 +199,15 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   const maxToBuy = context.household ? capacity - carried.units - reserve.units
     : Math.min(MAX_RESERVE_UNITS, Math.max(Number(needsMealNow), forecast.reserveTarget)) - carried.units - reserve.units;
   if (maxToBuy <= 0) return undefined;
-  if (context.canAttempt && !context.canAttempt(building.id)) return undefined;
+  if (context.canAttempt && !context.canAttempt(building.id, needsMealNow)) return undefined;
 
-  const failure = (reason: FailureReason): ProvisionDecision => ({
+  const failure = (reason: FailureReason, deferPurchase = false): ProvisionDecision => ({
     kind: 'failure', forecast,
+    ...(deferPurchase ? { deferPurchase: true as const } : {}),
     failure: {
       id: `${citizen.id}:provision:${at}:${building.id}`, actorId: citizen.id, at,
-      action: 'eat', level: 5, priority: citizen.needs.hunger >= 90 || forecast.risk === 'critical' ? 'CRITICAL' : 'HIGH',
+      action: 'eat', level: context.household && !needsMealNow && forecast.risk !== 'critical' ? actionLevel('buy-food') : actionLevel('obtain-meal'),
+      priority: citizen.needs.hunger >= 90 || forecast.risk === 'critical' ? 'CRITICAL' : 'HIGH',
       trueReason: reason, perceivedReason: reason, observableByActor: true, perceivedTargetId: building.id,
     },
   });
@@ -214,21 +216,28 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
     // The advertised schedule is sufficient to wait. Emit a real failure only
     // for someone who reached the counter and still needs a meal.
     return distance <= PURCHASE_RADIUS && needsMealNow && (!window.untilClose || !isMarketOpen(world, building.id))
-      ? failure('SHOP_CLOSED') : undefined;
+      ? failure('SHOP_CLOSED', !!context.household) : undefined;
   }
   if (!cash) return needsMealNow || forecast.risk === 'critical' ? failure('INSUFFICIENT_FUNDS') : undefined;
   if (distance > PURCHASE_RADIUS) return { kind: 'travel', targetId: building.id, forecast };
-  if (!isMarketOpen(world, building.id)) return failure('SHOP_CLOSED');
+  if (!isMarketOpen(world, building.id)) return failure('SHOP_CLOSED', !!context.household);
 
   if (context.household) {
     const priced = evaluateHouseholdSale(world, citizen, market, {
       ownedUnits: carried.units + reserve.units, ownedNutrition: effectiveNutrition,
       uncoveredNutrition: forecast.uncoveredNutrition, needsMealNow, ownedLots, firstMealInMinutes,
     }, context.household);
-    if (!priced.decision) return needsMealNow || forecast.risk === 'critical' ? failure(priced.failure) : undefined;
+    if (!priced.decision) {
+      if (!needsMealNow && forecast.risk !== 'critical') return undefined;
+      if (priced.failure !== 'ITEM_UNAVAILABLE') return failure(priced.failure);
+      return marketCanSupplyMeal(world, building.id) ? failure('PRECONDITION_CHANGED') : failure('ITEM_UNAVAILABLE', true);
+    }
     const { goodId, quantity, kind } = priced.decision;
     const purchase = planPurchase(world, citizen.id, building.id, goodId, quantity, kind);
-    if (!purchase.ok) return failure(purchase.failure?.perceivedReason ?? 'UNKNOWN_FAILURE');
+    if (!purchase.ok) {
+      const reason = purchase.failure?.perceivedReason ?? 'UNKNOWN_FAILURE';
+      return failure(reason, reason === 'SHOP_CLOSED' || reason === 'ITEM_UNAVAILABLE' && !marketCanSupplyMeal(world, building.id));
+    }
     return { kind: 'purchase', targetId: building.id, commands: purchase.commands, forecast, quantity, household: priced.snapshot };
   }
 

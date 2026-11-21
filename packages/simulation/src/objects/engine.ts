@@ -1,4 +1,4 @@
-import { isUrbanResident, type Citizen, type LifeAction, type LifeResult, type Needs, type ObjectAffordance, type UsableObject, type WorldCommand, type DevelopmentEvidence, type InterruptionCause } from '@blackwater/core';
+import { actionLevel, isUrbanResident, type ActionLevel, type Citizen, type LifeAction, type LifeResult, type Needs, type ObjectAffordance, type UsableObject, type WorldCommand, type DevelopmentEvidence, type InterruptionCause } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { planWorkPayment } from '../economy';
 import { settlePlayerNeeds } from '../player-needs';
@@ -15,6 +15,8 @@ function npcNeeds(citizen: Citizen, elapsed: number): Needs {
     social: clamp(citizen.needs.social - elapsed * 0.018), safety: clamp(citizen.needs.safety + elapsed * 0.08),
   };
 }
+
+export type AvailableObjectAffordance = ObjectAffordance & { level: ActionLevel };
 
 /** Generic timed affordances; no renderer, frame timers, or per-object heavy instances. */
 export class ObjectEngine {
@@ -57,10 +59,13 @@ export class ObjectEngine {
     return Object.values(this.ctx.world.life?.objects ?? {}).filter(o => o.position.regionId === actor.position.regionId && Math.hypot(o.position.x - actor.position.x, o.position.y - actor.position.y) <= radius).map(o => structuredClone(o));
   }
 
-  available(actorId: string, objectId: string): ObjectAffordance[] {
+  available(actorId: string, objectId: string): AvailableObjectAffordance[] {
     const life = this.ctx.world.life, object = life?.objects[objectId];
     if (!life || !object) return [];
-    return (life.objectDefinitions[object.definitionId]?.actions ?? []).filter(a => !this.unavailableReason(actorId, object, a)).map(a => structuredClone(a));
+    return (life.objectDefinitions[object.definitionId]?.actions ?? [])
+      .filter(action => !this.unavailableReason(actorId, object, action))
+      .map(action => ({ ...structuredClone(action), level: actionLevel(action.kind) }))
+      .sort((a, b) => b.level - a.level);
   }
 
   use(actorId: string, objectId: string, affordanceId: string): LifeResult {
