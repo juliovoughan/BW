@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { assertWorldIntegrity, freshFoodQuantity, pantryInventoryId, parseSave, serializeSave, type PersonJourney, type Position, type WorldCommand } from '@blackwater/core';
+import { assertWorldIntegrity, CheckpointStore, freshFoodQuantity, MemoryCheckpointStorage, pantryInventoryId, parseSave, serializeSave, type PersonJourney, type Position, type WorldCommand } from '@blackwater/core';
 import { Simulation } from '@blackwater/simulation';
+import { makeFoodPurchaseRetry } from '../packages/simulation/src/food/retry';
 import { assertConserved, conservedTotals } from '../tools/benchmark/phase05-common';
+import { nodeSha256 } from '../tools/storage/node';
 
 const resident = 'npc-00003';
 const marketId = 'work-coast-0001';
@@ -91,9 +93,9 @@ function valid(sim: Simulation, before: ReturnType<typeof conservedTotals>) {
 }
 
 describe('Phase 11 deferred food purchase in the scheduled city', () => {
-  it('waits for the deadline when replenishment is remote and preserves the single intent across save and split advances', () => {
+  it('waits for the deadline when replenishment is remote and preserves the single intent across both save formats and split advances', async () => {
     const { sim, market, pending, traces, before } = pendingPurchase();
-    let restored: Simulation | undefined;
+    let restored: Simulation | undefined, segmented: Simulation | undefined;
     try {
       setIdle(sim, { ...market.position, x: market.position.x + 200 });
       apply(sim, transfer('world', marketId, 8));
@@ -101,6 +103,10 @@ describe('Phase 11 deferred food purchase in the scheduled city', () => {
       restored = Simulation.fromSave(parseSave(save));
       expect(restored.world.citizens[resident]!.foodPurchaseRetry).toEqual(pending);
       expect(serializeSave(restored.snapshot())).toBe(save);
+      const checkpoints = new CheckpointStore(new MemoryCheckpointStorage(), nodeSha256);
+      await sim.checkpoint(checkpoints, 'deferred-food');
+      segmented = (await Simulation.fromCheckpoint(checkpoints, 'deferred-food'))!;
+      expect(serializeSave(segmented.snapshot())).toBe(save);
       const replay = trace(restored);
       const beforeDeadline = pending.retryAt - sim.world.time - 1;
       advance(sim, beforeDeadline);
@@ -118,8 +124,10 @@ describe('Phase 11 deferred food purchase in the scheduled city', () => {
       expect(sim.world.citizens[resident]!.foodPurchaseRetry).toBeUndefined();
       expect(replay.purchases).toEqual(traces.purchases);
       expect(serializeSave(restored.snapshot())).toBe(serializeSave(sim.snapshot()));
-      valid(sim, before); valid(restored, before);
-    } finally { sim.dispose(); restored?.dispose(); }
+      advance(segmented, beforeDeadline + 12);
+      expect(serializeSave(segmented.snapshot())).toBe(serializeSave(sim.snapshot()));
+      valid(sim, before); valid(restored, before); valid(segmented, before);
+    } finally { sim.dispose(); restored?.dispose(); segmented?.dispose(); }
   });
 
   it('advances an observed eligible retry before its deadline and buys once after the actual journey', () => {
@@ -188,6 +196,44 @@ describe('Phase 11 deferred food purchase in the scheduled city', () => {
       expect(freshFoodQuantity(sim.world, pantry, bread)).toBe(0);
       expect(sim.world.citizens[resident]!.foodPurchaseRetry).toBeUndefined();
       valid(sim, before);
+    } finally { sim.dispose(); }
+  });
+
+  it('uses the known opening after a real closed counter failure', () => {
+    const { sim: initial, before } = readyAtEmptyCounter(false);
+    let sim: Simulation | undefined;
+    try {
+      const save = initial.snapshot();
+      const opensAt = save.world.time + 45;
+      save.world.life!.markets[marketId]!.opensAt = opensAt;
+      sim = Simulation.fromSave(save);
+      const recorded = trace(sim);
+      advance(sim, 1);
+      expect(sim.world.citizens[resident]!.foodPurchaseRetry).toMatchObject({ marketId, reason: 'SHOP_CLOSED', retryAt: opensAt });
+      apply(sim, transfer('world', marketId, 5));
+      advance(sim, opensAt - sim.world.time - 1);
+      expect(recorded.purchases).toEqual([]);
+      advance(sim, 8);
+      expect(recorded.purchases).toEqual([opensAt]);
+      expect(sim.world.citizens[resident]!.foodPurchaseRetry).toBeUndefined();
+      valid(sim, before);
+    } finally { initial.dispose(); sim?.dispose(); }
+  });
+
+  it('keeps the assigned priority when the same supply failure repeats and caps the delay at six logical hours', () => {
+    const { sim, pending } = pendingPurchase(false);
+    try {
+      let retry = pending;
+      const delays = [30];
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const at = retry.retryAt;
+        const failure = { id: `repeat:${at}`, actorId: resident, at, action: 'eat', level: 4, priority: 'HIGH',
+          trueReason: 'ITEM_UNAVAILABLE', perceivedReason: 'ITEM_UNAVAILABLE', observableByActor: true, perceivedTargetId: marketId } as const;
+        retry = makeFoodPurchaseRetry(sim.world, failure, retry)!;
+        expect(retry).toMatchObject({ marketId, level: pending.level, priority: pending.priority });
+        delays.push(retry.retryAt - at);
+      }
+      expect(delays).toEqual([30, 60, 120, 240, 360, 360]);
     } finally { sim.dispose(); }
   });
 });

@@ -73,4 +73,16 @@ describe('action levels in Phase 11 routine decisions', () => {
       }
     } finally { simulation.dispose(); }
   });
+
+  it('orders personal goals by their eligible action type before their numerical utility', () => {
+    const simulation = Simulation.create({ workload: 'phase11', population: 10, seed: 'personal-goal-action-levels' });
+    try {
+      const id = 'npc-00003';
+      const autonomy = simulation.autonomy!;
+      expect(autonomy.assignGoal(id, 'maintain-contact', { id: 'very-high-social-utility', priority: 100 }).ok).toBe(true);
+      expect(autonomy.assignGoal(id, 'learn-service', { id: 'low-utility-workplace-visit', priority: 1 }).ok).toBe(true);
+      simulation.advance(1, { interruptible: false });
+      expect(autonomy.inspect(id)?.lastDecision).toMatchObject({ goalId: 'low-utility-workplace-visit', action: 'visit-workplace' });
+    } finally { simulation.dispose(); }
+  });
 });

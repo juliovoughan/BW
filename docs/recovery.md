@@ -16,6 +16,8 @@ A classificação da ação é independente da urgência momentânea:
 
 `ActionFailure.level` é obrigatório. Marcar uma ação dos níveis 1–3 como `CRITICAL` não permite contornar o filtro. Entre as ações elegíveis, esta implementação só planeia falhas `HIGH` ou `CRITICAL`; `NORMAL` e `LOW` não disparam pesquisa causal. A classificação não cria ações médicas ou de higiene inexistentes.
 
+O mesmo catálogo classifica tipos de ação de rotina, etapas de objetivos pessoais, encontros e ações de objetos. Em `phase11`, o nível tem precedência sobre a utilidade entre ações disponíveis na decisão da rotina e na ordenação dos objetivos pessoais. A utilidade resolve escolhas dentro do nível. Comprar uma reserva é nível 4 e procurar uma refeição necessária é nível 5. O nível de uma ação é separado da prioridade das tarefas internas do scheduler. A disponibilidade de um objeto continua a ser validada antes de listar as suas ações. [Catálogo de ações](../packages/core/src/action-priority.ts) · [Teste de ordem](../tests/action-priority.test.ts)
+
 ## Contratos e fluxo
 
 O núcleo está em `packages/core/src/recovery/`: modelo serializável, classificação, pesquisa pura, validação e adaptação transacional. `packages/simulation/src/recovery/` projeta perceção, executa serviços reais e integra o scheduler.
@@ -100,3 +102,5 @@ Consultar [a Fase 09](../PHASE09.md) para os comandos executados, resultados fin
 O modelo aceita subobjetivos imediatos, médios e longos. A geração atual concentra-se no imediato e no rendimento de médio prazo; não existe planeamento geral de estabilidade de longo prazo. Não foram removidos ledger, recibos, biografias, memórias sociais ou consequências pendentes para reduzir saves.
 
 Os atalhos experimentais da guarda alimentar foram rejeitados para integração: equivalência de resultados não demonstrou benefício num workload representativo, e o par privado concluído aumentou CPU. A guarda operacional conserva o caminho convencional de contexto e revalidação. Os testes de invariantes também passaram sem esses atalhos; não se apresenta a experiência cancelada como otimização implementada.
+
+Em `phase11`, uma compra adiada por falta de alimento ou abertura tem um responsável único pela nova tentativa no mesmo mercado. O ARP pode escolher rotas alternativas disponíveis. A chegada e a compra continuam transacionais, e só a refeição terminada resolve o objetivo alimentar. [Regras de espera e integração](HOUSEHOLD_FOOD11.md#nova-tentativa-de-compra-após-falha)
