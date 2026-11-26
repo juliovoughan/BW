@@ -33,9 +33,10 @@ export interface Phase10RunOptions extends Omit<EnduranceOptions, 'workload' | '
   extension?: FoodAuditExtension;
 }
 
-type FoodAuditWorkload = 'phase09' | 'phase10' | 'phase11';
+type FoodAuditWorkload = 'phase09' | 'phase10' | 'phase11' | 'phase12';
 export interface FoodAuditExtension {
   driverFiles: readonly string[];
+  defaultWorkload?: 'phase11' | 'phase12';
   attach(simulation: Simulation): {
     interval(): unknown;
     boundary(complete: boolean): unknown;
@@ -43,6 +44,7 @@ export interface FoodAuditExtension {
   };
 }
 function validWorkload(workload: string, extension: FoodAuditExtension | undefined): workload is FoodAuditWorkload {
+  if (extension?.defaultWorkload === 'phase12') return workload === 'phase12' || workload === 'phase11';
   return workload === 'phase10' || (extension ? workload === 'phase11' : workload === 'phase09');
 }
 
@@ -72,9 +74,10 @@ export async function runPhase10(options: Phase10RunOptions) {
   const instrumentation = Object.fromEntries(await Promise.all(driverFiles.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
   const previousConfig = await optionalJson<{ recovery: boolean; sampleSize: number; traceActors: boolean; memorySampleIntervalMs: number; workload: FoodAuditWorkload }>(configPath);
   const recovery = options.recovery ?? previousConfig?.recovery ?? true;
-  const workload = options.workload ?? previousConfig?.workload ?? (options.extension ? 'phase11' : 'phase10');
+  const defaultWorkload = options.extension?.defaultWorkload ?? (options.extension ? 'phase11' : 'phase10');
+  const workload = options.workload ?? previousConfig?.workload ?? defaultWorkload;
   if (!validWorkload(workload, options.extension)) throw Error(`Unsupported food audit workload: ${workload}`);
-  const config = { version: options.extension ? 'phase11-audit-v1' : 'phase10-audit-v1', workload, recovery, sampleSize: options.sampleSize ?? previousConfig?.sampleSize ?? 10, traceActors: options.traceActors ?? previousConfig?.traceActors ?? false,
+  const config = { version: `${defaultWorkload}-audit-v1`, workload, recovery, sampleSize: options.sampleSize ?? previousConfig?.sampleSize ?? 10, traceActors: options.traceActors ?? previousConfig?.traceActors ?? false,
     hourMinutes: 60, memorySampleIntervalMs: options.memorySampleIntervalMs ?? previousConfig?.memorySampleIntervalMs ?? 1000, alignedDailyBoundaries: true,
     ctsEnabled: false, computationalCachesInstantiated: false, journalInstantiated: false,
     instrumentation, nodeOptions: process.env.NODE_OPTIONS ?? '', heapLimitBytes: getHeapStatistics().heap_size_limit };
@@ -167,7 +170,7 @@ export async function runPhase10(options: Phase10RunOptions) {
 
 export async function phase10RunCli(argv = process.argv.slice(2), extension?: FoodAuditExtension) {
   const args = argumentsMap(argv), directory = args.get('directory');
-  const supported = extension ? 'phase11|phase10' : 'phase10|phase09';
+  const supported = extension?.defaultWorkload === 'phase12' ? 'phase12|phase11' : extension ? 'phase11|phase10' : 'phase10|phase09';
   if (!directory) throw Error(`Use --directory PATH [--workload ${supported}] [--population 3000 --days 30] [--resume true] [--recovery true|false]`);
   if (args.get('inspect') === 'true') { const result = await inspectEndurance07(resolve(directory)); console.log(JSON.stringify(result)); return result; }
   if (args.has('days') && args.has('minutes')) throw Error('Choose --days or --minutes');

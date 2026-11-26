@@ -62,7 +62,7 @@ def owner(directory):
         command = Path(f'/proc/{pid}/cmdline').read_bytes().decode().split('\0')
         args = dict(zip(command[command.index('--directory')::2], command[command.index('--directory') + 1::2]))
         valid = boot == value['bootId'] and stat[19] == value['startTick'] and stat[0] != 'Z'
-        valid = valid and any(Path(arg).name in ('phase09-run.ts', 'phase10-run.ts', 'phase11-run.ts') for arg in command) and Path(args['--directory']).resolve() == directory
+        valid = valid and any(Path(arg).name in ('phase09-run.ts', 'phase10-run.ts', 'phase11-run.ts', 'phase12-run.ts') for arg in command) and Path(args['--directory']).resolve() == directory
         if not valid:
             raise ValueError('Stale or incompatible run.lock; lock preserved')
     except (OSError, KeyError, IndexError) as error:
@@ -125,10 +125,11 @@ def run(args):
         workload = frozen['config']['workload']
         audit_drivers = {'phase09-audit-v1': ('phase09', ('phase09',)),
                          'phase10-audit-v1': ('phase10', ('phase09', 'phase10')),
-                         'phase11-audit-v1': ('phase11', ('phase10', 'phase11'))}
+                         'phase11-audit-v1': ('phase11', ('phase10', 'phase11')),
+                         'phase12-audit-v1': ('phase12', ('phase11', 'phase12'))}
         driver, workloads = audit_drivers.get(audit.get('version', 'phase09-audit-v1'), ('', ()))
         if baseline.get('format') != 'blackwater-endurance' or baseline.get('version') != 1 or workload not in workloads:
-            raise ValueError('Unsupported manifest; requires an existing Phase09/10/11 audit run')
+            raise ValueError('Unsupported manifest; requires an existing Phase09/10/11/12 audit run')
         if driver != 'phase09':
             if audit.get('workload') != workload or audit.get('recovery') != frozen['config'].get('recovery'):
                 raise ValueError(f'{driver} audit configuration differs from the workload')

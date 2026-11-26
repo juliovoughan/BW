@@ -17,7 +17,7 @@ const args = argumentsMap(), directory = args.get('directory');
 if (!directory) throw new Error('Usage: phase07-endurance-supervisor.ts --directory path [endurance options] [--hard-timeout-ms 600000 --kill-grace-ms 30000]');
 const hardTimeout = args.has('hard-timeout-ms') ? integerArgument(args, 'hard-timeout-ms', 0) : undefined;
 const workerScript = args.get('worker-script') ?? 'phase07';
-const workerPaths = { phase07: './phase07-endurance.ts', phase08: '../audit/phase08-run.ts', phase09: './phase09-run.ts', phase10: './phase10-run.ts', phase11: './phase11-run.ts' } as const;
+const workerPaths = { phase07: './phase07-endurance.ts', phase08: '../audit/phase08-run.ts', phase09: './phase09-run.ts', phase10: './phase10-run.ts', phase11: './phase11-run.ts', phase12: './phase12-run.ts' } as const;
 if (!Object.hasOwn(workerPaths, workerScript)) throw new Error('Unsupported endurance worker script');
 const killGrace = integerArgument(args, 'kill-grace-ms', 30000), controllerId = randomUUID();
 const reportPath = await mutableReportOutput(join(directory, 'controllers', `${controllerId}.json`));

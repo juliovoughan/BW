@@ -51,9 +51,10 @@ def extend(source, target, days):
     audit_raw = audit_path.read_bytes()
     parent, audit = json.loads(raw), json.loads(audit_raw)
     config, source_provenance, point = parent['config'], parent['source'], parent['boundary']
-    demand(audit.get('version') == 'phase11-audit-v1' and audit['workload'] == config['workload']
-           and config['workload'] in ('phase10', 'phase11') and config['recovery'] == audit['recovery'],
-           'Fork requires the Phase11 audit driver and a matched configuration')
+    workloads = {'phase11-audit-v1': ('phase10', 'phase11'), 'phase12-audit-v1': ('phase11', 'phase12')}
+    demand(audit.get('workload') == config['workload']
+           and config['workload'] in workloads.get(audit.get('version'), ()) and config['recovery'] == audit['recovery'],
+           'Fork requires the Phase11 or Phase12 audit driver and a matched configuration')
     demand(parent.get('format') == 'blackwater-endurance' and parent.get('version') == 1 and parent['status'] == 'PASSED'
            and point['time'] == parent['targetTime'] == parent['startTime'] + config['durationMinutes']
            and parent['completedMinutes'] == config['durationMinutes'],

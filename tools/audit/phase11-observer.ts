@@ -36,7 +36,7 @@ function compactJsonBytes(value: unknown): number {
 
 function observeHouseholdBoundary(sim: Simulation, complete: boolean) {
   const { world } = sim;
-  if (world.simulationConfig?.workload !== 'phase11') return null;
+  if (!world.life?.foodShelfLife) return null;
   const budgetCents: number[] = [], reserveCents: number[] = [], deficitCents: number[] = [], expectedCostCents: number[] = [];
   const remainingToIncomeMinutes: number[] = [];
   const byStrategy: Record<string, number> = {};
@@ -95,7 +95,7 @@ function counterDelta(current: Readonly<Record<string, number>>, previous: Reado
 
 export function attachPhase11Observer(sim: Simulation): ReturnType<FoodAuditExtension['attach']> {
   const { world } = sim;
-  const phase11 = world.simulationConfig?.workload === 'phase11';
+  const phase11 = !!world.life?.foodShelfLife;
   let travel = newTravelCounters();
   const firstObservedSequence = world.mobility?.nextSequence ?? 1;
   const startedByActor = new Map<string, number>();
