@@ -1,4 +1,4 @@
-import { earliestOwnedFood, foodShelfLifeMinutes, freshFoodQuantity, isInTransit, isUrbanResident, type FoodStrategyLabel, type LifeResult, type Needs, type WorldCommand, type WorldState } from '@blackwater/core';
+import { FOOD_STOP_REACH_METERS, earliestOwnedFood, foodShelfLifeMinutes, freshFoodQuantity, isInTransit, isUrbanResident, type FoodStrategyLabel, type LifeResult, type Needs, type WorldCommand, type WorldState } from '@blackwater/core';
 import type { FailureReason } from '../../../core/src/recovery/model';
 
 export function actorFor(world: WorldState, id: string) {
@@ -48,7 +48,7 @@ export function planPurchase(world: WorldState, actorId: string, buildingId: str
     const dy = Math.max(0, Math.abs(actor.position.y - building.position.y) - building.height / 2);
     if (actor.position.regionId !== building.position.regionId || Math.hypot(dx, dy) > 80) return fail('Approach the market (80m).', 'ACCESS_DENIED', true);
   } else if (actor.position.regionId !== building.position.regionId) return fail('NPC market must be in the same region.', 'ACCESS_DENIED', true);
-  else if (life.foodShelfLife && (isInTransit(world, actorId) || Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) > 4)) return fail('Approach the market counter.', 'ACCESS_DENIED', true);
+  else if (life.foodShelfLife && (isInTransit(world, actorId) || Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) > FOOD_STOP_REACH_METERS)) return fail('Approach the market counter.', 'ACCESS_DENIED', true);
   if (freshFoodQuantity(world, buildingId, goodId) < quantity) return fail('Out of stock.', 'ITEM_UNAVAILABLE');
   const price = life.markets[buildingId]!.prices[goodId];
   if (!Number.isSafeInteger(price) || price! < 1 || !Number.isSafeInteger(price! * quantity)) return fail('Invalid market price.', 'PRECONDITION_CHANGED');

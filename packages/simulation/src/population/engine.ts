@@ -2,7 +2,7 @@ import type { AdaptiveRecoveryEngine } from '../recovery/engine';
 import { mealFailure } from '../recovery/failures';
 import { actionLevel, compareActionPriority, pantryAtHome, pantryInventoryId, isInTransit, isPredictiveFoodWorkload, findMobilityRoute, foodTripDestination,
   FOOD_STOP_SERVICE_MINUTES, planJourney, type JourneyPurpose, isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
-  type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
+  type ActionRequest, type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
 import { planMeal, planWorkPayment } from '../economy';
@@ -14,6 +14,8 @@ import type { HouseholdBudgetPlanner } from '../food/budget';
 import { createHouseholdFoodMetrics } from '../food/household-provision';
 import { pendingFoodTripStop, planFoodTripStop, resumeFoodTripStop } from '../food/trips';
 import { deferredFoodPurchase, makeFoodPurchaseRetry, observesUsableMeal } from '../food/retry';
+import type { ActionEngine } from '../actions/engine';
+import { KnowledgeView, phase12FoodProductionOpportunity } from '../actions/knowledge';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
 export interface PopulationOptions { brainDistances?: BrainDistances; causal?: import('../causal').CausalTurnScheduler; householdBudget?: HouseholdBudgetPlanner }
@@ -33,7 +35,9 @@ function routeWorld(world: WorldState, previous: Citizen, current: Citizen): Wor
 /** Three light shared decision engines, one persisted state per citizen, one central temporal queue. */
 export class PopulationEngine {
   private recovery?: AdaptiveRecoveryEngine;
+  private actions?: ActionEngine;
   setRecovery(recovery: AdaptiveRecoveryEngine): void { this.recovery = recovery; }
+  setActions(actions: ActionEngine): void { this.actions = actions; }
   readonly profiling = new PopulationProfiler();
   private readonly food = createFoodMetrics();
   private readonly householdFood = createHouseholdFoodMetrics();
@@ -267,6 +271,7 @@ export class PopulationEngine {
       const updateStart = this.profiling.start();
       const patch: CitizenPatch = {};
       const commands: WorldCommand[] = [];
+      let requests: ActionRequest[] | undefined;
       let paid = 0;
       if (brain !== citizen.brain) {
         patch.brain = brain;
@@ -275,6 +280,7 @@ export class PopulationEngine {
       if (due) {
         const calculated = this.updateCitizen(citizen, brain, context, emergency);
         Object.assign(patch, calculated.patch); commands.push(...calculated.commands); paid = calculated.wages;
+        requests = calculated.requests;
       }
       commands.push({ type: 'citizen.update', citizenId: id, patch });
       const applyStart = this.profiling.start();
@@ -282,6 +288,7 @@ export class PopulationEngine {
       this.profiling.finish('consequences', applyStart, brain);
       this.profiling.actor(id, this.profiling.enabled ? performance.now() - updateStart : 0, due, patch.brain !== undefined);
       if (resolution.rejected.length) throw new Error(`Population proposal rejected: ${resolution.rejected[0]!.reason}`);
+      if (requests?.length) this.actions!.requestMany(id, requests);
       if (patch.brain !== undefined) transitions++;
       if (due) { decisions++; wages += paid; }
       nextAt = Math.min(nextAt, world.citizens[id]!.nextDecisionAt);
@@ -298,7 +305,7 @@ export class PopulationEngine {
     if (Number.isFinite(nextAt)) return { nextAt: Math.max(world.time + 1, Math.min(world.time + 120, nextAt)) };
   }
 
-  private updateCitizen(citizen: Citizen, brain: BrainTier, context: SharedContext, emergency: boolean): { patch: CitizenPatch; commands: WorldCommand[]; wages: number } {
+  private updateCitizen(citizen: Citizen, brain: BrainTier, context: SharedContext, emergency: boolean): { patch: CitizenPatch; commands: WorldCommand[]; wages: number; requests?: ActionRequest[] } {
     const { world } = this.ctx;
     const now = world.time;
     const predictiveFood = isPredictiveFoodWorkload(world.simulationConfig?.workload);
@@ -336,9 +343,11 @@ export class PopulationEngine {
       context = { ...context, isWorkTime: workTime, isNight: context.isNight && !workTime };
     }
     const completed = citizen.activity.until <= now;
-    if (!completed && !emergency) {
+    if (!completed && (!emergency || this.actions && citizen.activity.kind !== 'idle')) {
       patch.nextDecisionAt = this.nextDecision(current, brain, context, citizen.activity.until);
-      return { patch, commands, wages };
+      const requests = emergency && this.actions ? [{ actorId: citizen.id, type: 'shelter' as const, source: 'routine' as const,
+        priorityTier: 5 as const, utilityScore: 250, targetId: citizen.homeId }] : undefined;
+      return { patch, commands, wages, requests };
     }
     if (citizen.activity.kind === 'working') {
       if (world.life) commands.push(...planWorkPayment(world, citizen.id, citizen.activity.startedAt, Math.min(now, citizen.activity.until)));
@@ -411,9 +420,12 @@ export class PopulationEngine {
     }
     if (citizen.activity.kind === 'sleeping' && completed) commands.push(...(this.recovery?.actionCompletedCommands(citizen.id, 'rest') ?? []));
     const socialStart = this.profiling.start();
+    let socialSucceeded = false;
     if (citizen.activity.kind === 'socializing') {
       const partner = citizen.activity.targetId ? world.citizens[citizen.activity.targetId] : undefined;
-      if (partner?.alive && isUrbanResident(world, partner.id)) {
+      if (partner?.alive && isUrbanResident(world, partner.id)
+        && (!this.actions || new KnowledgeView(world, citizen).observes(partner.position))) {
+        socialSucceeded = completed;
         if (completed) {
           current.needs = { ...current.needs, social: round(current.needs.social + 35) };
           commands.push({ type: 'relationship.change', a: citizen.id, b: partner.id, affinity: 2, trust: 1 });
@@ -428,13 +440,15 @@ export class PopulationEngine {
     }
     this.profiling.finish('social', socialStart, brain);
     patch.needs = current.needs;
-    if (world.economics) context = { ...context, foodProductionOpportunity: this.foodProductionOpportunity(current,context) };
+    if (world.economics) context = { ...context, foodProductionOpportunity: this.actions
+      ? phase12FoodProductionOpportunity(world, current, context, this.marketIdsByRegion.get(current.position.regionId) ?? [])
+      : this.foodProductionOpportunity(current,context) };
     const utilityStart = this.profiling.start();
     const stagedRecovery = commands.find((command): command is Extract<WorldCommand, { type: 'recovery.actor' }> => command.type === 'recovery.actor')?.actor;
     let provisioning: ReturnType<typeof planProvisioning>;
     let mealHere = false;
     let foodAtHome = false;
-    const shopVisit = this.householdBudget ? world.mobility?.journeys[citizen.id] : undefined;
+    const shopVisit = this.householdBudget && !this.actions ? world.mobility?.journeys[citizen.id] : undefined;
     const stopArrival = shopVisit?.foodStop && shopVisit.status === 'arrived' ? shopVisit.arrivedAt : undefined;
     const shopping = !context.storm && stopArrival === now && pendingFoodTripStop(world, current);
     const leavingStop = stopArrival !== undefined && stopArrival + FOOD_STOP_SERVICE_MINUTES === now;
@@ -466,6 +480,7 @@ export class PopulationEngine {
       context = { ...context, blockedMeal: true };
       commands.push({ type: 'recovery.stats', key: 'preventedRetries', delta: 1 });
     }
+    this.actions?.recordPlanningPass();
     let intention = this.decide(current, brain, context);
     if (predictiveFood && intention.kind === 'eat' && mealHere) intention = { kind: 'eat', priority: intention.priority, reason: 'owned food at the present location' };
     if (predictiveFood && intention.kind === 'rest' && mealHere && context.isNight && current.needs.hunger >= (brain === 'simple' ? 76 : 73)) {
@@ -479,11 +494,14 @@ export class PopulationEngine {
     if (predictiveFood && !leavingStop && !mealFirst) {
       const start = performance.now();
       let forecastWorked = false;
-      provisioning = planProvisioning(world, current, this.marketIdsByRegion.get(current.position.regionId) ?? [], {
+      const marketIds = this.marketIdsByRegion.get(current.position.regionId) ?? [];
+      const candidates = this.actions ? new KnowledgeView(world, current).knownFoodMarkets(marketIds).map(market => market.id) : marketIds;
+      provisioning = planProvisioning(world, current, candidates, {
         storm: context.storm, isNight: context.isNight, isWorkTime: context.isWorkTime, mealThreshold,
+        requestOnly: !!this.actions,
         ...(consumed ? { plannedConsumption: { goodId: consumed.goodId, ...(consumed.pantry ? { pantry: true as const } : {}) } } : {}),
-        canAttempt: (targetId, immediate) => this.mayProvision(current, targetId, stagedRecovery, intention, immediate,
-          !!shopping || workDeparture && intention.kind === 'work'),
+        ...(!this.actions ? { canAttempt: (targetId: string, immediate: boolean) => this.mayProvision(current, targetId, stagedRecovery, intention, immediate,
+          !!shopping || workDeparture && intention.kind === 'work') } : {}),
         onForecast: (_forecast, elapsedMs) => { forecastWorked = true; this.food.forecasts++; this.food.forecastMs += elapsedMs; },
         ...(this.householdBudget ? { household: { budget: this.householdBudget, metrics: this.householdFood,
           onPlan: plan => { patch.householdFood = plan; }, workDeparture,
@@ -513,6 +531,19 @@ export class PopulationEngine {
       }
     }
     this.profiling.finish('utility', utilityStart, brain);
+    if (this.actions) {
+      const succeeded = citizen.activity.kind === 'eating' ? consumed !== undefined
+        : citizen.activity.kind !== 'socializing' || socialSucceeded;
+      const settlement = completed && this.actions.settleRoutine(citizen, succeeded);
+      if (settlement) commands.push(settlement);
+      const requests = this.prepareActions(current, intention, provisioning, context);
+      // The slot remains open for the ActionEngine. An idle cohort refresh is
+      // scheduled normally so ongoing needs still evolve without a new action.
+      patch.activity = { kind: 'idle', startedAt: now, until: now };
+      patch.nextDecisionAt = this.nextDecision({ ...current, activity: patch.activity }, brain, context, now + 45);
+      patch.emotion = emergency ? 'alert' : 'calm';
+      return { patch, commands, wages, requests };
+    }
     const planningStart = this.profiling.start();
     let result: { activity: Activity };
     let detour: ReturnType<typeof planFoodTripStop>;
@@ -611,6 +642,32 @@ export class PopulationEngine {
       patch.memories = this.addMemory(citizen.memories, { id: `${citizen.id}:danger:${now}`, at: now, kind: 'danger', summary: `Procurou abrigo devido às condições em ${context.region.name}.`, importance: 0.4 });
     }
     return { patch, commands, wages };
+  }
+
+  private prepareActions(citizen: Citizen, intention: Intention, provision: ReturnType<typeof planProvisioning>, context: SharedContext): ActionRequest[] {
+    const { world } = this.ctx, actorId = citizen.id;
+    const requests: ActionRequest[] = [];
+    if (intention.kind !== 'idle' && intention.kind !== 'explore' && (intention.kind !== 'socialize' || intention.targetId)) {
+      requests.push({ actorId, type: intention.kind, source: 'routine',
+        priorityTier: intention.kind === 'eat' && citizen.needs.hunger < 90 ? 4 : actionLevel(intention.kind),
+        utilityScore: intention.priority, ...(intention.targetId ? { targetId: intention.targetId } : {}),
+        interruptPolicy: intention.kind === 'eat' || intention.kind === 'work' ? 'none' : intention.kind === 'socialize' ? 'immediate' : 'safe',
+        ...(intention.kind === 'work' && context.foodProductionOpportunity ? { expectedDuration: 10 } : {}) });
+    }
+    if (provision?.kind === 'request') {
+      requests.push({ actorId, type: 'buy-food', source: 'pns', targetId: provision.targetId,
+        priorityTier: provision.immediate && citizen.needs.hunger >= 90 ? 5 : 4,
+        utilityScore: provision.immediate ? 150 : 90, earliestStart: provision.earliestStart });
+    }
+    requests.sort((a, b) => compareActionPriority({ level: a.priorityTier, priority: a.utilityScore }, { level: b.priorityTier, priority: b.utilityScore }));
+    const limit = world.simulationConfig?.actionPlanningLimit ?? 3, job = world.life?.jobs[actorId];
+    if (limit > 1 && requests.length < limit && job && intention.kind !== 'work' && !context.storm) {
+      const untilShift = (job.startMinute - context.minuteOfDay + 1440) % 1440;
+      const shiftLength = (job.endMinute - job.startMinute + 1440) % 1440 || 1440;
+      if (untilShift > 0 && untilShift <= 120) requests.push({ actorId, type: 'work', targetId: job.workplaceId, source: 'routine',
+        priorityTier: 4, utilityScore: 100, earliestStart: world.time + untilShift, deadline: world.time + untilShift + shiftLength - 1, interruptPolicy: 'none' });
+    }
+    return requests.slice(0, limit);
   }
 
   /** Only eligible actions enter priority arbitration. Private funds and

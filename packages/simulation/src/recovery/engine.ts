@@ -1,5 +1,5 @@
 import {
-  FOOD_STOP_SERVICE_MINUTES, isInTransit, isPredictiveFoodWorkload, isRecoveryActionLevel, isUrbanResident, mayRetryRecoveryAction, planRecovery, reactivateRecovery, recordRecoveryFailure,
+  actionTerminal, FOOD_STOP_SERVICE_MINUTES, isInTransit, isPredictiveFoodWorkload, isRecoveryActionLevel, isUrbanResident, mayRetryRecoveryAction, planRecovery, reactivateRecovery, recordRecoveryFailure,
   type ActionFailure, type RecoveryActionKind, type RecoveryActor, type RecoveryContext, type RecoveryResult, type RecoveryStats,
   type ScheduledTask, type TaskOutcome, type WorldCommand,
 } from '@blackwater/core';
@@ -12,6 +12,8 @@ const KIND = 'recovery.cohort';
 const BUCKETS = 32;
 const bucket = (id: string): number => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h % BUCKETS; };
 const active = (actor: RecoveryActor): boolean => !actor.subgoals.length || actor.subgoals.some(goal => goal.status !== 'completed' && goal.status !== 'abandoned');
+const foodSupplyFailure = (failure: RecoveryActor['objective']): boolean => failure?.action === 'eat'
+  && (failure.reason === 'ITEM_UNAVAILABLE' || failure.reason === 'SHOP_CLOSED' || failure.reason === 'TARGET_UNAVAILABLE');
 
 /** Recovery follows actual failure. Utility AI and all physical services remain
  * authoritative. Derived cohorts/profile data can be rebuilt without RNG. */
@@ -95,6 +97,9 @@ export class AdaptiveRecoveryEngine {
         for (const id of event.actorIds ?? []) if (world.recovery!.actors[id]) { this.join(id); this.schedule(bucket(id)); }
       }
       if (event.source === 'recovery') return;
+      if (this.services.actionRequests && event.source === 'action-foundation' && event.commands.includes('action.queue')) {
+        for (const id of event.actorIds ?? []) this.wakeAfterPurchase(id);
+      }
       if (event.commands.includes('economic.payroll')) for (const id of event.actorIds ?? []) this.observePayroll(id);
       if (!event.commands.some(command => ['money.transfer', 'goods.adjust', 'pantry.store', 'economic.purchase', 'economic.payroll', 'economic.tick', 'job.assign', 'social.encounter', 'social.fact', 'social.discover-job', 'social.advice', 'action.finish', 'demography.arrive'].includes(command))) return;
       for (const id of event.actorIds ?? []) this.wake(id);
@@ -158,9 +163,19 @@ export class AdaptiveRecoveryEngine {
   private wake(id: string): void {
     const state = this.ctx.world.recovery!, actor = state.actors[id];
     if (!actor || !this.runnable(id) || !active(actor) || this.processing.has(id)) return;
+    // Supply wakeups use evidence scoped to a particular pending action. The
+    // legacy fingerprint includes unrelated social information.
+    if (this.services.actionRequests && (foodSupplyFailure(actor.objective) || foodSupplyFailure(actor.failures.at(-1)))) return;
     const context = this.context(id); if (!context) return;
     const result = reactivateRecovery(actor, context, state.settings);
     if (result.changed) { this.commit(this.commands(result)); this.schedule(bucket(id)); }
+  }
+  private wakeAfterPurchase(id: string): void {
+    const { world } = this.ctx, actor = world.recovery!.actors[id], citizen = world.citizens[id];
+    if (!actor || !this.runnable(id) || !active(actor) || this.processing.has(id) || actor.nextAt <= world.time
+      || (actor.objective ?? actor.failures.at(-1))?.action !== 'eat'
+      || !citizen?.actionQueue?.intents.some(intent => intent.type === 'buy-food' && intent.state === 'completed' && intent.finishedAt === world.time)) return;
+    this.commit([{ type: 'recovery.actor', actor: { ...actor, nextAt: world.time, updatedAt: world.time } }]);
   }
   private run(task: Readonly<ScheduledTask>): TaskOutcome | void {
     if (typeof task.payload !== 'number' || !Number.isInteger(task.payload) || task.payload < 0 || task.payload >= BUCKETS) throw new Error('Invalid recovery cohort');
@@ -189,11 +204,12 @@ export class AdaptiveRecoveryEngine {
       this.commit([{ type: 'recovery.actor', actor: { ...original, updatedAt: now, nextAt: Math.max(now + 1, ongoing + 1) } }]); return;
     }
     const context = this.context(id); if (!context) return;
-    const pendingPurchase = deferredFoodPurchase(world, citizen, undefined, original);
+    const pendingPurchase = this.services.actionRequests ? undefined : deferredFoodPurchase(world, citizen, undefined, original);
+    const sharedPurchase = this.services.actionRequests && citizen.actionQueue?.intents.some(intent => intent.type === 'buy-food' && !actionTerminal(intent));
     // The routine owns this deferred market visit even once it becomes
     // eligible. ARP can still eat owned food or use a different known seller.
-    const eligibleContext = pendingPurchase ? { ...context, options: context.options.filter(option =>
-      option.kind !== 'buy-known' || option.targetId !== pendingPurchase.marketId) } : context;
+    const eligibleContext = pendingPurchase || sharedPurchase ? { ...context, options: context.options.filter(option =>
+      option.kind !== 'buy-known' || !sharedPurchase && option.targetId !== pendingPurchase?.marketId) } : context;
     const plan = planRecovery(original, eligibleContext, world.recovery!.settings);
     if (!plan.changed) return;
     const selected = plan.actor.subgoals.find(goal => goal.status === 'ready' && goal.route) ?? plan.actor.subgoals.find(goal => goal.status === 'waiting' && goal.purpose === 'income' && goal.route) ?? plan.actor.subgoals.find(goal => goal.status === 'waiting' && goal.route);
@@ -215,7 +231,7 @@ export class AdaptiveRecoveryEngine {
         };
         // A buy route reports a stock or closing-hours failure only after
         // reaching the counter. Travel failures retain their own handling.
-        if (route.kind === 'buy-known' && failure.action === 'eat' && (!pendingPurchase || pendingPurchase.marketId === route.targetId)) {
+        if (!this.services.actionRequests && route.kind === 'buy-known' && failure.action === 'eat' && (!pendingPurchase || pendingPurchase.marketId === route.targetId)) {
           const retry = makeFoodPurchaseRetry(world, failure, pendingPurchase);
           if (retry) execution.commands.push({ type: 'citizen.update', citizenId: id, patch: { foodPurchaseRetry: retry } });
         }

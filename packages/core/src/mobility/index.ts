@@ -1,5 +1,6 @@
 import type { Citizen, Player, WorldCommand, WorldState } from '../model';
 import { foodCargoHold, foodShelfLifeMinutes } from '../food-shelf-life';
+import { hasHouseholdFoodPlanning } from '../household-food';
 import { finite, invariant, tick, validatePosition } from '../validation';
 import type { MobilityCommand, MobilityRoute, MobilityState, PersonJourney, RegionalShipment } from './model';
 import { FOOD_STOP_SERVICE_MINUTES, isMobilityRouteBlocked, journeyPosition, planJourney, quoteShipment, remainingRoadCapacity } from './routes';
@@ -39,7 +40,7 @@ function validateJourney(journey: PersonJourney, world: WorldState): void {
   else invariant(journey.cancelledAt === undefined, 'Noncancelled journey has cancellation');
   if (journey.foodStop !== undefined) {
     const stop = journey.foodStop;
-    invariant(world.simulationConfig?.workload === 'phase11' && world.citizens[journey.actorId] && journey.purpose === 'shop'
+    invariant(hasHouseholdFoodPlanning(world.simulationConfig?.workload) && world.citizens[journey.actorId] && journey.purpose === 'shop'
       && journey.destinationId && world.life?.markets[journey.destinationId] && stop && world.buildings[stop.destinationId]
       && (stop.purpose === 'home' || stop.purpose === 'work'), 'Invalid food trip continuation');
     tick(stop.latestArrivalAt, 'food stop deadline');

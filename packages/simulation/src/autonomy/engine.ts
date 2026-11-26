@@ -1,4 +1,4 @@
-import { actionLevel, isUrbanResident, getEffectivePersonality, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
+import { actionLevel, freshFoodQuantity, isUrbanResident, getEffectivePersonality, pantryInventoryId, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { AutonomyActions, type AutonomyServices } from './actions';
 import { bucketFor, emptyActorAutonomy, personalGoal, type GoalOptions } from './goals';
@@ -16,7 +16,7 @@ export class AutonomyEngine {
   private readonly processing = new Set<string>();
   private readonly decisionTimes = new Map<string, number>();
   private installed = false;
-  constructor(private readonly ctx: EngineContext, services: AutonomyServices) {
+  constructor(private readonly ctx: EngineContext, private readonly services: AutonomyServices) {
     this.actionExecutor = new AutonomyActions(ctx, services);
     for (const id of Object.keys(ctx.world.autonomy?.actors ?? {}).sort(lexical)) this.join(id);
   }
@@ -42,6 +42,9 @@ export class AutonomyEngine {
         if(world.autonomy?.actors[id])this.join(id);
         if (isUrbanResident(world, id)) this.wake(id);
         this.schedule(bucketFor(id));
+      }
+      if (this.services.actionRequests && event.source === 'action-foundation' && event.commands.includes('action.queue')) {
+        for (const id of event.actorIds ?? []) this.wakeAfterIntent(id);
       }
       if (event.source === 'autonomy' || !event.commands.some(command => ['job.assign', 'action.finish', 'development.actor', 'social.actor'].includes(command))) return;
       // Phase04 adds affected identities to events. Missing metadata never means global omniscience.
@@ -115,6 +118,17 @@ export class AutonomyEngine {
     const actor = structuredClone(current); actor.nextAt = world.time; actor.events++;
     this.commit(actor, []); this.schedule(bucketFor(id));
   }
+  private wakeAfterIntent(id: string): void {
+    const { world } = this.ctx, current = world.autonomy?.actors[id], citizen = world.citizens[id];
+    if (!current || !citizen?.alive || !isUrbanResident(world, id) || this.processing.has(id)) return;
+    const settled = activeGoals(current).filter(goal => goal.retryAt !== undefined && goal.retryAt > world.time
+      && citizen.actionQueue?.intents.some(intent => intent.id === goal.plan[goal.step]?.referenceId && intent.finishedAt === world.time));
+    if (!settled.length) return;
+    const actor = structuredClone(current);
+    for (const goal of settled) actor.goals[goal.id]!.retryAt = world.time;
+    actor.nextAt = world.time; actor.events++;
+    if (this.commit(actor, []).ok) this.schedule(bucketFor(id));
+  }
   private run(task: Readonly<ScheduledTask>): TaskOutcome | void {
     if (typeof task.payload !== 'number' || !Number.isInteger(task.payload) || task.payload < 0 || task.payload >= BUCKETS) throw new Error('Invalid autonomy cohort.');
     const now = this.ctx.world.time;
@@ -135,7 +149,11 @@ export class AutonomyEngine {
     if (goal.kind === 'career') score += personality.diligence * 0.25 + (world.life?.jobs[actorId] ? 0 : 30) + (funds < 10000 ? 20 : 0);
     else if (goal.kind === 'learn-service') score += personality.curiosity * 0.3;
     else if (goal.kind === 'maintain-contact') score += (100 - citizen.needs.social) * (0.4 + personality.sociability / 200);
-    else score += citizen.needs.hunger * 0.5 + Math.max(0, 3 - (world.life?.inventories[actorId]?.bread ?? 0)) * 15;
+    else {
+      const bread = this.services.actionRequests ? freshFoodQuantity(world, actorId, 'bread') + freshFoodQuantity(world, pantryInventoryId(actorId, citizen.homeId), 'bread')
+        : world.life?.inventories[actorId]?.bread ?? 0;
+      score += citizen.needs.hunger * 0.5 + Math.max(0, 3 - bread) * 15;
+    }
     if (goal.expiresAt !== undefined) score += Math.max(0, 30 - (goal.expiresAt - world.time) / 60);
     return Math.max(0, Math.min(1000, Math.round(score * 1000) / 1000));
   }
@@ -146,10 +164,18 @@ export class AutonomyEngine {
       goal.status = 'failed'; goal.failureReason = 'The objective expired before its prerequisites were satisfied.'; goal.reason = goal.failureReason; goal.updatedAt = world.time;
       commands.push({ type: 'autonomy.stats', key: 'failed', delta: 1 });
     }
-    const choices = activeGoals(actor);
-    if (!choices.length) { delete actor.activeGoalId; actor.nextAt = world.time; this.commit(actor, commands); return; }
+    const active = activeGoals(actor);
+    const commonActions = this.services.actionRequests !== undefined;
+    const choices = commonActions ? active.filter(goal => (goal.retryAt ?? 0) <= world.time) : active;
+    if (!choices.length) {
+      delete actor.activeGoalId;
+      actor.nextAt = active.length ? Math.min(...active.map(goal => Math.min(goal.retryAt ?? world.time, (goal.expiresAt ?? Infinity) + 1))) : world.time;
+      const result = this.commit(actor, commands);
+      if (!result.ok) throw new Error(`Autonomy update rejected: ${result.reason}`);
+      return;
+    }
     for (const goal of choices) goal.utility = this.utility(id, goal);
-    const prioritizeActionLevels = world.simulationConfig?.workload === 'phase11';
+    const prioritizeActionLevels = commonActions || world.simulationConfig?.workload === 'phase11';
     choices.sort((a, b) => (prioritizeActionLevels ? actionLevel(b.plan[b.step]?.kind ?? 'idle') - actionLevel(a.plan[a.step]?.kind ?? 'idle') : 0)
       || b.utility - a.utility || lexical(a.id, b.id));
     const goal = choices[0]!;
@@ -172,7 +198,10 @@ export class AutonomyEngine {
     goal.reason = reason; goal.updatedAt = world.time;
     if (goal.status === 'active') goal.retryAt = Math.max(world.time + 1, nextAt);
     if (goal.status !== 'active') delete actor.activeGoalId;
-    actor.nextAt = Math.max(world.time + 1, nextAt);
+    const exclusiveWait = outcome === 'action-in-progress' || outcome === 'routine-in-progress' || outcome === 'urgent-needs';
+    const otherRetry = commonActions && !exclusiveWait
+      ? Math.min(...activeGoals(actor).filter(other => other.id !== goal.id).map(other => Math.min(other.retryAt ?? world.time, (other.expiresAt ?? Infinity) + 1))) : Infinity;
+    actor.nextAt = Math.max(world.time + 1, commonActions ? Math.min(nextAt, otherRetry, (goal.expiresAt ?? Infinity) + 1) : nextAt);
     actor.lastDecision = { at: world.time, goalId: goal.id, ...(action ? { action } : {}), utility: goal.utility, reason, outcome };
     commands.push({ type: 'autonomy.stats', key: 'decisions', delta: 1 });
     const result = this.commit(actor, commands); if (!result.ok) throw new Error(`Autonomy update rejected: ${result.reason}`);

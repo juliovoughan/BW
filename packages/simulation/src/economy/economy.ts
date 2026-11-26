@@ -25,6 +25,7 @@ export class EconomyEngine {
   dispose(): void { this.live?.dispose(); this.installed = false; }
   business(command: import('@blackwater/core').EconomicCommand): LifeResult { return this.live?.command(command) ?? { ok: false, reason: 'Live economics not active.' }; }
   buy(actorId: string, buildingId: string, goodId: string, quantity: number): LifeResult {
+    if (this.usesActionQueue(actorId)) return { ok: false, reason: 'Submit NPC purchases through the action queue.' };
     const plan = planPurchase(this.ctx.world, actorId, buildingId, goodId, quantity);
     if (!plan.ok) {
       const observed = observePurchaseFailure(this.ctx.world, actorId, buildingId, goodId);
@@ -39,6 +40,7 @@ export class EconomyEngine {
     return result;
   }
   consume(actorId: string, goodId: string, quantity = 1): LifeResult {
+    if (this.usesActionQueue(actorId)) return { ok: false, reason: 'Submit NPC meals through the action queue.' };
     const { world } = this.ctx, actor = actorFor(world, actorId), life = world.life;
     if (!life || !actor || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 10) return { ok: false, reason: 'Invalid consumption request.' };
     if (life.activeActions[actorId]) return { ok: false, reason: 'Actor is busy.' };
@@ -50,6 +52,10 @@ export class EconomyEngine {
       needCommand(world, actorId, consumptionNeeds(actor.needs, good.nutrition * quantity)),
       ...(!world.economics ? [{ type: 'life.stats' as const, key: 'consumed' as const, delta: quantity }] : []),
     ]);
+  }
+  private usesActionQueue(actorId: string): boolean {
+    const { world } = this.ctx;
+    return world.simulationConfig?.workload === 'phase12' && Object.hasOwn(world.citizens, actorId);
   }
   private commit(kind: string, commands: WorldCommand[]): LifeResult {
     const { world, resolver } = this.ctx;

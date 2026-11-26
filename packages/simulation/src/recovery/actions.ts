@@ -1,15 +1,17 @@
 import { shelterContext } from '../population/shelter-context';
-import { freshFoodQuantity, nextFoodExpiry, pantryAtHome, pantryInventoryId, isInTransit, planJourney, type LifeResult, type WorldCommand } from '@blackwater/core';
+import { actionTerminal, freshFoodQuantity, nextFoodExpiry, pantryAtHome, pantryInventoryId, isInTransit, planJourney, type ActionRequest, type LifeResult, type WorldCommand } from '@blackwater/core';
 import type { FailureReason, RecoveryActionKind, RecoveryOption } from '../../../core/src/recovery/model';
 import type { EngineContext } from '../context';
 import type { EmploymentEngine } from '../economy/employment';
 import { actorFor, isMarketOpen, observePurchaseFailure, planPurchase } from '../economy/planning';
 import type { HouseholdBudgetPlanner } from '../food/budget';
+import type { ActorActionRequests } from '../actions/requests';
 
 export interface RecoveryActionServices {
   employment: Pick<EmploymentEngine, 'apply'>;
   society?: { discoverJob(actorId: string, workplaceId: string): LifeResult };
   householdBudget?: HouseholdBudgetPlanner;
+  actionRequests?: ActorActionRequests;
 }
 export interface RecoveryRouteExecution {
   ok: boolean;
@@ -54,6 +56,12 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
   if (world.life.activeActions[actorId]) return wait(Math.max(1, world.life.activeActions[actorId]!.endsAt - now), 'The current real object action must finish.');
   if (isInTransit(world, actorId)) return wait(Math.max(1, world.mobility!.journeys[actorId]!.eta - now), 'The current real journey must finish.');
   if (citizen.activity.until > now && citizen.activity.kind !== 'idle') return wait(citizen.activity.until - now, 'An existing activity remains in progress.');
+  const enqueue = (details: Omit<ActionRequest, 'actorId' | 'source' | 'utilityScore'>): RecoveryRouteExecution => {
+    const result = services.actionRequests!.request({ actorId, source: 'arp', utilityScore: 100 + citizen.needs.hunger, ...details });
+    const intent = world.citizens[actorId]?.actionQueue?.intents.find(item => item.id === result.intentId && !actionTerminal(item));
+    const retry = intent?.suspension?.retryAt ?? intent?.endsAt ?? now + 30;
+    return wait(Math.max(1, retry - now), result.intentId ? 'Recovery is awaiting the shared action queue.' : 'The action queue could not admit the recovery request.');
+  };
   const ownedQuantity = (goodId: string) => world.life!.foodShelfLife ? freshFoodQuantity(world, actorId, goodId, now + 20)
     + (pantryAtHome(world, citizen) ? freshFoodQuantity(world, pantryInventoryId(actorId, citizen.homeId), goodId, now + 20) : 0)
     : (world.life!.inventories[actorId]?.[goodId] ?? 0) + (pantryAtHome(world, citizen)?.[goodId] ?? 0);
@@ -63,6 +71,7 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
     if (!building) return fail('TARGET_UNAVAILABLE', 'The known destination no longer exists.', [], 'travel');
     const radius = purpose === 'home' || purpose === 'shop' && world.life?.foodShelfLife ? 4 : 80;
     if (actor.position.regionId === building.position.regionId && Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) <= radius) return undefined;
+    if (services.actionRequests) return enqueue({ type: 'travel', targetId, destination: building.position, purpose, priorityTier: 4 });
     // All expanded worlds use the existing paid, persistent mobility service.
     // No instant arrival or ad-hoc position command is allowed as a fallback.
     const travel = planJourney(world, actorId, building.position, purpose, targetId);
@@ -70,6 +79,7 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
     return { ok: true, state: 'started', startedAction: 'travel', commands: travel.commands, nextAt: now + travel.durationMinutes, reason: `Travelling to the known destination ${targetId}.` };
   };
   const meal = (commands: WorldCommand[] = []): RecoveryRouteExecution => {
+    if (services.actionRequests) return enqueue({ type: 'eat', priorityTier: citizen.needs.hunger >= 90 ? 5 : 4 });
     const region = world.regions[actor.position.regionId];
     if (region && (region.weather.condition === 'storm' || region.flood >= .6 || region.fire >= .25) && !shelterContext(world, citizen).shelteredAtHome) {
       return fail('WEATHER_UNSAFE', 'A meal cannot start outside a safe shelter during the current observed hazard.');
@@ -93,6 +103,8 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
       const good = world.life.goods[route.goodId];
       if (!good || good.nutrition < 10) return fail('PRECONDITION_CHANGED', 'The proposed product is not a meal.');
       if ((world.life.foodShelfLife ? ownedQuantity(route.goodId) : world.life.inventories[actorId]?.[route.goodId] ?? 0) > 0) return meal();
+      if (services.actionRequests) return enqueue({ type: 'buy-food', targetId: route.targetId, goodId: route.goodId,
+        quantity: 1, priorityTier: citizen.needs.hunger >= 90 ? 5 : 4 });
       const travelling = approach(route.targetId, 'shop'); if (travelling) return travelling;
       if (world.life.foodShelfLife) {
         if (!world.life.markets[route.targetId]) return fail('TARGET_UNAVAILABLE', 'The shop is no longer a seller.');
@@ -123,6 +135,7 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
     }
     case 'rest': {
       if (!route.targetId || route.targetId !== citizen.homeId) return fail('ACCESS_DENIED', 'Recovery may only use the resident’s actual known home for rest.');
+      if (services.actionRequests) return enqueue({ type: 'rest', targetId: route.targetId, priorityTier: citizen.needs.energy < 20 ? 5 : 4 });
       const travelling = approach(route.targetId, 'home'); if (travelling) return travelling;
       if (!shelterContext(world, citizen).shelteredAtHome) return fail('WEATHER_UNSAFE', 'The actual home is not currently a safe shelter.', [], 'rest');
       return { ok: true, state: 'started', startedAction: 'rest', nextAt: now + 60, reason: 'A normal rest activity has started.', commands: [{

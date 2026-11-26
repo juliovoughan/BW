@@ -7,7 +7,8 @@ import { assertColdHistoryIntegrity } from './storage/cold-history';
 import { assertEconomicIntegrity } from './economics';
 import { assertDemographyIntegrity, isUrbanResident } from './demography';
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
-import type { FoodPurchaseRetry, HouseholdFoodRecord } from './household-food';
+import { hasHouseholdFoodPlanning, type FoodPurchaseRetry, type HouseholdFoodRecord } from './household-food';
+import { validateActionQueue } from './actions/validation';
 import { assertLifeIntegrity } from './life-validation';
 import { assertSocietyIntegrity } from './society';
 import { assertAutonomyIntegrity } from './autonomy';
@@ -39,7 +40,7 @@ export function validatePosition(value: Position, world: Pick<WorldState, 'regio
   invariant(typeof value.regionId === 'string' && Object.hasOwn(world.regions, value.regionId), `Unknown region ${value.regionId}`);
 }
 export function validateHouseholdFood(plan: HouseholdFoodRecord, world: Pick<WorldState, 'simulationConfig' | 'time'>): void {
-  invariant(world.simulationConfig?.workload === 'phase11' && plan, 'Household food plan requires Phase11');
+  invariant(hasHouseholdFoodPlanning(world.simulationConfig?.workload) && plan, 'Household food plan requires Phase11 or newer');
   for (const value of [plan.evaluatedAt, plan.reviewAt, plan.foodBudgetCents, plan.essentialReserveCents, plan.expectedFoodCostCents, plan.anticipatedFoodDeficitCents]) tick(value, 'Household food plan');
   invariant(plan.reviewAt >= plan.evaluatedAt && plan.evaluatedAt <= world.time, 'Invalid household review interval');
   if (plan.nextIncomeAt !== undefined) tick(plan.nextIncomeAt, 'Household expected income');
@@ -51,7 +52,7 @@ export function validateHouseholdFood(plan: HouseholdFoodRecord, world: Pick<Wor
   }
 }
 export function validateFoodPurchaseRetry(retry: FoodPurchaseRetry, world: Pick<WorldState, 'simulationConfig' | 'time' | 'life' | 'buildings'>): void {
-  invariant(world.simulationConfig?.workload === 'phase11' && retry && typeof retry === 'object', 'Food purchase retry requires Phase11');
+  invariant(hasHouseholdFoodPlanning(world.simulationConfig?.workload) && retry && typeof retry === 'object', 'Food purchase retry requires Phase11 or newer');
   invariant(typeof retry.marketId === 'string' && Object.hasOwn(world.life?.markets ?? {}, retry.marketId)
     && Object.hasOwn(world.buildings, retry.marketId), 'Food purchase retry references an unknown market');
   tick(retry.failedAt, 'Food purchase failure time');
@@ -129,6 +130,7 @@ export function assertWorldIntegrity(world: WorldState): void {
     validateCitizen(citizen, world);
     if (citizen.householdFood !== undefined) validateHouseholdFood(citizen.householdFood, world);
     if (citizen.foodPurchaseRetry !== undefined) validateFoodPurchaseRetry(citizen.foodPurchaseRetry, world);
+    if (citizen.actionQueue !== undefined) validateActionQueue(citizen.actionQueue, citizen.id, world);
     if (citizen.alive) {
       if (isUrbanResident(world, id)) {
         invariant(world.buildings[citizen.homeId]!.residents.includes(id), `Home does not reference resident ${id}`);
@@ -213,12 +215,15 @@ export function assertWorldIntegrity(world: WorldState): void {
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
   if (world.simulationConfig) {
-    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
+    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11', 'phase12'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
+    const planningLimit = world.simulationConfig.actionPlanningLimit;
+    if (planningLimit !== undefined) invariant(world.simulationConfig.workload === 'phase12'
+      && Number.isInteger(planningLimit) && planningLimit >= 1 && planningLimit <= 4, 'Invalid Phase12 action planning limit');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
     if (world.simulationConfig.workload !== 'phase04') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
-    if (['phase06', 'phase09', 'phase10', 'phase11'].includes(world.simulationConfig.workload)) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
-    if (['phase09', 'phase10', 'phase11'].includes(world.simulationConfig.workload)) invariant(world.recovery, 'Phase09 requires versioned recovery settings');
-    if (world.simulationConfig.workload === 'phase11') invariant(world.life?.foodShelfLife, 'Phase11 requires canonical food shelf life');
+    if (['phase06', 'phase09', 'phase10', 'phase11', 'phase12'].includes(world.simulationConfig.workload)) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
+    if (['phase09', 'phase10', 'phase11', 'phase12'].includes(world.simulationConfig.workload)) invariant(world.recovery, 'Phase09 requires versioned recovery settings');
+    if (hasHouseholdFoodPlanning(world.simulationConfig.workload)) invariant(world.life?.foodShelfLife, 'Phase11 requires canonical food shelf life');
     const distances = world.simulationConfig.brainDistances;
     if (distances) {
       for (const value of Object.values(distances)) invariant(Number.isFinite(value) && value >= 0, 'Invalid brain distance');

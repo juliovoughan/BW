@@ -1,4 +1,5 @@
 import { isUrbanResident } from './demography/selectors';
+import { isPredictiveFoodWorkload } from './household-food';
 import { isInTransit } from './mobility/routes';
 import type { Citizen, WorldState } from './model';
 
@@ -35,7 +36,7 @@ interface PantryAccess {
 }
 
 export function hasPantryAccess(world: WorldState, citizen: Citizen, staged: PantryAccess = {}): boolean {
-  if (!(world.simulationConfig?.workload === 'phase10' || world.simulationConfig?.workload === 'phase11') || !citizen.alive || citizen.age < 18) return false;
+  if (!isPredictiveFoodWorkload(world.simulationConfig?.workload) || !citizen.alive || citizen.age < 18) return false;
   if (!(staged.resident ?? isUrbanResident(world, citizen.id)) || (staged.travelling ?? isInTransit(world, citizen.id))) return false;
   if (staged.busy ?? !!world.life?.activeActions[citizen.id]) return false;
   const home = world.buildings[citizen.homeId], at = citizen.position;

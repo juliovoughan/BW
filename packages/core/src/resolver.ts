@@ -9,9 +9,11 @@ import type { LifeCommand } from './life-model';
 import { ExtensionDraft, extensionResources, isExtensionCommand } from './extension-draft';
 import { finite, invariant, tick, validateCitizen, validateFoodPurchaseRetry, validateHouseholdFood, validatePosition, validateRegion } from './validation';
 import { isUrbanResident } from './demography/selectors';
+import { validateActionQueue } from './actions/validation';
+import type { ActionQueue } from './actions/model';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
-const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood', 'foodPurchaseRetry']);
+const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood', 'foodPurchaseRetry', 'actionQueue']);
 const allowedRegionFields = new Set(['weather', 'soilMoisture', 'vegetation', 'flood', 'fire', 'wildlife', 'lastUpdateAt', 'nextUpdateAt', 'revision']);
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
@@ -92,6 +94,12 @@ class Draft {
     if (!result) { const original = this.world.narrative.occurrences.find(x => x.id === id); invariant(original, `Unknown occurrence ${id}`); result = structuredClone(original); this.occurrences.set(id, result); }
     return result;
   }
+  private setActionQueue(citizen: Citizen, queue: ActionQueue | null): void {
+    if (queue === null) { delete citizen.actionQueue; return; }
+    invariant(citizen.alive && this.isUrbanResident(citizen.id), 'Only a living resident can own new action work');
+    validateActionQueue(queue, citizen.id, this.world);
+    citizen.actionQueue = structuredClone(queue);
+  }
   apply(command: WorldCommand): void {
     const now = this.world.time;
     switch (command.type) {
@@ -112,7 +120,12 @@ class Draft {
         if (command.patch.householdFood !== undefined) validateHouseholdFood(command.patch.householdFood, this.world);
         if (command.patch.foodPurchaseRetry != null) validateFoodPurchaseRetry(command.patch.foodPurchaseRetry, this.world);
         const previousBrain = citizen.brain;
-        Object.assign(citizen, structuredClone(command.patch));
+        if (command.patch.actionQueue === undefined) Object.assign(citizen, structuredClone(command.patch));
+        else {
+          const { actionQueue, ...patch } = command.patch;
+          Object.assign(citizen, structuredClone(patch));
+          this.setActionQueue(citizen, actionQueue);
+        }
         if (command.patch.foodPurchaseRetry === null) delete citizen.foodPurchaseRetry;
         invariant(this.isUrbanResident(citizen.id) || citizen.activity.kind === 'idle', 'Nonresident cannot execute an urban routine');
         invariant(this.mobilityDepth > 0 || !this.isTravelling(citizen.id) || ['idle','walking'].includes(citizen.activity.kind), 'A travelling citizen cannot perform an activity at the destination');
@@ -120,6 +133,7 @@ class Draft {
         if (citizen.brain !== previousBrain) this.events.push({ type: 'brain.changed', payload: { citizenId: citizen.id, from: previousBrain, to: citizen.brain, at: now } });
         break;
       }
+      case 'action.queue': this.setActionQueue(this.citizen(command.actorId), command.queue); break;
       case 'region.update': {
         const region = this.region(command.regionId), previous = region.weather.condition;
         invariant(command.patch && typeof command.patch === 'object', 'Region patch missing');
@@ -171,6 +185,7 @@ class Draft {
         }
         this.lifeDraft.onDeath(citizen.id);
         citizen.alive = false; citizen.activity = { kind: 'idle', startedAt: now, until: now }; citizen.nextDecisionAt = now;
+        delete citizen.actionQueue;
         const home = this.building(citizen.homeId); home.residents = home.residents.filter(id => id !== citizen.id);
         if (citizen.workplaceId) { const work = this.building(citizen.workplaceId); work.employees = work.employees.filter(id => id !== citizen.id); }
         this.archives.set(citizen.id, {
@@ -264,6 +279,7 @@ function resources(command: WorldCommand, world: WorldState): string[] {
   switch (command.type) {
     case 'entity.move': return [`citizen:${command.actorId}:position`];
     case 'citizen.update': return Object.keys(command.patch).map(key => `citizen:${command.citizenId}:${key}`);
+    case 'action.queue': return [`citizen:${command.actorId}:actionQueue`];
     case 'citizen.die': return [`citizen:${command.citizenId}:*`];
     case 'region.update': return Object.keys(command.patch).map(key => `region:${command.regionId}:${key}`);
     case 'item.transfer': return [`item:${command.itemId}:owner`];

@@ -1,5 +1,6 @@
 import { industryStoredUnits, industryStorageEligible } from '../industry/selectors';
 import { freshFoodQuantity } from '../food-shelf-life';
+import { hasHouseholdFoodPlanning } from '../household-food';
 import type { Citizen, Position, WorldState } from '../model';
 import type { FoodTripStop, JourneyPlan, JourneyPurpose, MobilityRoute, PersonJourney, RegionalShipment, RoadLink, ShipmentPlan, ShipmentQuote, ShipmentRequest } from './model';
 
@@ -134,7 +135,7 @@ export function planJourney(world: WorldState, actorId: string, destination: Pos
   if (foodStop) {
     const shop = destinationId !== undefined ? world.buildings[destinationId] : undefined;
     const citizen = world.citizens[actorId];
-    if (world.simulationConfig?.workload !== 'phase11' || purpose !== 'shop' || actorId === world.player.id || !citizen || !destinationId || !shop
+    if (!hasHouseholdFoodPlanning(world.simulationConfig?.workload) || purpose !== 'shop' || actorId === world.player.id || !citizen || !destinationId || !shop
       || destination.regionId !== shop.position.regionId || distance(destination, shop.position) !== 0) return fail('Food stop must be at a physical market');
     detour = quoteFoodDetour(world, citizen, destinationId, route, foodStop);
     if (!detour) return fail('Food stop does not fit the existing journey');

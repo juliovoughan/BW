@@ -1,5 +1,5 @@
 import {
-  FOOD_STOP_REACH_METERS, FOOD_STOP_SERVICE_MINUTES, foodTripDestination, isUrbanResident, planJourney,
+  FOOD_STOP_REACH_METERS, FOOD_STOP_SERVICE_MINUTES, foodTripDestination, hasHouseholdFoodPlanning, isUrbanResident, planJourney,
   type Citizen, type FoodTripStop, type FoodTripStopRequest, type JourneyPlan, type PersonJourney, type Position, type WorldState,
 } from '@blackwater/core';
 
@@ -32,7 +32,7 @@ function workTripDeadline(world: WorldState, citizen: Citizen) {
  * an unvisited seller's live food stock or prices.
  */
 export function planFoodTripStop(world: WorldState, citizen: Citizen, destination: { buildingId: string; purpose: FoodTripStop['purpose']; latestArrivalAt?: number }, marketId: string): FoodTripStopPlan | undefined {
-  if (world.simulationConfig?.workload !== 'phase11' || !citizen.alive || !isUrbanResident(world, citizen.id) || citizen.needs.hunger >= 90) return undefined;
+  if (!hasHouseholdFoodPlanning(world.simulationConfig?.workload) || !citizen.alive || !isUrbanResident(world, citizen.id) || citizen.needs.hunger >= 90) return undefined;
   const shop = world.buildings[marketId];
   const home = world.buildings[citizen.homeId];
   const familiarId = home && `work-${home.position.regionId}-0001`;
@@ -55,7 +55,7 @@ export function planFoodTripStop(world: WorldState, citizen: Citizen, destinatio
 export function pendingFoodTripStop(world: WorldState, citizen: Citizen): FoodTripStop | undefined {
   const journey = world.mobility?.journeys[citizen.id];
   const stop = journey?.foodStop;
-  if (world.simulationConfig?.workload !== 'phase11' || !citizen.alive || !isUrbanResident(world, citizen.id) || !journey || !stop
+  if (!hasHouseholdFoodPlanning(world.simulationConfig?.workload) || !citizen.alive || !isUrbanResident(world, citizen.id) || !journey || !stop
     || journey.status !== 'arrived' || journey.arrivedAt === undefined || world.time > stop.latestArrivalAt
     || !within(citizen.position, journey.destination, FOOD_STOP_REACH_METERS) || !foodTripDestination(world, citizen, stop)) return undefined;
   if (stop.purpose === 'work' && workTripDeadline(world, citizen) === undefined) return undefined;

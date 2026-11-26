@@ -27,5 +27,9 @@ export interface FoodPurchaseRetry {
 }
 
 export function isPredictiveFoodWorkload(workload: string | undefined): boolean {
-  return workload === 'phase10' || workload === 'phase11';
+  return workload === 'phase10' || workload === 'phase11' || workload === 'phase12';
+}
+
+export function hasHouseholdFoodPlanning(workload: string | undefined): boolean {
+  return workload === 'phase11' || workload === 'phase12';
 }

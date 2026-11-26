@@ -18,10 +18,12 @@ export interface ProvisioningContext {
   canAttempt?: (marketId: string, immediateMeal: boolean) => boolean;
   onForecast?: (forecast: FoodForecast, elapsedMs: number) => void;
   household?: HouseholdProvisioning;
+  requestOnly?: boolean;
 }
 
 export type ProvisionDecision =
   | { kind: 'travel'; targetId: string; forecast: FoodForecast }
+  | { kind: 'request'; targetId: string; forecast: FoodForecast; immediate: boolean; earliestStart?: number }
   | { kind: 'purchase'; targetId: string; commands: WorldCommand[]; forecast: FoodForecast; quantity: number; household?: HouseholdFoodRecord }
   | { kind: 'failure'; failure: ActionFailure; forecast: FoodForecast; deferPurchase?: true }
   | { kind: 'store'; commands: WorldCommand[]; quantity: number };
@@ -200,6 +202,8 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
     : Math.min(MAX_RESERVE_UNITS, Math.max(Number(needsMealNow), forecast.reserveTarget)) - carried.units - reserve.units;
   if (maxToBuy <= 0) return undefined;
   if (context.canAttempt && !context.canAttempt(building.id, needsMealNow)) return undefined;
+  if (context.requestOnly) return { kind: 'request', targetId: building.id, forecast, immediate: needsMealNow,
+    ...(!target.ready ? { earliestStart: window.nextOpen } : {}) };
 
   const failure = (reason: FailureReason, deferPurchase = false): ProvisionDecision => ({
     kind: 'failure', forecast,

@@ -91,6 +91,7 @@ export class DemographyDraft {
       } });
     }
     citizen.activity = { kind: 'idle', startedAt: now, until: now }; citizen.lastUpdateAt = now; citizen.nextDecisionAt = now;
+    if (citizen.actionQueue) citizen.actionQueue = { ...citizen.actionQueue, intents: [] };
     if (contract || citizen.workplaceId) this.host.apply({ type: 'job.assign', actorId: citizen.id, contract: null });
     const home = this.host.building(citizen.homeId); home.residents = home.residents.filter(id => id !== citizen.id); this.touchedHomes.add(home.id);
   }

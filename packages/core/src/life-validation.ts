@@ -4,6 +4,7 @@ import { invariant, range, tick, validatePosition } from './validation';
 import { assertDevelopmentIntegrity } from './development/validation';
 import { isPantryInventoryId, pantryOwner, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
 import { assertFoodShelfLifeIntegrity } from './food-shelf-life';
+import { isPredictiveFoodWorkload } from './household-food';
 
 export function lifeId(value: unknown, label: string): asserts value is string {
   invariant(typeof value === 'string' && value.trim().length > 0 && !['__proto__', 'prototype', 'constructor'].includes(value), `Invalid ${label}`);
@@ -99,7 +100,7 @@ export function assertLifeIntegrity(world: WorldState): void {
   }
   for (const [id, good] of Object.entries(life.goods)) { invariant(id === good.id, 'Good key mismatch'); lifeId(good.name, 'good name'); integer(good.basePriceCents, 'good price', 1); range(good.nutrition, 0, 100, 'good nutrition'); }
   const workload = world.simulationConfig?.workload;
-  const hasPantries = workload === 'phase10' || workload === 'phase11';
+  const hasPantries = isPredictiveFoodWorkload(workload);
   for (const [owner, inventory] of Object.entries(life.inventories)) {
     const pantry = hasPantries && isPantryInventoryId(owner);
     if (pantry) {

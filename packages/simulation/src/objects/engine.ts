@@ -1,4 +1,4 @@
-import { actionLevel, isUrbanResident, type ActionLevel, type Citizen, type LifeAction, type LifeResult, type Needs, type ObjectAffordance, type UsableObject, type WorldCommand, type DevelopmentEvidence, type InterruptionCause } from '@blackwater/core';
+import { actionLevel, isUrbanResident, transitionAction, type ActionLevel, type Citizen, type LifeAction, type LifeResult, type Needs, type ObjectAffordance, type UsableObject, type WorldCommand, type DevelopmentEvidence, type InterruptionCause } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { planWorkPayment } from '../economy';
 import { settlePlayerNeeds } from '../player-needs';
@@ -68,8 +68,11 @@ export class ObjectEngine {
       .sort((a, b) => b.level - a.level);
   }
 
-  use(actorId: string, objectId: string, affordanceId: string): LifeResult {
+  use(actorId: string, objectId: string, affordanceId: string, queueStart?: (endsAt: number) => WorldCommand): LifeResult {
     const { world, resolver } = this.ctx;
+    if (world.simulationConfig?.workload === 'phase12' && Object.hasOwn(world.citizens, actorId) && !queueStart) {
+      return fail('Submit NPC object interactions through the action queue.');
+    }
     const life = world.life, object = life?.objects[objectId];
     const affordance = object && life?.objectDefinitions[object.definitionId]?.actions.find(a => a.id === affordanceId);
     if (!life || !object || !affordance) return fail('Objeto ou ação desconhecidos.');
@@ -91,6 +94,7 @@ export class ObjectEngine {
       activity: { kind: 'idle', startedAt: world.time, until: action.endsAt },
     } });
     commands.push({ type: 'log.add', entry: { type: 'object.action.started', message: `${affordance.kind}: ${affordance.label}`, entityIds: [actorId, objectId], important: false } });
+    if (queueStart) commands.push(queueStart(action.endsAt));
     const resolution = resolver.resolve([{ id: `start:${action.id}`, source: 'objects', priority: 60, commands }]);
     if (resolution.rejected.length) return fail(resolution.rejected[0]!.reason);
     this.schedule(action);
@@ -151,6 +155,10 @@ export class ObjectEngine {
     }
     if (action.actorId === world.player.id) commands.push({ type: 'player.needs', needs });
     else commands.push({ type: 'citizen.update', citizenId: action.actorId, patch: { needs, lastUpdateAt: world.time, nextDecisionAt: world.time, activity: { kind: 'idle', startedAt: world.time, until: world.time } } });
+    const queue = world.citizens[action.actorId]?.actionQueue;
+    const intent = queue?.intents.find(intent => intent.state === 'active' && intent.type === 'use-object' && intent.startedAt === action.startedAt);
+    if (queue && intent) commands.push({ type: 'action.queue', actorId: action.actorId,
+      queue: transitionAction(queue, intent.id, { state: interrupted ? 'cancelled' : 'completed' }, world.time) });
     commands.push({ type: 'log.add', entry: { type: interrupted ? 'object.action.interrupted' : 'object.action.completed', message: `${action.kind}: ${affordance.label}${interrupted ? ` (${cause})` : ''}`, entityIds: [action.actorId, object.id], important: false } });
     const resolution = resolver.resolve([{ id: `finish:${action.id}`, source: 'objects', priority: 60, commands }]);
     if (resolution.rejected.length) return fail(resolution.rejected[0]!.reason);

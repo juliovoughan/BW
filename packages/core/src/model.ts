@@ -12,6 +12,7 @@ import type { SocietyCommand, SocietyState } from './society/model';
 import type { AutonomyCommand, AutonomyState } from './autonomy/model';
 import type { EcologyCommand, EcologyState } from './ecology/model';
 import type { TransportCommand, TransportState } from './transport/model';
+import type { ActionQueue } from './actions/model';
 /** All coordinates are metres; time is integer minutes since 2026-09-01 00:00 UTC. */
 export type EntityId = string;
 export type Tick = number;
@@ -32,6 +33,7 @@ export interface Citizen {
   activity: Activity; nextDecisionAt: Tick; lastUpdateAt: Tick; bornAt: Tick; alive: boolean;
   householdFood?: HouseholdFoodRecord;
   foodPurchaseRetry?: FoodPurchaseRetry;
+  actionQueue?: ActionQueue;
 }
 export interface CitizenArchive { id: string; name: string; age: number; bornAt: Tick; diedAt: Tick; cause: string; occupation: string; relationships: Record<string, Relationship>; biography: string[]; pendingConsequences: string[] }
 export interface Building { id: string; name: string; kind: 'home' | 'shop' | 'workplace' | 'clinic'; position: Position; capacity: number; residents: EntityId[]; employees: EntityId[]; jobs: number; ownerId?: EntityId; width: number; height: number; accountId: string }
@@ -49,7 +51,7 @@ export interface WorldState {
   industry?: IndustryState; property?: PropertyState; mobility?: MobilityState;
   economics?: EconomicState; demography?: DemographyState;
   society?: SocietyState; autonomy?: AutonomyState; ecology?: EcologyState; transport?: TransportState;
-  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11'; brainDistances?: { individual: number; batch: number; hysteresis: number } };
+  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11' | 'phase12'; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number };
   recovery?: RecoveryState;
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;
@@ -58,13 +60,14 @@ export interface WorldState {
   log: WorldLogEntry[]; narrative: { occurrences: NarrativeOccurrence[]; cooldowns: Record<string, Tick>; flags: Record<string, boolean> };
   stats: { brainTransitions: number; decisions: number; events: number; wagesPaidCents: number };
 }
-export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills' | 'householdFood'>> & { foodPurchaseRetry?: FoodPurchaseRetry | null };
+export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills' | 'householdFood'>> & { foodPurchaseRetry?: FoodPurchaseRetry | null; actionQueue?: ActionQueue | null };
 export type RegionPatch = Partial<Omit<Region, 'id' | 'name' | 'biome' | 'center' | 'radius'>>;
 export type WorldCommand =
   | IndustryCommand | PropertyCommand | MobilityCommand
   | SocietyCommand | AutonomyCommand | EcologyCommand | TransportCommand | EconomicCommand | DemographyCommand
   | { type: 'recovery.actor'; actor: RecoveryActor }
   | { type: 'recovery.stats'; key: keyof RecoveryStats; delta: number }
+  | { type: 'action.queue'; actorId: string; queue: ActionQueue | null }
   | LifeCommand
   | { type: 'entity.move'; actorId: string; to: Position; reason: string }
   | { type: 'citizen.update'; citizenId: string; patch: CitizenPatch }

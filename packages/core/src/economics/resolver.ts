@@ -9,6 +9,7 @@ import { openingCapitalRequirement, prepareProduction, shiftOverlap } from './pr
 import { validateBusiness } from './validation';
 import { foodShelfLifeMinutes, type FoodStrategyLabel } from '../food-shelf-life';
 import { isInTransit } from '../mobility/routes';
+import { isPredictiveFoodWorkload } from '../household-food';
 
 interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; account(id: string): Account; apply(command: WorldCommand): void; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; inventory?(id: string): Readonly<Record<string, number>> | undefined; isTravelling?(id: string): boolean }
 const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
@@ -35,7 +36,7 @@ export class EconomicDraft {
     const stock = this.inventory(ownerId);
     // The life draft may already have moved a purchase into a pantry in this proposal.
     const workload = this.host.world.simulationConfig?.workload;
-    const base = (workload === 'phase10' || workload === 'phase11') && this.host.inventory
+    const base = isPredictiveFoodWorkload(workload) && this.host.inventory
       ? this.host.inventory(ownerId) : stock;
     const next = (base?.[goodId] ?? 0) + delta; invariant(integer(next), 'Economic stock shortage/overflow');
     stock[goodId] = next; this.host.apply({ type: 'goods.adjust', ownerId, goodId, delta, reason });
@@ -97,6 +98,12 @@ export class EconomicDraft {
   /** System termination settles earned work and prepared resources before releasing the contract. */
   private releaseEmployee(b: BusinessState, actor: Citizen): void {
     const world = this.host.world, now = world.time, contract = world.life!.jobs[actor.id], action = world.life!.activeActions[actor.id];
+    if (world.simulationConfig?.workload === 'phase12' && action?.kind !== 'work'
+      && actor.activity.kind !== 'working' && !(actor.activity.kind === 'walking' && actor.activity.targetId === b.id)) {
+      actor.goals = actor.goals.filter(goal => goal.kind !== 'work');
+      this.host.apply({ type: 'job.assign', actorId: actor.id, contract: null });
+      return;
+    }
     const clamp = (n: number) => Math.round(Math.max(0, Math.min(100, n)) * 1000) / 1000;
     if (action) {
       const object = world.life!.objects[action.objectId]!, affordance = world.life!.objectDefinitions[object.definitionId]!.actions.find(a => a.id === action.affordanceId)!;

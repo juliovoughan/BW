@@ -1,8 +1,10 @@
-import { planJourney, isUrbanResident, getActorSkillLevel, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
+import { actionTerminal, freshFoodQuantity, pantryInventoryId, planJourney, isUrbanResident, getActorSkillLevel, type ActionRequest, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import type { ObjectEngine } from '../objects';
 import type { EconomyEngine, EmploymentEngine } from '../economy';
 import { deferredFoodPurchase } from '../food/retry';
+import { KnowledgeView } from '../actions/knowledge';
+import type { ActorActionRequests } from '../actions/requests';
 
 export interface AutonomySocialPort {
   requestAdvice(actorId: string, sourceId: string, workplaceId?: string): LifeResult;
@@ -11,7 +13,7 @@ export interface AutonomySocialPort {
   knowsJob(actorId: string, workplaceId: string): boolean;
   jobKnowledge(actorId: string, workplaceId: string): { factId: string; minimumLevel: number; roleId: string; certainty: number; sourceId?: string } | undefined;
 }
-export interface AutonomyServices { society: AutonomySocialPort; objects: ObjectEngine; employment: EmploymentEngine; economy?: EconomyEngine }
+export interface AutonomyServices { society: AutonomySocialPort; objects: ObjectEngine; employment: EmploymentEngine; economy?: EconomyEngine; actionRequests?: ActorActionRequests }
 export interface ActionOutcome { nextAt: number; reason: string; outcome: string; started?: boolean; failed?: boolean }
 const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
 const DAY = 1440;
@@ -49,8 +51,9 @@ export class AutonomyActions {
     const result = resolver.resolve([{ id: `autonomy-action:${id}:${world.time}:${world.revision}`, source: 'autonomy', priority: 55, commands }]);
     return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
   }
-  private travel(actor: Citizen, to: Position, targetId: string): ActionOutcome {
+  private travel(actor: Citizen, goal: PersonalGoal, action: PlannedAction, to: Position, targetId: string): ActionOutcome {
     const { world } = this.ctx;
+    if (this.services.actionRequests) return this.enqueue(actor, goal, action, { type: 'travel', targetId, destination: to, purpose: 'training', priorityTier: action.kind === 'seek-advice' ? 3 : 4 });
     if (world.mobility) {
       const plan = planJourney(world, actor.id, to, world.life?.markets[targetId] ? 'shop' : 'training', targetId);
       if (!plan.ok) return { nextAt: world.time + 60, reason: plan.reason ?? 'No feasible regional route', outcome: 'travel-blocked' };
@@ -71,10 +74,31 @@ export class AutonomyActions {
     if (goal.step === goal.plan.length) { goal.status = 'completed'; goal.completedAt = now; goal.progress = 1; }
     return { nextAt: now + 1, reason, outcome: goal.status === 'completed' ? 'goal-completed' : 'step-completed' };
   }
+  private enqueue(actor: Citizen, goal: PersonalGoal, action: PlannedAction,
+    details: Omit<ActionRequest, 'actorId' | 'source' | 'utilityScore' | 'deadline'>): ActionOutcome {
+    const now = this.ctx.world.time;
+    const previous = actor.actionQueue?.intents.find(intent => intent.id === action.referenceId && intent.type === details.type);
+    if (previous && !actionTerminal(previous)) return {
+      nextAt: Math.max(now + 1, previous.suspension?.retryAt ?? previous.endsAt ?? now + 30),
+      reason: 'The shared action queue retains this request.', outcome: 'intent-pending',
+    };
+    if (previous && previous.state !== 'completed') {
+      delete action.referenceId;
+      return { nextAt: now + 60, reason: 'The previous action ended without completing the objective.', outcome: 'intent-ended' };
+    }
+    const result = this.services.actionRequests!.request({ actorId: actor.id, source: 'personal-goal', utilityScore: goal.utility,
+      ...(goal.expiresAt === undefined ? {} : { deadline: goal.expiresAt }), ...details });
+    if (!result.intentId) return { nextAt: now + 30, reason: 'The action queue could not admit this request.', outcome: 'intent-not-admitted' };
+    action.referenceId = result.intentId; action.startedAt ??= now; action.status = 'running';
+    return { nextAt: now + 30, reason: 'Submitted the objective action to the shared queue.', outcome: 'intent-pending', started: result.outcome === 'created' };
+  }
   private chooseWorkplace(actor: Citizen): string | undefined {
     const { world } = this.ctx;
     const existing = world.life?.jobs[actor.id]?.workplaceId; if (existing && world.buildings[existing]) return existing;
-    return (this.workplaces.get(actor.position.regionId) ?? []).map(id => world.buildings[id]!).filter(building => building.employees.length + (world.life?.jobs[world.player.id]?.workplaceId === building.id ? 1 : 0) < building.jobs)
+    const knowledge = this.services.actionRequests && new KnowledgeView(world, actor);
+    return (this.workplaces.get(actor.position.regionId) ?? []).map(id => world.buildings[id]!).filter(building => knowledge
+      ? this.services.society.knowsJob(actor.id, building.id) || knowledge.observes(building.position)
+      : building.employees.length + (world.life?.jobs[world.player.id]?.workplaceId === building.id ? 1 : 0) < building.jobs)
       .sort((a, b) => distance(actor.position, a.position) - distance(actor.position, b.position) || (a.id < b.id ? -1 : 1))[0]?.id;
   }
   private nextShift(actor: Citizen): number {
@@ -96,13 +120,13 @@ export class AutonomyActions {
       const workplace = world.buildings[goal.targetId];
       if (!workplace || workplace.kind === 'home') return { nextAt: now + DAY, reason: 'The target workplace no longer exists.', outcome: 'invalid-target', failed: true };
       if (action.kind === 'visit-workplace') {
-        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 60) return this.travel(actor, workplace.position, workplace.id);
+        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 60) return this.travel(actor, goal, action, workplace.position, workplace.id);
         const found = this.services.society.discoverJob(actor.id, workplace.id);
         if (!found.ok) return { nextAt: now + 60, reason: found.reason ?? 'No credible vacancy information was found.', outcome: 'discovery-blocked' };
         return this.complete(goal, action, 'Read a real local vacancy and its qualification requirement.');
       }
       if (action.kind === 'seek-advice') {
-        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 80) return this.travel(actor, workplace.position, workplace.id);
+        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 80) return this.travel(actor, goal, action, workplace.position, workplace.id);
         const mentor = this.mentor(actor, workplace.id);
         if (!mentor) return { nextAt: now % DAY < 480 || now % DAY >= 960 ? this.nextShift(actor) + 30 : now + 120, reason: 'Seeking a nearby available experienced citizen; no distant knowledge was assumed.', outcome: 'waiting-mentor' };
         // The adviser may read the same posting only when genuinely present at it.
@@ -130,6 +154,7 @@ export class AutonomyActions {
         const workstation = world.life!.objects[`object:${contract.workplaceId}:workstation`];
         const minute = now % DAY, onShift = contract.startMinute < contract.endMinute ? minute >= contract.startMinute && minute < contract.endMinute : minute >= contract.startMinute || minute < contract.endMinute;
         if (workstation && current.activity.kind === 'idle' && onShift && current.position.regionId === workstation.position.regionId && distance(current.position, workstation.position) <= 35) {
+          if (this.services.actionRequests) return this.enqueue(current, goal, action, { type: 'use-object', targetId: workstation.id, affordanceId: 'work', priorityTier: 4 });
           const result = this.services.objects.use(actor.id, workstation.id, 'work');
           if (result.ok) { action.status = 'running'; action.startedAt ??= now; action.referenceId = result.actionId; return { nextAt: now + result.durationMinutes! + 1, reason: 'Practising service through a real paid workstation action.', outcome: 'practice-started', started: true }; }
         }
@@ -142,7 +167,7 @@ export class AutonomyActions {
           const training = goal.plan[goal.step]!; training.status = 'pending'; delete training.completedAt;
           return { nextAt: now + 1, reason: 'Disuse lowered the skill before hiring; resuming the existing training plan.', outcome: 'training-resumed' };
         }
-        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 80) return this.travel(actor, workplace.position, workplace.id);
+        if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 80) return this.travel(actor, goal, action, workplace.position, workplace.id);
         const employedHere = world.life?.jobs[actor.id]?.workplaceId === workplace.id;
         const occupied = workplace.employees.length + (world.life?.jobs[world.player.id]?.workplaceId === workplace.id ? 1 : 0) - (employedHere ? 1 : 0);
         if (occupied >= workplace.jobs) return { nextAt: now + DAY, reason: 'The qualified vacancy is no longer available; preserving the current contract.', outcome: 'waiting-vacancy' };
@@ -154,12 +179,31 @@ export class AutonomyActions {
     }
     if (action.kind === 'meet-contact') {
       const targetId = goal.targetId, other = targetId ? world.citizens[targetId] : undefined;
+      const settled = this.services.actionRequests && actor.actionQueue?.intents.some(intent => intent.id === action.referenceId && intent.type === 'socialize' && intent.state === 'completed');
+      if (settled) return this.complete(goal, action, 'The queued local conversation completed.');
+      if (this.services.actionRequests) {
+        if (!targetId || !world.society?.actors[actor.id]?.contacts[targetId]) return { nextAt: now + DAY, reason: 'The resident has no known contact attached to this objective.', outcome: 'waiting-contact' };
+        if (!other?.alive || !isUrbanResident(world, other.id) || !new KnowledgeView(world, actor).observes(other.position)) return {
+          nextAt: now + 180, reason: 'Waiting for a real local opportunity to meet the known contact.', outcome: 'contact-not-present',
+        };
+        return this.enqueue(actor, goal, action, { type: 'socialize', targetId, priorityTier: 2 });
+      }
       if (!other?.alive || !isUrbanResident(world, other.id) || !targetId || !world.society?.actors[actor.id]?.contacts[targetId]) return { nextAt: now + DAY, reason: 'No living known contact is eligible; strangers are not assumed to be known.', outcome: 'waiting-contact' };
       if (other.position.regionId !== actor.position.regionId || distance(actor.position, other.position) > 100) return { nextAt: now + 180, reason: 'Waiting for a real local opportunity to meet the known contact.', outcome: 'contact-not-present' };
       const met = this.services.society.encounter(actor.id, other.id, 'conversation');
       return met.ok ? { ...this.complete(goal, action, `Maintained contact with ${other.name}.`), started: true } : { nextAt: now + 120, reason: met.reason!, outcome: 'contact-busy' };
     }
     if (action.kind === 'buy-food') {
+      if (this.services.actionRequests) {
+        const owned = freshFoodQuantity(world, actor.id, 'bread') + freshFoodQuantity(world, pantryInventoryId(actor.id, actor.homeId), 'bread');
+        if (owned >= 3) return this.complete(goal, action, 'The resident owns the required fresh food.');
+        const markets = new KnowledgeView(world, actor).knownFoodMarkets().sort((a, b) => distance(actor.position, a.position) - distance(actor.position, b.position)
+          || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        const previous = actor.actionQueue?.intents.find(intent => intent.id === action.referenceId && intent.type === 'buy-food' && !actionTerminal(intent));
+        const marketId = previous?.targetId ?? markets.find(market => goal.targetId === undefined || goal.targetId === market.id)?.id;
+        if (!marketId) return { nextAt: now + 120, reason: 'No local food provider is known to this resident.', outcome: 'market-unavailable' };
+        return this.enqueue(actor, goal, action, { type: 'buy-food', targetId: marketId, goodId: 'bread', quantity: 3 - owned, priorityTier: 4 });
+      }
       const pantry = world.life?.inventories[actor.id]?.bread ?? 0;
       if (pantry >= 3) return this.complete(goal, action, 'The pantry contains the required real food.');
       if (!this.services.economy) return { nextAt: now + DAY, reason: 'Commerce integration is unavailable.', outcome: 'commerce-unavailable' };
@@ -169,7 +213,7 @@ export class AutonomyActions {
       const deferred = deferredFoodPurchase(world, actor, building.id);
       if (deferred) return { nextAt: Math.max(now + 30, deferred.retryAt),
         reason: 'The ordinary food routine is already responsible for retrying at this market.', outcome: 'waiting-food-retry' };
-      if (distance(actor.position, building.position) > 60) return this.travel(actor, building.position, building.id);
+      if (distance(actor.position, building.position) > 60) return this.travel(actor, goal, action, building.position, building.id);
       const quantity = Math.min(3 - pantry, world.life!.inventories[building.id]?.bread ?? 0, Math.floor(world.accounts[actor.accountId]!.balanceCents / (market.prices.bread ?? Infinity)));
       if (quantity <= 0) return { nextAt: now + DAY, reason: 'The purchase requires available stock and sufficient existing funds.', outcome: 'purchase-blocked' };
       const purchase = this.services.economy.buy(actor.id, building.id, 'bread', quantity);

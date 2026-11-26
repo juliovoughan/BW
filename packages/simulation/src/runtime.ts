@@ -35,9 +35,11 @@ import { findWalkingRoute, nearestRegion, positionAlongRoute, routeLength, WALK_
 import { initializeFoodShelfLife } from '@blackwater/core';
 import { HouseholdBudgetPlanner } from './food/budget';
 import { FoodExpiryEngine } from './food/expiry';
+import { ActionEngine } from './actions/engine';
+import { migrateActionQueues } from './actions/migration';
 
-export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11';
-export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number } }
+export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11' | 'phase12';
+export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number }
 export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
@@ -55,6 +57,7 @@ function initializePhase06(world: WorldState): void {
 }
 
 export class Simulation {
+  readonly actions?: ActionEngine;
   readonly recovery: AdaptiveRecoveryEngine;
   readonly causal?: CausalTurnScheduler;
   readonly memory: MemoryBudgetManager;
@@ -123,12 +126,17 @@ export class Simulation {
     this.economy = new EconomyEngine(context);
     this.employment = new EmploymentEngine(context);
     this.objects = new ObjectEngine(context);
+    if (world.simulationConfig?.workload === 'phase12') {
+      this.actions = new ActionEngine(context, this.householdBudget!, this.objects);
+      this.population.setActions(this.actions);
+    }
     this.challenges = new ChallengeEngine(context);
     this.development = new CharacterDevelopmentEngine(context);
     this.playerNeeds = new PlayerNeedsEngine(context);
     if (world.society) this.social = new SocialEngine(context, { seedEmploymentKnowledge: bootstrap });
-    if (world.autonomy && this.social) this.autonomy = new AutonomyEngine(context, { society: this.social, objects: this.objects, employment: this.employment, economy: this.economy });
-    this.recovery = new AdaptiveRecoveryEngine(context, { employment: this.employment, society: this.social, householdBudget: this.householdBudget });
+    if (world.autonomy && this.social) this.autonomy = new AutonomyEngine(context, { society: this.social, objects: this.objects, employment: this.employment, economy: this.economy, actionRequests: this.actions });
+    this.recovery = new AdaptiveRecoveryEngine(context, { employment: this.employment, society: this.social, householdBudget: this.householdBudget, actionRequests: this.actions });
+    this.actions?.setFailureObserver(failure => this.recovery.recordFailure(failure));
     this.population.setRecovery(this.recovery);
     if (world.ecology) this.ecology = new EcologicalEngine(context);
     if (world.transport) this.transport = new TransportEngine(context);
@@ -142,6 +150,7 @@ export class Simulation {
     this.economy.install(); this.employment.install(); this.playerNeeds.install();
     this.objects.install(); this.challenges.install();
     this.development.install();
+    this.actions?.install();
     this.social?.install(); this.autonomy?.install(); this.ecology?.install(); this.transport?.install(); this.demography?.install(); this.industry?.install(); this.property?.install(); this.recovery.install();
   }
 
@@ -149,7 +158,11 @@ export class Simulation {
 
   foodReserves() { return this.population.foodReserves(); }
 
-  householdFoodMetrics() { return this.population.householdFoodMetrics(); }
+  householdFoodMetrics() {
+    const metrics = this.population.householdFoodMetrics(), sales = this.actions?.householdMetrics();
+    if (sales) for (const key of Object.keys(sales) as (keyof typeof sales)[]) metrics[key] += sales[key];
+    return metrics;
+  }
 
   foodExpiryMetrics() { return this.foodExpiry?.metrics(); }
 
@@ -160,14 +173,18 @@ export class Simulation {
     initializeLife(world, options.creation);
     migrateDevelopment(world);
     const workload = options.workload;
-    const urbanRecovery = workload === 'phase09' || workload === 'phase10' || workload === 'phase11';
+    const urbanRecovery = workload === 'phase09' || workload === 'phase10' || workload === 'phase11' || workload === 'phase12';
     if ((options.workload ?? 'phase04') !== 'phase03') initializePhase04(world, options.brainDistances);
     else if (options.brainDistances) throw new Error('Custom brain distances require an expanded workload so they persist.');
     if (options.workload === 'phase05' || options.workload === 'phase06' || urbanRecovery) initializePhase05(world);
     if (options.workload === 'phase06' || urbanRecovery) initializePhase06(world);
     if (urbanRecovery) world.simulationConfig!.workload = workload;
     if (urbanRecovery || options.recovery !== undefined) world.recovery = createRecoveryState(world.time, { enabled: options.recovery ?? true });
-    if (workload === 'phase11') initializeFoodShelfLife(world);
+    if (workload === 'phase11' || workload === 'phase12') initializeFoodShelfLife(world);
+    if (options.actionPlanningLimit !== undefined) {
+      if (workload !== 'phase12') throw new Error('Action planning limits require Phase12.');
+      world.simulationConfig!.actionPlanningLimit = options.actionPlanningLimit;
+    }
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal);
   }
@@ -180,7 +197,7 @@ export class Simulation {
   private static restoreOwned(copy: SaveSnapshot, options: SimulationRestoreOptions, allowCold = false): Simulation {
     if ((copy.world.coldHistory || copy.world.warmArchive) && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
     validateSave(copy);
-    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 9, phase10: 10, phase11: 11 } as const;
+    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 9, phase10: 10, phase11: 11, phase12: 12 } as const;
     const needsLifeMigration = copy.world.life?.version !== 2;
     const current = copy.world.simulationConfig?.workload ?? 'phase03';
     const target = options.workload ?? current;
@@ -192,8 +209,11 @@ export class Simulation {
     if (rank[target] >= 4 && !copy.world.simulationConfig) initializePhase04(copy.world);
     if (rank[target] >= 5 && !copy.world.economics) initializePhase05(copy.world);
     if (rank[target] >= 6 && !copy.world.industry) initializePhase06(copy.world);
-    if (target === 'phase09' || target === 'phase10' || target === 'phase11') { copy.world.simulationConfig!.workload = target; copy.world.recovery ??= createRecoveryState(copy.world.time); }
-    if (target === 'phase11' && current !== 'phase11') initializeFoodShelfLife(copy.world);
+    if (target === 'phase09' || target === 'phase10' || target === 'phase11' || target === 'phase12') {
+      copy.world.simulationConfig!.workload = target; copy.world.recovery ??= createRecoveryState(copy.world.time);
+    }
+    if ((target === 'phase11' || target === 'phase12') && !copy.world.life?.foodShelfLife) initializeFoodShelfLife(copy.world);
+    if (target === 'phase12' && current !== 'phase12') migrateActionQueues(copy.world);
     if (options.recovery !== undefined) {
       copy.world.recovery ??= createRecoveryState(copy.world.time);
       copy.world.recovery.settings.enabled = options.recovery;
@@ -414,7 +434,7 @@ export class Simulation {
 
   dispose(): void {
     if (this.disposed) return;
-    this.recovery.dispose(); this.causal?.dispose();
+    this.recovery.dispose(); this.causal?.dispose(); this.actions?.dispose();
     this.foodExpiry?.dispose(); this.householdBudget?.dispose();
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
