@@ -1,0 +1,86 @@
+{
+  "format": "blackwater-phase12-pilot-index",
+  "version": 1,
+  "source": {
+    "commit": "7590919e96401458b9cc50b4932bb0f96d307011",
+    "runtimeDirty": true,
+    "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+    "fingerprintFiles": 210
+  },
+  "driverSha256": "a9074764894a2c9301720c0e56d656a59d1d6d872aecedff17645277444cd6eb",
+  "rawReports": [
+    {
+      "file": "pilot-10-100-300-1000.json",
+      "sha256": "d2b61f34fae25d156e9afee0bab2ca29269af3e7aad86ed9df8350552e5c783f",
+      "recordedAt": "2026-11-21T21:08:55.685Z",
+      "environment": {
+        "node": "v24.19.0",
+        "platform": "linux",
+        "processors": 2,
+        "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "ramBytes": 10452459520,
+        "cgroupMemoryBytes": 8589934592,
+        "heapLimitBytes": 5570035712,
+        "diskFreeBytesAtStart": 2616446976
+      },
+      "populations": [
+        10,
+        100,
+        300,
+        1000
+      ]
+    },
+    {
+      "file": "pilot-3000.json",
+      "sha256": "22f943d4a27041877e31fa3e9e4e18482d2005a3e2151b05d1d8aee683180ea8",
+      "recordedAt": "2026-11-21T21:13:17.832Z",
+      "environment": {
+        "node": "v24.19.0",
+        "platform": "linux",
+        "processors": 2,
+        "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "ramBytes": 10452459520,
+        "cgroupMemoryBytes": 8589934592,
+        "heapLimitBytes": 5570035712,
+        "diskFreeBytesAtStart": 2615652352
+      },
+      "populations": [
+        3000
+      ]
+    }
+  ],
+  "limits": [
+    "Uma execução por variante, num processo independente e sequencial.",
+    "CPU e tempo de parede cobrem apenas os avanços observados de 60 minutos. RSS máximo cobre o processo e heap medido é amostrado.",
+    "A geração, a validação final e a exportação aparecem em campos separados. O ambiente partilhado pode introduzir contenção de CPU.",
+    "A fome crítica foi amostrada em cada limite horário. Resultados de um dia não comprovam comportamento de 30 dias.",
+    "Contadores de início físico observam o primeiro progresso positivo. Pernas aceites durante a última hora podem começar apenas depois da fronteira observada.",
+    "Contadores da fila excluem ações de percursos antigos e podem incluir ciclos repetidos de suspensão e retoma no mesmo pedido."
+  ],
+  "reproductionCommands": [
+    "NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/benchmark/phase12.ts --seed phase06-endurance-v1 --populations 10,100,300,1000 --minutes 1440 --turn-minutes 60 --output /workspace/phase12-runs/reproduction-small.json",
+    "NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/benchmark/phase12.ts --seed phase06-endurance-v1 --populations 3000 --minutes 1440 --turn-minutes 60 --output /workspace/phase12-runs/reproduction-3000.json"
+  ],
+  "turnWallQuantiles": {
+    "scope": "24 turnos lógicos de 60 min por variante",
+    "p99": null
+  },
+  "sourceEquivalence": "A impressão digital do runtime foi conferida contra o diretório de trabalho antes do ensaio longo. Este hash cobre os ficheiros de runtime e entradas configuráveis. O commit registado no piloto identifica HEAD, com o novo código ainda na árvore de trabalho.",
+  "writeAuditCrossCheck": {
+    "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc",
+    "day": 1,
+    "checkpointUsedForConfirmation": 2,
+    "logicalMinutes": 1440,
+    "matchedObservedState": {
+      "physicalTripStarts": 4233,
+      "acceptedTripLegs": 4254,
+      "criticalResidentObservations": 0,
+      "storedMeanHungerAtEnd": 52.96361666666626
+    },
+    "pilotAdvanceCpuMs": 123372.416,
+    "pilotAdvanceWallMs": 130341.92907800006,
+    "writeAuditAdvanceCpuMs": 85542.951,
+    "writeAuditAdvanceWallMs": 86167.14787,
+    "interpretation": "A verificação compara as observações de comportamento do primeiro dia. O ensaio longo usa hooks de profiling adicionais durante o avanço. As amostras, exportações e checkpoints são registados fora da janela de avanço. As execuções ocorreram em sessões diferentes e têm contenção de CPU variável. A diferença de tempo não identifica o custo do profiling nem um ganho de desempenho."
+  }
+}

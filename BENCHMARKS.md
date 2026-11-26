@@ -1,3 +1,7 @@
+# Fase 12 — fila de intenções
+
+O piloto pareado avançou 24 horas nas variantes `phase11` e `phase12` para 10, 100, 300, 1.000 e 3.000 habitantes. Em 3.000, o CPU dos avanços passou de 110,31 s para 123,37 s. As pernas com primeiro movimento físico passaram de 4.126 para 4.233 e o save portátil de 26.426.529 para 30.303.744 bytes. Os ensaios usaram a seed `phase06-endurance-v1`, 24 avanços de 60 minutos e uma execução por variante. [Tabela completa](artifacts/phases/phase-12/pilot-comparison.csv) · [Resultados e resistência](artifacts/phases/phase-12/phase-summary.md)
+
 # Complemento da Fase 05 — medições
 
 Referência congelada `9a67ef5`; comparação usa os mesmos ficheiros completos `phase04`, gerados uma vez, mesma seed e dependências, com três processos por variante/cenário. A primeira série alternou versões; as três referências foram reutilizadas na série otimizada final, executada depois. Não se afirma ordem alternada nessa série final. Todos os JSON e IDs de manifesto V1 coincidiram. Sem GC forçado nem aumento do heap.

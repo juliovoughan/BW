@@ -1,0 +1,33 @@
+BLACKWATER ENGINE — FASE 12
+Intenções, fila de ações e conhecimento
+
+IMPLEMENTADO
+- Fila persistente, até oito intenções por ator, cinco níveis de prioridade,
+  suspensão, retoma, prazos, dependências, deduplicação e ações filhas.
+- Compra de comida partilhada por objetivo pessoal, previsão e ARP. O balcão
+  valida alcance, orçamento, stock, validade e capacidade antes de cobrar.
+- Refeição, viagem, trabalho, descanso, abrigo, conversa e uso de objeto
+  representativo executados pela fila. A deslocação pode herdar a prioridade
+  da ação pai. Uma paragem no mercado continua a exigir duas pernas físicas.
+- Conhecimento individual usado no planeamento, com reavaliação por evidência
+  observada ou recebida. O stock real é validado durante a execução.
+- Migração explícita de saves da Fase 11 e persistência de ações em curso.
+
+TESTADO
+- 735 testes em 111 ficheiros, TypeScript, catálogos e build aprovados.
+- 32 testes novos, incluindo orçamento zero, 20 m de alcance, suspensão,
+  reposição conhecida, despedimento durante refeição e checkpoint.
+
+ENSAIOS CONFIRMADOS DE UM DIA
+- Executados em 10, 100, 300, 1.000 e 3.000 habitantes, mesma seed por par.
+- Em 3.000, CPU dos avanços 110,31 s → 123,37 s, início físico de pernas
+  4.126 → 4.233, refeições 4.136 → 4.212 e fome ≥90 em 0/72.000 leituras
+  horárias por variante. Save portátil 26.426.529 → 30.303.744 bytes.
+- Dados completos em artifacts/phases/phase-12/pilot-comparison.csv.
+
+ONDE ABRIR
+PHASE12.md — execução, migração e comandos de retoma.
+artifacts/phases/phase-12/phase-summary.md — estado validado e limitações.
+artifacts/phases/phase-12/legacy-bypasses.md — migrações que ainda faltam.
+artifacts/phases/phase-12/ — dados brutos, testes, ensaios e recomendações.
+CHANGELOG_E_TESTES.txt — índice histórico das fases anteriores.

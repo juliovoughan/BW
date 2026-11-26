@@ -2,6 +2,8 @@
 
 Esta versão inclui os motores de [vida](docs/LIFE_ENGINE.md) e [desenvolvimento](docs/DEVELOPMENT_ENGINE.md): economia, emprego, objetos, criação/desafios e evolução dos personagens são executáveis independentes da apresentação. O estado opcional `life`, agora na versão 2, tem versão própria, preserva saves originais por migração e é atualizado pelo mesmo resolvedor atómico. Transações usam cópia apenas dos registos tocados, incluindo stocks, reservas, contratos, despesas e componentes de desenvolvimento.
 
+No workload `phase12`, a fila de cada residente guarda as intenções e o scheduler marca quando avaliá-las. O executor partilha os contratos de compra, alimentação, aproximação e rotina com os produtores de intenções. Oferta observada e estado físico são lidos em fases distintas da ação. [Arquitetura de ações](artifacts/phases/phase-12/architecture.md) · [Percursos ainda fora da fila](artifacts/phases/phase-12/legacy-bypasses.md)
+
 ## Responsabilidades
 
 O estado e a lógica determinística de `core` não dependem de DOM, PixiJS nem `simulation`. O pacote mantém os modelos serializáveis, o RNG, os eventos, o resolvedor, o scheduler e a persistência; o adaptador IndexedDB usa APIs do navegador apenas quando chamado e pode ser importado em Node sem as executar. `simulation` compõe motores independentes através de `EngineContext`. `content` depende de `core` e Zod: schemas e ficheiros JSON descrevem condições e consequências, sem importar a interface. `apps/game` apresenta e controla a simulação; `apps/tools` executa a mesma lógica em Node.

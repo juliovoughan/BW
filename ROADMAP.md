@@ -1,5 +1,11 @@
 # Roadmap e estado real
 
+## Fase 12
+
+- Implementado no workload opt-in `phase12`: fila persistente até oito intenções, prioridade, suspensão, conhecimento localizado, compra unificada de NPC, trabalho, alimentação e interações representativas.
+- Parcial: cobertura de ações institucionais e dos encontros sociais autónomos, dependências de reabertura de rotas, preparação de sequências e representação por distância.
+- Próxima decisão: avaliar a trajetória alimentar e o custo das coortes durante a resistência antes de fazer qualquer adoção por padrão. [Estado e evidências](artifacts/phases/phase-12/phase-summary.md) · [Trabalho priorizado](artifacts/phases/phase-12/recommendations-phase13.md)
+
 ## Implementado nesta versão
 
 - Fundação determinística, comandos atómicos, integridade, event bus e persistência versionada.
