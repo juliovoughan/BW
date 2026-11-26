@@ -26,6 +26,12 @@ A Fase 12 usou mais 11,8% de CPU e iniciou mais 2,6% de pernas com movimento nes
 
 `npm run check` confirmou **735 testes em 111 ficheiros**, TypeScript, validação do conteúdo e build. Os 32 testes da fase cobrem o contrato financeiro, observação de stock, alternativa conhecida no runtime, fila e consequências reais, além de migração e continuidade de intenção em viagem através de save portátil e checkpoint. [Log final](checks.log) · [Testes novos](tests.md)
 
+## Replays e planeamento
+
+O replay de Wetland começa no mesmo checkpoint histórico nas duas variantes. As observações críticas passam de 1.106 para 737 em 14.280. O alívio inicial chega duas horas mais cedo e voltam a aparecer 18 casos críticos às 07h do dia seguinte. O replay encontrou também uma sequência trabalho–mercado criada pela retoma curta. No replay do antigo ciclo casa–mercado, a série focal de 52 pernas não se repetiu em nenhuma das variantes atuais. [Replays e rastreios](replays.md)
+
+Em 300 habitantes por um dia, passar do limite de uma ação preparada para três reduziu as avaliações completas de 8.703 para 8.493 e os primeiros movimentos físicos de 337 para 300. O CPU dos avanços passou de 9,27 s para 7,23 s e a fome crítica horária ficou em zero nos dois casos. As variantes executaram trabalho diferente e cada valor provém de uma execução paralela ao ensaio principal. [Dados do teste de preparação](pilot-planning-1-vs-3-300.json)
+
 ## Limites da integração
 
 A migração mantém os workloads antigos disponíveis e converte estados pendentes quando se pede `phase12`. Contratação, conselho, encontros sociais autónomos, arrumação doméstica e ordens do jogador ainda possuem entradas diretas. As variantes 1 e 3 de preparação podem ser medidas por separado. A economia de planeamento e os formatos de fila por distância carecem de validação própria. [Migração](migration-report.md) · [Auditoria de caminhos legados](legacy-bypasses.md) · [Lacunas](bugs-open.md) · [Fase 13](recommendations-phase13.md)

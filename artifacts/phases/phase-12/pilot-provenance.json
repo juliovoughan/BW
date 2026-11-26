@@ -82,5 +82,50 @@
     "writeAuditAdvanceCpuMs": 85542.951,
     "writeAuditAdvanceWallMs": 86167.14787,
     "interpretation": "A verificação compara as observações de comportamento do primeiro dia. O ensaio longo usa hooks de profiling adicionais durante o avanço. As amostras, exportações e checkpoints são registados fora da janela de avanço. As execuções ocorreram em sessões diferentes e têm contenção de CPU variável. A diferença de tempo não identifica o custo do profiling nem um ganho de desempenho."
+  },
+  "planningLimitProbe": {
+    "file": "pilot-planning-1-vs-3-300.json",
+    "sha256": "41706b9304432cd58a448d05b6fcb3d5f0ee91d31b85bfcffbbad0cfa47deed2",
+    "recordedAt": "2026-11-26T19:09:27.365Z",
+    "population": 300,
+    "matchedInitialControls": true,
+    "limit1": {
+      "planningPasses": 8703,
+      "advanceCpuMs": 9266.12,
+      "advanceWallMs": 8447.201339999994,
+      "maxRSSBytes": 288133120,
+      "portableBytes": 2781493,
+      "tripsStartedMovement": 337,
+      "criticalResidentObservations": 0,
+      "finalLiveQueue": {
+        "count": 300,
+        "mean": 0.11,
+        "median": 0,
+        "p95": 1,
+        "max": 1
+      },
+      "intentsCreated": 2427,
+      "hourlyMaxObservedQueue": 3
+    },
+    "limit3": {
+      "planningPasses": 8493,
+      "advanceCpuMs": 7227.402,
+      "advanceWallMs": 6109.990735000003,
+      "maxRSSBytes": 281579520,
+      "portableBytes": 2768703,
+      "tripsStartedMovement": 300,
+      "criticalResidentObservations": 0,
+      "finalLiveQueue": {
+        "count": 300,
+        "mean": 0.56,
+        "median": 1,
+        "p95": 2,
+        "max": 2
+      },
+      "intentsCreated": 2470,
+      "hourlyMaxObservedQueue": 3
+    },
+    "reproductionCommand": "NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/benchmark/phase12.ts --seed phase06-endurance-v1 --populations 300 --minutes 1440 --turn-minutes 60 --compare-planning true --planning-limit 3 --output /workspace/phase12-runs/reproduction-planning.json",
+    "interpretation": "Há uma execução por limite e ambas sobrepuseram-se ao ensaio mensal. O limite 3 reduziu o número de passagens de planeamento nesta seed. As variantes também realizaram números diferentes de deslocações físicas, pelo que a diferença de CPU não isola o custo por passagem nem comprova um ganho geral."
   }
 }

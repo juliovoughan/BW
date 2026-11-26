@@ -15,6 +15,8 @@ from phase11 import sum_counters, travel_summary
 DAILY_COLUMNS = (
     'runId', 'workload', 'day', 'from', 'to', 'hourSamples', 'residentsAtEnd', 'storedMeanHungerAtEnd',
     'criticalResidentsAtEnd', 'residentObservations', 'criticalResidentObservations', 'criticalHungerFraction',
+    'hungryWithOwnedMeal', 'hungryWithoutRegionalRetailFood', 'hungryCanAffordOpenRegionalFood',
+    'retailNoStockRefusals', 'retailExpiredStockRefusals', 'retailBudgetRefusals',
     'acceptedTripLegs', 'physicalTripStarts', 'completedTripLegs', 'cancelledTripLegs', 'consumedFoodUnits',
     'carriedMeals', 'pantryMeals', 'arpFailures', 'meanLiveQueue', 'maxObservedLiveQueue', 'intentsCreated',
     'intentsSuspended', 'dependencyWakeups', 'planningPasses', 'advanceCpuMs', 'advanceWallMs', 'advanceWallP95Ms',
@@ -60,6 +62,12 @@ def daily_observations(run):
             'criticalResidentsAtEnd': get(latest, 'needs.storedHunger.atLeast90'),
             'residentObservations': resident_observations, 'criticalResidentObservations': critical_observations,
             'criticalHungerFraction': proportion(critical_observations, resident_observations) if critical_observations is not None and resident_observations else None,
+            'hungryWithOwnedMeal': total(hours, 'conflicts.hungryWithOwnedMeal'),
+            'hungryWithoutRegionalRetailFood': total(hours, 'conflicts.hungryWithoutRetailFood'),
+            'hungryCanAffordOpenRegionalFood': total(hours, 'conflicts.hungryCanAffordOpenFood'),
+            'retailNoStockRefusals': total(hours, 'household.planner.retailNoStock'),
+            'retailExpiredStockRefusals': total(hours, 'household.planner.retailExpiredStock'),
+            'retailBudgetRefusals': total(hours, 'household.planner.retailBudgetRefusals'),
             'acceptedTripLegs': total(hours, 'household.travel.canonical.started'),
             'physicalTripStarts': total(hours, 'household.movement.startedMovement'),
             'completedTripLegs': total(hours, 'household.travel.canonical.arrived'),
@@ -93,6 +101,7 @@ def run_summary(run):
             sum_counters(lifecycle, counters)
             measured_actions += 1
     travel = travel_summary(run, hours)
+    profile_memory = [get(row, 'profile.memory', {}) for row in run['profileWindows']]
     return {
         'runId': manifest['runId'], 'workload': manifest['config']['workload'], 'population': manifest['config']['population'],
         'status': manifest['status'], 'completedMinutes': manifest['completedMinutes'],
@@ -104,6 +113,10 @@ def run_summary(run):
         'maxObservedQueueLength': max((row['lengths']['max'] for row in queue_timeline), default=None),
         'checkpointQueueBytes': [{ 'at': row['at'], 'bytes': get(row, 'household.actions.queues.queueJsonBytes') }
                                  for row in run['profileWindows'] if get(row, 'household.actions.queues.queueJsonBytes') is not None],
+        'confirmedProfileMemory': {
+            'processLifetimeMaxRssBytes': stats(get(memory, 'processLifetimeMaxRssBytes') for memory in profile_memory)['max'],
+            'sampledPeakHeapUsedBytes': stats(get(memory, 'sampledPeak.heapUsed') for memory in profile_memory)['max'],
+        },
         'trips': {**(travel['CanonicalPersonalTravel'] or {}),
                   'tripsStartedMovement': sum(movement) if movement and None not in movement else None,
                   'physicalMovementCoverageHours': sum(value is not None for value in movement)},
@@ -141,17 +154,18 @@ def main():
             for outcome in ('Lower', 'Equal', 'Higher'):
                 pair[f'phase12{outcome}CriticalHours'] = pair.pop(f'phase10{outcome}CriticalHours')
             pairs.append(pair)
-    output.mkdir(parents=True, exist_ok=True)
-    data = reports(runs)
-    for name in ('daily-metrics', 'performance', 'memory', 'persistence', 'endurance'):
-        write(output / f'{name}.json', data[name])
     stream = io.StringIO(newline='')
     writer = csv.DictWriter(stream, fieldnames=DAILY_COLUMNS, lineterminator='\n')
     writer.writeheader()
     for run in runs:
         writer.writerows(daily_observations(run))
+    data = reports(runs)
+    queues = {'runs': [run_summary(run) for run in runs], 'pairedObservations': pairs}
+    output.mkdir(parents=True, exist_ok=True)
+    for name in ('daily-metrics', 'performance', 'memory', 'persistence', 'endurance'):
+        write(output / f'{name}.json', data[name])
     atomic_text(output / 'endurance-daily-observations.csv', stream.getvalue())
-    write(output / 'queue-metrics.json', {'runs': [run_summary(run) for run in runs], 'pairedObservations': pairs})
+    write(output / 'queue-metrics.json', queues)
     print(f'Summarized {len(runs)} runs and {len(pairs)} comparable pairs in {output}')
 
 

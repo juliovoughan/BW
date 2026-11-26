@@ -1,6 +1,6 @@
 # Verificações da Fase 12
 
-`npm run check` terminou com código 0, 735 testes aprovados em 111 ficheiros, typecheck, conteúdo e build aprovados. A entrega preserva 703 testes anteriores e acrescenta 32. O build registou avisos de dependência Zod e do tamanho do bundle. [Log final](checks.log) · [Auditoria de referência](../../../AUDITORIA_REQUISITOS.md)
+`npm run check` terminou com código 0, 735 testes aprovados em 111 ficheiros, typecheck, conteúdo e build aprovados. A entrega preserva 703 testes anteriores e acrescenta 32. O build registou avisos de dependência Zod e do tamanho do bundle. [Baseline e verificação](baseline.json) · [Log final](checks.log) · [Auditoria de referência](../../../AUDITORIA_REQUISITOS.md)
 
 | Suíte | Verificações |
 | --- | --- |
