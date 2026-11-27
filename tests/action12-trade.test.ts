@@ -3,6 +3,7 @@ import { freshFoodQuantity, serializeSave, type WorldCommand } from '@blackwater
 import { Simulation } from '@blackwater/simulation';
 import { planFoodPurchase } from '../packages/simulation/src/actions/buy-food';
 import { HouseholdBudgetPlanner } from '../packages/simulation/src/food/budget';
+import { forecastFood } from '../packages/simulation/src/food/forecast';
 
 const BUYER = 'npc-00003';
 const MARKET = 'work-coast-0001';
@@ -59,6 +60,35 @@ describe('Phase 12 shared food purchase contract', () => {
       expect(freshFoodQuantity(world, BUYER, 'bread')).toBe(1);
       expect(world.accounts[world.citizens[BUYER]!.accountId]!.balanceCents).toBe(balance - result.costCents);
       expect(world.citizens[BUYER]!.householdFood?.purchasedUnits).toBe(1);
+    } finally { dispose(); }
+  });
+
+  it('isolates the effect of a missing forecast on a purchase at scarcity pricing', () => {
+    const { simulation, world, budget, dispose } = fixture(2);
+    try {
+      const good = world.life!.goods.bread!;
+      const priceCents = Math.ceil(good.basePriceCents * 1.5);
+      expect(resolve(simulation, [{ type: 'market.price', buildingId: MARKET, goodId: 'bread', priceCents }]).rejected).toEqual([]);
+      const actor = world.citizens[BUYER]!;
+      const forecast = forecastFood({ at: world.time, hunger: 80, carriedNutrition: 0, pantryNutrition: 0,
+        mealNutrition: good.nutrition, nextOpportunityAt: world.time + 20 });
+      expect(forecast.uncoveredNutrition).toBeGreaterThan(0);
+      expect(forecast.uncoveredNutrition).toBeLessThan(good.nutrition);
+
+      const options = { goodId: 'bread', needsMealNow: true };
+      const defaultQuote = planFoodPurchase(world, actor, MARKET, budget, options);
+      const forecastQuote = planFoodPurchase(world, actor, MARKET, budget, { ...options, uncoveredNutrition: forecast.uncoveredNutrition });
+      if (!defaultQuote.ok) throw new Error(defaultQuote.reason);
+      if (!forecastQuote.ok) throw new Error(forecastQuote.reason);
+      expect(defaultQuote.quantity).toBeGreaterThan(forecastQuote.quantity);
+      expect(forecastQuote.quantity).toBe(1);
+
+      const stock = freshFoodQuantity(world, MARKET, 'bread');
+      const balance = world.accounts[actor.accountId]!.balanceCents;
+      expect(resolve(simulation, forecastQuote.commands).rejected).toEqual([]);
+      expect(freshFoodQuantity(world, MARKET, 'bread')).toBe(stock - 1);
+      expect(freshFoodQuantity(world, BUYER, 'bread')).toBe(1);
+      expect(world.accounts[actor.accountId]!.balanceCents).toBe(balance - priceCents);
     } finally { dispose(); }
   });
 
