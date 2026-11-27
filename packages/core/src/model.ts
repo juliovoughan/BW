@@ -51,7 +51,7 @@ export interface WorldState {
   industry?: IndustryState; property?: PropertyState; mobility?: MobilityState;
   economics?: EconomicState; demography?: DemographyState;
   society?: SocietyState; autonomy?: AutonomyState; ecology?: EcologyState; transport?: TransportState;
-  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11' | 'phase12'; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number };
+  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11' | 'phase12' | 'phase13'; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number };
   recovery?: RecoveryState;
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;

@@ -3,10 +3,10 @@ import {
   type ActionFailure, type Building, type Citizen, type FailureReason, type HouseholdFoodRecord, type Market, type WorldCommand, type WorldState,
 } from '@blackwater/core';
 import { isMarketOpen, planPurchase } from '../economy/planning';
-import { estimateFoodCoverage, foodCoverageLots } from './coverage';
-import { forecastFood, type FoodForecast } from './forecast';
+import { foodCoverageLots } from './coverage';
+import type { FoodForecast } from './forecast';
 import { evaluateHouseholdSale, HOUSEHOLD_RESERVE_CAPACITY, type HouseholdProvisioning } from './household-provision';
-import { ROUTINE_MEAL_MINUTES } from './meals';
+import { closesSoon, forecastProvisioning, hasProvisioningMeal, provisioningPantryAccess, provisioningTiming, provisioningVisitWindow } from './provisioning-forecast';
 import { marketCanSupplyMeal } from './retry';
 
 export interface ProvisioningContext {
@@ -28,9 +28,6 @@ export type ProvisionDecision =
   | { kind: 'failure'; failure: ActionFailure; forecast: FoodForecast; deferPurchase?: true }
   | { kind: 'store'; commands: WorldCommand[]; quantity: number };
 
-const DAY = 1440;
-const SLEEP_START = 1320;
-const SLEEP_END = 390;
 const PURCHASE_RADIUS = 4;
 const MAX_RESERVE_UNITS = 3;
 
@@ -49,15 +46,6 @@ function holdings(world: WorldState, ownerId: string, consumedGoodId?: string): 
   return { units, nutrition };
 }
 
-interface VisitWindow { untilClose: number; nextOpen: number }
-function visitWindow(market: Market, at: number): VisitWindow {
-  const clock = at % DAY;
-  if (market.opensAt === market.closesAt) return { untilClose: DAY, nextOpen: at };
-  const length = (market.closesAt - market.opensAt + DAY) % DAY;
-  const sinceOpening = (clock - market.opensAt + DAY) % DAY;
-  return { untilClose: sinceOpening < length ? length - sinceOpening : 0, nextOpen: at + DAY - sinceOpening };
-}
-
 /** A resident recognises the original public regional store and nearby shops.
  * Advertised hours are known; live prices, stock and solvency are read only
  * once the resident is at the point of sale. A remote new shop is not discoverable here.
@@ -66,13 +54,13 @@ function visitTarget(world: WorldState, citizen: Citizen, marketIds: readonly st
   const life = world.life!;
   const observationRadius = world.society?.settings.interactionRadius ?? 80;
   const familiarId = home && `work-${home.position.regionId}-0001`;
-  let result: { building: Building; market: Market; distance: number; window: VisitWindow; ready: boolean } | undefined;
+  let result: { building: Building; market: Market; distance: number; window: ReturnType<typeof provisioningVisitWindow>; ready: boolean } | undefined;
   for (const id of marketIds) {
     const building = world.buildings[id], market = life.markets[id];
     if (!building || !market || building.position.regionId !== citizen.position.regionId) continue;
     const distance = Math.hypot(building.position.x - citizen.position.x, building.position.y - citizen.position.y);
     if (id !== familiarId && distance > observationRadius) continue;
-    const window = visitWindow(market, world.time);
+    const window = provisioningVisitWindow(market, world.time);
     const ready = window.untilClose > Math.max(0, distance <= PURCHASE_RADIUS ? 0 : Math.ceil(distance / 80));
     if (!result || (ready && !result.ready) || ready === result.ready && (
       (ready ? distance < result.distance : window.nextOpen < result.window.nextOpen)
@@ -80,22 +68,6 @@ function visitTarget(world: WorldState, citizen: Citizen, marketIds: readonly st
     )) result = { building, market, distance, window, ready };
   }
   return result;
-}
-
-/** Use the current job and the existing 22:00–06:30 sleep timetable.
- * Shift boundaries are mathematical expectations, never peeks at future tasks.
- */
-function timePlan(world: WorldState, citizen: Citizen) {
-  const midnight = world.time - world.time % DAY;
-  const contract = world.life!.jobs[citizen.id];
-  const shiftStart = contract ? midnight + contract.startMinute + (world.time > midnight + contract.startMinute ? DAY : 0) : undefined;
-  const shiftDuration = contract ? ((contract.endMinute - contract.startMinute + DAY) % DAY || DAY) : 0;
-  const shiftEnd = shiftStart === undefined ? undefined : shiftStart + shiftDuration;
-  const lastShiftStart = contract && midnight + contract.startMinute <= world.time
-    ? midnight + contract.startMinute : contract ? midnight - DAY + contract.startMinute : undefined;
-  const activeShiftEnd = lastShiftStart === undefined ? undefined : lastShiftStart + shiftDuration;
-  const sleepStart = world.time % DAY < SLEEP_END ? midnight - DAY + SLEEP_START : midnight + SLEEP_START;
-  return { shiftStart, shiftEnd, activeShiftEnd, sleepStart, sleepEnd: sleepStart + DAY - SLEEP_START + SLEEP_END };
 }
 
 function stockAtHome(citizen: Citizen, world: WorldState, carried: FoodHolding, reserve: FoodHolding, context: ProvisioningContext, shiftStart?: number): ProvisionDecision | undefined {
@@ -136,7 +108,7 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   const usedPantry = context.plannedConsumption?.pantry ? context.plannedConsumption.goodId : undefined;
   const carried = holdings(world, citizen.id, usedCarried);
   const reserve = holdings(world, pantryId, usedPantry);
-  const timing = timePlan(world, citizen);
+  const timing = provisioningTiming(world, citizen);
   const store = stockAtHome(citizen, world, carried, reserve, context, timing.shiftStart);
   if (store) return store;
   const capacity = context.household ? HOUSEHOLD_RESERVE_CAPACITY : MAX_RESERVE_UNITS;
@@ -144,16 +116,14 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
 
   // Count household food when the resident can reach home between commitments.
   // It stays physically inaccessible away from home regardless of this estimate.
-  const pantryHere = home && hasPantryAccess(world, citizen);
-  const reserveReachable = home && (pantryHere || !context.isWorkTime
-    && home.position.regionId === citizen.position.regionId);
+  const reserveAccess = reserve.units ? provisioningPantryAccess(world, citizen, context.isWorkTime) : Infinity;
+  const reserveReachable = Number.isFinite(reserveAccess);
   const knownPantryNutrition = reserveReachable ? reserve.nutrition : 0;
   const ownedLots = context.household ? [
     ...(carried.units ? foodCoverageLots(world, citizen.id, usedCarried) : []),
-    ...(reserveReachable && reserve.units ? foodCoverageLots(world, pantryId, usedPantry,
-      pantryHere ? 0 : Math.ceil(Math.hypot(home.position.x - citizen.position.x, home.position.y - citizen.position.y) / 80)) : []),
+    ...(reserveReachable && reserve.units ? foodCoverageLots(world, pantryId, usedPantry, reserveAccess) : []),
   ] : undefined;
-  const canFinishOwnedMeal = ownedLots ? ownedLots.some(lot => lot.expiresInMinutes > (lot.availableInMinutes ?? 0) + ROUTINE_MEAL_MINUTES)
+  const canFinishOwnedMeal = ownedLots ? hasProvisioningMeal(ownedLots)
     : carried.nutrition + knownPantryNutrition > 0;
   const needsMealNow = citizen.needs.hunger >= context.mealThreshold && !canFinishOwnedMeal;
   const nearShift = timing.shiftStart !== undefined && timing.shiftEnd !== undefined && timing.shiftStart - at <= 60;
@@ -168,34 +138,14 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
   // A completed arrival can finish a purchase at the counter, but may
   // not turn an active shift into a fresh journey toward another store.
   if (context.isWorkTime && !needsMealNow && !finishingVisit && !workStop) return undefined;
-  const lead = 150 + Math.floor(citizen.personality.diligence * .6);
-  const nearClosing = window.untilClose > 0 && window.untilClose <= lead;
+  const nearClosing = closesSoon(citizen, window.untilClose);
   if (!needsMealNow && !nearClosing && !nearShift && !finishingVisit && !workStop) return undefined;
 
-  const arrivalFromHere = Math.max(1, Math.ceil(distance / 80));
-  // Estimate the next opportunity after the period this purchase would cover.
-  // Near closing it is the next opening; on an upcoming shift it cannot be
-  // inside the shift. No forecasting of real future stock or market prices.
-  let nextChance = nearClosing || !window.untilClose ? window.nextOpen + arrivalFromHere : at + 20;
-  const shiftConflict = (finishingVisit || workStop) && timing.activeShiftEnd !== undefined && timing.activeShiftEnd > at
-    ? timing.activeShiftEnd
-    : timing.shiftStart !== undefined && (nearShift || timing.shiftStart <= nextChance) ? timing.shiftEnd : undefined;
-  if (shiftConflict !== undefined && shiftConflict > nextChance) {
-    const afterShift = shiftConflict + arrivalFromHere;
-    const afterWindow = visitWindow(market, afterShift);
-    nextChance = afterWindow.untilClose > 0 ? afterShift : afterWindow.nextOpen + arrivalFromHere;
-  }
   const forecastStartedAt = context.onForecast ? performance.now() : 0;
-  const firstMealInMinutes = ROUTINE_MEAL_MINUTES + Math.max(0, Math.ceil((context.mealThreshold - citizen.needs.hunger) / .07));
-  const effectiveNutrition = ownedLots ? estimateFoodCoverage(ownedLots, Math.min(DAY, nextChance - at + 20), firstMealInMinutes).nutrition
-    : carried.nutrition + knownPantryNutrition;
-  const forecastInput = {
-    at, hunger: citizen.needs.hunger, carriedNutrition: ownedLots ? effectiveNutrition : carried.nutrition,
-    pantryNutrition: ownedLots ? 0 : knownPantryNutrition,
-    mealNutrition: life.goods.bread?.nutrition ?? 40, nextOpportunityAt: nextChance,
-    sleepStartsAt: timing.sleepStart, sleepEndsAt: timing.sleepEnd, marginMinutes: 20,
-  };
-  const forecast = forecastFood(forecastInput);
+  const { forecast, firstMealInMinutes, ownedNutrition } = forecastProvisioning(world, citizen, market, {
+    timing, window, distance, finishesVisit: finishingVisit || !!workStop, mealThreshold: context.mealThreshold,
+    ownedLots, carriedNutrition: carried.nutrition, pantryNutrition: knownPantryNutrition,
+  });
   context.onForecast?.(forecast, performance.now() - forecastStartedAt);
   if (!needsMealNow && forecast.risk === 'low') return undefined;
   const maxToBuy = context.household ? capacity - carried.units - reserve.units
@@ -228,7 +178,7 @@ export function planProvisioning(world: WorldState, citizen: Citizen, marketIds:
 
   if (context.household) {
     const priced = evaluateHouseholdSale(world, citizen, market, {
-      ownedUnits: carried.units + reserve.units, ownedNutrition: effectiveNutrition,
+      ownedUnits: carried.units + reserve.units, ownedNutrition,
       uncoveredNutrition: forecast.uncoveredNutrition, needsMealNow, ownedLots, firstMealInMinutes,
     }, context.household);
     if (!priced.decision) {

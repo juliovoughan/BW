@@ -215,14 +215,14 @@ export function assertWorldIntegrity(world: WorldState): void {
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
   if (world.simulationConfig) {
-    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11', 'phase12'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
+    invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11', 'phase12', 'phase13'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     const planningLimit = world.simulationConfig.actionPlanningLimit;
     if (planningLimit !== undefined) invariant(world.simulationConfig.workload === 'phase12'
       && Number.isInteger(planningLimit) && planningLimit >= 1 && planningLimit <= 4, 'Invalid Phase12 action planning limit');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');
     if (world.simulationConfig.workload !== 'phase04') invariant(world.economics && world.demography, 'Phase05 configuration requires economic and demographic extensions');
-    if (['phase06', 'phase09', 'phase10', 'phase11', 'phase12'].includes(world.simulationConfig.workload)) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
-    if (['phase09', 'phase10', 'phase11', 'phase12'].includes(world.simulationConfig.workload)) invariant(world.recovery, 'Phase09 requires versioned recovery settings');
+    if (['phase06', 'phase09', 'phase10', 'phase11', 'phase12', 'phase13'].includes(world.simulationConfig.workload)) invariant(world.industry && world.property && world.mobility, 'Phase06 requires industry, property and mobility');
+    if (['phase09', 'phase10', 'phase11', 'phase12', 'phase13'].includes(world.simulationConfig.workload)) invariant(world.recovery, 'Phase09 requires versioned recovery settings');
     if (hasHouseholdFoodPlanning(world.simulationConfig.workload)) invariant(world.life?.foodShelfLife, 'Phase11 requires canonical food shelf life');
     const distances = world.simulationConfig.brainDistances;
     if (distances) {

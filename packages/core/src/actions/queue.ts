@@ -1,4 +1,5 @@
 import { compareActionPriority } from '../action-priority';
+import type { WorldState } from '../model';
 import {
   MAX_ACTION_QUEUE,
   type ActionDependency, type ActionIntent, type ActionQueue, type ActionRequest, type ActionTransition,
@@ -10,6 +11,31 @@ export function createActionQueue(): ActionQueue {
 
 export function actionTerminal(intent: ActionIntent): boolean {
   return ['completed', 'failed', 'cancelled', 'superseded'].includes(intent.state);
+}
+
+/** Retain results still observed this tick, followed by any result that a live
+ * action or personal goal needs. The sequence survives to prevent ID reuse. */
+export function pruneActionHistory(world: Pick<WorldState, 'time' | 'autonomy'>, actorId: string, queue: ActionQueue): ActionQueue {
+  if (!queue.intents.some(actionTerminal)) return queue;
+  const retained = new Set<string>();
+  const retain = (id: string): void => {
+    if (retained.has(id)) return;
+    const intent = queue.intents.find(row => row.id === id);
+    if (!intent) return;
+    retained.add(id);
+    if (intent.parentIntentId) retain(intent.parentIntentId);
+    for (const dependency of intent.dependsOn ?? []) retain(dependency);
+  };
+  for (const goal of Object.values(world.autonomy?.actors[actorId]?.goals ?? {})) {
+    const action = goal.plan[goal.step];
+    if ((goal.status === 'active' || goal.status === 'suspended') && action?.referenceId) retain(action.referenceId);
+  }
+  const blockedMarkets = queue.intents.some(intent => intent.type === 'buy-food' && !actionTerminal(intent));
+  for (const intent of queue.intents) {
+    if (!actionTerminal(intent) || intent.finishedAt === world.time
+      || blockedMarkets && intent.type === 'buy-food' && intent.state === 'superseded') retain(intent.id);
+  }
+  return retained.size === queue.intents.length ? queue : { ...queue, intents: queue.intents.filter(intent => retained.has(intent.id)) };
 }
 
 function matchesIntent(intent: ActionIntent, request: ActionRequest): boolean {

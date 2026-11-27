@@ -10,6 +10,7 @@ import { ExtensionDraft, extensionResources, isExtensionCommand } from './extens
 import { finite, invariant, tick, validateCitizen, validateFoodPurchaseRetry, validateHouseholdFood, validatePosition, validateRegion } from './validation';
 import { isUrbanResident } from './demography/selectors';
 import { validateActionQueue } from './actions/validation';
+import { pruneActionHistory } from './actions/queue';
 import type { ActionQueue } from './actions/model';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
@@ -98,7 +99,8 @@ class Draft {
     if (queue === null) { delete citizen.actionQueue; return; }
     invariant(citizen.alive && this.isUrbanResident(citizen.id), 'Only a living resident can own new action work');
     validateActionQueue(queue, citizen.id, this.world);
-    citizen.actionQueue = structuredClone(queue);
+    const canonical = this.world.simulationConfig?.workload === 'phase13' ? pruneActionHistory(this.world, citizen.id, queue) : queue;
+    citizen.actionQueue = structuredClone(canonical);
   }
   apply(command: WorldCommand): void {
     const now = this.world.time;

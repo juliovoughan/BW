@@ -7,6 +7,7 @@ import type { HouseholdBudgetPlanner } from '../food/budget';
 import { estimateFoodCoverage, foodCoverageLots, FOOD_NEED_PER_DAY } from '../food/coverage';
 import { evaluateHouseholdSale, HOUSEHOLD_RESERVE_CAPACITY, type createHouseholdFoodMetrics } from '../food/household-provision';
 import { ROUTINE_MEAL_MINUTES } from '../food/meals';
+import { forecastProvisioning, hasProvisioningMeal, provisioningMealThreshold, provisioningPantryAccess, provisioningTiming, provisioningVisitWindow } from '../food/provisioning-forecast';
 import { BUY_FOOD_RANGE_METRES, withinInteractionRange } from './interaction';
 
 const DAY = 1440;
@@ -18,13 +19,15 @@ export interface FoodPurchaseRequest {
   uncoveredNutrition?: number;
   firstMealInMinutes?: number;
   needsMealNow?: boolean;
+  /** Recompute a qualitative PNS request when it physically reaches checkout. */
+  revalidateForecast?: boolean;
   onwardFareCents?: number;
   metrics?: ReturnType<typeof createHouseholdFoodMetrics>;
 }
 
 export type FoodPurchasePlan =
   | { ok: true; commands: WorldCommand[]; quantity: number; goodId: string; costCents: number }
-  | { ok: false; reason: FailureReason; retryAt?: number; requiredCents?: number };
+  | { ok: false; reason: FailureReason | 'NO_PROVISIONING_NEEDED'; retryAt?: number; requiredCents?: number };
 
 function nextOpening(market: Market, at: number): number | undefined {
   const minute = at % DAY;
@@ -60,16 +63,25 @@ export function planFoodPurchase(world: WorldState, citizen: Citizen, marketId: 
   }
 
   const home = world.buildings[actor.homeId]?.position;
-  const homeAccess = home?.regionId === from.regionId ? Math.ceil(Math.hypot(home.x - from.x, home.y - from.y) / 78) : Infinity;
+  const timing = request.revalidateForecast && request.quantity === undefined ? provisioningTiming(world, actor) : undefined;
+  const homeAccess = timing ? provisioningPantryAccess(world, actor, timing.isWorkTime)
+    : home?.regionId === from.regionId ? Math.ceil(Math.hypot(home.x - from.x, home.y - from.y) / 78) : Infinity;
   const carried = foodCoverageLots(world, actor.id);
   const reserve = foodCoverageLots(world, pantryInventoryId(actor.id, actor.homeId), undefined, homeAccess);
   const ownedLots = [...carried, ...reserve];
   const ownedUnits = ownedLots.reduce((sum, lot) => sum + lot.quantity, 0);
   if (ownedUnits >= HOUSEHOLD_RESERVE_CAPACITY) return { ok: false, reason: 'NO_CAPACITY' };
-  const firstMealInMinutes = request.firstMealInMinutes ?? ROUTINE_MEAL_MINUTES + CHECKOUT_MINUTES;
-  const ownedNutrition = estimateFoodCoverage(ownedLots, DAY, firstMealInMinutes).nutrition;
-  const uncoveredNutrition = request.uncoveredNutrition ?? Math.max(0, FOOD_NEED_PER_DAY - ownedNutrition);
-  const needsMealNow = request.needsMealNow ?? (actor.needs.hunger >= 73 && !carried.some(lot => lot.expiresInMinutes > firstMealInMinutes));
+  const threshold = timing ? provisioningMealThreshold(actor.brain) : 73;
+  const projection = timing ? forecastProvisioning(world, actor, market, {
+    timing, window: provisioningVisitWindow(market, world.time), distance: Math.hypot(to.x - from.x, to.y - from.y),
+    finishesVisit: true, mealThreshold: threshold, ownedLots,
+  }) : undefined;
+  const firstMealInMinutes = projection?.firstMealInMinutes ?? request.firstMealInMinutes ?? ROUTINE_MEAL_MINUTES + CHECKOUT_MINUTES;
+  const ownedNutrition = projection?.ownedNutrition ?? estimateFoodCoverage(ownedLots, DAY, firstMealInMinutes).nutrition;
+  const uncoveredNutrition = projection?.forecast.uncoveredNutrition ?? request.uncoveredNutrition ?? Math.max(0, FOOD_NEED_PER_DAY - ownedNutrition);
+  const needsMealNow = projection ? actor.needs.hunger >= threshold && !hasProvisioningMeal(ownedLots)
+    : request.needsMealNow ?? (actor.needs.hunger >= threshold && !carried.some(lot => lot.expiresInMinutes > firstMealInMinutes));
+  if (projection?.forecast.risk === 'low' && !needsMealNow) return { ok: false, reason: 'NO_PROVISIONING_NEEDED' };
 
   // Short-lived FEFO heads cannot be passed over to quote a fresher unit of
   // the same product. A different viable good can still be quoted.

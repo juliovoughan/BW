@@ -11,7 +11,7 @@ import { ColdHistoryStore, JournalStore, type ColdArchiveOptions } from '../../c
 import { UrbanContextIndex } from './context/urban-index';
 import {
   EventBus, RandomStreams, StateResolver, WorldScheduler, assertWorldIntegrity, createSave, validateSave,
-  migrateDevelopment, initializeSociety, compactSave, isUrbanResident,
+  hasActionFoundation, hasHouseholdFoodPlanning, isPredictiveFoodWorkload, pruneActionHistory, migrateDevelopment, initializeSociety, compactSave, isUrbanResident,
   type AdvanceResult, type Position, type SaveSnapshot, type WorldEventMap, type WorldState, type LifeResult,
   type CheckpointStore, type CheckpointWriteOptions, type CheckpointWriteResult,
 } from '@blackwater/core';
@@ -37,10 +37,12 @@ import { HouseholdBudgetPlanner } from './food/budget';
 import { FoodExpiryEngine } from './food/expiry';
 import { ActionEngine } from './actions/engine';
 import { migrateActionQueues } from './actions/migration';
+import { ActionPlanCache } from './actions/derived-cache';
 
-export type SimulationWorkload = 'phase03' | 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11' | 'phase12';
-export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number }
-export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions }
+export type SimulationWorkload = 'phase03' | NonNullable<WorldState['simulationConfig']>['workload'];
+export const DEFAULT_SIMULATION_WORKLOAD = 'phase04' satisfies SimulationWorkload;
+export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache }
+export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
   world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
@@ -58,6 +60,8 @@ function initializePhase06(world: WorldState): void {
 
 export class Simulation {
   readonly actions?: ActionEngine;
+  readonly actionPlans?: ActionPlanCache;
+  readonly actionPlanDepth?: number;
   readonly recovery: AdaptiveRecoveryEngine;
   readonly causal?: CausalTurnScheduler;
   readonly memory: MemoryBudgetManager;
@@ -93,7 +97,7 @@ export class Simulation {
   private disposed = false;
   private writingCheckpoint = false;
 
-  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false, memoryBudget?: MemoryBudgetOptions, causalOptions?: CausalTurnOptions) {
+  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false, memoryBudget?: MemoryBudgetOptions, causalOptions?: CausalTurnOptions, actionPlanCache?: ActionPlanCache, actionPlanningDepth?: number) {
     if (world.recovery?.settings.enabled && (!world.mobility || !world.economics || !world.society)) throw new Error('Adaptive recovery requires the phase06 urban systems; explicitly upgrade with workload: phase09.');
     this.memory = new MemoryBudgetManager(memoryBudget ?? { maxBytes: 1024 * 1024 * 1024, maxConcurrent: 1, maxQueued: 32 });
     if (this.memory.maxConcurrent !== 1) throw new Error('A simulation serializes persistence operations; maxConcurrent must be 1');
@@ -126,9 +130,16 @@ export class Simulation {
     this.economy = new EconomyEngine(context);
     this.employment = new EmploymentEngine(context);
     this.objects = new ObjectEngine(context);
-    if (world.simulationConfig?.workload === 'phase12') {
+    if (world.simulationConfig?.workload === 'phase13') {
+      const depth = actionPlanningDepth ?? 3;
+      if (!Number.isInteger(depth) || depth < 1 || depth > 5) throw new RangeError('Action planning depth must be 1 to 5.');
+      this.actionPlanDepth = depth;
+      this.actionPlans = actionPlanCache ?? new ActionPlanCache();
+      this.registerMemoryCache(this.actionPlans, 'action-plans');
+    }
+    if (hasActionFoundation(world.simulationConfig?.workload)) {
       this.actions = new ActionEngine(context, this.householdBudget!, this.objects);
-      this.population.setActions(this.actions);
+      this.population.setActions(this.actions, this.actionPlans, this.actionPlanDepth);
     }
     this.challenges = new ChallengeEngine(context);
     this.development = new CharacterDevelopmentEngine(context);
@@ -137,6 +148,7 @@ export class Simulation {
     if (world.autonomy && this.social) this.autonomy = new AutonomyEngine(context, { society: this.social, objects: this.objects, employment: this.employment, economy: this.economy, actionRequests: this.actions });
     this.recovery = new AdaptiveRecoveryEngine(context, { employment: this.employment, society: this.social, householdBudget: this.householdBudget, actionRequests: this.actions });
     this.actions?.setFailureObserver(failure => this.recovery.recordFailure(failure));
+    if (this.actionPlans) this.actions?.setFailurePlanner(failure => this.recovery.prepareFailure(failure));
     this.population.setRecovery(this.recovery);
     if (world.ecology) this.ecology = new EcologicalEngine(context);
     if (world.transport) this.transport = new TransportEngine(context);
@@ -172,21 +184,21 @@ export class Simulation {
     const world = createWorld(seed, options.population ?? 100, rng);
     initializeLife(world, options.creation);
     migrateDevelopment(world);
-    const workload = options.workload;
-    const urbanRecovery = workload === 'phase09' || workload === 'phase10' || workload === 'phase11' || workload === 'phase12';
-    if ((options.workload ?? 'phase04') !== 'phase03') initializePhase04(world, options.brainDistances);
+    const workload = options.workload ?? DEFAULT_SIMULATION_WORKLOAD;
+    const urbanRecovery = workload === 'phase09' || workload !== 'phase03' && isPredictiveFoodWorkload(workload);
+    if (workload !== 'phase03') initializePhase04(world, options.brainDistances);
     else if (options.brainDistances) throw new Error('Custom brain distances require an expanded workload so they persist.');
     if (options.workload === 'phase05' || options.workload === 'phase06' || urbanRecovery) initializePhase05(world);
     if (options.workload === 'phase06' || urbanRecovery) initializePhase06(world);
     if (urbanRecovery) world.simulationConfig!.workload = workload;
     if (urbanRecovery || options.recovery !== undefined) world.recovery = createRecoveryState(world.time, { enabled: options.recovery ?? true });
-    if (workload === 'phase11' || workload === 'phase12') initializeFoodShelfLife(world);
+    if (workload !== 'phase03' && hasHouseholdFoodPlanning(workload)) initializeFoodShelfLife(world);
     if (options.actionPlanningLimit !== undefined) {
-      if (workload !== 'phase12') throw new Error('Action planning limits require Phase12.');
-      world.simulationConfig!.actionPlanningLimit = options.actionPlanningLimit;
+      if (workload !== 'phase12' && workload !== 'phase13') throw new Error('Action planning limits require Phase12 or Phase13.');
+      if (workload === 'phase12') world.simulationConfig!.actionPlanningLimit = options.actionPlanningLimit;
     }
     assertWorldIntegrity(world);
-    return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal);
+    return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit);
   }
 
   static fromSave(save: SaveSnapshot, options: SimulationRestoreOptions = {}): Simulation {
@@ -197,7 +209,7 @@ export class Simulation {
   private static restoreOwned(copy: SaveSnapshot, options: SimulationRestoreOptions, allowCold = false): Simulation {
     if ((copy.world.coldHistory || copy.world.warmArchive) && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
     validateSave(copy);
-    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 9, phase10: 10, phase11: 11, phase12: 12 } as const;
+    const rank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 9, phase10: 10, phase11: 11, phase12: 12, phase13: 13 } as const;
     const needsLifeMigration = copy.world.life?.version !== 2;
     const current = copy.world.simulationConfig?.workload ?? 'phase03';
     const target = options.workload ?? current;
@@ -209,18 +221,24 @@ export class Simulation {
     if (rank[target] >= 4 && !copy.world.simulationConfig) initializePhase04(copy.world);
     if (rank[target] >= 5 && !copy.world.economics) initializePhase05(copy.world);
     if (rank[target] >= 6 && !copy.world.industry) initializePhase06(copy.world);
-    if (target === 'phase09' || target === 'phase10' || target === 'phase11' || target === 'phase12') {
+    if (target === 'phase09' || target !== 'phase03' && isPredictiveFoodWorkload(target)) {
       copy.world.simulationConfig!.workload = target; copy.world.recovery ??= createRecoveryState(copy.world.time);
     }
-    if ((target === 'phase11' || target === 'phase12') && !copy.world.life?.foodShelfLife) initializeFoodShelfLife(copy.world);
-    if (target === 'phase12' && current !== 'phase12') migrateActionQueues(copy.world);
+    if (target !== 'phase03' && hasHouseholdFoodPlanning(target) && !copy.world.life?.foodShelfLife) initializeFoodShelfLife(copy.world);
+    if ((target === 'phase12' || target === 'phase13') && current !== 'phase12' && current !== 'phase13') migrateActionQueues(copy.world);
+    if (target === 'phase13' && current !== target) {
+      delete copy.world.simulationConfig!.actionPlanningLimit;
+      for (const actor of Object.values(copy.world.citizens)) {
+        if (actor.actionQueue) actor.actionQueue = pruneActionHistory(copy.world, actor.id, actor.actionQueue);
+      }
+    }
     if (options.recovery !== undefined) {
       copy.world.recovery ??= createRecoveryState(copy.world.time);
       copy.world.recovery.settings.enabled = options.recovery;
     }
     if (needsLifeMigration || target !== current || options.recovery !== undefined) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
-    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial, options.memoryBudget, options.causal);
+    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit);
   }
 
   /** Load into detached ownership without a second world clone. Dependencies are verified before activation. */
@@ -370,6 +388,12 @@ export class Simulation {
     if (!route) return { ok: false, reason: 'O destino está bloqueado ou fora da área acessível.' };
     const length = routeLength(route);
     if (length === 0) return { ok: true };
+    if (this.world.simulationConfig?.workload === 'phase13') {
+      const journey = this.commitPlayerJourney(to);
+      if (!journey.ok) return journey;
+      const outcome = this.advance(journey.durationMinutes ?? 0);
+      return { ok: true, ...(outcome.interrupted ? { reason: outcome.reason } : {}) };
+    }
     const duration = Math.max(1, Math.ceil(length / WALK_METRES_PER_MINUTE));
     const result = this.advance(duration);
     const distance = result.interrupted ? length * ((result.to - result.from) / duration) : length;
@@ -378,6 +402,15 @@ export class Simulation {
     const id = `player-move:${this.world.time}:${this.world.revision}`;
     const resolution = this.resolver.resolve([{ id, source: 'player', priority: 100, commands: [{ type: 'entity.move', actorId: this.world.player.id, to: arrived, reason: 'walking' }] }]);
     return resolution.accepted.includes(id) ? { ok: true, ...(result.interrupted ? { reason: result.reason } : {}) } : { ok: false, reason: resolution.rejected[0]?.reason };
+  }
+
+  /** The explicit order becomes an accepted, resumable mobility journey. */
+  commitPlayerJourney(destination: Position): LifeResult {
+    this.ensureActive();
+    if (!this.mobility) return { ok: false, reason: 'Este mundo não tem viagens persistentes.' };
+    const to = { ...destination, regionId: nearestRegion(this.world, destination.x, destination.y) };
+    if (!findWalkingRoute(this.world, this.world.player.position, to)) return { ok: false, reason: 'O destino está bloqueado ou fora da área acessível.' };
+    return this.mobility.travel(this.world.player.id, to);
   }
 
   interact(citizenId: string): { ok: boolean; occurrenceId?: string; reason?: string } {

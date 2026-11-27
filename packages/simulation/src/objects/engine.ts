@@ -70,7 +70,7 @@ export class ObjectEngine {
 
   use(actorId: string, objectId: string, affordanceId: string, queueStart?: (endsAt: number) => WorldCommand): LifeResult {
     const { world, resolver } = this.ctx;
-    if (world.simulationConfig?.workload === 'phase12' && Object.hasOwn(world.citizens, actorId) && !queueStart) {
+    if (hasActionFoundation(world.simulationConfig?.workload) && Object.hasOwn(world.citizens, actorId) && !queueStart) {
       return fail('Submit NPC object interactions through the action queue.');
     }
     const life = world.life, object = life?.objects[objectId];
@@ -206,3 +206,4 @@ export class ObjectEngine {
     return undefined;
   }
 }
+import { hasActionFoundation } from '@blackwater/core';

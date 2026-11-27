@@ -98,7 +98,7 @@ export class EconomicDraft {
   /** System termination settles earned work and prepared resources before releasing the contract. */
   private releaseEmployee(b: BusinessState, actor: Citizen): void {
     const world = this.host.world, now = world.time, contract = world.life!.jobs[actor.id], action = world.life!.activeActions[actor.id];
-    if (world.simulationConfig?.workload === 'phase12' && action?.kind !== 'work'
+    if (hasActionFoundation(world.simulationConfig?.workload) && action?.kind !== 'work'
       && actor.activity.kind !== 'working' && !(actor.activity.kind === 'walking' && actor.activity.targetId === b.id)) {
       actor.goals = actor.goals.filter(goal => goal.kind !== 'work');
       this.host.apply({ type: 'job.assign', actorId: actor.id, contract: null });
@@ -292,3 +292,4 @@ export function economicsResources(command: EconomicCommand): string[] {
   if (command.type === 'economic.consume') return command.pantry ? [`citizen:${command.actorId}:pantry`] : [];
   return [`economic:business:${command.businessId}`];
 }
+import { hasActionFoundation } from '../actions/model';

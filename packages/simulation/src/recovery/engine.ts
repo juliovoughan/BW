@@ -7,6 +7,7 @@ import type { EngineContext } from '../context';
 import { deferredFoodPurchase, makeFoodPurchaseRetry } from '../food/retry';
 import { createRecoveryContext } from './context';
 import { executeRecoveryRoute, type RecoveryActionServices } from './actions';
+import { RecoveryDiagnostics } from './diagnostics';
 
 const KIND = 'recovery.cohort';
 const BUCKETS = 32;
@@ -26,6 +27,7 @@ export class AdaptiveRecoveryEngine {
   private maxDecisionMs = 0;
   private executions = 0;
   private readonly unpaid = new Map<string, number>();
+  private diagnostics?: RecoveryDiagnostics;
   constructor(private readonly ctx: EngineContext, private readonly services: RecoveryActionServices) {}
   get enabled(): boolean { return this.ctx.world.recovery?.settings.enabled ?? false; }
   actor(id: string): RecoveryActor | undefined {
@@ -37,6 +39,15 @@ export class AdaptiveRecoveryEngine {
       decisionMs: this.decisionMs, maxDecisionMs: this.maxDecisionMs, executions: this.executions,
       scheduledCohorts: [...this.cohorts.keys()].filter(key => this.ctx.scheduler.getTask(this.taskId(key))).length };
   }
+  /** Profile only the observed run. CPU is optional and injected by a headless caller. */
+  observeDiagnostics(cpuClockMs?: () => number) {
+    if (this.diagnostics) throw new Error('ARP diagnostics are already attached');
+    const diagnostics = new RecoveryDiagnostics(cpuClockMs);
+    this.diagnostics = diagnostics;
+    return { snapshot: () => diagnostics.snapshot(), close: () => { if (this.diagnostics === diagnostics) this.diagnostics = undefined; } };
+  }
+  /** Diagnostics may read committed transaction commands, never proposals or cache decisions. */
+  observeAccepted(commands: readonly WorldCommand[]): void { this.diagnostics?.observeAccepted(commands); }
   private context(id: string, failure?: ActionFailure, actor = this.ctx.world.recovery?.actors[id]): RecoveryContext | undefined {
     const { world } = this.ctx, citizen = world.citizens[id];
     const foodCash = citizen && this.services.householdBudget && (failure?.action ?? actor?.objective?.action ?? actor?.failures.at(-1)?.action) === 'eat'
@@ -49,11 +60,25 @@ export class AdaptiveRecoveryEngine {
   }
   /** Commands let a failed routine and its recovery memory commit atomically. */
   failureCommands(failure: ActionFailure, previous?: RecoveryActor): WorldCommand[] {
-    if (!this.enabled || !isRecoveryActionLevel(failure.level)) return [];
+    return this.prepareFailure(failure, previous).commands;
+  }
+  /** Quote a perceived failure before committing the physical suspension.
+   * The retry is the clock of the newly recorded observation, not a separate
+   * planner prediction. Both commands must commit in the caller's proposal. */
+  prepareFailure(failure: ActionFailure, previous?: RecoveryActor): { commands: WorldCommand[]; retryAt?: number; onCommitted?: () => void } {
+    if (!this.enabled || !isRecoveryActionLevel(failure.level)) return { commands: [] };
     const state = this.ctx.world.recovery!, context = this.context(failure.actorId, failure);
-    if (!context) return [];
+    if (!context) return { commands: [] };
     const result = recordRecoveryFailure(previous ?? state.actors[failure.actorId], failure, context, state.settings);
-    return result?.changed ? this.commands(result) : [];
+    if (!result?.changed) return { commands: [] };
+    const observation = result.actor.failures.at(-1);
+    const commands = this.commands(result), diagnostics = this.diagnostics;
+    const quote = { commands, ...(observation?.id === failure.id ? { retryAt: observation.retryAt } : {}) };
+    if (!diagnostics) return quote;
+    let observed = false;
+    return { ...quote, onCommitted: () => {
+      if (!observed && this.diagnostics === diagnostics) { observed = true; diagnostics.observeAccepted(commands); }
+    } };
   }
   recordFailure(failure: ActionFailure): boolean {
     const commands = this.failureCommands(failure); if (!commands.length) return false;
@@ -116,7 +141,7 @@ export class AdaptiveRecoveryEngine {
     }));
     this.subscriptions.push(bus.on('citizen.died', event => this.schedule(bucket(event.citizenId))));
   }
-  dispose(): void { for (const unsubscribe of this.subscriptions.splice(0)) unsubscribe(); this.installed = false; }
+  dispose(): void { for (const unsubscribe of this.subscriptions.splice(0)) unsubscribe(); this.installed = false; this.diagnostics = undefined; }
   private unpaidAmount(id: string): number {
     const { world } = this.ctx, contract = world.life?.jobs[id];
     return contract ? world.economics?.businesses[contract.workplaceId]?.wageArrears[id] ?? 0 : 0;
@@ -143,6 +168,7 @@ export class AdaptiveRecoveryEngine {
     const { world, resolver } = this.ctx;
     const result = resolver.resolve([{ id: `recovery:${world.time}:${world.revision}`, source: 'recovery', priority: 65, commands }]);
     if (result.rejected.length) throw new Error(`Recovery transaction rejected: ${result.rejected[0]!.reason}`);
+    this.observeAccepted(commands);
   }
   private join(id: string): void { const key = bucket(id), ids = this.cohorts.get(key) ?? new Set<string>(); ids.add(id); this.cohorts.set(key, ids); }
   private taskId(key: number): string { return `recovery:${String(key).padStart(2, '0')}`; }
@@ -172,9 +198,12 @@ export class AdaptiveRecoveryEngine {
   }
   private wakeAfterPurchase(id: string): void {
     const { world } = this.ctx, actor = world.recovery!.actors[id], citizen = world.citizens[id];
+    const purchaseConfirmed = world.simulationConfig?.workload === 'phase13'
+      ? citizen?.householdFood?.lastPurchaseAt === world.time
+      : citizen?.actionQueue?.intents.some(intent => intent.type === 'buy-food' && intent.state === 'completed' && intent.finishedAt === world.time);
     if (!actor || !this.runnable(id) || !active(actor) || this.processing.has(id) || actor.nextAt <= world.time
       || (actor.objective ?? actor.failures.at(-1))?.action !== 'eat'
-      || !citizen?.actionQueue?.intents.some(intent => intent.type === 'buy-food' && intent.state === 'completed' && intent.finishedAt === world.time)) return;
+      || !purchaseConfirmed) return;
     this.commit([{ type: 'recovery.actor', actor: { ...actor, nextAt: world.time, updatedAt: world.time } }]);
   }
   private run(task: Readonly<ScheduledTask>): TaskOutcome | void {
@@ -183,8 +212,12 @@ export class AdaptiveRecoveryEngine {
     for (const id of [...(this.cohorts.get(task.payload) ?? [])].sort()) {
       const actor = world.recovery!.actors[id]; if (!actor || actor.nextAt > world.time || !this.runnable(id) || !active(actor)) continue;
       this.processing.add(id); const start = performance.now();
+      const diagnostics = this.diagnostics, cpuStart = diagnostics?.cpuClockMs?.();
+      const reason = diagnostics ? (actor.objective ?? actor.failures.at(-1))?.reason : undefined;
       try { this.update(id); } finally {
         const elapsed = performance.now() - start; this.decisionMs += elapsed; this.maxDecisionMs = Math.max(this.maxDecisionMs, elapsed); this.processing.delete(id);
+        const cpuEnd = diagnostics?.cpuClockMs?.();
+        if (diagnostics && reason) diagnostics.observeDecision(reason, elapsed, cpuEnd === undefined || cpuStart === undefined ? undefined : cpuEnd - cpuStart);
       }
     }
     const next = this.next(task.payload); if (next !== undefined) return { nextAt: Math.max(world.time + 1, next) };

@@ -15,6 +15,8 @@ import { createHouseholdFoodMetrics } from '../food/household-provision';
 import { pendingFoodTripStop, planFoodTripStop, resumeFoodTripStop } from '../food/trips';
 import { deferredFoodPurchase, makeFoodPurchaseRetry, observesUsableMeal } from '../food/retry';
 import type { ActionEngine } from '../actions/engine';
+import type { ActionPlanCache } from '../actions/derived-cache';
+import { currentScheduledAction, nextScheduledActionAt, planScheduledActions, scheduledActionInputs, scheduledActionKey } from '../actions/derived-plan';
 import { KnowledgeView, phase12FoodProductionOpportunity } from '../actions/knowledge';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
@@ -36,8 +38,12 @@ function routeWorld(world: WorldState, previous: Citizen, current: Citizen): Wor
 export class PopulationEngine {
   private recovery?: AdaptiveRecoveryEngine;
   private actions?: ActionEngine;
+  private actionPlans?: ActionPlanCache;
+  private actionPlanDepth = 3;
+  private readonly planning = { queueRebuilds: 0, queueReuses: 0, rebuildMs: 0 };
   setRecovery(recovery: AdaptiveRecoveryEngine): void { this.recovery = recovery; }
-  setActions(actions: ActionEngine): void { this.actions = actions; }
+  setActions(actions: ActionEngine, plans?: ActionPlanCache, depth = 3): void { this.actions = actions; this.actionPlans = plans; this.actionPlanDepth = depth; }
+  actionPlanningMetrics() { return { ...this.planning }; }
   readonly profiling = new PopulationProfiler();
   private readonly food = createFoodMetrics();
   private readonly householdFood = createHouseholdFoodMetrics();
@@ -288,6 +294,7 @@ export class PopulationEngine {
       this.profiling.finish('consequences', applyStart, brain);
       this.profiling.actor(id, this.profiling.enabled ? performance.now() - updateStart : 0, due, patch.brain !== undefined);
       if (resolution.rejected.length) throw new Error(`Population proposal rejected: ${resolution.rejected[0]!.reason}`);
+      this.recovery?.observeAccepted(commands);
       if (requests?.length) this.actions!.requestMany(id, requests);
       if (patch.brain !== undefined) transitions++;
       if (due) { decisions++; wages += paid; }
@@ -541,6 +548,8 @@ export class PopulationEngine {
       // scheduled normally so ongoing needs still evolve without a new action.
       patch.activity = { kind: 'idle', startedAt: now, until: now };
       patch.nextDecisionAt = this.nextDecision({ ...current, activity: patch.activity }, brain, context, now + 45);
+      if (this.actionPlans) patch.nextDecisionAt = Math.min(patch.nextDecisionAt, nextScheduledActionAt(world, current) ?? Infinity,
+        provisioning?.kind === 'request' ? provisioning.earliestStart ?? Infinity : Infinity);
       patch.emotion = emergency ? 'alert' : 'calm';
       return { patch, commands, wages, requests };
     }
@@ -647,19 +656,23 @@ export class PopulationEngine {
   private prepareActions(citizen: Citizen, intention: Intention, provision: ReturnType<typeof planProvisioning>, context: SharedContext): ActionRequest[] {
     const { world } = this.ctx, actorId = citizen.id;
     const requests: ActionRequest[] = [];
+    const workWindow = this.actionPlans ? this.scheduledWork(citizen) : undefined;
     if (intention.kind !== 'idle' && intention.kind !== 'explore' && (intention.kind !== 'socialize' || intention.targetId)) {
       requests.push({ actorId, type: intention.kind, source: 'routine',
         priorityTier: intention.kind === 'eat' && citizen.needs.hunger < 90 ? 4 : actionLevel(intention.kind),
         utilityScore: intention.priority, ...(intention.targetId ? { targetId: intention.targetId } : {}),
         interruptPolicy: intention.kind === 'eat' || intention.kind === 'work' ? 'none' : intention.kind === 'socialize' ? 'immediate' : 'safe',
+        ...(intention.kind === 'work' && workWindow ? { earliestStart: workWindow.earliestStart, deadline: workWindow.deadline } : {}),
         ...(intention.kind === 'work' && context.foodProductionOpportunity ? { expectedDuration: 10 } : {}) });
     }
-    if (provision?.kind === 'request') {
+    if (provision?.kind === 'request' && (!this.actionPlans || (provision.earliestStart ?? world.time) <= world.time)) {
       requests.push({ actorId, type: 'buy-food', source: 'pns', targetId: provision.targetId,
         priorityTier: provision.immediate && citizen.needs.hunger >= 90 ? 5 : 4,
         utilityScore: provision.immediate ? 150 : 90, earliestStart: provision.earliestStart });
     }
     requests.sort((a, b) => compareActionPriority({ level: a.priorityTier, priority: a.utilityScore }, { level: b.priorityTier, priority: b.utilityScore }));
+    // Phase 13 memoizes future work windows. Only current bids enter the resolver.
+    if (this.actionPlans) return requests;
     const limit = world.simulationConfig?.actionPlanningLimit ?? 3, job = world.life?.jobs[actorId];
     if (limit > 1 && requests.length < limit && job && intention.kind !== 'work' && !context.storm) {
       const untilShift = (job.startMinute - context.minuteOfDay + 1440) % 1440;
@@ -668,6 +681,23 @@ export class PopulationEngine {
         priorityTier: 4, utilityScore: 100, earliestStart: world.time + untilShift, deadline: world.time + untilShift + shiftLength - 1, interruptPolicy: 'none' });
     }
     return requests.slice(0, limit);
+  }
+
+  private scheduledWork(citizen: Citizen) {
+    const { world } = this.ctx;
+    const inputs = scheduledActionInputs(world, citizen, this.actionPlanDepth);
+    if (!inputs) return undefined;
+    const key = scheduledActionKey(inputs), cache = this.actionPlans!;
+    let plan = cache.read(citizen.id, key);
+    if (plan) this.planning.queueReuses++;
+    else {
+      const started = performance.now();
+      plan = planScheduledActions(inputs);
+      cache.write(citizen.id, key, plan);
+      this.planning.queueRebuilds++;
+      this.planning.rebuildMs += performance.now() - started;
+    }
+    return currentScheduledAction(plan, world.time);
   }
 
   /** Only eligible actions enter priority arbitration. Private funds and

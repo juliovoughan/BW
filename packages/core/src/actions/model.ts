@@ -1,5 +1,5 @@
 import type { ActionLevel } from '../action-priority';
-import type { Position, Tick } from '../model';
+import type { Position, Tick, WorldState } from '../model';
 import { FAILURE_REASONS } from '../recovery/model';
 
 export const MAX_ACTION_QUEUE = 8;
@@ -16,6 +16,10 @@ export type IntentSource = typeof ACTION_SOURCES[number];
 export type ActionIntentState = typeof ACTION_STATES[number];
 export type ActionInterruptPolicy = typeof ACTION_INTERRUPT_POLICIES[number];
 export type ActionSuspensionReason = typeof ACTION_SUSPENSION_REASONS[number];
+
+export function hasActionFoundation(workload?: NonNullable<WorldState['simulationConfig']>['workload']): boolean {
+  return workload === 'phase12' || workload === 'phase13';
+}
 
 /** Event identity from an actor's observation or own state. An objective stock change
  * alone is insufficient to deliver a market-stock dependency to a citizen. */

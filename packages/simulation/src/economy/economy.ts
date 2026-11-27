@@ -1,4 +1,5 @@
 import type { LifeResult, WorldCommand } from '@blackwater/core';
+import { hasActionFoundation } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { economyCatalog } from './catalog';
 import { ProductionMarketEngine } from './live-market';
@@ -55,7 +56,7 @@ export class EconomyEngine {
   }
   private usesActionQueue(actorId: string): boolean {
     const { world } = this.ctx;
-    return world.simulationConfig?.workload === 'phase12' && Object.hasOwn(world.citizens, actorId);
+    return hasActionFoundation(world.simulationConfig?.workload) && Object.hasOwn(world.citizens, actorId);
   }
   private commit(kind: string, commands: WorldCommand[]): LifeResult {
     const { world, resolver } = this.ctx;

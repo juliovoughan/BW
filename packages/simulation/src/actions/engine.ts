@@ -33,6 +33,7 @@ export class ActionEngine implements ActorActionRequests {
   private readonly processing = new Set<number>();
   private readonly tradeMetrics = createHouseholdFoodMetrics();
   private failureObserver?: (failure: ActionFailure) => void;
+  private failurePlanner?: (failure: ActionFailure) => { commands: WorldCommand[]; retryAt?: number; onCommitted?: () => void };
   private readonly counters = {
     intentsCreated: 0, intentsDeduplicated: 0, intentsCompleted: 0, intentsFailed: 0, intentsSuspended: 0,
     intentsResumed: 0, intentsCancelled: 0, intentsSuperseded: 0, fullReplans: 0, partialReplans: 0,
@@ -44,6 +45,7 @@ export class ActionEngine implements ActorActionRequests {
   constructor(private readonly ctx: EngineContext, private readonly budget: HouseholdBudgetPlanner, private readonly objects: ObjectEngine) {}
 
   setFailureObserver(observer: (failure: ActionFailure) => void): void { this.failureObserver = observer; }
+  setFailurePlanner(planner: NonNullable<ActionEngine['failurePlanner']>): void { this.failurePlanner = planner; }
   metrics() { return { ...this.counters }; }
   householdMetrics() { return { ...this.tradeMetrics }; }
   recordPlanningPass(): void { this.counters.fullReplans++; }
@@ -317,23 +319,31 @@ export class ActionEngine implements ActorActionRequests {
     const onward = stop && foodTripDestination(world, citizen, stop);
     const plan = planFoodPurchase(world, citizen, market, this.budget, { goodId: intent.goodId, quantity: intent.quantity,
       ...(intent.priorityTier === 5 ? { needsMealNow: true } : {}), metrics: this.tradeMetrics,
+      ...(world.simulationConfig?.workload === 'phase13' && intent.source === 'pns' ? { revalidateForecast: true } : {}),
       ...(onward ? { onwardFareCents: findMobilityRoute(world, citizen.position, onward.position, 'person')?.feeCents } : {}) });
     this.counters.interactionMs += performance.now() - started;
     if (plan.ok) {
       if (!this.finish(citizen.id, queue, intent, plan.commands)) this.suspend(citizen, queue, intent, 'PRECONDITION_CHANGED');
       return;
     }
-    if (plan.reason === 'NO_CAPACITY') { this.finish(citizen.id, queue, intent); return; }
+    if (plan.reason === 'NO_CAPACITY' || plan.reason === 'NO_PROVISIONING_NEEDED') { this.finish(citizen.id, queue, intent); return; }
     if (stop) this.tradeMetrics.consolidatedAbandoned++;
     const observed = plan.reason === 'ITEM_UNAVAILABLE'
       ? (intent.goodId ? [intent.goodId] : Object.keys(world.life!.markets[market]!.prices).filter(good => (world.life!.goods[good]?.nutrition ?? 0) >= PANTRY_MIN_NUTRITION).slice(0, 4))
         .flatMap(good => observePurchaseFailure(world, citizen.id, market, good)) : [];
     if (this.alternative(citizen, queue, intent, plan.reason, observed)) return;
-    if (this.suspend(citizen, queue, intent, plan.reason, plan.retryAt, plan.requiredCents, observed) && intent.priorityTier >= 4
-      && (plan.reason === 'ITEM_UNAVAILABLE' || plan.reason === 'INSUFFICIENT_FUNDS' || plan.reason === 'SHOP_CLOSED')) {
-      this.failureObserver?.({ id: `${intent.id}:failure:${intent.attempts + 1}`, actorId: citizen.id, at: world.time,
+    const recoverable = intent.priorityTier >= 4 && (plan.reason === 'ITEM_UNAVAILABLE' || plan.reason === 'INSUFFICIENT_FUNDS' || plan.reason === 'SHOP_CLOSED');
+    const failure: ActionFailure | undefined = recoverable
+      ? { id: `${intent.id}:failure:${intent.attempts + 1}`, actorId: citizen.id, at: world.time,
         action: 'eat', level: intent.priorityTier, priority: intent.priorityTier === 5 ? 'CRITICAL' : 'HIGH',
-        perceivedTargetId: market, trueReason: plan.reason, perceivedReason: plan.reason, observableByActor: true });
+        perceivedTargetId: market, trueReason: plan.reason, perceivedReason: plan.reason, observableByActor: true }
+      : undefined;
+    const recovery = failure && this.failurePlanner?.(failure);
+    if (recovery) observed.push(...recovery.commands);
+    const retryAt = recovery?.retryAt === undefined ? plan.retryAt : Math.max(plan.retryAt ?? 0, recovery.retryAt);
+    if (this.suspend(citizen, queue, intent, plan.reason, retryAt, plan.requiredCents, observed) && failure) {
+      if (recovery) recovery.onCommitted?.();
+      else this.failureObserver?.(failure);
     }
   }
 

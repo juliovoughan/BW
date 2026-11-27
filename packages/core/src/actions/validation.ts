@@ -3,7 +3,7 @@ import { finite, invariant, tick, validatePosition } from '../validation';
 import {
   ACTION_DEPENDENCY_KINDS, ACTION_INTERRUPT_POLICIES, ACTION_SOURCES, ACTION_STATES,
   ACTION_SUSPENSION_REASONS, ACTION_TYPES, MAX_ACTION_DEPENDENCIES, MAX_ACTION_QUEUE,
-  type ActionIntent, type ActionQueue,
+  hasActionFoundation, type ActionIntent, type ActionQueue,
 } from './model';
 import { actionTerminal } from './queue';
 
@@ -97,7 +97,7 @@ function validateIntent(intent: ActionIntent, actorId: string, sequence: number,
 }
 
 export function validateActionQueue(queue: ActionQueue, actorId: string, world: Pick<WorldState, 'simulationConfig' | 'regions' | 'time'>): void {
-  invariant(world.simulationConfig?.workload === 'phase12', 'Action queue requires Phase12');
+  invariant(hasActionFoundation(world.simulationConfig?.workload), 'Action queue requires an action foundation workload');
   shape(queue, QUEUE_FIELDS, 'action queue');
   invariant(queue.version === 1 && Number.isSafeInteger(queue.nextSequence) && queue.nextSequence > 0
     && Array.isArray(queue.intents) && queue.intents.length <= MAX_ACTION_QUEUE, 'Invalid or oversized action queue');
