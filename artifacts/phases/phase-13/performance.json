@@ -1,0 +1,1479 @@
+{
+  "format": "blackwater-phase13-performance-summary",
+  "version": 1,
+  "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+  "scope": {
+    "population": 300,
+    "logicalDays": 3,
+    "uniqueSeeds": [
+      "phase06-endurance-v1",
+      "phase13-coast",
+      "phase13-forest",
+      "phase13-wetland",
+      "phase13-island"
+    ],
+    "runs": 30,
+    "mainVariants": [
+      "phase12",
+      "depth1",
+      "depth3",
+      "depth5"
+    ],
+    "cacheVariants": [
+      "reset",
+      "disabled"
+    ],
+    "turnMinutes": 60
+  },
+  "method": [
+    "Um processo Node independente por variante e seed, amostrado em 72 avanços de uma hora lógica.",
+    "Comparação pareada por seed. A mediana resume cinco cenários com uma medição por variante em cada cenário.",
+    "CPU do processo medida durante os avanços, com custo dos observadores. O pico RSS inclui exportação e amostragem quando utilizadas pelo respetivo driver.",
+    "O p95 de cada execução é calculado pelo driver sobre os 72 avanços. O agregado usa a mediana dos p95.",
+    "As sondas de escala usam armazenamento de cache apenas em RAM. Bytes do cache contam a carga JSON. Disco, corrupção e reinício são exercitados em cenários de integração.",
+    "O SHA final cobre o save portátil completo, incluindo o calendário e RNG. O ensaio de reset limpa o cache aos 120 minutos e continua no mesmo processo.",
+    "A fome crítica é amostrada por residente ao fim de cada hora lógica. A viagem conta quando há primeiro progresso físico positivo.",
+    "O limite solicitado termina antes do pico alimentar histórico do dia 4. A avaliação desse pico requer observações desse dia."
+  ],
+  "environment": {
+    "main": {
+      "node": "v24.19.0",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "availableParallelism": 2,
+      "ramBytes": 10452459520
+    },
+    "reset": {
+      "node": "v24.19.0",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "processors": 2,
+      "heapLimitBytes": 2348810240,
+      "diskFreeBytesAtStart": 60239872
+    },
+    "disabled": {
+      "node": "v24.19.0",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "processors": 2,
+      "heapLimitBytes": 2348810240,
+      "diskFreeBytesAtStart": 59834368
+    }
+  },
+  "rawSources": {
+    "planning-depth-comparison.json": {
+      "bytes": 552522,
+      "sha256": "c3b8031d45117a19910869d258ca38d8502372b7b6d9e7b7dab717bc3bc758d2"
+    },
+    "cache-reset-300-3d.json": {
+      "bytes": 140850,
+      "sha256": "b8a6e9fc2e6b6e132b12077d3d596083822605c60e40050e70ee05cef97983d9"
+    },
+    "cache-disabled-300-3d.json": {
+      "bytes": 144961,
+      "sha256": "05134c036b657a662150a682fa697ca987ecf885eb28ee64e7959d3eb2e61853"
+    },
+    "planning-depth-comparison.json.cases.jsonl": {
+      "bytes": 332223,
+      "sha256": "29a0a8fff0ded6763570f43a6e0e9147ebf935fb014893e755be1d7fdcc3f73b"
+    },
+    "cache-reset-300-3d.json.cases.jsonl": {
+      "bytes": 70708,
+      "sha256": "a9e9f8b6c706d95e75e536e4db7117a1f2131ae9e6637be50b1a9e90c4f63d27"
+    },
+    "cache-disabled-300-3d.json.cases.jsonl": {
+      "bytes": 74822,
+      "sha256": "50bc0a6da3f8f31f23f8702f0c1848cfe05992d886a16b568fa6aa1d6f396842"
+    },
+    "benchmark.stdout.log": {
+      "bytes": 3712,
+      "sha256": "2053ce2cb287a7cfbf2d782eb744e3d06fa6d4f868bc3dcd01864e62d65b8c7d"
+    },
+    "matched-initial-state.json": {
+      "bytes": 1733,
+      "sha256": "b39e0d90d8c6331432c9f0afd0b4345a67d3602639ad21b1fdf2bbec73f9d79e"
+    }
+  },
+  "byVariant": {
+    "phase12": {
+      "cpuMs": {
+        "min": 23023.310999999998,
+        "median": 26315.418999999976,
+        "max": 29872.537000000015,
+        "sum": 129292.71699999998
+      },
+      "wallMs": {
+        "min": 22979.759323000013,
+        "median": 27243.929046000027,
+        "max": 46485.03702900002,
+        "sum": 148958.88193800006
+      },
+      "turnP95Ms": {
+        "min": 737.6828550000001,
+        "median": 901.6178160000018,
+        "max": 1472.6826550000042,
+        "sum": 4852.520345000005
+      },
+      "turnMaxMs": {
+        "min": 1071.1869770000012,
+        "median": 1382.172807,
+        "max": 2323.73836,
+        "sum": 7549.522659000004
+      },
+      "peakRssBytes": {
+        "min": 340426752,
+        "median": 361242624,
+        "max": 372613120,
+        "sum": 1795805184
+      },
+      "sampledPeakHeapUsedBytes": {
+        "min": 179508832,
+        "median": 206605984,
+        "max": 230579968,
+        "sum": 1029455232
+      },
+      "saveBytes": {
+        "min": 4186429,
+        "median": 4382430,
+        "max": 4443672,
+        "sum": 21804278
+      },
+      "saveIntentsTerminalBytes": {
+        "min": 556124,
+        "median": 567441,
+        "max": 568151,
+        "sum": 2825443
+      },
+      "saveIntentsLiveBytes": {
+        "min": 21980,
+        "median": 26018,
+        "max": 28614,
+        "sum": 128782
+      },
+      "saveExecutionBytes": {
+        "min": 10351,
+        "median": 10586,
+        "max": 30533,
+        "sum": 72928
+      },
+      "saveQueueAllBytes": {
+        "min": 633772,
+        "median": 638784,
+        "max": 639820,
+        "sum": 3189098
+      },
+      "endpointQueueMeanPendingPerResident": {
+        "min": 0.43,
+        "median": 0.45,
+        "max": 0.5766666666666667,
+        "sum": 2.36
+      },
+      "endpointQueueMaxPendingPerResident": {
+        "min": 2,
+        "median": 3,
+        "max": 3,
+        "sum": 14
+      },
+      "endpointQueueStoredIntents": {
+        "min": 2400,
+        "median": 2400,
+        "max": 2400,
+        "sum": 12000
+      },
+      "fullBrainEvaluations": {
+        "min": 26530,
+        "median": 26806,
+        "max": 64610,
+        "sum": 171582
+      },
+      "intentCompletions": {
+        "min": 7464,
+        "median": 7519,
+        "max": 10950,
+        "sum": 41072
+      },
+      "plannedTrips": {
+        "min": 1286,
+        "median": 1392,
+        "max": 1452,
+        "sum": 6917
+      },
+      "acceptedTrips": {
+        "min": 1286,
+        "median": 1392,
+        "max": 1452,
+        "sum": 6917
+      },
+      "physicalStarts": {
+        "min": 1286,
+        "median": 1392,
+        "max": 1452,
+        "sum": 6917
+      },
+      "residentHourObservations": {
+        "min": 21600,
+        "median": 21600,
+        "max": 21600,
+        "sum": 108000
+      },
+      "criticalHungerHourObservations": {
+        "min": 0,
+        "median": 0,
+        "max": 1027,
+        "sum": 1027
+      },
+      "routineMeals": {
+        "min": 1573,
+        "median": 1712,
+        "max": 1723,
+        "sum": 8421
+      },
+      "arpFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 1,
+        "sum": 1
+      },
+      "arpObservedFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 1,
+        "sum": 1
+      },
+      "weightedCacheHitRate": null,
+      "criticalShareOfResidentHourObservations": 0.009509259259259259,
+      "saveBytesByExclusiveCategory": {
+        "actorState": {
+          "min": 348519,
+          "median": 356976,
+          "max": 357218,
+          "sum": 1776156
+        },
+        "currentExecution": {
+          "min": 10351,
+          "median": 10586,
+          "max": 30533,
+          "sum": 72928
+        },
+        "liveIntents": {
+          "min": 21980,
+          "median": 26018,
+          "max": 28614,
+          "sum": 128782
+        },
+        "terminalIntents": {
+          "min": 556124,
+          "median": 567441,
+          "max": 568151,
+          "sum": 2825443
+        },
+        "queueIndexes": {
+          "min": 24842,
+          "median": 25244,
+          "max": 25665,
+          "sum": 126038
+        },
+        "preconditions": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "dependencies": {
+          "min": 15336,
+          "median": 18936,
+          "max": 19515,
+          "sum": 91734
+        },
+        "commitments": {
+          "min": 95930,
+          "median": 97121,
+          "max": 101297,
+          "sum": 487544
+        },
+        "knowledgeAndMemory": {
+          "min": 1122936,
+          "median": 1219347,
+          "max": 1280317,
+          "sum": 6060225
+        },
+        "inventory": {
+          "min": 28529,
+          "median": 30273,
+          "max": 32404,
+          "sum": 150663
+        },
+        "economyAndHistory": {
+          "min": 1637823,
+          "median": 1725149,
+          "max": 1760051,
+          "sum": 8571493
+        },
+        "recoveryMemory": {
+          "min": 519,
+          "median": 519,
+          "max": 2106,
+          "sum": 4182
+        },
+        "other": {
+          "min": 300637,
+          "median": 301859,
+          "max": 302932,
+          "sum": 1509090
+        }
+      },
+      "arpObservedByReason": {
+        "SHOP_CLOSED": {
+          "failures": 1.0,
+          "repeatedFailures": 0.0,
+          "affectedActors": 1.0,
+          "successfulRecoveries": 0.0,
+          "decisionCalls": 2.0,
+          "decisionWallMs": 4.863406000000396,
+          "decisionCpuMs": 5.418000000001484
+        }
+      }
+    },
+    "depth1": {
+      "cpuMs": {
+        "min": 21238.021999999997,
+        "median": 26085.376000000015,
+        "max": 36344.43199999999,
+        "sum": 138321.785
+      },
+      "wallMs": {
+        "min": 21272.54292500001,
+        "median": 28503.69920900001,
+        "max": 52429.52898399999,
+        "sum": 156910.556478
+      },
+      "turnP95Ms": {
+        "min": 719.9064300000009,
+        "median": 1025.2000769999995,
+        "max": 1693.3580930000026,
+        "sum": 5428.734704
+      },
+      "turnMaxMs": {
+        "min": 1155.2003419999999,
+        "median": 1273.8136530000002,
+        "max": 2843.7764689999967,
+        "sum": 8463.751606999998
+      },
+      "peakRssBytes": {
+        "min": 342626304,
+        "median": 365289472,
+        "max": 372867072,
+        "sum": 1807224832
+      },
+      "sampledPeakHeapUsedBytes": {
+        "min": 172102368,
+        "median": 194987776,
+        "max": 211341816,
+        "sum": 975793960
+      },
+      "saveBytes": {
+        "min": 3748428,
+        "median": 3935226,
+        "max": 3988137,
+        "sum": 19553682
+      },
+      "saveIntentsTerminalBytes": {
+        "min": 58456,
+        "median": 58948,
+        "max": 60122,
+        "sum": 296249
+      },
+      "saveIntentsLiveBytes": {
+        "min": 9991,
+        "median": 13529,
+        "max": 17200,
+        "sum": 67851
+      },
+      "saveExecutionBytes": {
+        "min": 6119,
+        "median": 6947,
+        "max": 30187,
+        "sum": 59976
+      },
+      "saveQueueAllBytes": {
+        "min": 94997,
+        "median": 97283,
+        "max": 113773,
+        "sum": 501055
+      },
+      "endpointQueueMeanPendingPerResident": {
+        "min": 0.24666666666666667,
+        "median": 0.26,
+        "max": 0.47,
+        "sum": 1.53
+      },
+      "endpointQueueMaxPendingPerResident": {
+        "min": 2,
+        "median": 2,
+        "max": 3,
+        "sum": 11
+      },
+      "endpointQueueStoredIntents": {
+        "min": 334,
+        "median": 340,
+        "max": 398,
+        "sum": 1750
+      },
+      "fullBrainEvaluations": {
+        "min": 27155,
+        "median": 27394,
+        "max": 65928,
+        "sum": 175338
+      },
+      "intentCompletions": {
+        "min": 8030,
+        "median": 8182,
+        "max": 11448,
+        "sum": 44107
+      },
+      "plannedTrips": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "acceptedTrips": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "physicalStarts": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "residentHourObservations": {
+        "min": 21600,
+        "median": 21600,
+        "max": 21600,
+        "sum": 108000
+      },
+      "criticalHungerHourObservations": {
+        "min": 0,
+        "median": 0,
+        "max": 1048,
+        "sum": 1048
+      },
+      "routineMeals": {
+        "min": 1542,
+        "median": 1678,
+        "max": 1691,
+        "sum": 8261
+      },
+      "arpFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "arpObservedFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheHits": {
+        "min": 8289,
+        "median": 8597,
+        "max": 17971,
+        "sum": 52031
+      },
+      "cacheMisses": {
+        "min": 471,
+        "median": 483,
+        "max": 502,
+        "sum": 2425
+      },
+      "cachePeakPayloadBytes": {
+        "min": 38820,
+        "median": 39650,
+        "max": 41255,
+        "sum": 199274
+      },
+      "cacheEvictions": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheInvalidations": {
+        "min": 326,
+        "median": 336,
+        "max": 348,
+        "sum": 1681
+      },
+      "queueRebuilds": {
+        "min": 471,
+        "median": 483,
+        "max": 502,
+        "sum": 2425
+      },
+      "rebuildWallMs": {
+        "min": 12.094801000031794,
+        "median": 14.986976000036293,
+        "max": 28.222385000002532,
+        "sum": 86.10712300010346
+      },
+      "cacheDiskBytes": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "weightedCacheHitRate": 0.9554686352284413,
+      "criticalShareOfResidentHourObservations": 0.009703703703703704,
+      "saveBytesByExclusiveCategory": {
+        "actorState": {
+          "min": 348493,
+          "median": 357038,
+          "max": 357942,
+          "sum": 1777911
+        },
+        "currentExecution": {
+          "min": 6119,
+          "median": 6947,
+          "max": 30187,
+          "sum": 59976
+        },
+        "liveIntents": {
+          "min": 9991,
+          "median": 13529,
+          "max": 17200,
+          "sum": 67851
+        },
+        "terminalIntents": {
+          "min": 58456,
+          "median": 58948,
+          "max": 60122,
+          "sum": 296249
+        },
+        "queueIndexes": {
+          "min": 23316,
+          "median": 24339,
+          "max": 25665,
+          "sum": 122247
+        },
+        "preconditions": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "dependencies": {
+          "min": 390,
+          "median": 663,
+          "max": 975,
+          "sum": 3393
+        },
+        "commitments": {
+          "min": 95897,
+          "median": 97122,
+          "max": 101239,
+          "sum": 487407
+        },
+        "knowledgeAndMemory": {
+          "min": 1155911,
+          "median": 1267324,
+          "max": 1291014,
+          "sum": 6230755
+        },
+        "inventory": {
+          "min": 23329,
+          "median": 24416,
+          "max": 25963,
+          "sum": 123336
+        },
+        "economyAndHistory": {
+          "min": 1692073,
+          "median": 1794518,
+          "max": 1826955,
+          "sum": 8893691
+        },
+        "recoveryMemory": {
+          "min": 519,
+          "median": 519,
+          "max": 519,
+          "sum": 2595
+        },
+        "other": {
+          "min": 296631,
+          "median": 297731,
+          "max": 298751,
+          "sum": 1488271
+        }
+      },
+      "arpObservedByReason": {}
+    },
+    "depth3": {
+      "cpuMs": {
+        "min": 20237.341,
+        "median": 24840.843000000008,
+        "max": 33642.635,
+        "sum": 132719.37300000002
+      },
+      "wallMs": {
+        "min": 20126.589144999994,
+        "median": 24631.339821000012,
+        "max": 34127.469434,
+        "sum": 133837.001995
+      },
+      "turnP95Ms": {
+        "min": 679.3913259999999,
+        "median": 893.2453980000009,
+        "max": 1197.9281910000002,
+        "sum": 4667.6874560000015
+      },
+      "turnMaxMs": {
+        "min": 927.2335340000027,
+        "median": 1356.9733899999992,
+        "max": 1509.913141000001,
+        "sum": 6387.048969000003
+      },
+      "peakRssBytes": {
+        "min": 321503232,
+        "median": 349634560,
+        "max": 385900544,
+        "sum": 1732034560
+      },
+      "sampledPeakHeapUsedBytes": {
+        "min": 139569184,
+        "median": 167847480,
+        "max": 212368664,
+        "sum": 866107448
+      },
+      "saveBytes": {
+        "min": 3748428,
+        "median": 3935226,
+        "max": 3988137,
+        "sum": 19553682
+      },
+      "saveIntentsTerminalBytes": {
+        "min": 58456,
+        "median": 58948,
+        "max": 60122,
+        "sum": 296249
+      },
+      "saveIntentsLiveBytes": {
+        "min": 9991,
+        "median": 13529,
+        "max": 17200,
+        "sum": 67851
+      },
+      "saveExecutionBytes": {
+        "min": 6119,
+        "median": 6947,
+        "max": 30187,
+        "sum": 59976
+      },
+      "saveQueueAllBytes": {
+        "min": 94997,
+        "median": 97283,
+        "max": 113773,
+        "sum": 501055
+      },
+      "endpointQueueMeanPendingPerResident": {
+        "min": 0.24666666666666667,
+        "median": 0.26,
+        "max": 0.47,
+        "sum": 1.53
+      },
+      "endpointQueueMaxPendingPerResident": {
+        "min": 2,
+        "median": 2,
+        "max": 3,
+        "sum": 11
+      },
+      "endpointQueueStoredIntents": {
+        "min": 334,
+        "median": 340,
+        "max": 398,
+        "sum": 1750
+      },
+      "fullBrainEvaluations": {
+        "min": 27155,
+        "median": 27394,
+        "max": 65928,
+        "sum": 175338
+      },
+      "intentCompletions": {
+        "min": 8030,
+        "median": 8182,
+        "max": 11448,
+        "sum": 44107
+      },
+      "plannedTrips": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "acceptedTrips": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "physicalStarts": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "residentHourObservations": {
+        "min": 21600,
+        "median": 21600,
+        "max": 21600,
+        "sum": 108000
+      },
+      "criticalHungerHourObservations": {
+        "min": 0,
+        "median": 0,
+        "max": 1048,
+        "sum": 1048
+      },
+      "routineMeals": {
+        "min": 1542,
+        "median": 1678,
+        "max": 1691,
+        "sum": 8261
+      },
+      "arpFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "arpObservedFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheHits": {
+        "min": 8532,
+        "median": 8840,
+        "max": 18207,
+        "sum": 53249
+      },
+      "cacheMisses": {
+        "min": 235,
+        "median": 240,
+        "max": 250,
+        "sum": 1207
+      },
+      "cachePeakPayloadBytes": {
+        "min": 92198,
+        "median": 94152,
+        "max": 97968,
+        "sum": 473221
+      },
+      "cacheEvictions": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheInvalidations": {
+        "min": 90,
+        "median": 92,
+        "max": 96,
+        "sum": 463
+      },
+      "queueRebuilds": {
+        "min": 235,
+        "median": 240,
+        "max": 250,
+        "sum": 1207
+      },
+      "rebuildWallMs": {
+        "min": 7.544792000006851,
+        "median": 7.749290999980985,
+        "max": 41.9427279999951,
+        "sum": 73.4413159999823
+      },
+      "cacheDiskBytes": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "weightedCacheHitRate": 0.9778353165858675,
+      "criticalShareOfResidentHourObservations": 0.009703703703703704,
+      "saveBytesByExclusiveCategory": {
+        "actorState": {
+          "min": 348493,
+          "median": 357038,
+          "max": 357942,
+          "sum": 1777911
+        },
+        "currentExecution": {
+          "min": 6119,
+          "median": 6947,
+          "max": 30187,
+          "sum": 59976
+        },
+        "liveIntents": {
+          "min": 9991,
+          "median": 13529,
+          "max": 17200,
+          "sum": 67851
+        },
+        "terminalIntents": {
+          "min": 58456,
+          "median": 58948,
+          "max": 60122,
+          "sum": 296249
+        },
+        "queueIndexes": {
+          "min": 23316,
+          "median": 24339,
+          "max": 25665,
+          "sum": 122247
+        },
+        "preconditions": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "dependencies": {
+          "min": 390,
+          "median": 663,
+          "max": 975,
+          "sum": 3393
+        },
+        "commitments": {
+          "min": 95897,
+          "median": 97122,
+          "max": 101239,
+          "sum": 487407
+        },
+        "knowledgeAndMemory": {
+          "min": 1155911,
+          "median": 1267324,
+          "max": 1291014,
+          "sum": 6230755
+        },
+        "inventory": {
+          "min": 23329,
+          "median": 24416,
+          "max": 25963,
+          "sum": 123336
+        },
+        "economyAndHistory": {
+          "min": 1692073,
+          "median": 1794518,
+          "max": 1826955,
+          "sum": 8893691
+        },
+        "recoveryMemory": {
+          "min": 519,
+          "median": 519,
+          "max": 519,
+          "sum": 2595
+        },
+        "other": {
+          "min": 296631,
+          "median": 297731,
+          "max": 298751,
+          "sum": 1488271
+        }
+      },
+      "arpObservedByReason": {}
+    },
+    "depth5": {
+      "cpuMs": {
+        "min": 24321.587,
+        "median": 25194.736999999994,
+        "max": 33732.797,
+        "sum": 136684.943
+      },
+      "wallMs": {
+        "min": 23320.996988999996,
+        "median": 25487.88845799996,
+        "max": 35639.946043,
+        "sum": 138462.08699099996
+      },
+      "turnP95Ms": {
+        "min": 719.5561159999997,
+        "median": 837.8274970000002,
+        "max": 1325.5845039999986,
+        "sum": 4725.749394999999
+      },
+      "turnMaxMs": {
+        "min": 1206.899167,
+        "median": 1293.7258790000014,
+        "max": 1933.0605539999997,
+        "sum": 7289.881584999999
+      },
+      "peakRssBytes": {
+        "min": 331681792,
+        "median": 361508864,
+        "max": 391389184,
+        "sum": 1816219648
+      },
+      "sampledPeakHeapUsedBytes": {
+        "min": 175779552,
+        "median": 194000576,
+        "max": 202813936,
+        "sum": 948760600
+      },
+      "saveBytes": {
+        "min": 3748428,
+        "median": 3935226,
+        "max": 3988137,
+        "sum": 19553682
+      },
+      "saveIntentsTerminalBytes": {
+        "min": 58456,
+        "median": 58948,
+        "max": 60122,
+        "sum": 296249
+      },
+      "saveIntentsLiveBytes": {
+        "min": 9991,
+        "median": 13529,
+        "max": 17200,
+        "sum": 67851
+      },
+      "saveExecutionBytes": {
+        "min": 6119,
+        "median": 6947,
+        "max": 30187,
+        "sum": 59976
+      },
+      "saveQueueAllBytes": {
+        "min": 94997,
+        "median": 97283,
+        "max": 113773,
+        "sum": 501055
+      },
+      "endpointQueueMeanPendingPerResident": {
+        "min": 0.24666666666666667,
+        "median": 0.26,
+        "max": 0.47,
+        "sum": 1.53
+      },
+      "endpointQueueMaxPendingPerResident": {
+        "min": 2,
+        "median": 2,
+        "max": 3,
+        "sum": 11
+      },
+      "endpointQueueStoredIntents": {
+        "min": 334,
+        "median": 340,
+        "max": 398,
+        "sum": 1750
+      },
+      "fullBrainEvaluations": {
+        "min": 27155,
+        "median": 27394,
+        "max": 65928,
+        "sum": 175338
+      },
+      "intentCompletions": {
+        "min": 8030,
+        "median": 8182,
+        "max": 11448,
+        "sum": 44107
+      },
+      "plannedTrips": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "acceptedTrips": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "physicalStarts": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "residentHourObservations": {
+        "min": 21600,
+        "median": 21600,
+        "max": 21600,
+        "sum": 108000
+      },
+      "criticalHungerHourObservations": {
+        "min": 0,
+        "median": 0,
+        "max": 1048,
+        "sum": 1048
+      },
+      "routineMeals": {
+        "min": 1542,
+        "median": 1678,
+        "max": 1691,
+        "sum": 8261
+      },
+      "arpFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "arpObservedFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheHits": {
+        "min": 8625,
+        "median": 8932,
+        "max": 18297,
+        "sum": 53712
+      },
+      "cacheMisses": {
+        "min": 145,
+        "median": 148,
+        "max": 154,
+        "sum": 744
+      },
+      "cachePeakPayloadBytes": {
+        "min": 145432,
+        "median": 148510,
+        "max": 154528,
+        "sum": 746436
+      },
+      "cacheEvictions": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheInvalidations": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "queueRebuilds": {
+        "min": 145,
+        "median": 148,
+        "max": 154,
+        "sum": 744
+      },
+      "rebuildWallMs": {
+        "min": 7.017874000000006,
+        "median": 7.16653499999893,
+        "max": 7.3157659999992575,
+        "sum": 35.85261199999741
+      },
+      "cacheDiskBytes": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "weightedCacheHitRate": 0.9863375936535919,
+      "criticalShareOfResidentHourObservations": 0.009703703703703704,
+      "saveBytesByExclusiveCategory": {
+        "actorState": {
+          "min": 348493,
+          "median": 357038,
+          "max": 357942,
+          "sum": 1777911
+        },
+        "currentExecution": {
+          "min": 6119,
+          "median": 6947,
+          "max": 30187,
+          "sum": 59976
+        },
+        "liveIntents": {
+          "min": 9991,
+          "median": 13529,
+          "max": 17200,
+          "sum": 67851
+        },
+        "terminalIntents": {
+          "min": 58456,
+          "median": 58948,
+          "max": 60122,
+          "sum": 296249
+        },
+        "queueIndexes": {
+          "min": 23316,
+          "median": 24339,
+          "max": 25665,
+          "sum": 122247
+        },
+        "preconditions": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "dependencies": {
+          "min": 390,
+          "median": 663,
+          "max": 975,
+          "sum": 3393
+        },
+        "commitments": {
+          "min": 95897,
+          "median": 97122,
+          "max": 101239,
+          "sum": 487407
+        },
+        "knowledgeAndMemory": {
+          "min": 1155911,
+          "median": 1267324,
+          "max": 1291014,
+          "sum": 6230755
+        },
+        "inventory": {
+          "min": 23329,
+          "median": 24416,
+          "max": 25963,
+          "sum": 123336
+        },
+        "economyAndHistory": {
+          "min": 1692073,
+          "median": 1794518,
+          "max": 1826955,
+          "sum": 8893691
+        },
+        "recoveryMemory": {
+          "min": 519,
+          "median": 519,
+          "max": 519,
+          "sum": 2595
+        },
+        "other": {
+          "min": 296631,
+          "median": 297731,
+          "max": 298751,
+          "sum": 1488271
+        }
+      },
+      "arpObservedByReason": {}
+    },
+    "reset": {
+      "cpuMs": {
+        "min": 21273.896,
+        "median": 25655.69,
+        "max": 39185.468,
+        "sum": 137269.817
+      },
+      "wallMs": {
+        "min": 23424.486892999994,
+        "median": 29129.820709999985,
+        "max": 57996.475739999994,
+        "sum": 168361.61590199996
+      },
+      "turnP95Ms": {
+        "min": 774.6107230000016,
+        "median": 879.6392730000007,
+        "max": 1797.838842000001,
+        "sum": 5352.521770000005
+      },
+      "turnMaxMs": {
+        "min": 1258.8710509999983,
+        "median": 1586.2332070000011,
+        "max": 2255.812098,
+        "sum": 8232.992115
+      },
+      "peakRssBytes": {
+        "min": 281210880,
+        "median": 309297152,
+        "max": 318345216,
+        "sum": 1529638912
+      },
+      "sampledPeakHeapUsedBytes": {
+        "min": 122611216,
+        "median": 138468624,
+        "max": 149940728,
+        "sum": 692315312
+      },
+      "saveBytes": {
+        "min": 3748428,
+        "median": 3935226,
+        "max": 3988137,
+        "sum": 19553682
+      },
+      "physicalStarts": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "residentHourObservations": {
+        "min": 21600,
+        "median": 21600,
+        "max": 21600,
+        "sum": 108000
+      },
+      "criticalHungerHourObservations": {
+        "min": 0,
+        "median": 0,
+        "max": 1048,
+        "sum": 1048
+      },
+      "arpFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheHits": {
+        "min": 8396,
+        "median": 8704,
+        "max": 18075,
+        "sum": 52567
+      },
+      "cacheMisses": {
+        "min": 367,
+        "median": 376,
+        "max": 391,
+        "sum": 1889
+      },
+      "cachePeakPayloadBytes": {
+        "min": 91928,
+        "median": 93876,
+        "max": 97680,
+        "sum": 471832
+      },
+      "cacheEvictions": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheInvalidations": {
+        "min": 90,
+        "median": 92,
+        "max": 96,
+        "sum": 463
+      },
+      "queueRebuilds": {
+        "min": 367,
+        "median": 376,
+        "max": 391,
+        "sum": 1889
+      },
+      "rebuildWallMs": {
+        "min": 10.761426000014922,
+        "median": 15.25889499999812,
+        "max": 51.33378299999822,
+        "sum": 136.69218500000227
+      },
+      "cacheDiskBytes": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "firstHourAfterBoundaryQueueRebuilds": {
+        "min": 132,
+        "median": 136,
+        "max": 141,
+        "sum": 682
+      },
+      "firstHourAfterBoundaryRebuildWallMs": {
+        "min": 2.832613000000947,
+        "median": 4.35888800000339,
+        "max": 41.3407710000065,
+        "sum": 56.39966700001105
+      },
+      "rebuildsPerLogicalHourAfterBoundary": {
+        "min": 3.1714285714285713,
+        "median": 3.2714285714285714,
+        "max": 3.3857142857142857,
+        "sum": 16.357142857142858
+      },
+      "weightedCacheHitRate": 0.96531144410166,
+      "criticalShareOfResidentHourObservations": 0.009703703703703704
+    },
+    "disabled": {
+      "cpuMs": {
+        "min": 23252.598,
+        "median": 25530.438,
+        "max": 30961.627,
+        "sum": 130558.944
+      },
+      "wallMs": {
+        "min": 23267.615956,
+        "median": 25688.79427899997,
+        "max": 32083.310962000018,
+        "sum": 132288.79639099998
+      },
+      "turnP95Ms": {
+        "min": 733.2418580000012,
+        "median": 818.5055190000021,
+        "max": 1150.7184740000012,
+        "sum": 4322.0624650000045
+      },
+      "turnMaxMs": {
+        "min": 1192.7533409999996,
+        "median": 1295.4250649999994,
+        "max": 2202.6715939999995,
+        "sum": 7434.1480049999955
+      },
+      "peakRssBytes": {
+        "min": 305344512,
+        "median": 320770048,
+        "max": 363651072,
+        "sum": 1662676992
+      },
+      "sampledPeakHeapUsedBytes": {
+        "min": 141669288,
+        "median": 152421240,
+        "max": 195179312,
+        "sum": 808493664
+      },
+      "saveBytes": {
+        "min": 3748428,
+        "median": 3935226,
+        "max": 3988137,
+        "sum": 19553682
+      },
+      "physicalStarts": {
+        "min": 1509,
+        "median": 1652,
+        "max": 1684,
+        "sum": 8148
+      },
+      "residentHourObservations": {
+        "min": 21600,
+        "median": 21600,
+        "max": 21600,
+        "sum": 108000
+      },
+      "criticalHungerHourObservations": {
+        "min": 0,
+        "median": 0,
+        "max": 1048,
+        "sum": 1048
+      },
+      "arpFailures": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheHits": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheMisses": {
+        "min": 8772,
+        "median": 9080,
+        "max": 18442,
+        "sum": 54456
+      },
+      "cachePeakPayloadBytes": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheEvictions": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "cacheInvalidations": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "queueRebuilds": {
+        "min": 8772,
+        "median": 9080,
+        "max": 18442,
+        "sum": 54456
+      },
+      "rebuildWallMs": {
+        "min": 47.4697450002011,
+        "median": 53.036374999997406,
+        "max": 84.69476499997688,
+        "sum": 291.17001700014396
+      },
+      "cacheDiskBytes": {
+        "min": 0,
+        "median": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "firstHourAfterBoundaryQueueRebuilds": {
+        "min": 132,
+        "median": 136,
+        "max": 141,
+        "sum": 682
+      },
+      "firstHourAfterBoundaryRebuildWallMs": {
+        "min": 0.6026639999995496,
+        "median": 1.166076000000885,
+        "max": 1.5422999999987042,
+        "sum": 5.545646999994915
+      },
+      "rebuildsPerLogicalHourAfterBoundary": {
+        "min": 116.92857142857143,
+        "median": 121.2,
+        "max": 255.17142857142858,
+        "sum": 735.4571428571429
+      },
+      "weightedCacheHitRate": 0.0,
+      "criticalShareOfResidentHourObservations": 0.009703703703703704
+    }
+  },
+  "phase12VsPhase13Depth3Paired": {
+    "cases": [
+      {
+        "seed": "phase06-endurance-v1",
+        "saveBytesRecovered": 438001,
+        "saveReductionFraction": 0.10462401249370287,
+        "cpuChangeMs": 3770.097999999987,
+        "physicalStartsChange": 223
+      },
+      {
+        "seed": "phase13-coast",
+        "saveBytesRecovered": 447204,
+        "saveReductionFraction": 0.10204475599153894,
+        "cpuChangeMs": 6464.352000000006,
+        "physicalStartsChange": 234
+      },
+      {
+        "seed": "phase13-forest",
+        "saveBytesRecovered": 449272,
+        "saveReductionFraction": 0.10124647063184845,
+        "cpuChangeMs": -6078.077999999976,
+        "physicalStartsChange": 227
+      },
+      {
+        "seed": "phase13-wetland",
+        "saveBytesRecovered": 439145,
+        "saveReductionFraction": 0.10085229947698135,
+        "cpuChangeMs": 1707.793000000016,
+        "physicalStartsChange": 292
+      },
+      {
+        "seed": "phase13-island",
+        "saveBytesRecovered": 476974,
+        "saveReductionFraction": 0.10733780531056297,
+        "cpuChangeMs": -2437.5090000000055,
+        "physicalStartsChange": 255
+      }
+    ],
+    "medianSaveBytesRecovered": 447204,
+    "medianSaveReductionFraction": 0.10204475599153894
+  }
+}

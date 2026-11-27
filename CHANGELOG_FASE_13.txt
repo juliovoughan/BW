@@ -1,0 +1,30 @@
+BLACKWATER ENGINE — FASE 13
+Estado canónico, cache de ações e estabilização
+
+IMPLEMENTADO
+- Janelas futuras de trabalho reconstruídas a partir do contrato e mantidas
+  fora do save. Limpeza, corrupção e profundidade do cache não mudam a
+  execução admitida nem o RNG canónico nos cenários verificados.
+- Poda de resultados terminais sem referências. Compromissos, dependências
+  necessárias e execução física permanecem recuperáveis.
+- Viagens do jogador admitidas pelo motor de mobilidade persistente no modo
+  phase13. Ação de compra em curso retomada sem repetir viagem ou débito.
+- O balcão reavalia o défice alimentar previsto a partir de bens possuídos.
+  A suspensão de compra e a memória do ARP partilham o prazo confirmado.
+
+VALIDAÇÃO
+- 757 testes em 116 ficheiros, TypeScript, conteúdo e build aprovados.
+- 30 execuções finais com 300 habitantes, três dias e cinco seeds. Em cada
+  seed, profundidades 1/3/5, cache limpo durante a execução e cache desativado
+  produziram o mesmo SHA-256 final e as mesmas 72 leituras horárias.
+- Save mediano da Fase 12 para a 13: 4.382.430 → 3.935.226 B (−10,2%).
+  Fila persistente mediana: 638.784 → 97.283 B (−84,8%).
+- CPU mediano: 26,32 → 24,84 s, com aumento em três dos cinco pares.
+- Pernas com movimento: 6.917 → 8.148. Leituras de fome >=90:
+  1.027 → 1.048 em 108.000. O quarto dia histórico fica fora da janela.
+
+ESTADO E ACESSO
+O modo phase13 é opt-in. O cache cobre as janelas de trabalho derivadas.
+PHASE13.md contém comandos e migração, e artifacts/phases/phase-13/ guarda
+o relatório da fase, dados brutos, comparações e recomendações.
+CHANGELOG_E_TESTES.txt conserva o índice histórico das fases anteriores.

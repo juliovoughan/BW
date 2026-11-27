@@ -4,6 +4,10 @@ Protótipo original de uma engine de simulação persistente, determinística e 
 
 O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo completo descrito na visão de longo prazo.
 
+## Fase 13 — execução canónica e cache de ações
+
+O modo `phase13` distingue compromissos e execução admitida de janelas de trabalho calculadas para a fila futura. A limpeza do cache força a reconstrução local, e o contrato valida a próxima janela antes da admissão. A compra preventiva reavalia o défice alimentar e o resolvedor confirma a falha observada junto da suspensão e do prazo do ARP. [Execução e verificação](PHASE13.md) · [Changelog em TXT](CHANGELOG_FASE_13.txt)
+
 ## Fase 12 — intenções, ações e conhecimento
 
 O modo `phase12` ativa a fila persistente dos residentes. Rotinas, objetivos pessoais, ARP e previsão alimentar passam pelo mesmo contrato de compra de comida. A fila também coordena refeições, aproximação, trabalho, descanso, abrigo e interações representativas. A disponibilidade real é verificada na execução, e a reação antecipada de cada residente depende da informação a que teve acesso. [Como executar e migrar](PHASE12.md) · [Changelog em TXT](CHANGELOG_FASE_12.txt)
