@@ -14,8 +14,8 @@ IMPLEMENTADO
 - Migração explícita de saves da Fase 11 e persistência de ações em curso.
 
 TESTADO
-- 735 testes em 111 ficheiros, TypeScript, catálogos e build aprovados.
-- 32 testes novos, incluindo orçamento zero, 20 m de alcance, suspensão,
+- 736 testes em 111 ficheiros, TypeScript, catálogos e build aprovados.
+- 33 testes novos, incluindo orçamento zero, 20 m de alcance, suspensão,
   reposição conhecida, despedimento durante refeição e checkpoint.
 
 ENSAIOS CONFIRMADOS DE UM DIA
@@ -24,6 +24,23 @@ ENSAIOS CONFIRMADOS DE UM DIA
   4.126 → 4.233, refeições 4.136 → 4.212 e fome ≥90 em 0/72.000 leituras
   horárias por variante. Save portátil 26.426.529 → 30.303.744 bytes.
 - Dados completos em artifacts/phases/phase-12/pilot-comparison.csv.
+
+RESISTÊNCIA
+- 3.000 habitantes por 30 dias confirmados. Fome >=90 em 5,69% das
+  observações horárias, 29 de 3.014 residentes às 07h do último dia.
+- 175.317 refeições com alimento próprio, 263.203 pernas com movimento,
+  55.158 falhas do ARP, 87,73 min de CPU dos avanços confirmados e
+  368.700.066 bytes no save final.
+- A falta de disco durante a primeira gravação do dia 30 foi recuperada
+  pelo checkpoint do dia 28. A retoma voltou a executar os dois dias e
+  confirmou o checkpoint do dia 30.
+- 10.000 habitantes por um dia confirmado. 60 dias ficou por executar.
+
+DIAGNÓSTICO ALIMENTAR
+- Em quatro dias comparáveis, o pico de fome no dia 4 passou de 26,20%
+  para 40,41% das observações horárias. No balcão, repor o défice previsto
+  fez a cotação cair de três pães para um no teste isolado. O efeito sobre
+  a fome populacional continua por medir numa intervenção longa.
 
 ONDE ABRIR
 PHASE12.md — execução, migração e comandos de retoma.

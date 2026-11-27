@@ -23,3 +23,9 @@ NODE_OPTIONS='--max-old-space-size=5120' node --import tsx tools/benchmark/phase
 ```
 
 Use o mesmo diretório, fingerprint do runtime e configuração ao retomar. O manifesto confirma o último checkpoint recuperável. O processo precisa de estar ativo para o ensaio avançar. [Resultados e estado de execução](artifacts/phases/phase-12/phase-summary.md) · [Caminhos fora da fila](artifacts/phases/phase-12/legacy-bypasses.md)
+
+O ensaio registado em `/workspace/phase12-runs/3000-30d` concluiu os 30 dias e teve o save final verificado por restauro independente. O controlo de quatro dias usou o workload `phase11` na mesma revisão e conservou a seed e os parâmetros iniciais. [Série comparada](artifacts/phases/phase-12/matched-first-four-days.csv) · [Verificação do restauro](artifacts/phases/phase-12/resume-verification.json)
+
+```sh
+NODE_OPTIONS='--max-old-space-size=3840' node --import tsx tools/benchmark/phase12.ts --workload phase11 --populations 3000 --minutes 5760 --turn-minutes 60 --seed phase06-endurance-v1 --output /tmp/blackwater12-phase11-4d.json
+```

@@ -8,6 +8,8 @@ O objetivo desta versão é demonstrar a fundação técnica. Não é o jogo com
 
 O modo `phase12` ativa a fila persistente dos residentes. Rotinas, objetivos pessoais, ARP e previsão alimentar passam pelo mesmo contrato de compra de comida. A fila também coordena refeições, aproximação, trabalho, descanso, abrigo e interações representativas. A disponibilidade real é verificada na execução, e a reação antecipada de cada residente depende da informação a que teve acesso. [Como executar e migrar](PHASE12.md) · [Changelog em TXT](CHANGELOG_FASE_12.txt)
 
+Passaram 736 testes, 30 dias com 3.000 habitantes e um dia com 10.000. O save mensal foi verificado por restauro independente. O controlo dos primeiros quatro dias encontrou mais fome crítica e mais falhas do ARP na nova variante. [Resultados e limites](artifacts/phases/phase-12/phase-summary.md)
+
 ## Fase 11: orçamento, validade e deslocações
 
 Em `phase11`, o residente reserva dinheiro para despesas conhecidas, escolhe quantidades de comida com base no uso antes da validade e pode incluir uma paragem real no mercado numa viagem existente. O complemento passou a prever a cobertura dos lotes separadamente e corrigiu o ciclo de compras observado quando havia uma refeição própria disponível. Com 3.000 habitantes durante 30 dias, foram 277.492 pernas aceites e 5,60% de fome crítica horária. Na Fase 10 foram 308.729 e 4,60%, respetivamente. O modo é opt-in. [Regras e ativação](PHASE11.md) · [Changelog curto](CHANGELOG_FASE_11_LOTES.txt)

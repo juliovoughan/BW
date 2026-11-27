@@ -1,12 +1,12 @@
 # Verificações da Fase 12
 
-`npm run check` terminou com código 0, 735 testes aprovados em 111 ficheiros, typecheck, conteúdo e build aprovados. A entrega preserva 703 testes anteriores e acrescenta 32. O build registou avisos de dependência Zod e do tamanho do bundle. [Baseline e verificação](baseline.json) · [Log final](checks.log) · [Auditoria de referência](../../../AUDITORIA_REQUISITOS.md)
+`npm run check` terminou com código 0, 736 testes aprovados em 111 ficheiros, typecheck, conteúdo e build aprovados. A entrega preserva 703 testes anteriores e acrescenta 33. O build registou avisos de dependência Zod e do tamanho do bundle. [Baseline e verificação](baseline.json) · [Log final](checks.log) · [Auditoria de referência](../../../AUDITORIA_REQUISITOS.md)
 
 | Suíte | Verificações |
 | --- | --- |
 | `action12-core` | Fila limitada, pré-requisitos, prioridade, deduplicação, espera e atomicidade da validação |
 | `action12-interaction` | Distância e região por contrato, herança da prioridade e ausência de posição privada de interlocutor |
-| `action12-trade` | Orçamento zero, limite de alcance e falha transacional por stock |
+| `action12-trade` | Orçamento zero, limite de alcance, falha transacional por stock e intervenção isolada no défice previsto |
 | `knowledge12` | Oferta distante, conhecimento preservado ao sair do raio e decisão produtiva |
 | `action12-runtime` | 18 cenários reais, incluindo objetivo pessoal, alternativa conhecida, compras, deslocações, interrupção, migração e continuidade |
 

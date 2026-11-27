@@ -1,0 +1,108 @@
+{
+  "format": "blackwater-phase12-endurance-recovery-evidence",
+  "version": 1,
+  "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc",
+  "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+  "failedAttempt": {
+    "id": "4905144e-9439-4afd-82c3-66a0a10c758d",
+    "status": "FAILED_RUNTIME",
+    "errorCode": "ENOSPC",
+    "stage": "NodeCheckpointStorage.put for block 15",
+    "endedRecord": "/workspace/phase12-runs/3000-30d/attempts/4905144e-9439-4afd-82c3-66a0a10c758d/ended.json"
+  },
+  "resumedAttempt": {
+    "id": "88a6420a-c644-4d49-84f4-6e43421f3bdb",
+    "status": "PASSED",
+    "endedRecord": "/workspace/phase12-runs/3000-30d/attempts/88a6420a-c644-4d49-84f4-6e43421f3bdb/ended.json",
+    "loadedBoundary": {
+      "index": 14,
+      "slot": "b14-4905144e-9439-4afd-82c3-66a0a10c758d",
+      "commitId": "07dd7d04113e76c452cc50b75beb04f27b7a6876235a1912723f4420655b6da2",
+      "time": 40740,
+      "revision": 9406564,
+      "portableSha256": "233259493f0af8b212d5d3999fae158fd32c1a2945a1206310ccadf9e1a6aa81",
+      "portableBytes": 355895411,
+      "confirmedAt": "2026-11-26T20:23:44.039Z"
+    },
+    "recordedLoadMs": 16458.769109,
+    "finalBoundary": {
+      "index": 15,
+      "slot": "b15-88a6420a-c644-4d49-84f4-6e43421f3bdb",
+      "commitId": "a975a8999f8e1aa1396fb86619676ba75f880ed930cf57c05f7f57a9f677db81",
+      "time": 43620,
+      "revision": 9853096,
+      "portableSha256": "1a5130c6c029658d084a043d9b90af90fbb65ffd16bb16257e403a8d5fc5686f",
+      "portableBytes": 368700066,
+      "confirmedAt": "2026-11-27T07:16:01.101Z"
+    }
+  },
+  "hourlyReplay": {
+    "status": "PASSED",
+    "samplesCompared": 48,
+    "from": 40740,
+    "to": 43620,
+    "minutesPerSample": 60,
+    "fields": [
+      "at",
+      "elapsedMinutes",
+      "residents",
+      "allCitizens",
+      "brains",
+      "needs",
+      "activity",
+      "canonicalCounters",
+      "conflicts",
+      "cumulative",
+      "regions",
+      "weather",
+      "interval",
+      "scheduler",
+      "recovery.canonical",
+      "household.actions.counters except keys ending in Ms"
+    ],
+    "sha256OfCommonProjection": "77cc36560e41c2556bef4fee32df4d3e945b9824c728a57595b5e1fcf57e3a53",
+    "projectionEncoding": "UTF-8 JSON, array ordered by logical time, object keys sorted with compact separators. recovery.canonical is projected as recoveryCanonical and filtered household.actions.counters as actionCounters.",
+    "sourceStreams": [
+      {
+        "path": "/workspace/phase12-runs/3000-30d/audit09/4905144e-9439-4afd-82c3-66a0a10c758d/hourly.jsonl",
+        "sha256": "ef9436a40cb1a74e5b1f00aa4b431cd50c111445276678fdd8df3cd8021fccac"
+      },
+      {
+        "path": "/workspace/phase12-runs/3000-30d/audit09/88a6420a-c644-4d49-84f4-6e43421f3bdb/hourly.jsonl",
+        "sha256": "bee63331a2a2029eaeae02bd35a56541a7731dbb297bca629ff4de5adb10466d"
+      }
+    ],
+    "limits": "Exact agreement applies to the selected observations. The failed attempt had no committed final portable hash. Process timings and runtime-only counters are outside this comparison."
+  },
+  "independentFinalRestoration": {
+    "result": "PASSED",
+    "checkedAt": "2026-11-27T07:17:48.940Z",
+    "node": "v24.19.0",
+    "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+    "boundary": {
+      "index": 15,
+      "slot": "b15-88a6420a-c644-4d49-84f4-6e43421f3bdb",
+      "commitId": "a975a8999f8e1aa1396fb86619676ba75f880ed930cf57c05f7f57a9f677db81",
+      "time": 43620,
+      "revision": 9853096,
+      "portableSha256": "1a5130c6c029658d084a043d9b90af90fbb65ffd16bb16257e403a8d5fc5686f",
+      "portableBytes": 368700066,
+      "confirmedAt": "2026-11-27T07:16:01.101Z"
+    },
+    "loadElapsedMs": 33543.086081,
+    "hashElapsedMs": 35210.23768800001,
+    "processPeakRssBytes": 1460338688,
+    "stateHash": "1a5130c6c029658d084a043d9b90af90fbb65ffd16bb16257e403a8d5fc5686f",
+    "portableBytes": 368700066,
+    "source": "active final slot via NodeCheckpointStorage and Simulation.fromCheckpoint, no advance",
+    "verified": [
+      "active pointer",
+      "portable SHA256 and byte count",
+      "logical minute",
+      "revision",
+      "world invariants",
+      "money and nutrition conservation"
+    ]
+  },
+  "relatedArtifact": "endurance.json"
+}
