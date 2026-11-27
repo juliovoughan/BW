@@ -66,6 +66,17 @@ export function currentScheduledAction(plan: readonly ActionRequest[], at: Tick)
     && request.earliestStart !== undefined && request.earliestStart <= at && request.deadline !== undefined && at <= request.deadline);
 }
 
+/** Recheck the selected window against the actual contract before admitting it.
+ * A valid cache envelope can still contain a mistake made by its producer. */
+export function matchesScheduledWindow(input: ScheduledActionInputs, request: ScheduledWorkRequest | undefined, at: Tick): boolean {
+  const offset = Math.floor((at - input.firstShiftAt) / DAY_MINUTES);
+  const start = input.firstShiftAt + offset * DAY_MINUTES;
+  const deadline = start + input.shiftDuration - 1;
+  if (offset < 0 || offset >= input.depth || at > deadline) return request === undefined;
+  return request?.actorId === input.actorId && request.targetId === input.workplaceId
+    && request.earliestStart === Math.max(0, start) && request.deadline === deadline;
+}
+
 /** The logical scheduler can wake for the next shift without consulting any cache. */
 export function nextScheduledActionAt(world: WorldState, citizen: Citizen): Tick | undefined {
   const job = residentJob(world, citizen);

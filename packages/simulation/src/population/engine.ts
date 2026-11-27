@@ -16,7 +16,7 @@ import { pendingFoodTripStop, planFoodTripStop, resumeFoodTripStop } from '../fo
 import { deferredFoodPurchase, makeFoodPurchaseRetry, observesUsableMeal } from '../food/retry';
 import type { ActionEngine } from '../actions/engine';
 import type { ActionPlanCache } from '../actions/derived-cache';
-import { currentScheduledAction, nextScheduledActionAt, planScheduledActions, scheduledActionInputs, scheduledActionKey } from '../actions/derived-plan';
+import { currentScheduledAction, matchesScheduledWindow, nextScheduledActionAt, planScheduledActions, scheduledActionInputs, scheduledActionKey } from '../actions/derived-plan';
 import { KnowledgeView, phase12FoodProductionOpportunity } from '../actions/knowledge';
 
 export interface PopulationContext { world: WorldState; rng: RandomStreams; scheduler: WorldScheduler; resolver: StateResolver; bus: EventBus<WorldEventMap> }
@@ -688,15 +688,20 @@ export class PopulationEngine {
     const inputs = scheduledActionInputs(world, citizen, this.actionPlanDepth);
     if (!inputs) return undefined;
     const key = scheduledActionKey(inputs), cache = this.actionPlans!;
-    let plan = cache.read(citizen.id, key);
-    if (plan) this.planning.queueReuses++;
-    else {
-      const started = performance.now();
-      plan = planScheduledActions(inputs);
-      cache.write(citizen.id, key, plan);
-      this.planning.queueRebuilds++;
-      this.planning.rebuildMs += performance.now() - started;
+    const cached = cache.read(citizen.id, key);
+    if (cached) {
+      const candidate = currentScheduledAction(cached, world.time);
+      if (matchesScheduledWindow(inputs, candidate, world.time)) {
+        this.planning.queueReuses++;
+        return candidate;
+      }
+      cache.invalidate(citizen.id);
     }
+    const started = performance.now();
+    const plan = planScheduledActions(inputs);
+    cache.write(citizen.id, key, plan);
+    this.planning.queueRebuilds++;
+    this.planning.rebuildMs += performance.now() - started;
     return currentScheduledAction(plan, world.time);
   }
 
