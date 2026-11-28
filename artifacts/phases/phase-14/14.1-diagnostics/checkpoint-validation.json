@@ -1,0 +1,850 @@
+{
+  "status": "PASSED",
+  "version": "phase14-checkpoint-validation-v1",
+  "startedAt": "2026-11-28T13:29:03.587Z",
+  "endedAt": "2026-11-28T13:30:02.710Z",
+  "source": {
+    "commit": "888237dfbd90bf7d5c79f09896ca9e963cdbfe9c",
+    "runtimeDirty": false,
+    "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+    "fingerprintFiles": 214
+  },
+  "driverSha256": "2ef1c92c1c6f1905196f685e6e0accf99a517ffaa8758cf41a0475c635d17690",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-engine/tools/audit/phase14-checkpoints.ts",
+    "--output",
+    "artifacts/phases/phase-14/14.1-diagnostics/checkpoint-validation.json",
+    "--minutes",
+    "1"
+  ],
+  "minutes": 1,
+  "node": "v24.19.0",
+  "cwd": "/workspace/blackwater-engine",
+  "nodeOptions": "--max-old-space-size=5120",
+  "cases": [
+    {
+      "status": "PASSED",
+      "id": "phase12-day2-native",
+      "source": {
+        "commit": "888237dfbd90bf7d5c79f09896ca9e963cdbfe9c",
+        "runtimeDirty": false,
+        "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+        "fingerprintFiles": 214
+      },
+      "startedAt": "2026-11-28T13:29:04.326Z",
+      "endedAt": "2026-11-28T13:29:12.482Z",
+      "sourceRun": {
+        "directory": "/workspace/phase12-runs/3000-30d",
+        "config": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase12",
+          "durationMinutes": 43200,
+          "blockMinutes": 2880,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "runtime": {
+          "commit": "7590919e96401458b9cc50b4932bb0f96d307011",
+          "runtimeDirty": true,
+          "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+          "fingerprintFiles": 210
+        },
+        "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc"
+      },
+      "sourceBoundary": {
+        "index": 1,
+        "slot": "b1-a16a942c-47c4-4db0-913f-032a74a4142c",
+        "commitId": "3d6ed6fc759b3f6b30490f39f5c81e98087b9737c7388008579868573eee71ec",
+        "time": 3300,
+        "revision": 429335,
+        "portableSha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+        "portableBytes": 42930694,
+        "confirmedAt": "2026-11-26T18:58:26.742Z"
+      },
+      "migrated": false,
+      "requestedWorkload": "phase12",
+      "restoredConfiguration": {
+        "version": 1,
+        "workload": "phase12"
+      },
+      "expectedNativePortable": {
+        "sha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+        "bytes": 42930694
+      },
+      "initial": {
+        "sha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+        "bytes": 42930694,
+        "wallMs": 1760.589916
+      },
+      "nativeHashMatches": true,
+      "essentialBefore": {
+        "time": 3300,
+        "citizenIdsSha256": "80a4e045fc71ba016efdd84da335f0c2cc595df84760eea2da8cddca3bd39550",
+        "citizenCount": 3000,
+        "conserved": {
+          "moneyCents": 1075756181,
+          "foodEquivalents": 551164,
+          "water": 186724,
+          "ovens": 65,
+          "materials": 240,
+          "industrialGoods": {
+            "standing-grain": 540000,
+            "wheat": 0,
+            "standing-timber": 270000,
+            "raw-timber": 0,
+            "industry-machine": 48,
+            "construction-equipment": 1
+          }
+        },
+        "rngSha256": "a3c82bd8f7b28527c52e7c39c4fe76dce2772e2141f2c18a8d599f94443b8310",
+        "accountsSha256": "05f23ff0b558ebefb59e495583fc902a0877d01dfc7a20c4799ac5efc51f1b2b",
+        "jobsSha256": "8b2b689ba5109111620ef3414b965272bdcf50894e008f0a94a83166239094c2",
+        "pendingIntentsSha256": "43111cdf46c5cdcf89988f990b9e5ae34b587399ad13c9196df7e95d1923d5d3",
+        "pendingCounts": {
+          "planned": 1915,
+          "active": 795,
+          "suspended": 191
+        },
+        "schedulerClock": 3300
+      },
+      "final": {
+        "sha256": "914cf1627f6f2f02de1e255394458e0231e226743b91b43ec13c27eb7ef27af6",
+        "bytes": 43114456,
+        "wallMs": 1750.704377
+      },
+      "advance": {
+        "from": 3300,
+        "to": 3301,
+        "executed": 104,
+        "minutes": 1,
+        "wallMs": 943.7208460000002,
+        "cpuUserMs": 1132.06,
+        "cpuSystemMs": 106.914
+      },
+      "integrity": "PASSED_BEFORE_AND_AFTER",
+      "conservation": "PASSED_AGAINST_ORIGINAL_MANIFEST",
+      "eventBusErrors": 0,
+      "memory": {
+        "before": {
+          "atMs": 749.043837,
+          "rss": 81502208,
+          "heapTotal": 53874688,
+          "heapUsed": 31805000,
+          "external": 5691872,
+          "arrayBuffers": 3056412,
+          "heapLimit": 5570035712,
+          "availableHeap": 5538209128
+        },
+        "after": {
+          "atMs": 8673.117282,
+          "rss": 400961536,
+          "heapTotal": 326713344,
+          "heapUsed": 209996560,
+          "external": 4848275,
+          "arrayBuffers": 2182568,
+          "heapLimit": 5570035712,
+          "availableHeap": 5359837584
+        },
+        "processMaxRssBytes": 400961536
+      },
+      "loadMs": 2756.940949,
+      "limitations": [
+        "The minimal advance is an infrastructure/usability probe, not a behavioral replay of days2\u20135.",
+        "Native restoration requires the complete portable hash and byte count, including RNG and scheduler. Migration intentionally changes workload and prunes permitted terminal action history.",
+        "Migration checks compare selected canonical components with the separately loaded native case; final hashes across different workloads are not required to match.",
+        "No source checkpoint, source progress manifest, or canonical engine file is written."
+      ]
+    },
+    {
+      "status": "PASSED",
+      "id": "phase12-day2-to-phase13",
+      "source": {
+        "commit": "888237dfbd90bf7d5c79f09896ca9e963cdbfe9c",
+        "runtimeDirty": false,
+        "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+        "fingerprintFiles": 214
+      },
+      "startedAt": "2026-11-28T13:29:13.053Z",
+      "endedAt": "2026-11-28T13:29:20.164Z",
+      "sourceRun": {
+        "directory": "/workspace/phase12-runs/3000-30d",
+        "config": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase12",
+          "durationMinutes": 43200,
+          "blockMinutes": 2880,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "runtime": {
+          "commit": "7590919e96401458b9cc50b4932bb0f96d307011",
+          "runtimeDirty": true,
+          "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+          "fingerprintFiles": 210
+        },
+        "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc"
+      },
+      "sourceBoundary": {
+        "index": 1,
+        "slot": "b1-a16a942c-47c4-4db0-913f-032a74a4142c",
+        "commitId": "3d6ed6fc759b3f6b30490f39f5c81e98087b9737c7388008579868573eee71ec",
+        "time": 3300,
+        "revision": 429335,
+        "portableSha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+        "portableBytes": 42930694,
+        "confirmedAt": "2026-11-26T18:58:26.742Z"
+      },
+      "migrated": true,
+      "requestedWorkload": "phase13",
+      "restoredConfiguration": {
+        "version": 1,
+        "workload": "phase13"
+      },
+      "expectedNativePortable": {
+        "sha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+        "bytes": 42930694
+      },
+      "initial": {
+        "sha256": "9a0c4d28bda090b0da530ae0efa960bd5e6eb11fb9d9a4d83902a467c84239ba",
+        "bytes": 37692851,
+        "wallMs": 1601.2198449999996
+      },
+      "nativeHashMatches": null,
+      "essentialBefore": {
+        "time": 3300,
+        "citizenIdsSha256": "80a4e045fc71ba016efdd84da335f0c2cc595df84760eea2da8cddca3bd39550",
+        "citizenCount": 3000,
+        "conserved": {
+          "moneyCents": 1075756181,
+          "foodEquivalents": 551164,
+          "water": 186724,
+          "ovens": 65,
+          "materials": 240,
+          "industrialGoods": {
+            "standing-grain": 540000,
+            "wheat": 0,
+            "standing-timber": 270000,
+            "raw-timber": 0,
+            "industry-machine": 48,
+            "construction-equipment": 1
+          }
+        },
+        "rngSha256": "a3c82bd8f7b28527c52e7c39c4fe76dce2772e2141f2c18a8d599f94443b8310",
+        "accountsSha256": "05f23ff0b558ebefb59e495583fc902a0877d01dfc7a20c4799ac5efc51f1b2b",
+        "jobsSha256": "8b2b689ba5109111620ef3414b965272bdcf50894e008f0a94a83166239094c2",
+        "pendingIntentsSha256": "43111cdf46c5cdcf89988f990b9e5ae34b587399ad13c9196df7e95d1923d5d3",
+        "pendingCounts": {
+          "planned": 1915,
+          "active": 795,
+          "suspended": 191
+        },
+        "schedulerClock": 3300
+      },
+      "final": {
+        "sha256": "82f1a4a425ec412df8d484e8a3c595e27fb58f0166421411f4346dad6c832652",
+        "bytes": 37859530,
+        "wallMs": 1553.1076360000006
+      },
+      "advance": {
+        "from": 3300,
+        "to": 3301,
+        "executed": 104,
+        "minutes": 1,
+        "wallMs": 1024.0603190000002,
+        "cpuUserMs": 1179.189,
+        "cpuSystemMs": 78.026
+      },
+      "integrity": "PASSED_BEFORE_AND_AFTER",
+      "conservation": "PASSED_AGAINST_ORIGINAL_MANIFEST",
+      "eventBusErrors": 0,
+      "memory": {
+        "before": {
+          "atMs": 578.411707,
+          "rss": 84025344,
+          "heapTotal": 53874688,
+          "heapUsed": 31868440,
+          "external": 5757408,
+          "arrayBuffers": 3121948,
+          "heapLimit": 5570035712,
+          "availableHeap": 5538145328
+        },
+        "after": {
+          "atMs": 7470.509749,
+          "rss": 398516224,
+          "heapTotal": 316502016,
+          "heapUsed": 218180520,
+          "external": 6346278,
+          "arrayBuffers": 3680571,
+          "heapLimit": 5570035712,
+          "availableHeap": 5351676568
+        },
+        "processMaxRssBytes": 398516224
+      },
+      "loadMs": 2003.35675,
+      "limitations": [
+        "The minimal advance is an infrastructure/usability probe, not a behavioral replay of days2\u20135.",
+        "Native restoration requires the complete portable hash and byte count, including RNG and scheduler. Migration intentionally changes workload and prunes permitted terminal action history.",
+        "Migration checks compare selected canonical components with the separately loaded native case; final hashes across different workloads are not required to match.",
+        "No source checkpoint, source progress manifest, or canonical engine file is written."
+      ]
+    },
+    {
+      "status": "PASSED",
+      "id": "phase12-day4-native",
+      "source": {
+        "commit": "888237dfbd90bf7d5c79f09896ca9e963cdbfe9c",
+        "runtimeDirty": false,
+        "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+        "fingerprintFiles": 214
+      },
+      "startedAt": "2026-11-28T13:29:20.729Z",
+      "endedAt": "2026-11-28T13:29:37.643Z",
+      "sourceRun": {
+        "directory": "/workspace/phase12-runs/3000-30d",
+        "config": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase12",
+          "durationMinutes": 43200,
+          "blockMinutes": 2880,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "runtime": {
+          "commit": "7590919e96401458b9cc50b4932bb0f96d307011",
+          "runtimeDirty": true,
+          "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+          "fingerprintFiles": 210
+        },
+        "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc"
+      },
+      "sourceBoundary": {
+        "index": 2,
+        "slot": "b2-7ff11966-33a1-4bec-8fa4-7b1908d9d102",
+        "commitId": "3d03dac588a0f7259b3109ab459646ae6631c5b0955c69dfaf52e7d643008c6c",
+        "time": 6180,
+        "revision": 1995169,
+        "portableSha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+        "portableBytes": 103358165,
+        "confirmedAt": "2026-11-26T19:09:27.439Z"
+      },
+      "migrated": false,
+      "requestedWorkload": "phase12",
+      "restoredConfiguration": {
+        "version": 1,
+        "workload": "phase12"
+      },
+      "expectedNativePortable": {
+        "sha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+        "bytes": 103358165
+      },
+      "initial": {
+        "sha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+        "bytes": 103358165,
+        "wallMs": 4258.936007999999
+      },
+      "nativeHashMatches": true,
+      "essentialBefore": {
+        "time": 6180,
+        "citizenIdsSha256": "80a4e045fc71ba016efdd84da335f0c2cc595df84760eea2da8cddca3bd39550",
+        "citizenCount": 3000,
+        "conserved": {
+          "moneyCents": 1075756181,
+          "foodEquivalents": 551164,
+          "water": 186724,
+          "ovens": 65,
+          "materials": 240,
+          "industrialGoods": {
+            "standing-grain": 540000,
+            "wheat": 0,
+            "standing-timber": 270000,
+            "raw-timber": 0,
+            "industry-machine": 48,
+            "construction-equipment": 1
+          }
+        },
+        "rngSha256": "8ca6ce31868f678ab794e081ea4e74cb0aaef195d3682b2d5c63423b0331c4f0",
+        "accountsSha256": "0124930476c44d2752fa547968734297d729aa46af11a28c5a54d1faa7c62895",
+        "jobsSha256": "3cefa9e78402d54e97a71219d59b13c29dca0daebfc95335a7023bdcc22eea20",
+        "pendingIntentsSha256": "d84c72b09d836ab447c46012daff4a42e7f54a983a32d2142f4a36171ef5307d",
+        "pendingCounts": {
+          "planned": 3528,
+          "active": 89,
+          "suspended": 1371
+        },
+        "schedulerClock": 6180
+      },
+      "final": {
+        "sha256": "2ebc3f9da4e6093e495c69c679e3c755d713ce51d23ffa7d09d4251dce840c92",
+        "bytes": 104096474,
+        "wallMs": 4096.125302
+      },
+      "advance": {
+        "from": 6180,
+        "to": 6181,
+        "executed": 106,
+        "minutes": 1,
+        "wallMs": 3472.3125070000006,
+        "cpuUserMs": 3892.042,
+        "cpuSystemMs": 263.305
+      },
+      "integrity": "PASSED_BEFORE_AND_AFTER",
+      "conservation": "PASSED_AGAINST_ORIGINAL_MANIFEST",
+      "eventBusErrors": 0,
+      "memory": {
+        "before": {
+          "atMs": 606.432926,
+          "rss": 82227200,
+          "heapTotal": 53612544,
+          "heapUsed": 31744104,
+          "external": 5757408,
+          "arrayBuffers": 3121948,
+          "heapLimit": 5570035712,
+          "availableHeap": 5538267432
+        },
+        "after": {
+          "atMs": 17366.400492,
+          "rss": 777940992,
+          "heapTotal": 690049024,
+          "heapUsed": 572999688,
+          "external": 5204120,
+          "arrayBuffers": 2538413,
+          "heapLimit": 5570035712,
+          "availableHeap": 4992281872
+        },
+        "processMaxRssBytes": 777940992
+      },
+      "loadMs": 3671.283801,
+      "limitations": [
+        "The minimal advance is an infrastructure/usability probe, not a behavioral replay of days2\u20135.",
+        "Native restoration requires the complete portable hash and byte count, including RNG and scheduler. Migration intentionally changes workload and prunes permitted terminal action history.",
+        "Migration checks compare selected canonical components with the separately loaded native case; final hashes across different workloads are not required to match.",
+        "No source checkpoint, source progress manifest, or canonical engine file is written."
+      ]
+    },
+    {
+      "status": "PASSED",
+      "id": "phase12-day4-to-phase13",
+      "source": {
+        "commit": "888237dfbd90bf7d5c79f09896ca9e963cdbfe9c",
+        "runtimeDirty": false,
+        "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+        "fingerprintFiles": 214
+      },
+      "startedAt": "2026-11-28T13:29:38.311Z",
+      "endedAt": "2026-11-28T13:29:55.894Z",
+      "sourceRun": {
+        "directory": "/workspace/phase12-runs/3000-30d",
+        "config": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase12",
+          "durationMinutes": 43200,
+          "blockMinutes": 2880,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "runtime": {
+          "commit": "7590919e96401458b9cc50b4932bb0f96d307011",
+          "runtimeDirty": true,
+          "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+          "fingerprintFiles": 210
+        },
+        "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc"
+      },
+      "sourceBoundary": {
+        "index": 2,
+        "slot": "b2-7ff11966-33a1-4bec-8fa4-7b1908d9d102",
+        "commitId": "3d03dac588a0f7259b3109ab459646ae6631c5b0955c69dfaf52e7d643008c6c",
+        "time": 6180,
+        "revision": 1995169,
+        "portableSha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+        "portableBytes": 103358165,
+        "confirmedAt": "2026-11-26T19:09:27.439Z"
+      },
+      "migrated": true,
+      "requestedWorkload": "phase13",
+      "restoredConfiguration": {
+        "version": 1,
+        "workload": "phase13"
+      },
+      "expectedNativePortable": {
+        "sha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+        "bytes": 103358165
+      },
+      "initial": {
+        "sha256": "1a3bd874177d4d3cd0b33c3aeb8361a2a1133d59a9e9891936861c1c7dcc2e55",
+        "bytes": 98277890,
+        "wallMs": 3968.9107969999995
+      },
+      "nativeHashMatches": null,
+      "essentialBefore": {
+        "time": 6180,
+        "citizenIdsSha256": "80a4e045fc71ba016efdd84da335f0c2cc595df84760eea2da8cddca3bd39550",
+        "citizenCount": 3000,
+        "conserved": {
+          "moneyCents": 1075756181,
+          "foodEquivalents": 551164,
+          "water": 186724,
+          "ovens": 65,
+          "materials": 240,
+          "industrialGoods": {
+            "standing-grain": 540000,
+            "wheat": 0,
+            "standing-timber": 270000,
+            "raw-timber": 0,
+            "industry-machine": 48,
+            "construction-equipment": 1
+          }
+        },
+        "rngSha256": "8ca6ce31868f678ab794e081ea4e74cb0aaef195d3682b2d5c63423b0331c4f0",
+        "accountsSha256": "0124930476c44d2752fa547968734297d729aa46af11a28c5a54d1faa7c62895",
+        "jobsSha256": "3cefa9e78402d54e97a71219d59b13c29dca0daebfc95335a7023bdcc22eea20",
+        "pendingIntentsSha256": "d84c72b09d836ab447c46012daff4a42e7f54a983a32d2142f4a36171ef5307d",
+        "pendingCounts": {
+          "planned": 3528,
+          "active": 89,
+          "suspended": 1371
+        },
+        "schedulerClock": 6180
+      },
+      "final": {
+        "sha256": "689f5cb803d251a0bf5e229e80df3c2ce3518c5ef354b4c80f97a942fcf18d24",
+        "bytes": 98977419,
+        "wallMs": 3859.592987000002
+      },
+      "advance": {
+        "from": 6180,
+        "to": 6181,
+        "executed": 106,
+        "minutes": 1,
+        "wallMs": 4482.668264,
+        "cpuUserMs": 4233.207,
+        "cpuSystemMs": 864.73
+      },
+      "integrity": "PASSED_BEFORE_AND_AFTER",
+      "conservation": "PASSED_AGAINST_ORIGINAL_MANIFEST",
+      "eventBusErrors": 0,
+      "memory": {
+        "before": {
+          "atMs": 647.351527,
+          "rss": 83189760,
+          "heapTotal": 54398976,
+          "heapUsed": 31806104,
+          "external": 5757408,
+          "arrayBuffers": 3121948,
+          "heapLimit": 5570035712,
+          "availableHeap": 5538212360
+        },
+        "after": {
+          "atMs": 18092.587559,
+          "rss": 742236160,
+          "heapTotal": 658210816,
+          "heapUsed": 525852824,
+          "external": 6209561,
+          "arrayBuffers": 3543854,
+          "heapLimit": 5570035712,
+          "availableHeap": 5037128856
+        },
+        "processMaxRssBytes": 742236160
+      },
+      "loadMs": 3893.031411,
+      "limitations": [
+        "The minimal advance is an infrastructure/usability probe, not a behavioral replay of days2\u20135.",
+        "Native restoration requires the complete portable hash and byte count, including RNG and scheduler. Migration intentionally changes workload and prunes permitted terminal action history.",
+        "Migration checks compare selected canonical components with the separately loaded native case; final hashes across different workloads are not required to match.",
+        "No source checkpoint, source progress manifest, or canonical engine file is written."
+      ]
+    },
+    {
+      "status": "PASSED",
+      "id": "phase11-lots-day2-native",
+      "source": {
+        "commit": "f41b6850dd9905dfe0d7324fa9b9f38ee0182ab9",
+        "runtimeDirty": false,
+        "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+        "fingerprintFiles": 214
+      },
+      "startedAt": "2026-11-28T13:29:56.542Z",
+      "endedAt": "2026-11-28T13:30:02.665Z",
+      "sourceRun": {
+        "directory": "/workspace/blackwater11-lots-runs/candidate-3000-30d",
+        "config": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase11",
+          "durationMinutes": 43200,
+          "blockMinutes": 1440,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "runtime": {
+          "commit": "5c2f1acbdaf8cfa5c1c1a2fc638289b017c01965",
+          "runtimeDirty": false,
+          "runtimeSha256": "a5196a83b7ba826e739bdd5853ce76bb300a403f496672dbe7747e51efe0e8c4",
+          "fingerprintFiles": 197
+        },
+        "runId": "ae55f709-4b60-4e92-926d-6d389a147f7f"
+      },
+      "sourceBoundary": {
+        "index": 2,
+        "slot": "b2-668205a1-4628-4b11-8b24-43be7e2659b2",
+        "commitId": "331d96b74b2190e7395e97c18a8429a668e4e2bafff99d98ec01600f28674b6d",
+        "time": 3300,
+        "revision": 416045,
+        "portableSha256": "db0441d2cd0bbacc1dac88e38229918b0b5adf7fb1abf0f392d22b813cbaff93",
+        "portableBytes": 35801861,
+        "confirmedAt": "2026-11-20T18:47:47.857Z"
+      },
+      "migrated": false,
+      "requestedWorkload": "phase11",
+      "restoredConfiguration": {
+        "version": 1,
+        "workload": "phase11"
+      },
+      "expectedNativePortable": {
+        "sha256": "db0441d2cd0bbacc1dac88e38229918b0b5adf7fb1abf0f392d22b813cbaff93",
+        "bytes": 35801861
+      },
+      "initial": {
+        "sha256": "db0441d2cd0bbacc1dac88e38229918b0b5adf7fb1abf0f392d22b813cbaff93",
+        "bytes": 35801861,
+        "wallMs": 1634.439837
+      },
+      "nativeHashMatches": true,
+      "essentialBefore": {
+        "time": 3300,
+        "citizenIdsSha256": "80a4e045fc71ba016efdd84da335f0c2cc595df84760eea2da8cddca3bd39550",
+        "citizenCount": 3000,
+        "conserved": {
+          "moneyCents": 1075756181,
+          "foodEquivalents": 551164,
+          "water": 186724,
+          "ovens": 65,
+          "materials": 240,
+          "industrialGoods": {
+            "standing-grain": 540000,
+            "wheat": 0,
+            "standing-timber": 270000,
+            "raw-timber": 0,
+            "industry-machine": 48,
+            "construction-equipment": 1
+          }
+        },
+        "rngSha256": "10b2673b5aa9965a0180d9275181bd0a4a1f5f1ff84bbe0001c660f14de6f1b3",
+        "accountsSha256": "fd55b7cba506ba74da3c8d551bab4fc35e09778f80469ee637ef26d656d27bcc",
+        "jobsSha256": "8109e70c042ccc6a747527a35b6ac6a4df8fee0b2a5419b8c463a67e3fbab6f3",
+        "pendingIntentsSha256": "10f1734dbf4cc0dd710a1ac1c60fcbbfc8d1b7eab818eabc8c3fde32ccbc726a",
+        "pendingCounts": {},
+        "schedulerClock": 3300
+      },
+      "final": {
+        "sha256": "c07fabbf1979c68f8d39e7526b591131ee22e7fa4f71c3c6ca3438ab4f4f6962",
+        "bytes": 35801229,
+        "wallMs": 1361.6838419999995
+      },
+      "advance": {
+        "from": 3300,
+        "to": 3301,
+        "executed": 43,
+        "minutes": 1,
+        "wallMs": 241.84741699999995,
+        "cpuUserMs": 306.207,
+        "cpuSystemMs": 1.846
+      },
+      "integrity": "PASSED_BEFORE_AND_AFTER",
+      "conservation": "PASSED_AGAINST_ORIGINAL_MANIFEST",
+      "eventBusErrors": 0,
+      "memory": {
+        "before": {
+          "atMs": 626.841883,
+          "rss": 84537344,
+          "heapTotal": 54398976,
+          "heapUsed": 32198024,
+          "external": 5898095,
+          "arrayBuffers": 3262635,
+          "heapLimit": 5570035712,
+          "availableHeap": 5537821048
+        },
+        "after": {
+          "atMs": 6609.032154,
+          "rss": 349204480,
+          "heapTotal": 269762560,
+          "heapUsed": 189926672,
+          "external": 7382467,
+          "arrayBuffers": 4716760,
+          "heapLimit": 5570035712,
+          "availableHeap": 5379963352
+        },
+        "processMaxRssBytes": 350474240
+      },
+      "loadMs": 2092.6814569999997,
+      "limitations": [
+        "The minimal advance is an infrastructure/usability probe, not a behavioral replay of days2\u20135.",
+        "Native restoration requires the complete portable hash and byte count, including RNG and scheduler. Migration intentionally changes workload and prunes permitted terminal action history.",
+        "Migration checks compare selected canonical components with the separately loaded native case; final hashes across different workloads are not required to match.",
+        "No source checkpoint, source progress manifest, or canonical engine file is written."
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "day": 2,
+      "status": "PASSED",
+      "comparison": "Same logical time, identity set, RNG, accounts, jobs, economic conservation and pending action intents before minimal advance. Full migrated hash differs by design.",
+      "nativeSha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+      "migratedSha256": "9a0c4d28bda090b0da530ae0efa960bd5e6eb11fb9d9a4d83902a467c84239ba"
+    },
+    {
+      "day": 4,
+      "status": "PASSED",
+      "comparison": "Same logical time, identity set, RNG, accounts, jobs, economic conservation and pending action intents before minimal advance. Full migrated hash differs by design.",
+      "nativeSha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+      "migratedSha256": "1a3bd874177d4d3cd0b33c3aeb8361a2a1133d59a9e9891936861c1c7dcc2e55"
+    }
+  ],
+  "executions": [
+    {
+      "id": "phase12-day2-native",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=5120",
+        "--import",
+        "tsx",
+        "/workspace/blackwater-engine/tools/audit/phase14-checkpoints.ts",
+        "--worker",
+        "phase12-day2-native",
+        "--minutes",
+        "1"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "elapsedMs": 8870.765087,
+      "stderr": ""
+    },
+    {
+      "id": "phase12-day2-to-phase13",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=5120",
+        "--import",
+        "tsx",
+        "/workspace/blackwater-engine/tools/audit/phase14-checkpoints.ts",
+        "--worker",
+        "phase12-day2-to-phase13",
+        "--minutes",
+        "1"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "elapsedMs": 7656.766304999999,
+      "stderr": ""
+    },
+    {
+      "id": "phase12-day4-native",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=5120",
+        "--import",
+        "tsx",
+        "/workspace/blackwater-engine/tools/audit/phase14-checkpoints.ts",
+        "--worker",
+        "phase12-day4-native",
+        "--minutes",
+        "1"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "elapsedMs": 17512.089209,
+      "stderr": ""
+    },
+    {
+      "id": "phase12-day4-to-phase13",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=5120",
+        "--import",
+        "tsx",
+        "/workspace/blackwater-engine/tools/audit/phase14-checkpoints.ts",
+        "--worker",
+        "phase12-day4-to-phase13",
+        "--minutes",
+        "1"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "elapsedMs": 18265.199427,
+      "stderr": ""
+    },
+    {
+      "id": "phase11-lots-day2-native",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=5120",
+        "--import",
+        "tsx",
+        "/workspace/blackwater-engine/tools/audit/phase14-checkpoints.ts",
+        "--worker",
+        "phase11-lots-day2-native",
+        "--minutes",
+        "1"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "elapsedMs": 6700.052801999998,
+      "stderr": ""
+    }
+  ],
+  "scope": "Three pinned source checkpoints; five sequential child processes; native complete hash verification, Phase12\u219213 migration checks, conservation/integrity and minimal offline advance only. No full14.1replay.",
+  "postRunMetadataPinCheck": {
+    "at": "2026-11-28T13:31:18.643116+00:00",
+    "status": "PASSED",
+    "sources": [
+      {
+        "directory": "/workspace/phase12-runs/3000-30d",
+        "status": "PASSED",
+        "progressSha256AfterProbe": "c073147afa3c9d4264002820eb17fb6cb89921cebb5dfc069909f3234541f63c",
+        "matchesPinFrom14_0": true,
+        "configuration": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase12",
+          "durationMinutes": 43200,
+          "blockMinutes": 2880,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc",
+        "historicalRuntimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a"
+      },
+      {
+        "directory": "/workspace/blackwater11-lots-runs/candidate-3000-30d",
+        "status": "PASSED",
+        "progressSha256AfterProbe": "cd8e7b7de318d2b21840c9883b2a3e4b4c54cf5ec8d5a6198b9842cc2ffcce0b",
+        "matchesPinFrom14_0": true,
+        "configuration": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase11",
+          "durationMinutes": 43200,
+          "blockMinutes": 1440,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "runId": "ae55f709-4b60-4e92-926d-6d389a147f7f",
+        "historicalRuntimeSha256": "a5196a83b7ba826e739bdd5853ce76bb300a403f496672dbe7747e51efe0e8c4"
+      }
+    ],
+    "note": "Read-only metadata cross-check after all workers exited. Source progress files match exact SHA-256 pins inspected during14.0."
+  }
+}
