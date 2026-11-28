@@ -1,0 +1,1340 @@
+{
+  "status": "PASSED",
+  "preparedSha256": "07ee03f042303c386902c83cdb3a3c16d1f910486ae701068e561cb3ce620d35",
+  "exactPatch": {
+    "module": "packages/simulation/src/actions/engine.ts",
+    "before": "world.simulationConfig?.workload === 'phase13' && intent.source === 'pns'",
+    "after": "(world.simulationConfig?.workload === 'phase13' || world.simulationConfig?.workload === 'phase12') && intent.source === 'pns'",
+    "matches": 1
+  },
+  "sameRestoredInitial": true,
+  "controlMatchesOfficialEndHash": true,
+  "firstChangedQuoteSamePriorState": true,
+  "rawDirectory": "/workspace/phase14-runs/14.1/controlled-checkout",
+  "control": {
+    "arm": "control",
+    "progressFile": "/workspace/phase14-runs/14.1/controlled-checkout/control/progress.json",
+    "runtime": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+    "initial": {
+      "sha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+      "bytes": 42930694
+    },
+    "final": {
+      "index": 3,
+      "slot": "intervention-control-3",
+      "time": 6180,
+      "commitId": "3d03dac588a0f7259b3109ab459646ae6631c5b0955c69dfaf52e7d643008c6c",
+      "portableSha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+      "portableBytes": 103358165
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "slot": "intervention-control-1",
+        "time": 3300,
+        "commitId": "3d6ed6fc759b3f6b30490f39f5c81e98087b9737c7388008579868573eee71ec",
+        "portableSha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+        "portableBytes": 42930694
+      },
+      {
+        "index": 2,
+        "slot": "intervention-control-2",
+        "time": 4740,
+        "commitId": "4aee3157f3452e07eef029b55308e34e14be150c9ef64adf6a2592bb9cc43b58",
+        "portableSha256": "7677e9cdcb89853334a98e34625c0f54d398f725afe047d18c6f1e75c677c60b",
+        "portableBytes": 75327140
+      },
+      {
+        "index": 3,
+        "slot": "intervention-control-3",
+        "time": 6180,
+        "commitId": "3d03dac588a0f7259b3109ab459646ae6631c5b0955c69dfaf52e7d643008c6c",
+        "portableSha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+        "portableBytes": 103358165
+      }
+    ],
+    "checkoutCounts": {
+      "checkoutCalls": 30751,
+      "eligibleQualitativePns": 30751,
+      "shadowQuotesEqual": 27561,
+      "shadowQuotesDiffer": 3190
+    },
+    "daily": {
+      "3": {
+        "residentHours": 72000,
+        "storedCriticalHours": 13317,
+        "rate": 0.18495833333333334,
+        "storedMean": 62.112339305555565,
+        "endCritical": 951,
+        "initialCohortCriticalHours": 13317,
+        "fixedCohortDenominator": 72000,
+        "initialCohortRate": 0.18495833333333334,
+        "consumedFoodUnits": 4250,
+        "producedFoodUnits": 3042,
+        "firstProgress": 7908,
+        "arpFailures": 9892,
+        "repeatedArp": 7484,
+        "acceptedPurchases": 1138,
+        "acceptedUnits": 3082,
+        "firstProgressByPurpose": {
+          "home": 2278,
+          "shop": 3233,
+          "training": 75,
+          "work": 2322
+        },
+        "unitsPerPurchase": 2.7082601054481548
+      },
+      "4": {
+        "residentHours": 72000,
+        "storedCriticalHours": 29096,
+        "rate": 0.4041111111111111,
+        "storedMean": 73.77034187500004,
+        "endCritical": 1452,
+        "initialCohortCriticalHours": 29096,
+        "fixedCohortDenominator": 72000,
+        "initialCohortRate": 0.4041111111111111,
+        "consumedFoodUnits": 3225,
+        "producedFoodUnits": 3024,
+        "firstProgress": 9648,
+        "arpFailures": 9875,
+        "repeatedArp": 7350,
+        "acceptedPurchases": 1080,
+        "acceptedUnits": 3013,
+        "firstProgressByPurpose": {
+          "home": 2788,
+          "shop": 4327,
+          "training": 62,
+          "work": 2471
+        },
+        "unitsPerPurchase": 2.789814814814815
+      }
+    },
+    "firstChangedQuotes": [
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3318,
+        "eventSequence": 2825,
+        "at": 3318,
+        "actorId": "npc-00992",
+        "intentId": "npc-00992:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "544a5f0420dfb2a1eba579f00522155150ab2756d5b5f9d78ea64edefa9cd505"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "1fd5afd061cce733b0cab37e64c63b77111b4943809dc4d7c77200b7ad4d8158"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444373,
+          "prefixSha256": "346b7b1e7a5b9be71250d56347fd2f92960db69aa563aee4c2a59e265cbb66df",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "1885ddd483182704038432cd26ea859b0d8396d9c7a7b06dd7e66ea2ca6410d8"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 44.835,
+            "energy": 98.695,
+            "social": 32.302,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1026,
+            "reviewAt": 1860,
+            "foodBudgetCents": 2412,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1026,
+            "purchasedUnits": 1,
+            "spentCents": 201,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3318,
+        "eventSequence": 2831,
+        "at": 3318,
+        "actorId": "npc-01237",
+        "intentId": "npc-01237:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "f82beee291e925addf3bc2a1c22a11cb2264eaab1e4ec30802709ed1e75b738b"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "abf47a94565aadb1b532686c7484b5fa9ca0db6d0fd0acb9b02257730bad6c57"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444377,
+          "prefixSha256": "b3bbf67c5d27144ce7ebea232030e0d6e1b3ce23b2afca8515aebba12997abda",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "8ebfcbb1f899f3ed98cef78e96a56692c4b51bd7eab36cd34549e7ae2f02247c"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 35.98,
+            "energy": 98.695,
+            "social": 28.722,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1990,
+            "reviewAt": 2050,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2050,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1990,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 2989,
+        "at": 3319,
+        "actorId": "npc-00462",
+        "intentId": "npc-00462:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "f7074d252e6b97d7ef4fbcc0743b776241c3d3737459fbc33ee2f62ce533291c"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "3886818430717df69393e10394a25fbf7dfd53ad3380e16581723f509359be09"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444666,
+          "prefixSha256": "153284987e848e7630153bfab0dc0baf6251d77999ce3ebeac280ee5dd8d8249",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "291d6d05cced09ae1e5317903fa52d26e656537ddab6f5db013e2cf680277d9b"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 45.105,
+            "energy": 98.605,
+            "social": 14.752,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 984,
+            "reviewAt": 1860,
+            "foodBudgetCents": 2412,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 984,
+            "purchasedUnits": 1,
+            "spentCents": 201,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3008,
+        "at": 3319,
+        "actorId": "npc-01282",
+        "intentId": "npc-01282:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "c42925ddf259f81ddb3d049258e12b032f5ed9cd5c786261cebd6c1c0da9356f"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "276fdd67843a52115973d155d966ca45b5c24706e2177e55836dcec8c2da9640"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444682,
+          "prefixSha256": "ac24edf86de71fc80173a7b1d051045efcc259156178628b6ec77f3c5611ac15",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "191a443ab6a3821742e49dc2c730e9659205d463780b6154f653a9907bcbed05"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 36.085,
+            "energy": 98.605,
+            "social": 30.728,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1989,
+            "reviewAt": 2049,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2049,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1989,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3020,
+        "at": 3319,
+        "actorId": "npc-00997",
+        "intentId": "npc-00997:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "df025bb40b72c798a751f453b02172cb1686eb3f0a3be5ae220f5575acac26c0"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "a5498eb50f9bdca1cd011097d07f8985e303dfdc7128f7addd24878e1d733dcb"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444696,
+          "prefixSha256": "76a5e72f91e3efe4db6b33a25ab520f57dff6596e4b3af70c346e59fd6c2aa96",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "c8a043d82f31dd937f2ca3d89e8726aa94e6d9333382fbbea7fc92ac276b2072"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 35.455,
+            "energy": 98.605,
+            "social": 27.284,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1986,
+            "reviewAt": 2046,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2046,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1986,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3023,
+        "at": 3319,
+        "actorId": "npc-00982",
+        "intentId": "npc-00982:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "21fb06e194d653fa9d4e66fb0488d6f9a0c6aeccc54ec367c7318427386f33b0"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "feb4c335e2080bc3bc105d88e55ef31ad5faf9cb63531a67759c7207b5bd50b6"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444699,
+          "prefixSha256": "5c6d82115c1e998754d3cd279df038ea253a0fe03c9acb9deb41cc4b13a1a425",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "cf887e310e688e35be8507929bdec4ce7448bd0ce907906f07268ce6769b50df"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 35.805,
+            "energy": 98.605,
+            "social": 23.452,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1987,
+            "reviewAt": 2047,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2047,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1987,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3026,
+        "at": 3319,
+        "actorId": "npc-01002",
+        "intentId": "npc-01002:intent:33",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "9eadd35fe17f8b5cfaac83d0d9d93dbe57b5b505e521ea412bc6f96c3aa5e2cf"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "6b9fb46d4c1d0ce59cf023fb6b09360d80b72dc514e062ffe933f2996ccc0cf4"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444702,
+          "prefixSha256": "d9f76c2aae6d96314dfe035f6be30dd54fa83b7e549bad1d9806a49f92d13a63",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "bdb3f1107caaddf0f6c6f3214fd07e8e236942a6d7852fb7a12d10cc05e64876"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 47.495,
+            "energy": 98.605,
+            "social": 38.752,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 983,
+            "reviewAt": 1860,
+            "foodBudgetCents": 2412,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 983,
+            "purchasedUnits": 1,
+            "spentCents": 201,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3029,
+        "at": 3319,
+        "actorId": "npc-02212",
+        "intentId": "npc-02212:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 2,
+          "goodId": "bread",
+          "costCents": 980,
+          "commandsSha256": "eecbd508a94735b5a923718a64bca6640d7845c6ba30195efa082b9a055899f9"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "b6a3294af356e82b845f5aebfab4f9abea3ded028468712714033459767c1ead"
+        },
+        "differs": true,
+        "chosenRule": "control",
+        "witness": {
+          "revision": 444706,
+          "prefixSha256": "721a98aaa308e8dce7645a601f5244e007991a05f0ac177ef5bbbe6651e0d2af",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "6df6d9bc7148b698692a0e8d665ff500df66cf0f6561d2a0a4a6ac6c74791a83"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 37.93,
+            "energy": 98.41,
+            "social": 41.812,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1918,
+            "reviewAt": 1980,
+            "foodBudgetCents": 4452,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1918,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      }
+    ],
+    "effectsAtFirstChangedIntent": [
+      {
+        "channel": "food-purchase",
+        "observedAt": 3318,
+        "eventSequence": 2826,
+        "at": 3318,
+        "provenance": "ACCEPTED_COMMAND",
+        "actorId": "npc-00992",
+        "intentId": "npc-00992:intent:31",
+        "parentIntentId": null,
+        "operationId": "checkout:3318:npc-00992:382",
+        "source": "action-foundation",
+        "proposalId": "actions:npc-00992:3318:444373",
+        "marketId": "work-forest-0001",
+        "goodId": "bread",
+        "quantity": 3,
+        "moneyBeforeCents": 131120,
+        "moneyAfterCents": 129650,
+        "receipts": [
+          {
+            "id": "transaction:37565",
+            "at": 3318,
+            "cents": 1470,
+            "from": "citizen:npc-00992",
+            "to": "business:work-forest-0001"
+          }
+        ],
+        "actualCostCents": 1470,
+        "receiptMatchStatus": "UNIQUE"
+      }
+    ],
+    "eventCounts": {
+      "3|arp-attempt": 297,
+      "3|arp-failure": 9892,
+      "3|arp-outcome": 13014,
+      "3|arp-wake": 7061,
+      "3|checkout-shadow": 44,
+      "3|food-budget": 88,
+      "3|food-checkout": 114,
+      "3|food-checkout-summary": 11703,
+      "3|food-consume": 4250,
+      "3|food-pns": 629,
+      "3|food-purchase": 1138,
+      "3|food-work": 10587,
+      "3|travel": 23751,
+      "4|arp-attempt": 492,
+      "4|arp-failure": 9875,
+      "4|arp-outcome": 12282,
+      "4|arp-wake": 4846,
+      "4|checkout-shadow": 47,
+      "4|food-budget": 136,
+      "4|food-checkout": 152,
+      "4|food-checkout-summary": 19048,
+      "4|food-consume": 3225,
+      "4|food-pns": 682,
+      "4|food-purchase": 1080,
+      "4|food-work": 10684,
+      "4|travel": 28983
+    }
+  },
+  "forecast": {
+    "arm": "forecast",
+    "progressFile": "/workspace/phase14-runs/14.1/controlled-checkout/forecast/progress.json",
+    "runtime": "edb219299e4928c8a57c8f8b405ec5a27a8082d9ed5cb8bb1bb0ede097c19ead",
+    "initial": {
+      "sha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+      "bytes": 42930694
+    },
+    "final": {
+      "index": 3,
+      "slot": "intervention-forecast-3",
+      "time": 6180,
+      "commitId": "2b2463f0d84d3169c09c7a27597b3d317c53ddbbbef1720b4d42b3995fcb90dd",
+      "portableSha256": "0576e0b57a8baecbe3a8e7b5f1775db05062db3d85e4790a4419b8720c796bfe",
+      "portableBytes": 94374246
+    },
+    "checkpoints": [
+      {
+        "index": 1,
+        "slot": "intervention-forecast-1",
+        "time": 3300,
+        "commitId": "3d6ed6fc759b3f6b30490f39f5c81e98087b9737c7388008579868573eee71ec",
+        "portableSha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+        "portableBytes": 42930694
+      },
+      {
+        "index": 2,
+        "slot": "intervention-forecast-2",
+        "time": 4740,
+        "commitId": "aeef9280ea413501c2d5ead9fc656de60a741532f6906ad9fc4fb22244c9da61",
+        "portableSha256": "72ff236d3fa9b23e2e67399794b8a2f615d4bf4542f10e4e2a4939d7f3d53a05",
+        "portableBytes": 60352609
+      },
+      {
+        "index": 3,
+        "slot": "intervention-forecast-3",
+        "time": 6180,
+        "commitId": "2b2463f0d84d3169c09c7a27597b3d317c53ddbbbef1720b4d42b3995fcb90dd",
+        "portableSha256": "0576e0b57a8baecbe3a8e7b5f1775db05062db3d85e4790a4419b8720c796bfe",
+        "portableBytes": 94374246
+      }
+    ],
+    "checkoutCounts": {
+      "checkoutCalls": 20981,
+      "eligibleQualitativePns": 20944,
+      "shadowQuotesEqual": 14515,
+      "shadowQuotesDiffer": 6429,
+      "ineligibleCheckout": 37
+    },
+    "daily": {
+      "3": {
+        "residentHours": 72000,
+        "storedCriticalHours": 10049,
+        "rate": 0.13956944444444444,
+        "storedMean": 58.85295229166666,
+        "endCritical": 607,
+        "initialCohortCriticalHours": 10049,
+        "fixedCohortDenominator": 72000,
+        "initialCohortRate": 0.13956944444444444,
+        "consumedFoodUnits": 4810,
+        "producedFoodUnits": 3048,
+        "firstProgress": 6929,
+        "arpFailures": 3108,
+        "repeatedArp": 2060,
+        "acceptedPurchases": 2908,
+        "acceptedUnits": 3088,
+        "firstProgressByPurpose": {
+          "home": 2095,
+          "shop": 2738,
+          "training": 78,
+          "work": 2018
+        },
+        "unitsPerPurchase": 1.061898211829436
+      },
+      "4": {
+        "residentHours": 72000,
+        "storedCriticalHours": 16297,
+        "rate": 0.22634722222222223,
+        "storedMean": 67.23545694444446,
+        "endCritical": 841,
+        "initialCohortCriticalHours": 16297,
+        "fixedCohortDenominator": 72000,
+        "initialCohortRate": 0.22634722222222223,
+        "consumedFoodUnits": 3505,
+        "producedFoodUnits": 3054,
+        "firstProgress": 9849,
+        "arpFailures": 11262,
+        "repeatedArp": 6044,
+        "acceptedPurchases": 2944,
+        "acceptedUnits": 3045,
+        "firstProgressByPurpose": {
+          "home": 2495,
+          "shop": 4798,
+          "training": 76,
+          "work": 2480
+        },
+        "unitsPerPurchase": 1.0343070652173914
+      }
+    },
+    "firstChangedQuotes": [
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3318,
+        "eventSequence": 2825,
+        "at": 3318,
+        "actorId": "npc-00992",
+        "intentId": "npc-00992:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "544a5f0420dfb2a1eba579f00522155150ab2756d5b5f9d78ea64edefa9cd505"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "1fd5afd061cce733b0cab37e64c63b77111b4943809dc4d7c77200b7ad4d8158"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444373,
+          "prefixSha256": "346b7b1e7a5b9be71250d56347fd2f92960db69aa563aee4c2a59e265cbb66df",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "1885ddd483182704038432cd26ea859b0d8396d9c7a7b06dd7e66ea2ca6410d8"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 44.835,
+            "energy": 98.695,
+            "social": 32.302,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1026,
+            "reviewAt": 1860,
+            "foodBudgetCents": 2412,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1026,
+            "purchasedUnits": 1,
+            "spentCents": 201,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3318,
+        "eventSequence": 2831,
+        "at": 3318,
+        "actorId": "npc-01237",
+        "intentId": "npc-01237:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "f82beee291e925addf3bc2a1c22a11cb2264eaab1e4ec30802709ed1e75b738b"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "abf47a94565aadb1b532686c7484b5fa9ca0db6d0fd0acb9b02257730bad6c57"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444377,
+          "prefixSha256": "0a7b873363af6f88beac8df7a2863d2419b94b4350911870ed8b6c96710c5b4f",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "8ebfcbb1f899f3ed98cef78e96a56692c4b51bd7eab36cd34549e7ae2f02247c"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 35.98,
+            "energy": 98.695,
+            "social": 28.722,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1990,
+            "reviewAt": 2050,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2050,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1990,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 2989,
+        "at": 3319,
+        "actorId": "npc-00462",
+        "intentId": "npc-00462:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "f7074d252e6b97d7ef4fbcc0743b776241c3d3737459fbc33ee2f62ce533291c"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "3886818430717df69393e10394a25fbf7dfd53ad3380e16581723f509359be09"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444666,
+          "prefixSha256": "a62b3add6b652ccf092ff3c192fea88d97ff68003e4a0638371f84f632a1c4fe",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "291d6d05cced09ae1e5317903fa52d26e656537ddab6f5db013e2cf680277d9b"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 45.105,
+            "energy": 98.605,
+            "social": 14.752,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 984,
+            "reviewAt": 1860,
+            "foodBudgetCents": 2412,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 984,
+            "purchasedUnits": 1,
+            "spentCents": 201,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3008,
+        "at": 3319,
+        "actorId": "npc-01282",
+        "intentId": "npc-01282:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "c42925ddf259f81ddb3d049258e12b032f5ed9cd5c786261cebd6c1c0da9356f"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "276fdd67843a52115973d155d966ca45b5c24706e2177e55836dcec8c2da9640"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444682,
+          "prefixSha256": "ce3e1f668d125e959a0c864608540e90ab8495eb4d6d91a1b5d0819cb1a3452c",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "191a443ab6a3821742e49dc2c730e9659205d463780b6154f653a9907bcbed05"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 36.085,
+            "energy": 98.605,
+            "social": 30.728,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1989,
+            "reviewAt": 2049,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2049,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1989,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3020,
+        "at": 3319,
+        "actorId": "npc-00997",
+        "intentId": "npc-00997:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "df025bb40b72c798a751f453b02172cb1686eb3f0a3be5ae220f5575acac26c0"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "a5498eb50f9bdca1cd011097d07f8985e303dfdc7128f7addd24878e1d733dcb"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444696,
+          "prefixSha256": "115140980a2bbc721d613deacc81b02f13b6db46af997860fc55d6977dc70699",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "c8a043d82f31dd937f2ca3d89e8726aa94e6d9333382fbbea7fc92ac276b2072"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 35.455,
+            "energy": 98.605,
+            "social": 27.284,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1986,
+            "reviewAt": 2046,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2046,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1986,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3023,
+        "at": 3319,
+        "actorId": "npc-00982",
+        "intentId": "npc-00982:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "21fb06e194d653fa9d4e66fb0488d6f9a0c6aeccc54ec367c7318427386f33b0"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "feb4c335e2080bc3bc105d88e55ef31ad5faf9cb63531a67759c7207b5bd50b6"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444699,
+          "prefixSha256": "a39cd2d9c0e3f0bb070f0cb57579011d41292fae354addf7c52d90965254668f",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "cf887e310e688e35be8507929bdec4ce7448bd0ce907906f07268ce6769b50df"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 35.805,
+            "energy": 98.605,
+            "social": 23.452,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1987,
+            "reviewAt": 2047,
+            "foodBudgetCents": 4823,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 2047,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1987,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3026,
+        "at": 3319,
+        "actorId": "npc-01002",
+        "intentId": "npc-01002:intent:33",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 3,
+          "goodId": "bread",
+          "costCents": 1470,
+          "commandsSha256": "9eadd35fe17f8b5cfaac83d0d9d93dbe57b5b505e521ea412bc6f96c3aa5e2cf"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "6b9fb46d4c1d0ce59cf023fb6b09360d80b72dc514e062ffe933f2996ccc0cf4"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444702,
+          "prefixSha256": "6844c5ad2e3559bc75d13c18503d6262f47d2a24b960ad53953e506168446a1d",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "bdb3f1107caaddf0f6c6f3214fd07e8e236942a6d7852fb7a12d10cc05e64876"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 47.495,
+            "energy": 98.605,
+            "social": 38.752,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 983,
+            "reviewAt": 1860,
+            "foodBudgetCents": 2412,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 983,
+            "purchasedUnits": 1,
+            "spentCents": 201,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      },
+      {
+        "channel": "checkout-shadow",
+        "observedAt": 3319,
+        "eventSequence": 3029,
+        "at": 3319,
+        "actorId": "npc-02212",
+        "intentId": "npc-02212:intent:31",
+        "source": "pns",
+        "marketId": "work-forest-0001",
+        "attempts": 0,
+        "normal": {
+          "ok": true,
+          "quantity": 2,
+          "goodId": "bread",
+          "costCents": 980,
+          "commandsSha256": "eecbd508a94735b5a923718a64bca6640d7845c6ba30195efa082b9a055899f9"
+        },
+        "forecast": {
+          "ok": true,
+          "quantity": 1,
+          "goodId": "bread",
+          "costCents": 490,
+          "commandsSha256": "b6a3294af356e82b845f5aebfab4f9abea3ded028468712714033459767c1ead"
+        },
+        "differs": true,
+        "chosenRule": "forecast",
+        "witness": {
+          "revision": 444706,
+          "prefixSha256": "72e2614c1043178747d9a7cbdd86855a438403b7184de5d8a605888048399f10",
+          "rngSha256": "4a8041ec8d97170fca5d575520655b1d759a820fb756abd3e0088e2d0338833b",
+          "schedulerSha256": "6df6d9bc7148b698692a0e8d665ff500df66cf0f6561d2a0a4a6ac6c74791a83"
+        },
+        "actor": {
+          "position": {
+            "x": 3180,
+            "y": 320,
+            "regionId": "forest"
+          },
+          "needs": {
+            "hunger": 37.93,
+            "energy": 98.41,
+            "social": 41.812,
+            "safety": 100
+          },
+          "householdFood": {
+            "evaluatedAt": 1918,
+            "reviewAt": 1980,
+            "foodBudgetCents": 4452,
+            "essentialReserveCents": 250,
+            "expectedFoodCostCents": 0,
+            "anticipatedFoodDeficitCents": 0,
+            "nextIncomeAt": 1980,
+            "strategy": "DAILY",
+            "lastPurchaseAt": 1918,
+            "purchasedUnits": 1,
+            "spentCents": 371,
+            "wasteUnitsAtPurchase": 0
+          }
+        },
+        "sourceMeaning": "Two read-only counterfactual quotes at one actual checkout; only originalBuy below may commit effects"
+      }
+    ],
+    "effectsAtFirstChangedIntent": [
+      {
+        "channel": "food-purchase",
+        "observedAt": 3318,
+        "eventSequence": 2826,
+        "at": 3318,
+        "provenance": "ACCEPTED_COMMAND",
+        "actorId": "npc-00992",
+        "intentId": "npc-00992:intent:31",
+        "parentIntentId": null,
+        "operationId": "checkout:3318:npc-00992:382",
+        "source": "action-foundation",
+        "proposalId": "actions:npc-00992:3318:444373",
+        "marketId": "work-forest-0001",
+        "goodId": "bread",
+        "quantity": 1,
+        "moneyBeforeCents": 131120,
+        "moneyAfterCents": 130630,
+        "receipts": [
+          {
+            "id": "transaction:37565",
+            "at": 3318,
+            "cents": 490,
+            "from": "citizen:npc-00992",
+            "to": "business:work-forest-0001"
+          }
+        ],
+        "actualCostCents": 490,
+        "receiptMatchStatus": "UNIQUE"
+      }
+    ],
+    "eventCounts": {
+      "3|arp-attempt": 252,
+      "3|arp-failure": 3108,
+      "3|arp-outcome": 6021,
+      "3|arp-wake": 2958,
+      "3|checkout-shadow": 52,
+      "3|food-budget": 90,
+      "3|food-checkout": 151,
+      "3|food-checkout-summary": 6464,
+      "3|food-consume": 4810,
+      "3|food-pns": 641,
+      "3|food-purchase": 2908,
+      "3|food-work": 10718,
+      "3|travel": 20813,
+      "4|arp-attempt": 391,
+      "4|arp-failure": 11262,
+      "4|arp-outcome": 16167,
+      "4|arp-wake": 4119,
+      "4|checkout-shadow": 91,
+      "4|food-budget": 265,
+      "4|food-checkout": 296,
+      "4|food-checkout-summary": 14517,
+      "4|food-consume": 3505,
+      "4|food-pns": 744,
+      "4|food-purchase": 2944,
+      "4|food-work": 10695,
+      "4|travel": 29587
+    }
+  },
+  "treatedMinusControl": {
+    "3": {
+      "storedCriticalHours": -3268,
+      "rate": -0.045388888888888895,
+      "storedMean": -3.2593870138889045,
+      "endCritical": -344,
+      "consumedFoodUnits": 560,
+      "producedFoodUnits": 6,
+      "firstProgress": -979,
+      "arpFailures": -6784,
+      "repeatedArp": -5424,
+      "acceptedPurchases": 1770,
+      "acceptedUnits": 6
+    },
+    "4": {
+      "storedCriticalHours": -12799,
+      "rate": -0.17776388888888886,
+      "storedMean": -6.534884930555577,
+      "endCritical": -611,
+      "consumedFoodUnits": 280,
+      "producedFoodUnits": 30,
+      "firstProgress": 201,
+      "arpFailures": 1387,
+      "repeatedArp": -1306,
+      "acceptedPurchases": 1864,
+      "acceptedUnits": 32
+    }
+  },
+  "scope": "Current runtime, single PNS checkout switch from the same historical Phase12 day2 checkpoint. Other Phase13 changes are absent."
+}
