@@ -13,3 +13,9 @@ A evidência original pode ser lida com `git show refs/phase14/archive/<nome>:ar
 ## Resultado
 
 A operação confirmou o conteúdo rastreado e fixou 15 referências Git. O volume persistente ficou com **3.298.938.880 B livres (3,07 GiB)**. O checkout ativo, os diretórios independentes dos ensaios e os slots ficaram preservados. Uma leitura após a operação confirmou acesso a um relatório pela referência fixada. O destino planeado para ficheiros volumosos é `/workspace/phase14-runs/14.1`, fora dos artefactos de histórico do Git. [Alvos](storage-targets.txt) · [Referências](storage-pins.txt) · [Log](storage-preflight.log)
+
+## Margem para a intervenção após o replay oficial
+
+O replay completou os dois braços, com 591 e 531 MiB por diretório. Com 2.051.436.544 B livres, voltamos a aplicar a mesma operação reversível a três cópias rastreadas, antes de abrir a intervenção. Os alvos adicionais são `/workspace/blackwater09-guard-candidate`, `/workspace/blackwater-phase11-baseline` e `/workspace/blackwater-phase10-baseline`. Os mesmos critérios de Git limpo e objetos de origem legíveis são verificados. Os novos dados de replay e as fontes permanecem nos seus diretórios.
+
+Após fixar as três referências e retirar a materialização duplicada, ficaram disponíveis 2.860.351.488 B (2,66 GiB). As fontes da intervenção mantêm os mesmos hashes. [Referências](storage-pins.txt) · [Log](storage-preflight.log)

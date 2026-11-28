@@ -1,0 +1,2412 @@
+{
+  "format": "blackwater-phase14-arp-report-v1",
+  "generatedAt": "2026-11-28T20:50:56.661Z",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/blackwater-engine/tools/audit/phase14-arp-report.ts",
+    "--phase12",
+    "/workspace/phase14-runs/14.1/phase12",
+    "--phase13",
+    "/workspace/phase14-runs/14.1/phase13",
+    "--historical-phase11",
+    "/workspace/blackwater11-lots-runs/candidate-3000-30d",
+    "--historical-phase12",
+    "/workspace/phase12-runs/3000-30d",
+    "--output",
+    "artifacts/phases/phase-14/14.1-diagnostics/arp-analysis.json"
+  ],
+  "reportToolSha256": "3febed7cf0a56f67d18aabf587720a476f505d6b3adb0f0f3c66c92604b2c377",
+  "status": "RECONCILED",
+  "scope": "OFFICIAL_3000_5D_PAIR",
+  "phase12": {
+    "directory": "/workspace/phase14-runs/14.1/phase12",
+    "status": "PASSED",
+    "manifestSha256": "83c13d5259f7d19a9545d4857c7f470dd330693cc6632814bc0f7683ff673d8c",
+    "runId": "c1203809-a5a9-4693-abb0-f7f2d17a4beb",
+    "workload": "phase12",
+    "start": 420,
+    "end": 7620,
+    "seed": "phase06-endurance-v1",
+    "population": 3000,
+    "durationMinutes": 7200,
+    "turnMinutes": 60,
+    "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+    "diagnosticConfigSha256": "21c9dced99e09ecab21a2706a32dbfebf4176a9acc24be85ccbf3046b204b202",
+    "instrumentation": {
+      "tools/audit/phase14-run.ts": "d8c08ff23a62804b2e3db3a226ce8b07edd499c14d9e51c7a37e4da339a5ff94",
+      "tools/audit/phase14-food-travel.ts": "bafb3c701179ae58e81050226265418417f5ca14ab860e2dd092827e43cecf76",
+      "tools/audit/phase14-arp.ts": "faa548409d98e3ceca41a00f7a9a46829534508c37853ea20ac0d54558f485f9",
+      "tools/audit/phase08-observer.ts": "931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7",
+      "tools/benchmark/phase07-endurance.ts": "081888e5c687304e7275d85809aa6eb60c95851145b186d52d161c70aa4632e6",
+      "tools/benchmark/phase05-common.ts": "4281df98e9ef549f59d7efac5bcadd5a6cc6d4463cacdcd98fe388416f358405",
+      "tools/storage/node.ts": "ce6549be99c5c5a66e072d0e1277532f6f9123dd6413f026d45888a082d8d777",
+      "tools/report/mutable-output.ts": "44cf60ab1e9d8b588860864c090bc41161c909fb11737087489bd12428e66c34"
+    },
+    "normalizedInitialSha256": "9ac07e330832c4f057acce0c9cd8679c07ebf8ae473a9ca56deea8610aaef0df",
+    "finalSaveSha256": "666a486a655096abfe711140235d742c8f28a2e15096a705328fc0e55fca5099",
+    "focalActors": 40,
+    "actorsWithAcceptedFailures": 2954,
+    "canonical": {
+      "failures": 34601,
+      "plans": 59605,
+      "ready": 3167,
+      "blocked": 56438,
+      "cycles": 0,
+      "budgetStops": 0,
+      "nodes": 228235,
+      "repeated": 27045,
+      "preventedRetries": 0,
+      "reactivated": 0,
+      "completed": 3617
+    },
+    "coverage": {
+      "canonical": 34601,
+      "diary": 34601,
+      "missing": 0,
+      "fraction": 1,
+      "unmatchedHours": [],
+      "repeatedCanonical": 27045,
+      "repeatedInDiary": 27045
+    },
+    "intervals": {
+      "intentSuspended": 35252,
+      "intent-completed": 6733,
+      "evidence-social-kept": 37669,
+      "failureQuotesProduced": 34601,
+      "committedFailures": 34601,
+      "new-streak": 7556,
+      "identifiedPerceivedReason": 34601,
+      "repeated-changed-stored-condition": 25039,
+      "evidence-market-kept": 605562,
+      "evidence-local-observation-kept": 14740,
+      "intentResumed": 19078,
+      "evidence-market-changed": 17301,
+      "arpAdvancedClockWithoutReactivated": 3128,
+      "arpCompleted": 3617,
+      "evidence-local-observation-changed": 1777,
+      "repeated-same-stored-condition": 2006
+    },
+    "rawReasons": {
+      "ITEM_UNAVAILABLE": 31091,
+      "SHOP_CLOSED": 3510
+    },
+    "eventKinds": {
+      "arp-outcome:intent-suspended": 35252,
+      "arp-outcome:intent-terminal": 6733,
+      "arp-failure:record": 34601,
+      "arp-attempt:dependency-evidence-check": 3895,
+      "arp-attempt:failure-quote": 527,
+      "arp-attempt:committed-planning-result": 757,
+      "arp-wake:intent-resumed": 19078,
+      "arp-wake:arp-advanced-clock-without-reactivated": 3128,
+      "arp-outcome:arp-completed": 3617,
+      "arp-attempt:intent-transition": 90
+    },
+    "contextMatches": {
+      "no-focal-match": 34074,
+      "unique-focal-match": 527
+    },
+    "exactLinkCoverage": {
+      "failureWithDirectIdLinks": 33354,
+      "failureWithLaterWakeOrTerminal": 19395
+    },
+    "deadlines": {
+      "terminal-with-accepted-attempt:at-or-after-deadline": 1819,
+      "resume:before-deadline": 16987,
+      "resume:at-or-after-deadline": 2091,
+      "arp-advanced-clock-without-reactivated:before-deadline": 2244,
+      "terminal-with-accepted-attempt:before-deadline": 1757,
+      "arp-advanced-clock-without-reactivated:at-or-after-deadline": 884
+    },
+    "triggerCounts": {
+      "market:before-deadline": 16987,
+      "market:at-or-after-deadline": 314,
+      "local-observation:at-or-after-deadline": 1777
+    },
+    "quoteRows": {
+      "failureQuotesProduced": 527
+    },
+    "intentOutcomes": {
+      "buy-food:completed": 3576,
+      "buy-food:with-transfer": 3576,
+      "eat:completed": 3157
+    },
+    "daily": [
+      {
+        "day": 0,
+        "from": 420,
+        "to": 420,
+        "canonical": {
+          "failures": 0,
+          "plans": 0,
+          "ready": 0,
+          "blocked": 0,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 0,
+          "repeated": 0,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 0
+        },
+        "observed": {},
+        "reasonCounts": {},
+        "hours": 1
+      },
+      {
+        "day": 1,
+        "from": 420,
+        "to": 1860,
+        "canonical": {
+          "failures": 0,
+          "plans": 0,
+          "ready": 0,
+          "blocked": 0,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 0,
+          "repeated": 0,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 0
+        },
+        "observed": {
+          "intentSuspended": 547,
+          "intent-completed": 282
+        },
+        "reasonCounts": {},
+        "hours": 24
+      },
+      {
+        "day": 2,
+        "from": 1860,
+        "to": 3300,
+        "canonical": {
+          "failures": 787,
+          "plans": 1450,
+          "ready": 0,
+          "blocked": 1450,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 5148,
+          "repeated": 407,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 0
+        },
+        "observed": {
+          "intentSuspended": 873,
+          "intent-completed": 46,
+          "evidence-social-kept": 767,
+          "failureQuotesProduced": 787,
+          "committedFailures": 787,
+          "new-streak": 380,
+          "identifiedPerceivedReason": 787,
+          "repeated-changed-stored-condition": 407,
+          "evidence-market-kept": 185,
+          "evidence-local-observation-kept": 218
+        },
+        "reasonCounts": {
+          "ITEM_UNAVAILABLE": 598,
+          "SHOP_CLOSED": 189
+        },
+        "hours": 24
+      },
+      {
+        "day": 3,
+        "from": 3300,
+        "to": 4740,
+        "canonical": {
+          "failures": 9892,
+          "plans": 15630,
+          "ready": 964,
+          "blocked": 14666,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 56156,
+          "repeated": 7484,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 1173
+        },
+        "observed": {
+          "evidence-social-kept": 10807,
+          "intentSuspended": 9910,
+          "failureQuotesProduced": 9892,
+          "committedFailures": 9892,
+          "repeated-changed-stored-condition": 7258,
+          "identifiedPerceivedReason": 9892,
+          "evidence-local-observation-kept": 2917,
+          "new-streak": 2408,
+          "intentResumed": 6098,
+          "evidence-market-changed": 5767,
+          "evidence-market-kept": 95076,
+          "arpAdvancedClockWithoutReactivated": 963,
+          "intent-completed": 1931,
+          "arpCompleted": 1173,
+          "evidence-local-observation-changed": 331,
+          "repeated-same-stored-condition": 226
+        },
+        "reasonCounts": {
+          "ITEM_UNAVAILABLE": 9189,
+          "SHOP_CLOSED": 703
+        },
+        "hours": 24
+      },
+      {
+        "day": 4,
+        "from": 4740,
+        "to": 6180,
+        "canonical": {
+          "failures": 9875,
+          "plans": 18266,
+          "ready": 764,
+          "blocked": 17502,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 66112,
+          "repeated": 7350,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 900
+        },
+        "observed": {
+          "evidence-social-kept": 10912,
+          "intentSuspended": 9875,
+          "failureQuotesProduced": 9875,
+          "committedFailures": 9875,
+          "repeated-changed-stored-condition": 6990,
+          "identifiedPerceivedReason": 9875,
+          "evidence-market-kept": 154570,
+          "evidence-local-observation-kept": 4819,
+          "new-streak": 2525,
+          "repeated-same-stored-condition": 360,
+          "intentResumed": 4118,
+          "evidence-market-changed": 3735,
+          "arpAdvancedClockWithoutReactivated": 728,
+          "intent-completed": 1507,
+          "arpCompleted": 900,
+          "evidence-local-observation-changed": 383
+        },
+        "reasonCounts": {
+          "ITEM_UNAVAILABLE": 8504,
+          "SHOP_CLOSED": 1371
+        },
+        "hours": 24
+      },
+      {
+        "day": 5,
+        "from": 6180,
+        "to": 7620,
+        "canonical": {
+          "failures": 14047,
+          "plans": 24259,
+          "ready": 1439,
+          "blocked": 22820,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 100819,
+          "repeated": 11804,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 1544
+        },
+        "observed": {
+          "evidence-social-kept": 15183,
+          "intentSuspended": 14047,
+          "failureQuotesProduced": 14047,
+          "committedFailures": 14047,
+          "repeated-changed-stored-condition": 10384,
+          "identifiedPerceivedReason": 14047,
+          "evidence-market-kept": 355731,
+          "evidence-local-observation-kept": 6786,
+          "new-streak": 2243,
+          "repeated-same-stored-condition": 1420,
+          "intentResumed": 8862,
+          "evidence-market-changed": 7799,
+          "arpAdvancedClockWithoutReactivated": 1437,
+          "intent-completed": 2967,
+          "arpCompleted": 1544,
+          "evidence-local-observation-changed": 1063
+        },
+        "reasonCounts": {
+          "ITEM_UNAVAILABLE": 12800,
+          "SHOP_CLOSED": 1247
+        },
+        "hours": 24
+      }
+    ],
+    "byReason": {
+      "ITEM_UNAVAILABLE": {
+        "sources": {
+          "recovery": 31091
+        },
+        "targets": {
+          "work-coast-0001": 10839,
+          "work-island-0001": 8746,
+          "work-town-0001": 4151,
+          "work-wetland-0001": 3429,
+          "work-forest-0001": 3926
+        },
+        "classifications": {
+          "new-streak": 4851,
+          "repeated-changed-stored-condition": 24234,
+          "repeated-same-stored-condition": 2006
+        },
+        "counts": {
+          "acceptedFailures": 31091,
+          "withExactIntentId": 31091,
+          "arpRetryWithinWindow": 24701,
+          "equalArpAndIntentDeadlines": 13068,
+          "withFocalCheckoutContext": 496,
+          "repeated": 26240,
+          "differentArpAndIntentDeadlines": 18023,
+          "withIntentResumeBeforeDeadline": 16987,
+          "withIntentResumeAtOrAfterDeadline": 2081,
+          "withIntentTerminal": 3241,
+          "withLinkedPurchase": 3241,
+          "withLinkedArpCompletion": 3612,
+          "arpRetryAfterEnd": 6390
+        },
+        "examples": [
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 3300,
+              "eventSequence": 90364,
+              "at": 3300,
+              "actorId": "npc-00021",
+              "proposalId": "recovery:3300:426253",
+              "proposalSource": "recovery",
+              "failureId": "npc-00021:intent:8:failure:5",
+              "action": "eat",
+              "reason": "ITEM_UNAVAILABLE",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "supply",
+              "retryClass": "ALTERNATIVE_AVAILABLE",
+              "condition": "d923354df48f67c3",
+              "repetitions": 4,
+              "classification": "repeated-changed-stored-condition",
+              "recoveryRootId": "npc-00021:intent:8:failure:5",
+              "arpRetryAt": 3540,
+              "arpNextAt": 3300,
+              "intentId": "npc-00021:intent:8",
+              "intentState": "suspended",
+              "intentAttempts": 5,
+              "intentRetryAt": 3660,
+              "intentDependencies": [
+                {
+                  "kind": "market-stock",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 3300
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:3300:npc-00021:6705",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 164530,
+              "budget": {
+                "currentCashCents": 164530,
+                "obligationsCents": 500,
+                "essentialReserveCents": 500,
+                "disposableCents": 164030,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 10080,
+                "commitmentUntilAt": 4740,
+                "nextObligationAt": 3300,
+                "expectedIncomeCents": 0,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "none"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 371,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 167,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 2,
+              "receivedMarketReportIds": [
+                "stockout:npc-00021:work-coast-0001:bread:2567",
+                "stockout:npc-00021:work-coast-0001:cracker:2567",
+                "stockout:npc-00021:work-coast-0001:bread:2597",
+                "stockout:npc-00021:work-coast-0001:cracker:2597",
+                "stockout:npc-00021:work-coast-0001:bread:2657",
+                "stockout:npc-00021:work-coast-0001:cracker:2657"
+              ]
+            },
+            "linked": [
+              {
+                "kind": "intent-resumed",
+                "at": 3390,
+                "intentId": "npc-00021:intent:8",
+                "proposalId": "actions:npc-00021:3390:493937",
+                "fromState": "suspended",
+                "toState": "planned",
+                "attempts": 5,
+                "retryAt": 3660,
+                "beforeRetryAt": true,
+                "trigger": {
+                  "kind": "market",
+                  "actorId": "npc-00021",
+                  "marketId": "work-coast-0001"
+                },
+                "triggerProposalId": "economy-live:3390:493927"
+              }
+            ]
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 3305,
+              "eventSequence": 91188,
+              "at": 3305,
+              "actorId": "npc-00009",
+              "proposalId": "recovery:3305:430696",
+              "proposalSource": "recovery",
+              "failureId": "npc-00009:intent:9:failure:5",
+              "action": "eat",
+              "reason": "ITEM_UNAVAILABLE",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "supply",
+              "retryClass": "ALTERNATIVE_AVAILABLE",
+              "condition": "6ad14f4ac0fcb81e",
+              "repetitions": 4,
+              "classification": "repeated-changed-stored-condition",
+              "recoveryRootId": "npc-00009:intent:9:failure:5",
+              "arpRetryAt": 3545,
+              "arpNextAt": 3305,
+              "intentId": "npc-00009:intent:9",
+              "intentState": "suspended",
+              "intentAttempts": 5,
+              "intentRetryAt": 3665,
+              "intentDependencies": [
+                {
+                  "kind": "market-stock",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 3305
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:3305:npc-00009:6766",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 52269,
+              "budget": {
+                "currentCashCents": 52269,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 52019,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 10080,
+                "commitmentUntilAt": 4745,
+                "nextObligationAt": 4740,
+                "expectedIncomeCents": 0,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "none"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 546,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 246,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 2,
+              "receivedMarketReportIds": [
+                "stockout:npc-00009:work-coast-0001:bread:2547",
+                "stockout:npc-00009:work-coast-0001:cracker:2547",
+                "stockout:npc-00009:work-coast-0001:bread:2577",
+                "stockout:npc-00009:work-coast-0001:cracker:2577",
+                "stockout:npc-00009:work-coast-0001:bread:2637",
+                "stockout:npc-00009:work-coast-0001:cracker:2637"
+              ]
+            },
+            "linked": [
+              {
+                "kind": "intent-resumed",
+                "at": 3390,
+                "intentId": "npc-00009:intent:9",
+                "proposalId": "actions:npc-00009:3390:493931",
+                "fromState": "suspended",
+                "toState": "planned",
+                "attempts": 5,
+                "retryAt": 3665,
+                "beforeRetryAt": true,
+                "trigger": {
+                  "kind": "market",
+                  "actorId": "npc-00009",
+                  "marketId": "work-coast-0001"
+                },
+                "triggerProposalId": "economy-live:3390:493927"
+              }
+            ]
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 3309,
+              "eventSequence": 92294,
+              "at": 3309,
+              "actorId": "npc-00018",
+              "proposalId": "recovery:3309:432299",
+              "proposalSource": "recovery",
+              "failureId": "npc-00018:intent:19:failure:5",
+              "action": "eat",
+              "reason": "ITEM_UNAVAILABLE",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "supply",
+              "retryClass": "ALTERNATIVE_AVAILABLE",
+              "condition": "3416133b2fc6442f",
+              "repetitions": 4,
+              "classification": "repeated-changed-stored-condition",
+              "recoveryRootId": "npc-00018:intent:19:failure:5",
+              "arpRetryAt": 3549,
+              "arpNextAt": 3309,
+              "intentId": "npc-00018:intent:19",
+              "intentState": "suspended",
+              "intentAttempts": 5,
+              "intentRetryAt": 3669,
+              "intentDependencies": [
+                {
+                  "kind": "market-stock",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 3309
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:3309:npc-00018:6991",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 77913,
+              "budget": {
+                "currentCashCents": 77913,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 77663,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 10080,
+                "commitmentUntilAt": 4749,
+                "nextObligationAt": 4740,
+                "expectedIncomeCents": 0,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "none"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 546,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 246,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 2,
+              "receivedMarketReportIds": [
+                "stockout:npc-00018:work-coast-0001:bread:2548",
+                "stockout:npc-00018:work-coast-0001:cracker:2548",
+                "stockout:npc-00018:work-coast-0001:bread:2578",
+                "stockout:npc-00018:work-coast-0001:cracker:2578",
+                "stockout:npc-00018:work-coast-0001:bread:2638",
+                "stockout:npc-00018:work-coast-0001:cracker:2638"
+              ]
+            },
+            "linked": [
+              {
+                "kind": "intent-resumed",
+                "at": 3390,
+                "intentId": "npc-00018:intent:19",
+                "proposalId": "actions:npc-00018:3390:493935",
+                "fromState": "suspended",
+                "toState": "planned",
+                "attempts": 5,
+                "retryAt": 3669,
+                "beforeRetryAt": true,
+                "trigger": {
+                  "kind": "market",
+                  "actorId": "npc-00018",
+                  "marketId": "work-coast-0001"
+                },
+                "triggerProposalId": "economy-live:3390:493927"
+              }
+            ]
+          }
+        ],
+        "affectedActors": 2954,
+        "affectedExactIntents": 4488,
+        "distinctActorConditionPairs": 29077
+      },
+      "SHOP_CLOSED": {
+        "sources": {
+          "recovery": 3510
+        },
+        "targets": {
+          "work-coast-0001": 845,
+          "work-island-0001": 730,
+          "work-town-0001": 785,
+          "work-wetland-0001": 414,
+          "work-forest-0001": 736
+        },
+        "classifications": {
+          "new-streak": 2705,
+          "repeated-changed-stored-condition": 805
+        },
+        "counts": {
+          "acceptedFailures": 3510,
+          "withExactIntentId": 3510,
+          "arpRetryWithinWindow": 3314,
+          "differentArpAndIntentDeadlines": 3450,
+          "withFocalCheckoutContext": 31,
+          "repeated": 805,
+          "withIntentResumeAtOrAfterDeadline": 10,
+          "withIntentTerminal": 4,
+          "withLinkedPurchase": 4,
+          "withLinkedArpCompletion": 5,
+          "equalArpAndIntentDeadlines": 60,
+          "arpRetryAfterEnd": 196
+        },
+        "examples": [
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 2757,
+              "eventSequence": 83043,
+              "at": 2757,
+              "actorId": "npc-00009",
+              "proposalId": "recovery:2757:374261",
+              "proposalSource": "recovery",
+              "failureId": "npc-00009:intent:9:failure:4",
+              "action": "eat",
+              "reason": "SHOP_CLOSED",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "opening-hours",
+              "retryClass": "TRANSIENT",
+              "condition": "2362b11ecbfed1f4",
+              "repetitions": 1,
+              "classification": "new-streak",
+              "recoveryRootId": "npc-00009:intent:9:failure:4",
+              "arpRetryAt": 2767,
+              "arpNextAt": 2757,
+              "intentId": "npc-00009:intent:9",
+              "intentState": "suspended",
+              "intentAttempts": 4,
+              "intentRetryAt": 3300,
+              "intentDependencies": [
+                {
+                  "kind": "market-open",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 2757
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:2757:npc-00009:6213",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 52519,
+              "budget": {
+                "currentCashCents": 52519,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 52269,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 10080,
+                "commitmentUntilAt": 4197,
+                "nextObligationAt": 3300,
+                "expectedIncomeCents": 0,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "none"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 371,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 167,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 0,
+              "receivedMarketReportIds": [
+                "stockout:npc-00009:work-coast-0001:bread:2547",
+                "stockout:npc-00009:work-coast-0001:cracker:2547",
+                "stockout:npc-00009:work-coast-0001:bread:2577",
+                "stockout:npc-00009:work-coast-0001:cracker:2577",
+                "stockout:npc-00009:work-coast-0001:bread:2637",
+                "stockout:npc-00009:work-coast-0001:cracker:2637"
+              ]
+            },
+            "linked": []
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 2758,
+              "eventSequence": 83074,
+              "at": 2758,
+              "actorId": "npc-00018",
+              "proposalId": "recovery:2758:374411",
+              "proposalSource": "recovery",
+              "failureId": "npc-00018:intent:19:failure:4",
+              "action": "eat",
+              "reason": "SHOP_CLOSED",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "opening-hours",
+              "retryClass": "TRANSIENT",
+              "condition": "c964976ba9033ca3",
+              "repetitions": 1,
+              "classification": "new-streak",
+              "recoveryRootId": "npc-00018:intent:19:failure:4",
+              "arpRetryAt": 2768,
+              "arpNextAt": 2758,
+              "intentId": "npc-00018:intent:19",
+              "intentState": "suspended",
+              "intentAttempts": 4,
+              "intentRetryAt": 3300,
+              "intentDependencies": [
+                {
+                  "kind": "market-open",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 2758
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:2758:npc-00018:6220",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 78163,
+              "budget": {
+                "currentCashCents": 78163,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 77913,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 10080,
+                "commitmentUntilAt": 4198,
+                "nextObligationAt": 3300,
+                "expectedIncomeCents": 0,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "none"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 371,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 167,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 0,
+              "receivedMarketReportIds": [
+                "stockout:npc-00018:work-coast-0001:bread:2548",
+                "stockout:npc-00018:work-coast-0001:cracker:2548",
+                "stockout:npc-00018:work-coast-0001:bread:2578",
+                "stockout:npc-00018:work-coast-0001:cracker:2578",
+                "stockout:npc-00018:work-coast-0001:bread:2638",
+                "stockout:npc-00018:work-coast-0001:cracker:2638"
+              ]
+            },
+            "linked": []
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 3280,
+              "eventSequence": 89351,
+              "at": 3280,
+              "actorId": "npc-00021",
+              "proposalId": "recovery:3280:414755",
+              "proposalSource": "recovery",
+              "failureId": "npc-00021:intent:8:failure:4",
+              "action": "eat",
+              "reason": "SHOP_CLOSED",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "opening-hours",
+              "retryClass": "TRANSIENT",
+              "condition": "c1747b8daf9b6857",
+              "repetitions": 1,
+              "classification": "new-streak",
+              "recoveryRootId": "npc-00021:intent:8:failure:4",
+              "arpRetryAt": 3290,
+              "arpNextAt": 3280,
+              "intentId": "npc-00021:intent:8",
+              "intentState": "suspended",
+              "intentAttempts": 4,
+              "intentRetryAt": 3300,
+              "intentDependencies": [
+                {
+                  "kind": "market-open",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 3280
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:3280:npc-00021:6575",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 164530,
+              "budget": {
+                "currentCashCents": 164530,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 164280,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 10080,
+                "commitmentUntilAt": 4720,
+                "nextObligationAt": 3300,
+                "expectedIncomeCents": 0,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "none"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 371,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 167,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 0,
+              "receivedMarketReportIds": [
+                "stockout:npc-00021:work-coast-0001:bread:2567",
+                "stockout:npc-00021:work-coast-0001:cracker:2567",
+                "stockout:npc-00021:work-coast-0001:bread:2597",
+                "stockout:npc-00021:work-coast-0001:cracker:2597",
+                "stockout:npc-00021:work-coast-0001:bread:2657",
+                "stockout:npc-00021:work-coast-0001:cracker:2657"
+              ]
+            },
+            "linked": []
+          }
+        ],
+        "affectedActors": 2506,
+        "affectedExactIntents": 2818,
+        "distinctActorConditionPairs": 3510
+      }
+    }
+  },
+  "phase13": {
+    "directory": "/workspace/phase14-runs/14.1/phase13",
+    "status": "PASSED",
+    "manifestSha256": "682469be0a1d3b3b23997ac68b9854fd560f8e3ec6e1d7531d5de3850c3203ed",
+    "runId": "c0c51713-1f1b-4600-8731-4385e50e7ed8",
+    "workload": "phase13",
+    "start": 420,
+    "end": 7620,
+    "seed": "phase06-endurance-v1",
+    "population": 3000,
+    "durationMinutes": 7200,
+    "turnMinutes": 60,
+    "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+    "diagnosticConfigSha256": "5c3dd00f153f2d229c9e50ca525e0c948df5d0f1f311261b63467383bd80207b",
+    "instrumentation": {
+      "tools/audit/phase14-run.ts": "d8c08ff23a62804b2e3db3a226ce8b07edd499c14d9e51c7a37e4da339a5ff94",
+      "tools/audit/phase14-food-travel.ts": "bafb3c701179ae58e81050226265418417f5ca14ab860e2dd092827e43cecf76",
+      "tools/audit/phase14-arp.ts": "faa548409d98e3ceca41a00f7a9a46829534508c37853ea20ac0d54558f485f9",
+      "tools/audit/phase08-observer.ts": "931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7",
+      "tools/benchmark/phase07-endurance.ts": "081888e5c687304e7275d85809aa6eb60c95851145b186d52d161c70aa4632e6",
+      "tools/benchmark/phase05-common.ts": "4281df98e9ef549f59d7efac5bcadd5a6cc6d4463cacdcd98fe388416f358405",
+      "tools/storage/node.ts": "ce6549be99c5c5a66e072d0e1277532f6f9123dd6413f026d45888a082d8d777",
+      "tools/report/mutable-output.ts": "44cf60ab1e9d8b588860864c090bc41161c909fb11737087489bd12428e66c34"
+    },
+    "normalizedInitialSha256": "9ac07e330832c4f057acce0c9cd8679c07ebf8ae473a9ca56deea8610aaef0df",
+    "finalSaveSha256": "8636784d5813fb7e09b813232fccd75591ec33a0c77f6f19dd6e0b0933016328",
+    "focalActors": 40,
+    "actorsWithAcceptedFailures": 2975,
+    "canonical": {
+      "failures": 32723,
+      "plans": 62397,
+      "ready": 4161,
+      "blocked": 58236,
+      "cycles": 0,
+      "budgetStops": 0,
+      "nodes": 235389,
+      "repeated": 23287,
+      "preventedRetries": 0,
+      "reactivated": 0,
+      "completed": 4202
+    },
+    "coverage": {
+      "canonical": 32723,
+      "diary": 32723,
+      "missing": 0,
+      "fraction": 1,
+      "unmatchedHours": [],
+      "repeatedCanonical": 23287,
+      "repeatedInDiary": 23287
+    },
+    "intervals": {
+      "intentSuspended": 32794,
+      "intent-completed": 8479,
+      "failureQuotesProduced": 36174,
+      "evidence-social-kept": 37028,
+      "committedFailures": 32723,
+      "new-streak": 9436,
+      "identifiedPerceivedReason": 32723,
+      "intentResumed": 15628,
+      "evidence-market-changed": 13611,
+      "arpAdvancedClockWithoutReactivated": 4138,
+      "arpCompleted": 4202,
+      "repeated-changed-stored-condition": 22964,
+      "evidence-market-kept": 1217567,
+      "evidence-local-observation-kept": 12822,
+      "evidence-local-observation-changed": 2017,
+      "repeated-same-stored-condition": 323
+    },
+    "rawReasons": {
+      "ITEM_UNAVAILABLE": 29153,
+      "SHOP_CLOSED": 3570
+    },
+    "eventKinds": {
+      "arp-outcome:intent-suspended": 32794,
+      "arp-outcome:intent-terminal": 8479,
+      "arp-failure:record": 32723,
+      "arp-wake:intent-resumed": 15628,
+      "arp-wake:arp-advanced-clock-without-reactivated": 4138,
+      "arp-outcome:arp-completed": 4202,
+      "arp-attempt:failure-quote": 722,
+      "arp-attempt:dependency-evidence-check": 5819,
+      "arp-attempt:committed-planning-result": 1047,
+      "arp-attempt:intent-transition": 150
+    },
+    "contextMatches": {
+      "no-focal-match": 32076,
+      "unique-focal-match": 647
+    },
+    "exactLinkCoverage": {
+      "failureWithDirectIdLinks": 32723,
+      "failureWithLaterWakeOrTerminal": 15746
+    },
+    "deadlines": {
+      "terminal-with-accepted-attempt:at-or-after-deadline": 2241,
+      "resume:before-deadline": 13305,
+      "arp-advanced-clock-without-reactivated:before-deadline": 2086,
+      "terminal-with-accepted-attempt:before-deadline": 2095,
+      "resume:at-or-after-deadline": 2323,
+      "arp-advanced-clock-without-reactivated:at-or-after-deadline": 2052
+    },
+    "triggerCounts": {
+      "market:before-deadline": 13305,
+      "market:at-or-after-deadline": 306,
+      "local-observation:at-or-after-deadline": 2017
+    },
+    "quoteRows": {
+      "failureQuotesProduced": 722
+    },
+    "intentOutcomes": {
+      "buy-food:completed": 4336,
+      "buy-food:without-transfer": 185,
+      "buy-food:with-transfer": 4151,
+      "eat:completed": 4143
+    },
+    "daily": [
+      {
+        "day": 0,
+        "from": 420,
+        "to": 420,
+        "canonical": {
+          "failures": 0,
+          "plans": 0,
+          "ready": 0,
+          "blocked": 0,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 0,
+          "repeated": 0,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 0
+        },
+        "observed": {},
+        "reasonCounts": {},
+        "hours": 1
+      },
+      {
+        "day": 1,
+        "from": 420,
+        "to": 1860,
+        "canonical": {
+          "failures": 0,
+          "plans": 0,
+          "ready": 0,
+          "blocked": 0,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 0,
+          "repeated": 0,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 0
+        },
+        "observed": {},
+        "reasonCounts": {},
+        "hours": 24
+      },
+      {
+        "day": 2,
+        "from": 1860,
+        "to": 3300,
+        "canonical": {
+          "failures": 0,
+          "plans": 0,
+          "ready": 0,
+          "blocked": 0,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 0,
+          "repeated": 0,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 0
+        },
+        "observed": {
+          "intentSuspended": 71,
+          "intent-completed": 51
+        },
+        "reasonCounts": {},
+        "hours": 24
+      },
+      {
+        "day": 3,
+        "from": 3300,
+        "to": 4740,
+        "canonical": {
+          "failures": 602,
+          "plans": 1205,
+          "ready": 13,
+          "blocked": 1192,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 3835,
+          "repeated": 302,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 13
+        },
+        "observed": {
+          "failureQuotesProduced": 602,
+          "evidence-social-kept": 604,
+          "committedFailures": 602,
+          "new-streak": 300,
+          "identifiedPerceivedReason": 602,
+          "intentSuspended": 602,
+          "intentResumed": 13,
+          "evidence-market-changed": 13,
+          "arpAdvancedClockWithoutReactivated": 9,
+          "intent-completed": 92,
+          "arpCompleted": 13,
+          "repeated-changed-stored-condition": 302,
+          "evidence-market-kept": 144,
+          "evidence-local-observation-kept": 161
+        },
+        "reasonCounts": {
+          "ITEM_UNAVAILABLE": 471,
+          "SHOP_CLOSED": 131
+        },
+        "hours": 24
+      },
+      {
+        "day": 4,
+        "from": 4740,
+        "to": 6180,
+        "canonical": {
+          "failures": 10968,
+          "plans": 23749,
+          "ready": 1563,
+          "blocked": 22186,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 81604,
+          "repeated": 5669,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 1590
+        },
+        "observed": {
+          "evidence-market-kept": 345125,
+          "evidence-local-observation-kept": 3969,
+          "failureQuotesProduced": 10968,
+          "evidence-social-kept": 12668,
+          "committedFailures": 10968,
+          "repeated-changed-stored-condition": 5669,
+          "identifiedPerceivedReason": 10968,
+          "intentSuspended": 10968,
+          "new-streak": 5299,
+          "intent-completed": 3182,
+          "arpCompleted": 1590,
+          "intentResumed": 2240,
+          "evidence-market-changed": 1335,
+          "arpAdvancedClockWithoutReactivated": 1562,
+          "evidence-local-observation-changed": 905
+        },
+        "reasonCounts": {
+          "ITEM_UNAVAILABLE": 9001,
+          "SHOP_CLOSED": 1967
+        },
+        "hours": 24
+      },
+      {
+        "day": 5,
+        "from": 6180,
+        "to": 7620,
+        "canonical": {
+          "failures": 21153,
+          "plans": 37443,
+          "ready": 2585,
+          "blocked": 34858,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 149950,
+          "repeated": 17316,
+          "preventedRetries": 0,
+          "reactivated": 0,
+          "completed": 2599
+        },
+        "observed": {
+          "failureQuotesProduced": 24604,
+          "evidence-social-kept": 23756,
+          "committedFailures": 21153,
+          "repeated-changed-stored-condition": 16993,
+          "identifiedPerceivedReason": 21153,
+          "intentSuspended": 21153,
+          "evidence-local-observation-kept": 8692,
+          "new-streak": 3837,
+          "evidence-market-kept": 872298,
+          "arpCompleted": 2599,
+          "intentResumed": 13375,
+          "evidence-market-changed": 12263,
+          "arpAdvancedClockWithoutReactivated": 2567,
+          "intent-completed": 5154,
+          "repeated-same-stored-condition": 323,
+          "evidence-local-observation-changed": 1112
+        },
+        "reasonCounts": {
+          "ITEM_UNAVAILABLE": 19681,
+          "SHOP_CLOSED": 1472
+        },
+        "hours": 24
+      }
+    ],
+    "byReason": {
+      "ITEM_UNAVAILABLE": {
+        "sources": {
+          "action-foundation": 29153
+        },
+        "targets": {
+          "work-town-0001": 3927,
+          "work-coast-0001": 10490,
+          "work-forest-0001": 4090,
+          "work-island-0001": 7070,
+          "work-wetland-0001": 3576
+        },
+        "classifications": {
+          "new-streak": 6170,
+          "repeated-changed-stored-condition": 22660,
+          "repeated-same-stored-condition": 323
+        },
+        "counts": {
+          "acceptedFailures": 29153,
+          "withExactIntentId": 29153,
+          "arpRetryWithinWindow": 21496,
+          "equalArpAndIntentDeadlines": 29153,
+          "withIntentResumeBeforeDeadline": 13305,
+          "withIntentTerminal": 4285,
+          "withLinkedPurchase": 4151,
+          "withLinkedArpCompletion": 4202,
+          "withFocalCheckoutContext": 596,
+          "repeated": 22983,
+          "withIntentResumeAtOrAfterDeadline": 2323,
+          "arpRetryAfterEnd": 7657
+        },
+        "examples": [
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 4014,
+              "eventSequence": 130855,
+              "at": 4014,
+              "actorId": "npc-00841",
+              "proposalId": "actions:npc-00841:4014:880660",
+              "proposalSource": "action-foundation",
+              "failureId": "npc-00841:intent:43:failure:1",
+              "action": "eat",
+              "reason": "ITEM_UNAVAILABLE",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-town-0001",
+              "level": 4,
+              "blocker": "supply",
+              "retryClass": "ALTERNATIVE_AVAILABLE",
+              "condition": "4bd50aec78a173c2",
+              "repetitions": 1,
+              "classification": "new-streak",
+              "recoveryRootId": "npc-00841:intent:43:failure:1",
+              "arpRetryAt": 4044,
+              "arpNextAt": 4014,
+              "intentId": "npc-00841:intent:43",
+              "intentState": "suspended",
+              "intentAttempts": 1,
+              "intentRetryAt": 4044,
+              "intentDependencies": [
+                {
+                  "kind": "market-stock",
+                  "targetId": "work-town-0001"
+                }
+              ],
+              "evidenceAfter": 4014
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:4014:npc-00841:13324",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 48337,
+              "budget": {
+                "currentCashCents": 48337,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 48087,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 846,
+                "commitmentUntilAt": 5454,
+                "nextObligationAt": 4740,
+                "nextIncomeAt": 4860,
+                "expectedIncomeCents": 1500,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "expected"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 348,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 157,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 2,
+              "receivedMarketReportIds": []
+            },
+            "linked": [
+              {
+                "kind": "intent-terminal",
+                "at": 4044,
+                "intentId": "npc-00841:intent:43",
+                "proposalId": "actions:npc-00841:4044:893365",
+                "fromState": "suspended",
+                "toState": "completed",
+                "attempts": 2,
+                "retryAt": 4044,
+                "purchaseTransfers": []
+              }
+            ]
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 4060,
+              "eventSequence": 132098,
+              "at": 4060,
+              "actorId": "npc-00841",
+              "proposalId": "actions:npc-00841:4060:903565",
+              "proposalSource": "action-foundation",
+              "failureId": "npc-00841:intent:44:failure:1",
+              "action": "eat",
+              "reason": "ITEM_UNAVAILABLE",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-town-0001",
+              "level": 4,
+              "blocker": "supply",
+              "retryClass": "ALTERNATIVE_AVAILABLE",
+              "condition": "13e4e06873caa29a",
+              "repetitions": 2,
+              "classification": "repeated-changed-stored-condition",
+              "recoveryRootId": "npc-00841:intent:44:failure:1",
+              "arpRetryAt": 4120,
+              "arpNextAt": 4060,
+              "intentId": "npc-00841:intent:44",
+              "intentState": "suspended",
+              "intentAttempts": 1,
+              "intentRetryAt": 4120,
+              "intentDependencies": [
+                {
+                  "kind": "market-stock",
+                  "targetId": "work-town-0001"
+                }
+              ],
+              "evidenceAfter": 4060
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:4060:npc-00841:13712",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 48337,
+              "budget": {
+                "currentCashCents": 48337,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 48087,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 800,
+                "commitmentUntilAt": 5500,
+                "nextObligationAt": 4740,
+                "nextIncomeAt": 4860,
+                "expectedIncomeCents": 1500,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "expected"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 348,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 157,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 2,
+              "receivedMarketReportIds": [
+                "stockout:npc-00841:work-town-0001:bread:4014",
+                "stockout:npc-00841:work-town-0001:cracker:4014"
+              ]
+            },
+            "linked": [
+              {
+                "kind": "intent-terminal",
+                "at": 4120,
+                "intentId": "npc-00841:intent:44",
+                "proposalId": "actions:npc-00841:4120:935051",
+                "fromState": "suspended",
+                "toState": "completed",
+                "attempts": 2,
+                "retryAt": 4120,
+                "purchaseTransfers": []
+              }
+            ]
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 4740,
+              "eventSequence": 145704,
+              "at": 4740,
+              "actorId": "npc-00841",
+              "proposalId": "actions:npc-00841:4740:1248232",
+              "proposalSource": "action-foundation",
+              "failureId": "npc-00841:intent:46:failure:3",
+              "action": "eat",
+              "reason": "ITEM_UNAVAILABLE",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-town-0001",
+              "level": 4,
+              "blocker": "supply",
+              "retryClass": "ALTERNATIVE_AVAILABLE",
+              "condition": "e5af20413a43590d",
+              "repetitions": 4,
+              "classification": "repeated-changed-stored-condition",
+              "recoveryRootId": "npc-00841:intent:46:failure:3",
+              "arpRetryAt": 4980,
+              "arpNextAt": 4740,
+              "intentId": "npc-00841:intent:46",
+              "intentState": "suspended",
+              "intentAttempts": 3,
+              "intentRetryAt": 4980,
+              "intentDependencies": [
+                {
+                  "kind": "market-stock",
+                  "targetId": "work-town-0001"
+                }
+              ],
+              "evidenceAfter": 4740
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:4740:npc-00841:16119",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 48337,
+              "budget": {
+                "currentCashCents": 48337,
+                "obligationsCents": 500,
+                "essentialReserveCents": 500,
+                "disposableCents": 47837,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 120,
+                "commitmentUntilAt": 6180,
+                "nextObligationAt": 4740,
+                "nextIncomeAt": 4860,
+                "expectedIncomeCents": 1500,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "expected"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 348,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 157,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 2,
+              "receivedMarketReportIds": [
+                "stockout:npc-00841:work-town-0001:bread:4014",
+                "stockout:npc-00841:work-town-0001:cracker:4014",
+                "stockout:npc-00841:work-town-0001:bread:4060",
+                "stockout:npc-00841:work-town-0001:cracker:4060",
+                "stockout:npc-00841:work-town-0001:bread:4137",
+                "stockout:npc-00841:work-town-0001:cracker:4137",
+                "stockout:npc-00836:work-town-0001:bread:4013"
+              ]
+            },
+            "linked": [
+              {
+                "kind": "intent-resumed",
+                "at": 4989,
+                "intentId": "npc-00841:intent:46",
+                "proposalId": "actions:npc-00841:4989:1428649",
+                "fromState": "suspended",
+                "toState": "planned",
+                "attempts": 3,
+                "retryAt": 4980,
+                "beforeRetryAt": false,
+                "trigger": {
+                  "kind": "local-observation",
+                  "actorId": "npc-00841"
+                },
+                "triggerProposalId": "mobility:4989:1428648"
+              },
+              {
+                "kind": "arp-advanced-clock-without-reactivated",
+                "at": 4990,
+                "proposalId": "recovery:4990:1437698",
+                "nextAtBefore": 5106,
+                "nextAtAfter": 4990
+              },
+              {
+                "kind": "intent-terminal",
+                "at": 4990,
+                "intentId": "npc-00841:intent:46",
+                "proposalId": "actions:npc-00841:4990:1437697",
+                "fromState": "planned",
+                "toState": "completed",
+                "attempts": 4,
+                "retryAt": 4980,
+                "purchaseTransfers": [
+                  {
+                    "goodId": "bread",
+                    "quantity": 1
+                  }
+                ]
+              },
+              {
+                "kind": "arp-completed",
+                "at": 5011,
+                "proposalId": "population:00006:npc-00841:5011",
+                "consumed": [
+                  {
+                    "goodId": "bread",
+                    "pantry": false
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "affectedActors": 2975,
+        "affectedExactIntents": 6252,
+        "distinctActorConditionPairs": 28774
+      },
+      "SHOP_CLOSED": {
+        "sources": {
+          "action-foundation": 3570
+        },
+        "targets": {
+          "work-town-0001": 613,
+          "work-forest-0001": 651,
+          "work-island-0001": 1024,
+          "work-coast-0001": 691,
+          "work-wetland-0001": 591
+        },
+        "classifications": {
+          "new-streak": 3266,
+          "repeated-changed-stored-condition": 304
+        },
+        "counts": {
+          "acceptedFailures": 3570,
+          "withExactIntentId": 3570,
+          "arpRetryWithinWindow": 3562,
+          "differentArpAndIntentDeadlines": 3553,
+          "withFocalCheckoutContext": 51,
+          "repeated": 304,
+          "equalArpAndIntentDeadlines": 17,
+          "arpRetryAfterEnd": 8
+        },
+        "examples": [
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 4719,
+              "eventSequence": 144266,
+              "at": 4719,
+              "actorId": "npc-00841",
+              "proposalId": "actions:npc-00841:4719:1235549",
+              "proposalSource": "action-foundation",
+              "failureId": "npc-00841:intent:46:failure:2",
+              "action": "eat",
+              "reason": "SHOP_CLOSED",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-town-0001",
+              "level": 4,
+              "blocker": "opening-hours",
+              "retryClass": "TRANSIENT",
+              "condition": "c9843d967d265e94",
+              "repetitions": 1,
+              "classification": "new-streak",
+              "recoveryRootId": "npc-00841:intent:46:failure:2",
+              "arpRetryAt": 4729,
+              "arpNextAt": 4719,
+              "intentId": "npc-00841:intent:46",
+              "intentState": "suspended",
+              "intentAttempts": 2,
+              "intentRetryAt": 4740,
+              "intentDependencies": [
+                {
+                  "kind": "market-open",
+                  "targetId": "work-town-0001"
+                }
+              ],
+              "evidenceAfter": 4719
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:4719:npc-00841:15992",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 48337,
+              "budget": {
+                "currentCashCents": 48337,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 48087,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 141,
+                "commitmentUntilAt": 6159,
+                "nextObligationAt": 4740,
+                "nextIncomeAt": 4860,
+                "expectedIncomeCents": 1500,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "expected"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 348,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 157,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 0,
+              "receivedMarketReportIds": [
+                "stockout:npc-00841:work-town-0001:bread:4014",
+                "stockout:npc-00841:work-town-0001:cracker:4014",
+                "stockout:npc-00841:work-town-0001:bread:4060",
+                "stockout:npc-00841:work-town-0001:cracker:4060",
+                "stockout:npc-00841:work-town-0001:bread:4137",
+                "stockout:npc-00841:work-town-0001:cracker:4137",
+                "stockout:npc-00836:work-town-0001:bread:4013"
+              ]
+            },
+            "linked": []
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 5588,
+              "eventSequence": 230903,
+              "at": 5588,
+              "actorId": "npc-00014",
+              "proposalId": "actions:npc-00014:5588:1803733",
+              "proposalSource": "action-foundation",
+              "failureId": "npc-00014:intent:26:failure:4",
+              "action": "eat",
+              "reason": "SHOP_CLOSED",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "opening-hours",
+              "retryClass": "TRANSIENT",
+              "condition": "5e7255b670af4b78",
+              "repetitions": 1,
+              "classification": "new-streak",
+              "recoveryRootId": "npc-00014:intent:26:failure:4",
+              "arpRetryAt": 5598,
+              "arpNextAt": 5588,
+              "intentId": "npc-00014:intent:26",
+              "intentState": "suspended",
+              "intentAttempts": 4,
+              "intentRetryAt": 6180,
+              "intentDependencies": [
+                {
+                  "kind": "market-open",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 5588
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:5588:npc-00014:31529",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 122374,
+              "budget": {
+                "currentCashCents": 122374,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 122124,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 10080,
+                "commitmentUntilAt": 7028,
+                "nextObligationAt": 6180,
+                "expectedIncomeCents": 0,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "none"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 530,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 239,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 0,
+              "receivedMarketReportIds": [
+                "stockout:npc-00014:work-coast-0001:bread:5378",
+                "stockout:npc-00014:work-coast-0001:cracker:5378",
+                "stockout:npc-00014:work-coast-0001:bread:5408",
+                "stockout:npc-00014:work-coast-0001:cracker:5408",
+                "stockout:npc-00014:work-coast-0001:bread:5468",
+                "stockout:npc-00014:work-coast-0001:cracker:5468"
+              ]
+            },
+            "linked": []
+          },
+          {
+            "failure": {
+              "channel": "arp-failure",
+              "observedAt": 5591,
+              "eventSequence": 230981,
+              "at": 5591,
+              "actorId": "npc-00002",
+              "proposalId": "actions:npc-00002:5591:1812235",
+              "proposalSource": "action-foundation",
+              "failureId": "npc-00002:intent:58:failure:4",
+              "action": "eat",
+              "reason": "SHOP_CLOSED",
+              "identifiedPerceivedReason": true,
+              "targetId": "work-coast-0001",
+              "level": 4,
+              "blocker": "opening-hours",
+              "retryClass": "TRANSIENT",
+              "condition": "93246e0608d30e8e",
+              "repetitions": 1,
+              "classification": "new-streak",
+              "recoveryRootId": "npc-00002:intent:58:failure:4",
+              "arpRetryAt": 5601,
+              "arpNextAt": 5591,
+              "intentId": "npc-00002:intent:58",
+              "intentState": "suspended",
+              "intentAttempts": 4,
+              "intentRetryAt": 6180,
+              "intentDependencies": [
+                {
+                  "kind": "market-open",
+                  "targetId": "work-coast-0001"
+                }
+              ],
+              "evidenceAfter": 5591
+            },
+            "checkoutContext": {
+              "foodOperationId": "checkout:5591:npc-00002:31565",
+              "source": "OBSERVED_CHECKOUT_BOUNDARY_AND_SAME_OPERATION_BUDGET",
+              "distanceMetres": 0,
+              "cashCents": 204189,
+              "budget": {
+                "currentCashCents": 204189,
+                "obligationsCents": 250,
+                "essentialReserveCents": 250,
+                "disposableCents": 203939,
+                "foodBudgetCents": 0,
+                "expectedFoodCostCents": 0,
+                "anticipatedFoodDeficitCents": 0,
+                "horizonMinutes": 709,
+                "commitmentUntilAt": 7031,
+                "nextObligationAt": 6180,
+                "nextIncomeAt": 6300,
+                "expectedIncomeCents": 1500,
+                "knownUnpaidIncomeCents": 0,
+                "incomeRisk": "expected"
+              },
+              "opensAt": 420,
+              "closesAt": 1260,
+              "goods": [
+                {
+                  "goodId": "bread",
+                  "priceCents": 530,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                },
+                {
+                  "goodId": "cracker",
+                  "priceCents": 239,
+                  "physicalUnits": 0,
+                  "freshUnits": 0,
+                  "firstExpiryAt": null
+                }
+              ],
+              "knownMarket": true,
+              "locallyObservedOffers": 2,
+              "locallyObservedOpenOffers": 0,
+              "receivedMarketReportIds": [
+                "stockout:npc-00002:work-coast-0001:bread:4755",
+                "stockout:npc-00002:work-coast-0001:cracker:4755",
+                "stockout:npc-00002:work-coast-0001:bread:4785",
+                "stockout:npc-00002:work-coast-0001:cracker:4785",
+                "stockout:npc-00001:work-coast-0001:bread:4765",
+                "stockout:npc-00001:work-coast-0001:bread:4796",
+                "stockout:npc-00002:work-coast-0001:bread:5381",
+                "stockout:npc-00002:work-coast-0001:cracker:5381",
+                "stockout:npc-00002:work-coast-0001:bread:5411",
+                "stockout:npc-00002:work-coast-0001:cracker:5411",
+                "stockout:npc-00002:work-coast-0001:bread:5471",
+                "stockout:npc-00002:work-coast-0001:cracker:5471"
+              ]
+            },
+            "linked": []
+          }
+        ],
+        "affectedActors": 2761,
+        "affectedExactIntents": 3532,
+        "distinctActorConditionPairs": 3570
+      }
+    }
+  },
+  "change": {
+    "canonical": {
+      "failures": -1878,
+      "plans": 2792,
+      "ready": 994,
+      "blocked": 1798,
+      "cycles": 0,
+      "budgetStops": 0,
+      "nodes": 7154,
+      "repeated": -3758,
+      "preventedRetries": 0,
+      "reactivated": 0,
+      "completed": 585
+    },
+    "acceptedReasons": {
+      "ITEM_UNAVAILABLE": -1938,
+      "SHOP_CLOSED": 60
+    },
+    "deadlines": {
+      "terminal-with-accepted-attempt:at-or-after-deadline": 422,
+      "resume:before-deadline": -3682,
+      "resume:at-or-after-deadline": 232,
+      "arp-advanced-clock-without-reactivated:before-deadline": -158,
+      "terminal-with-accepted-attempt:before-deadline": 338,
+      "arp-advanced-clock-without-reactivated:at-or-after-deadline": 1168
+    },
+    "intentOutcomes": {
+      "buy-food:completed": 760,
+      "buy-food:with-transfer": 575,
+      "eat:completed": 986,
+      "buy-food:without-transfer": 185
+    }
+  },
+  "historical": {
+    "retainedSource": "/workspace/blackwater-engine/artifacts/phases/phase-13/arp-failure-breakdown.json",
+    "retainedSha256": "5501f5cdb6e289f6440eff627023dca38e7181c6f99f6e4c3b277cffa6d47774",
+    "retainedThirtyDayLowerBounds": {
+      "format": "blackwater-phase13-arp-baseline-v1",
+      "phase11": {
+        "directory": "/workspace/blackwater11-lots-runs/candidate-3000-30d",
+        "runId": "ae55f709-4b60-4e92-926d-6d389a147f7f",
+        "workload": "phase11",
+        "manifestSha256": "cd8e7b7de318d2b21840c9883b2a3e4b4c54cf5ec8d5a6198b9842cc2ffcce0b",
+        "runtimeSha256": "a5196a83b7ba826e739bdd5853ce76bb300a403f496672dbe7747e51efe0e8c4",
+        "segmentBytes": 524288,
+        "canonical": {
+          "failures": 36911,
+          "plans": 49724,
+          "ready": 10377,
+          "blocked": 39347,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 189327,
+          "repeated": 24279,
+          "preventedRetries": 214943,
+          "reactivated": 47799,
+          "completed": 11656
+        },
+        "runtime": {
+          "decisionWallMs": 102137.62793701423,
+          "executions": 25371,
+          "cohortWallMs": 111359.91906100525,
+          "cohortRuns": 62073
+        },
+        "provisioningFailureReasons": {
+          "ITEM_UNAVAILABLE": 32888,
+          "SHOP_CLOSED": 1650,
+          "INSUFFICIENT_FUNDS": 465
+        },
+        "retailFailures": {
+          "noStock": 67826,
+          "insufficientFreshness": 0,
+          "budget": 246
+        },
+        "confirmedCheckpoints": 31,
+        "finalCheckpoint": {
+          "index": 30,
+          "slot": "b30-bfb82987-89e3-4b5f-b87e-b8f5c1d4a3d2",
+          "commitId": "0e85add8ef4c592db537d10631c52fd8330ea867159cf1c36042d1531eb6588d",
+          "time": 43620,
+          "revision": 7803555,
+          "portableSha256": "c04ab8ce8d5bfc87fc02d63d456c364f49c70acf5e627e70e87a826a1dd28b9f",
+          "portableBytes": 252384632,
+          "confirmedAt": "2026-11-20T20:32:12.905Z"
+        },
+        "retainedFailureCoverage": {
+          "observedFailures": 35592,
+          "unknownReasons": 1319,
+          "fraction": 0.9642653951396603
+        },
+        "reasonLowerBounds": [
+          {
+            "reason": "ITEM_UNAVAILABLE",
+            "observedFailures": 31834,
+            "minimumShareOfAllFailures": 0.8624529273116415,
+            "observedAffectedActors": 2977,
+            "observedRepeatedFailures": 21402,
+            "observedSources": {
+              "ordinaryOrUnidentified": 31834
+            }
+          },
+          {
+            "reason": "ROUTE_BLOCKED",
+            "observedFailures": 1740,
+            "minimumShareOfAllFailures": 0.04714041884533066,
+            "observedAffectedActors": 228,
+            "observedRepeatedFailures": 1512,
+            "observedSources": {
+              "ordinaryOrUnidentified": 1740
+            }
+          },
+          {
+            "reason": "SHOP_CLOSED",
+            "observedFailures": 1650,
+            "minimumShareOfAllFailures": 0.04470212131884804,
+            "observedAffectedActors": 1073,
+            "observedRepeatedFailures": 475,
+            "observedSources": {
+              "ordinaryOrUnidentified": 1650
+            }
+          },
+          {
+            "reason": "INSUFFICIENT_FUNDS",
+            "observedFailures": 320,
+            "minimumShareOfAllFailures": 0.00866950231638265,
+            "observedAffectedActors": 49,
+            "observedRepeatedFailures": 281,
+            "observedSources": {
+              "ordinaryOrUnidentified": 320
+            }
+          },
+          {
+            "reason": "NO_CAPACITY",
+            "observedFailures": 48,
+            "minimumShareOfAllFailures": 0.0013004253474573975,
+            "observedAffectedActors": 11,
+            "observedRepeatedFailures": 38,
+            "observedSources": {
+              "recoveryRoute": 48
+            }
+          }
+        ],
+        "selectiveReadWallMs": 8701.596243
+      },
+      "phase12": {
+        "directory": "/workspace/phase12-runs/3000-30d",
+        "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc",
+        "workload": "phase12",
+        "manifestSha256": "c073147afa3c9d4264002820eb17fb6cb89921cebb5dfc069909f3234541f63c",
+        "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+        "segmentBytes": 524288,
+        "canonical": {
+          "failures": 55158,
+          "plans": 98093,
+          "ready": 7997,
+          "blocked": 90096,
+          "cycles": 0,
+          "budgetStops": 0,
+          "nodes": 384797,
+          "repeated": 42808,
+          "preventedRetries": 0,
+          "reactivated": 26,
+          "completed": 8789
+        },
+        "runtime": {
+          "decisionWallMs": 123249.73961400427,
+          "executions": 74853,
+          "cohortWallMs": 128474.5585900042,
+          "cohortRuns": 42460
+        },
+        "provisioningFailureReasons": {},
+        "retailFailures": {
+          "noStock": 72511,
+          "insufficientFreshness": 0,
+          "budget": 24
+        },
+        "confirmedCheckpoints": 16,
+        "finalCheckpoint": {
+          "index": 15,
+          "slot": "b15-88a6420a-c644-4d49-84f4-6e43421f3bdb",
+          "commitId": "a975a8999f8e1aa1396fb86619676ba75f880ed930cf57c05f7f57a9f677db81",
+          "time": 43620,
+          "revision": 9853096,
+          "portableSha256": "1a5130c6c029658d084a043d9b90af90fbb65ffd16bb16257e403a8d5fc5686f",
+          "portableBytes": 368700066,
+          "confirmedAt": "2026-11-27T07:16:01.101Z"
+        },
+        "retainedFailureCoverage": {
+          "observedFailures": 35663,
+          "unknownReasons": 19495,
+          "fraction": 0.6465607890061279
+        },
+        "reasonLowerBounds": [
+          {
+            "reason": "ITEM_UNAVAILABLE",
+            "observedFailures": 31011,
+            "minimumShareOfAllFailures": 0.5622212553029479,
+            "observedAffectedActors": 3000,
+            "observedRepeatedFailures": 24800,
+            "observedSources": {
+              "actionFoundation": 31011
+            }
+          },
+          {
+            "reason": "SHOP_CLOSED",
+            "observedFailures": 4621,
+            "minimumShareOfAllFailures": 0.08377751187497734,
+            "observedAffectedActors": 2562,
+            "observedRepeatedFailures": 1538,
+            "observedSources": {
+              "actionFoundation": 4621
+            }
+          },
+          {
+            "reason": "INSUFFICIENT_FUNDS",
+            "observedFailures": 24,
+            "minimumShareOfAllFailures": 0.0004351136734471881,
+            "observedAffectedActors": 16,
+            "observedRepeatedFailures": 8,
+            "observedSources": {
+              "actionFoundation": 24
+            }
+          },
+          {
+            "reason": "NO_CAPACITY",
+            "observedFailures": 7,
+            "minimumShareOfAllFailures": 0.00012690815475542986,
+            "observedAffectedActors": 6,
+            "observedRepeatedFailures": 0,
+            "observedSources": {
+              "recoveryRoute": 7
+            }
+          }
+        ],
+        "selectiveReadWallMs": 4925.355850999998
+      },
+      "changes": {
+        "failures": 18247,
+        "repeated": 18529,
+        "nonRepeated": -282,
+        "plans": 48369,
+        "completed": -2867
+      },
+      "limits": [
+        "Canonical counters cover all confirmed hours. Baselines are historical workloads with different rules.",
+        "Checkpoint failure memory and current root objectives are bounded. Distinct retained IDs give lower bounds by perceived reason and actor. Phase 11 checkpointed daily, Phase 12 every two days. Coverage differs.",
+        "Checkout and provisioning counters describe separate call sites and are not a substitute for ARP failures.",
+        "Recovery actor and cohort timings are inclusive wall times. Timings, successful recoveries and causal attribution per reason were not recorded historically."
+      ]
+    },
+    "phase11": {
+      "workload": "phase11",
+      "seed": "phase06-endurance-v1",
+      "population": 3000,
+      "start": 420,
+      "end": 7620,
+      "runId": "ae55f709-4b60-4e92-926d-6d389a147f7f",
+      "manifestSha256": "cd8e7b7de318d2b21840c9883b2a3e4b4c54cf5ec8d5a6198b9842cc2ffcce0b",
+      "runtimeSha256": "a5196a83b7ba826e739bdd5853ce76bb300a403f496672dbe7747e51efe0e8c4",
+      "fullRunEnd": 43620,
+      "fullRunCanonical": {
+        "failures": 36911,
+        "repeated": 24279,
+        "plans": 49724,
+        "reactivated": 47799,
+        "completed": 11656,
+        "preventedRetries": 214943
+      },
+      "periodCanonical": {
+        "failures": 17433,
+        "repeated": 11498,
+        "plans": 12640,
+        "reactivated": 20498,
+        "completed": 3774,
+        "preventedRetries": 0
+      },
+      "daily": [
+        {
+          "day": 1,
+          "fromMinute": 420,
+          "toMinute": 1860,
+          "canonical": {
+            "failures": 0,
+            "repeated": 0,
+            "plans": 0,
+            "reactivated": 0,
+            "completed": 0,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 2,
+          "fromMinute": 1860,
+          "toMinute": 3300,
+          "canonical": {
+            "failures": 44,
+            "repeated": 0,
+            "plans": 0,
+            "reactivated": 49,
+            "completed": 44,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 3,
+          "fromMinute": 3300,
+          "toMinute": 4740,
+          "canonical": {
+            "failures": 652,
+            "repeated": 353,
+            "plans": 179,
+            "reactivated": 460,
+            "completed": 82,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 4,
+          "fromMinute": 4740,
+          "toMinute": 6180,
+          "canonical": {
+            "failures": 5566,
+            "repeated": 3230,
+            "plans": 4904,
+            "reactivated": 5420,
+            "completed": 1175,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 5,
+          "fromMinute": 6180,
+          "toMinute": 7620,
+          "canonical": {
+            "failures": 11171,
+            "repeated": 7915,
+            "plans": 7557,
+            "reactivated": 14569,
+            "completed": 2473,
+            "preventedRetries": 0
+          }
+        }
+      ],
+      "sameSeedPopulationAndWindow": true
+    },
+    "phase12": {
+      "workload": "phase12",
+      "seed": "phase06-endurance-v1",
+      "population": 3000,
+      "start": 420,
+      "end": 7620,
+      "runId": "b9a72e63-ef75-4109-8a6a-88eacf836ebc",
+      "manifestSha256": "c073147afa3c9d4264002820eb17fb6cb89921cebb5dfc069909f3234541f63c",
+      "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+      "fullRunEnd": 43620,
+      "fullRunCanonical": {
+        "failures": 55158,
+        "repeated": 42808,
+        "plans": 98093,
+        "reactivated": 26,
+        "completed": 8789,
+        "preventedRetries": 0
+      },
+      "periodCanonical": {
+        "failures": 34601,
+        "repeated": 27045,
+        "plans": 59605,
+        "reactivated": 0,
+        "completed": 3617,
+        "preventedRetries": 0
+      },
+      "daily": [
+        {
+          "day": 1,
+          "fromMinute": 420,
+          "toMinute": 1860,
+          "canonical": {
+            "failures": 0,
+            "repeated": 0,
+            "plans": 0,
+            "reactivated": 0,
+            "completed": 0,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 2,
+          "fromMinute": 1860,
+          "toMinute": 3300,
+          "canonical": {
+            "failures": 787,
+            "repeated": 407,
+            "plans": 1450,
+            "reactivated": 0,
+            "completed": 0,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 3,
+          "fromMinute": 3300,
+          "toMinute": 4740,
+          "canonical": {
+            "failures": 9892,
+            "repeated": 7484,
+            "plans": 15630,
+            "reactivated": 0,
+            "completed": 1173,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 4,
+          "fromMinute": 4740,
+          "toMinute": 6180,
+          "canonical": {
+            "failures": 9875,
+            "repeated": 7350,
+            "plans": 18266,
+            "reactivated": 0,
+            "completed": 900,
+            "preventedRetries": 0
+          }
+        },
+        {
+          "day": 5,
+          "fromMinute": 6180,
+          "toMinute": 7620,
+          "canonical": {
+            "failures": 14047,
+            "repeated": 11804,
+            "plans": 24259,
+            "reactivated": 0,
+            "completed": 1544,
+            "preventedRetries": 0
+          }
+        }
+      ],
+      "sameSeedPopulationAndWindow": true
+    }
+  },
+  "method": [
+    "Only complete runs and byte ranges confirmed by the selected checkpoint chain enter this report. Daily intervals exclude the opening minute and include the closing minute. Day 0 holds the initial sample.",
+    "Committed failure IDs are compared with the observed hourly canonical counter and per-reason counter. An unknown perceived reason is a recorded category. A missing diary row is counted separately.",
+    "A repeated failure has repetitions above one. Equality of the stored condition hash is a comparison of the same actor/action/reason/target streak; it does not prove identical physical stock or route conditions.",
+    "The unique intent, receipt and actor keys are read from the diary. Wake and outcomes join on failure ID only. No link is inferred from actor identity or time alone. A no-link can reflect cutoff, older trimmed state or an uninstrumented path.",
+    "An accepted attempt is indicated by the known queue attempts increment. Intent completion is separate from food purchase or consumption. Quote rows are focal. Hourly quote counters include all calls to the observed public prepareFailure method, not internal direct recovery route quotes.",
+    "A stock, schedule, budget, distance or knowledge context is reported only for a unique focal actor+intent+target+minute checkout match. Offer and inventory fields are read-only evidence at the checkout boundary. Route and untargeted knowledge causes without a matching observation remain unverified.",
+    "An evidence check leaving a suspension in place does not establish the event was irrelevant to all subsequent behavior. An early wake does not establish that a purchase succeeded. A retry timestamp is a reconsideration boundary.",
+    "Historical reason rows are observed lower bounds from retained checkpoint state and are not equivalent to complete diary coverage. The supplied historical hourly data compare exact windows only when population, seed and times match. Runtime versions differ throughout comparisons with history."
+  ]
+}

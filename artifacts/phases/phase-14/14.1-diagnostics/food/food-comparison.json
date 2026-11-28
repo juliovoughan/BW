@@ -1,0 +1,2370 @@
+{
+  "version": "phase14-food-analysis-v1",
+  "status": "PASSED_EVIDENCE_ANALYSIS",
+  "recordedAt": "2026-11-28T20:50:39.224085+00:00",
+  "reportDriverSha256": "2b5390435c6fd96b835c68738cbc99612f5a99f45cebc72a8d83fd1a318484f7",
+  "pilot": false,
+  "definitions": {
+    "hourlyRows": "120 post-origin hourly endpoints perarm; origin retained separately",
+    "dailyWindow": "(start+(day-1)*1440,start+day*1440]; day4=(4740,6180]",
+    "initialEvents": "Events at420 occur after the origin sample during the first advance and are assigned to day1",
+    "meals": "Accepted economic.consume notifications and quantities bygood; not an invented nutritive meal count",
+    "quotes": "Actual quoted commands and checkout summaries; null means unavailable/notquoted, neverzero",
+    "knowledge": "Actor observed offers/reports and knownhours are separate from operator market/owned-lot truth",
+    "age": "Observed firstExpiryAt minus eventtime is remaining validity, not production age. Production age is notexposed",
+    "coverage": "Actual PNS forecast returns andHBP arguments/results; internal FPS/forecast locals are not reconstructed"
+  },
+  "arms": [
+    {
+      "manifest": {
+        "format": "blackwater-endurance",
+        "version": 1,
+        "runId": "c1203809-a5a9-4693-abb0-f7f2d17a4beb",
+        "createdAt": "2026-11-28T19:55:46.583Z",
+        "updatedAt": "2026-11-28T20:13:07.450Z",
+        "config": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase12",
+          "durationMinutes": 7200,
+          "blockMinutes": 1440,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "source": {
+          "commit": "5927bab90ffd58af8bcec727d6483c14c924e478",
+          "runtimeDirty": false,
+          "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+          "fingerprintFiles": 214
+        },
+        "initialTotals": {
+          "moneyCents": 1075756181,
+          "foodEquivalents": 551164,
+          "water": 186724,
+          "ovens": 65,
+          "materials": 240,
+          "industrialGoods": {
+            "standing-grain": 540000,
+            "wheat": 0,
+            "standing-timber": 270000,
+            "raw-timber": 0,
+            "industry-machine": 48,
+            "construction-equipment": 1
+          }
+        },
+        "startTime": 420,
+        "targetTime": 7620,
+        "initialSha256": "f4872b89a22e0b3e08f318913ced73390f6d3a069b02683d332bb371f358f330",
+        "boundary": {
+          "index": 5,
+          "slot": "b5-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+          "commitId": "0b4228fdbf0d2b1c65dfa34d5dfa9c9f24e9da0ddf32ec350cda437644685f4a",
+          "time": 7620,
+          "revision": 2312247,
+          "portableSha256": "666a486a655096abfe711140235d742c8f28a2e15096a705328fc0e55fca5099",
+          "portableBytes": 139742648,
+          "confirmedAt": "2026-11-28T20:13:07.396Z"
+        },
+        "status": "PASSED",
+        "lastAttemptId": "35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+        "completedMinutes": 7200,
+        "completedDays": 5
+      },
+      "provenance": {
+        "directory": "/workspace/phase14-runs/14.1/phase12",
+        "manifestSha256": "83c13d5259f7d19a9545d4857c7f470dd330693cc6632814bc0f7683ff673d8c",
+        "runId": "c1203809-a5a9-4693-abb0-f7f2d17a4beb",
+        "source": {
+          "commit": "5927bab90ffd58af8bcec727d6483c14c924e478",
+          "runtimeDirty": false,
+          "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+          "fingerprintFiles": 214
+        },
+        "configuration": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase12",
+          "durationMinutes": 7200,
+          "blockMinutes": 1440,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "initialNormalizedSha256": "9ac07e330832c4f057acce0c9cd8679c07ebf8ae473a9ca56deea8610aaef0df",
+        "initialCanonicalSha256": "f4872b89a22e0b3e08f318913ced73390f6d3a069b02683d332bb371f358f330",
+        "finalBoundary": {
+          "index": 5,
+          "slot": "b5-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+          "commitId": "0b4228fdbf0d2b1c65dfa34d5dfa9c9f24e9da0ddf32ec350cda437644685f4a",
+          "time": 7620,
+          "revision": 2312247,
+          "portableSha256": "666a486a655096abfe711140235d742c8f28a2e15096a705328fc0e55fca5099",
+          "portableBytes": 139742648,
+          "confirmedAt": "2026-11-28T20:13:07.396Z"
+        },
+        "diagnosticsConfig": {
+          "version": 1,
+          "workload": "phase12",
+          "observe": true,
+          "sampleSize": 40,
+          "recovery": true,
+          "cts": false,
+          "actionPlanningLimit": 3,
+          "maxBufferedBytes": 134217728,
+          "instrumentation": {
+            "tools/audit/phase14-run.ts": "d8c08ff23a62804b2e3db3a226ce8b07edd499c14d9e51c7a37e4da339a5ff94",
+            "tools/audit/phase14-food-travel.ts": "bafb3c701179ae58e81050226265418417f5ca14ab860e2dd092827e43cecf76",
+            "tools/audit/phase14-arp.ts": "faa548409d98e3ceca41a00f7a9a46829534508c37853ea20ac0d54558f485f9",
+            "tools/audit/phase08-observer.ts": "931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7",
+            "tools/benchmark/phase07-endurance.ts": "081888e5c687304e7275d85809aa6eb60c95851145b186d52d161c70aa4632e6",
+            "tools/benchmark/phase05-common.ts": "4281df98e9ef549f59d7efac5bcadd5a6cc6d4463cacdcd98fe388416f358405",
+            "tools/storage/node.ts": "ce6549be99c5c5a66e072d0e1277532f6f9123dd6413f026d45888a082d8d777",
+            "tools/report/mutable-output.ts": "44cf60ab1e9d8b588860864c090bc41161c909fb11737087489bd12428e66c34"
+          },
+          "node": "v24.19.0",
+          "nodeOptions": "--max-old-space-size=5120"
+        },
+        "confirmedBoundaries": [
+          {
+            "boundary": {
+              "index": 0,
+              "slot": "b0-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+              "commitId": "4e8c1e3a5523e84043c90060f4da22b5d84417f8d048730e48b59b0123a497bc",
+              "time": 420,
+              "revision": 15,
+              "portableSha256": "f4872b89a22e0b3e08f318913ced73390f6d3a069b02683d332bb371f358f330",
+              "portableBytes": 13515189,
+              "confirmedAt": "2026-11-28T19:55:51.200Z"
+            },
+            "sidecarSha256": "27202267d8767d581876d6ebc434edfd1d54b13aad1cb748754001a46ed99783"
+          },
+          {
+            "boundary": {
+              "index": 1,
+              "slot": "b1-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+              "commitId": "3f023d38c21a76e14dfb7e89cec9940eec0ee3aa1f9d25613a8fa43db66cc2b8",
+              "time": 1860,
+              "revision": 189956,
+              "portableSha256": "80dc514e0638f0adb10f28aac2fa9531deb74ecbc19fc3a4433b7886f6f4faa2",
+              "portableBytes": 30303744,
+              "confirmedAt": "2026-11-28T19:57:22.392Z"
+            },
+            "sidecarSha256": "d4ce55b0dc18ff5be2b09a1a116c12269905988c178401841a527183ef5dd735"
+          },
+          {
+            "boundary": {
+              "index": 2,
+              "slot": "b2-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+              "commitId": "3d6ed6fc759b3f6b30490f39f5c81e98087b9737c7388008579868573eee71ec",
+              "time": 3300,
+              "revision": 429335,
+              "portableSha256": "ca043d458de69d74262185975ace05bd7553022dc081f14a752a6433def8687a",
+              "portableBytes": 42930694,
+              "confirmedAt": "2026-11-28T19:59:18.939Z"
+            },
+            "sidecarSha256": "1785f23473ebf767f25903ee2e92fe62c96dc49028cf70338a9f14be26b325a5"
+          },
+          {
+            "boundary": {
+              "index": 3,
+              "slot": "b3-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+              "commitId": "4aee3157f3452e07eef029b55308e34e14be150c9ef64adf6a2592bb9cc43b58",
+              "time": 4740,
+              "revision": 1284748,
+              "portableSha256": "7677e9cdcb89853334a98e34625c0f54d398f725afe047d18c6f1e75c677c60b",
+              "portableBytes": 75327140,
+              "confirmedAt": "2026-11-28T20:04:23.489Z"
+            },
+            "sidecarSha256": "a8f325eb7a5037f475f3c24d98d1c546c1cc0659ae0b0be3cf17270c123bb469"
+          },
+          {
+            "boundary": {
+              "index": 4,
+              "slot": "b4-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+              "commitId": "3d03dac588a0f7259b3109ab459646ae6631c5b0955c69dfaf52e7d643008c6c",
+              "time": 6180,
+              "revision": 1995169,
+              "portableSha256": "feba244dfa6c33f00e49f402de43cbab5f38793f848c54a08c762169afbc4b30",
+              "portableBytes": 103358165,
+              "confirmedAt": "2026-11-28T20:08:26.819Z"
+            },
+            "sidecarSha256": "9ba9cfb4f1f37ddf9e4cff23b9693c38f118de52f421d49966b42fff01046ef8"
+          },
+          {
+            "boundary": {
+              "index": 5,
+              "slot": "b5-35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8",
+              "commitId": "0b4228fdbf0d2b1c65dfa34d5dfa9c9f24e9da0ddf32ec350cda437644685f4a",
+              "time": 7620,
+              "revision": 2312247,
+              "portableSha256": "666a486a655096abfe711140235d742c8f28a2e15096a705328fc0e55fca5099",
+              "portableBytes": 139742648,
+              "confirmedAt": "2026-11-28T20:13:07.396Z"
+            },
+            "sidecarSha256": "c6af89d3889634486a5e800fa6e56c1b7f9900d36d30ff1cdebd37d0cc1d6844"
+          }
+        ],
+        "consumedEvidenceSegments": [
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/hourly.jsonl",
+            "start": 0,
+            "end": 50997,
+            "sha256": "06c754aff25153632395370ae41abd5eab58aa1f8a5b1f2a99e47005dec88596"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/hourly.jsonl",
+            "start": 50997,
+            "end": 1514139,
+            "sha256": "6a5b1007bd6a342efacd7119588fc1ebeacf56044a98f108fb27d5ed99d22907"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/hourly.jsonl",
+            "start": 1514139,
+            "end": 3020858,
+            "sha256": "2e7e53b90579e263b237949f4425b8198a61d6011db065eee9cdc25f8b937e10"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/hourly.jsonl",
+            "start": 3020858,
+            "end": 4553167,
+            "sha256": "64432a984264f4e895d0fb02f8df25935f4abf7d62173c950bc0a9419a29966a"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/hourly.jsonl",
+            "start": 4553167,
+            "end": 6084414,
+            "sha256": "728b21b787f8c6a936ecfe2670282404a91774db934ea7b219f5684c81e3930d"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/hourly.jsonl",
+            "start": 6084414,
+            "end": 7618560,
+            "sha256": "2a6922e7146c53e71f156323db446105b2a5fb8fdbd98a71b6c470375d5a35ee"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/events.jsonl",
+            "start": 0,
+            "end": 17297886,
+            "sha256": "7dc03c924ca47d94be7291de783c3b9585fd66b150dfe97d50656591fefaca68"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/events.jsonl",
+            "start": 17297886,
+            "end": 46219873,
+            "sha256": "56c811e2b3314dfc51f5d30fb54df6ac0cea2ffd31dac0b7ca9cd73acb3dafd4"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/events.jsonl",
+            "start": 46219873,
+            "end": 106880476,
+            "sha256": "5febf232b1fcf88280308e9855b72b7f302b57b6ad5aa80ba332b999cca1a885"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/events.jsonl",
+            "start": 106880476,
+            "end": 168782095,
+            "sha256": "3a2e584e39c6634d64d67d06553ada11553632bdde601e28eb74c5d38d942308"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase12/diagnostics/35c5ca6a-3070-4b3c-ae89-ddd2c09c9df8/events.jsonl",
+            "start": 168782095,
+            "end": 248853261,
+            "sha256": "8a1b132e7ee3c027ab0bd890dc54bb7dac91d69004e42cfad3a905096b69a77a"
+          }
+        ]
+      },
+      "storedHourlyRowsIncludingOrigin": 121,
+      "analysedHourlyRows": 120,
+      "daily": [
+        {
+          "day": 1,
+          "fromExclusive": 420,
+          "throughInclusive": 1860,
+          "residentHours": 72000,
+          "criticalResidentHours": 0,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 31707,
+            "budgetPlanCalls": 1435,
+            "checkoutCalls": 838,
+            "checkoutFinishCalls": 291,
+            "checkoutSuspension:PRECONDITION_CHANGED": 547,
+            "foodConsumptionCommands": 4212,
+            "foodUnitsConsumed": 4212,
+            "journeyAdmissionProposals": 4254,
+            "legs:arrived": 4233,
+            "legsAccepted": 4254,
+            "legsFirstPositiveProgress": 4233,
+            "pnsPreparationCalls": 81548,
+            "purchasesAccepted": 291,
+            "quotedJourneyPlans": 4254,
+            "unitsPurchased": 293,
+            "workPaymentCommands": 14590
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 0,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 0,
+            "hungrySheltering": 0,
+            "hungrySleeping": 0,
+            "hungryWalking": 0,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 0,
+            "hungryWithoutRetailFood": 0,
+            "hungryWorking": 0
+          },
+          "events": {
+            "arp-outcome": 829,
+            "food-budget": 8,
+            "food-checkout": 20,
+            "food-checkout-summary": 838,
+            "food-consume": 4212,
+            "food-pns": 1753,
+            "food-purchase": 291,
+            "food-work": 14590,
+            "travel": 12778
+          },
+          "purchaseQuantities": {
+            "1": 289,
+            "2": 2
+          },
+          "consumeByGood": {
+            "bread": 4212
+          },
+          "purchaseByGood": {
+            "bread": 293
+          },
+          "purchaseCostsCents": 58893,
+          "purchases": 291,
+          "consumedUnits": 4212,
+          "productionUnits": 1916,
+          "quoteQuantities": {
+            "1": 289,
+            "2": 2
+          },
+          "suspensionReasons": {
+            "PRECONDITION_CHANGED": 547
+          },
+          "observedMeals": 4212,
+          "storedHungerReductionSum": 162347.67000000476,
+          "measuredHungerReductions": 4212,
+          "criticalResidentsAtEnd": 0,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 52.96361666666626,
+          "lifeCountersAtEnd": {
+            "produced": 1916,
+            "consumed": 4212,
+            "trades": 291,
+            "wagesCents": 21486825,
+            "expensesCents": 1500,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 0,
+              "meanHunger": 29.20115322580641,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 6,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 54.83191596638656,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 29,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 60.23297478991587,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 27,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 61.149504201680635,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 51,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 60.4009579831932,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 41,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.0,
+          "meanHungerAcrossHourlyEndpoints": 47.52536291666663,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.544081196582326,
+          "acceptedUnitsPurchased": 293,
+          "unitsPerAcceptedPurchase": 1.006872852233677,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase12"
+        },
+        {
+          "day": 2,
+          "fromExclusive": 1860,
+          "throughInclusive": 3300,
+          "residentHours": 72000,
+          "criticalResidentHours": 0,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 54575,
+            "budgetPlanCalls": 7013,
+            "checkoutCalls": 2959,
+            "checkoutFinishCalls": 2086,
+            "checkoutSuspension:ITEM_UNAVAILABLE": 598,
+            "checkoutSuspension:PRECONDITION_CHANGED": 86,
+            "checkoutSuspension:SHOP_CLOSED": 189,
+            "foodConsumptionCommands": 6513,
+            "foodUnitsConsumed": 6513,
+            "journeyAdmissionProposals": 8341,
+            "legs:arrived": 8362,
+            "legsAccepted": 8341,
+            "legsFirstPositiveProgress": 8362,
+            "pnsPreparationCalls": 103440,
+            "progressCommandsAccepted": 76,
+            "purchasesAccepted": 2086,
+            "quotedJourneyPlans": 8341,
+            "unitsPurchased": 4173,
+            "workPaymentCommands": 14231
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 0,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 0,
+            "hungrySheltering": 0,
+            "hungrySleeping": 0,
+            "hungryWalking": 0,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 0,
+            "hungryWithoutRetailFood": 0,
+            "hungryWorking": 0
+          },
+          "events": {
+            "arp-attempt": 56,
+            "arp-failure": 787,
+            "arp-outcome": 919,
+            "food-budget": 85,
+            "food-checkout": 123,
+            "food-checkout-summary": 2959,
+            "food-consume": 6513,
+            "food-pns": 2149,
+            "food-purchase": 2086,
+            "food-work": 14231,
+            "travel": 25143
+          },
+          "purchaseQuantities": {
+            "1": 840,
+            "2": 405,
+            "3": 841
+          },
+          "consumeByGood": {
+            "bread": 6513
+          },
+          "purchaseByGood": {
+            "bread": 4173
+          },
+          "purchaseCostsCents": 1548183,
+          "purchases": 2086,
+          "consumedUnits": 6513,
+          "productionUnits": 1892,
+          "quoteQuantities": {
+            "1": 840,
+            "2": 405,
+            "3": 841
+          },
+          "suspensionReasons": {
+            "ITEM_UNAVAILABLE": 598,
+            "PRECONDITION_CHANGED": 86,
+            "SHOP_CLOSED": 189
+          },
+          "observedMeals": 6513,
+          "storedHungerReductionSum": 249628.61000000854,
+          "measuredHungerReductions": 6513,
+          "criticalResidentsAtEnd": 0,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 50.27788000000015,
+          "lifeCountersAtEnd": {
+            "produced": 3808,
+            "consumed": 10725,
+            "trades": 2377,
+            "wagesCents": 41674325,
+            "expensesCents": 3000,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 0,
+              "meanHunger": 48.60204032258064,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 47.3185210084034,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 38,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 45.06431092436971,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 48,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 56.448764705882375,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 54.026176470588105,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 26,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.0,
+          "meanHungerAcrossHourlyEndpoints": 44.982966805555606,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.32774604637011,
+          "acceptedUnitsPurchased": 4173,
+          "unitsPerAcceptedPurchase": 2.0004793863854267,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase12"
+        },
+        {
+          "day": 3,
+          "fromExclusive": 3300,
+          "throughInclusive": 4740,
+          "residentHours": 72000,
+          "criticalResidentHours": 13317,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 530899,
+            "budgetPlanCalls": 30102,
+            "checkoutCalls": 11703,
+            "checkoutFinishCalls": 1138,
+            "checkoutSuspension:ITEM_UNAVAILABLE": 9844,
+            "checkoutSuspension:PRECONDITION_CHANGED": 18,
+            "checkoutSuspension:SHOP_CLOSED": 703,
+            "foodConsumptionCommands": 4250,
+            "foodUnitsConsumed": 4250,
+            "journeyAdmissionProposals": 7908,
+            "legs:arrived": 7908,
+            "legsAccepted": 7908,
+            "legsFirstPositiveProgress": 7908,
+            "pnsPreparationCalls": 565216,
+            "progressCommandsAccepted": 44,
+            "purchasesAccepted": 1138,
+            "quotedJourneyPlans": 7908,
+            "unitsPurchased": 3082,
+            "workPaymentCommands": 10587
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 244,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 31,
+            "hungrySheltering": 9829,
+            "hungrySleeping": 2112,
+            "hungryWalking": 4,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 42,
+            "hungryWithoutRetailFood": 13073,
+            "hungryWorking": 246
+          },
+          "events": {
+            "arp-attempt": 1536,
+            "arp-failure": 9892,
+            "arp-outcome": 13014,
+            "arp-wake": 7061,
+            "food-budget": 591,
+            "food-checkout": 1000,
+            "food-checkout-summary": 11703,
+            "food-consume": 4250,
+            "food-pns": 8136,
+            "food-purchase": 1138,
+            "food-work": 10587,
+            "travel": 23803
+          },
+          "purchaseQuantities": {
+            "1": 98,
+            "2": 136,
+            "3": 904
+          },
+          "consumeByGood": {
+            "bread": 4250
+          },
+          "purchaseByGood": {
+            "bread": 3082
+          },
+          "purchaseCostsCents": 1623320,
+          "purchases": 1138,
+          "consumedUnits": 4250,
+          "productionUnits": 3042,
+          "quoteQuantities": {
+            "1": 98,
+            "2": 136,
+            "3": 904
+          },
+          "suspensionReasons": {
+            "ITEM_UNAVAILABLE": 9844,
+            "PRECONDITION_CHANGED": 18,
+            "SHOP_CLOSED": 703
+          },
+          "observedMeals": 4250,
+          "storedHungerReductionSum": 162977.33500000788,
+          "measuredHungerReductions": 4250,
+          "criticalResidentsAtEnd": 951,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 67.63467999999989,
+          "lifeCountersAtEnd": {
+            "produced": 6850,
+            "consumed": 14975,
+            "trades": 3515,
+            "wagesCents": 56957350,
+            "expensesCents": 4500,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 48,
+              "meanHunger": 51.23347580645161,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 3,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 116,
+              "meanHunger": 61.79708403361343,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 21,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 129,
+              "meanHunger": 66.14205042016813,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 37,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 595,
+              "meanHunger": 100,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 63,
+              "meanHunger": 59.689915966386565,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 12,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.18495833333333334,
+          "meanHungerAcrossHourlyEndpoints": 62.11233930555558,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.34760823529597,
+          "acceptedUnitsPurchased": 3082,
+          "unitsPerAcceptedPurchase": 2.7082601054481548,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase12"
+        },
+        {
+          "day": 4,
+          "fromExclusive": 4740,
+          "throughInclusive": 6180,
+          "residentHours": 72000,
+          "criticalResidentHours": 29096,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 417858,
+            "budgetPlanCalls": 34178,
+            "checkoutCalls": 19048,
+            "checkoutFinishCalls": 1080,
+            "checkoutSuspension:ITEM_UNAVAILABLE": 16597,
+            "checkoutSuspension:PRECONDITION_CHANGED": 0,
+            "checkoutSuspension:SHOP_CLOSED": 1371,
+            "foodConsumptionCommands": 3225,
+            "foodUnitsConsumed": 3225,
+            "journeyAdmissionProposals": 9648,
+            "legs:arrived": 9648,
+            "legsAccepted": 9648,
+            "legsFirstPositiveProgress": 9648,
+            "pnsPreparationCalls": 448047,
+            "progressCommandsAccepted": 91,
+            "purchasesAccepted": 1080,
+            "quotedJourneyPlans": 9648,
+            "unitsPurchased": 3013,
+            "workPaymentCommands": 10684
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 2370,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 0,
+            "hungrySheltering": 10710,
+            "hungrySleeping": 9964,
+            "hungryWalking": 0,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 4,
+            "hungryWithoutRetailFood": 26726,
+            "hungryWorking": 3223
+          },
+          "events": {
+            "arp-attempt": 1319,
+            "arp-failure": 9875,
+            "arp-outcome": 12282,
+            "arp-wake": 4846,
+            "food-budget": 443,
+            "food-checkout": 544,
+            "food-checkout-summary": 19048,
+            "food-consume": 3225,
+            "food-pns": 7323,
+            "food-purchase": 1080,
+            "food-work": 10684,
+            "travel": 29038
+          },
+          "purchaseQuantities": {
+            "1": 34,
+            "2": 159,
+            "3": 887
+          },
+          "consumeByGood": {
+            "bread": 3225
+          },
+          "purchaseByGood": {
+            "bread": 3013
+          },
+          "purchaseCostsCents": 1902487,
+          "purchases": 1080,
+          "consumedUnits": 3225,
+          "productionUnits": 3024,
+          "quoteQuantities": {
+            "1": 34,
+            "2": 159,
+            "3": 887
+          },
+          "suspensionReasons": {
+            "ITEM_UNAVAILABLE": 16597,
+            "SHOP_CLOSED": 1371
+          },
+          "observedMeals": 3225,
+          "storedHungerReductionSum": 124603.99000000447,
+          "measuredHungerReductions": 3225,
+          "criticalResidentsAtEnd": 1452,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 78.71935833333352,
+          "lifeCountersAtEnd": {
+            "produced": 9874,
+            "consumed": 18200,
+            "trades": 4595,
+            "wagesCents": 72157485,
+            "expensesCents": 6000,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 321,
+              "meanHunger": 73.20576612903227,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 229,
+              "meanHunger": 72.52553781512609,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 2,
+              "householdNutrition": 240
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 155,
+              "meanHunger": 76.52021008403362,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 4,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 468,
+              "meanHunger": 93.5539495798321,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 279,
+              "meanHunger": 78.02299159663866,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 3,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.4041111111111111,
+          "meanHungerAcrossHourlyEndpoints": 73.77034187500003,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.6368961240324,
+          "acceptedUnitsPurchased": 3013,
+          "unitsPerAcceptedPurchase": 2.789814814814815,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase12"
+        },
+        {
+          "day": 5,
+          "fromExclusive": 6180,
+          "throughInclusive": 7620,
+          "residentHours": 72000,
+          "criticalResidentHours": 21495,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 54212,
+            "budgetPlanCalls": 45718,
+            "checkoutCalls": 24035,
+            "checkoutFinishCalls": 1849,
+            "checkoutSuspension:ITEM_UNAVAILABLE": 20939,
+            "checkoutSuspension:PRECONDITION_CHANGED": 0,
+            "checkoutSuspension:SHOP_CLOSED": 1247,
+            "foodConsumptionCommands": 5009,
+            "foodUnitsConsumed": 5009,
+            "journeyAdmissionProposals": 13417,
+            "legs:arrived": 13416,
+            "legsAccepted": 13417,
+            "legsFirstPositiveProgress": 13416,
+            "pnsPreparationCalls": 88805,
+            "progressCommandsAccepted": 43,
+            "purchasesAccepted": 1849,
+            "quotedJourneyPlans": 13417,
+            "unitsPurchased": 5262,
+            "workPaymentCommands": 14101
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 6332,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 130,
+            "hungrySheltering": 0,
+            "hungrySleeping": 6576,
+            "hungryWalking": 0,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 287,
+            "hungryWithoutRetailFood": 15163,
+            "hungryWorking": 6806
+          },
+          "events": {
+            "arp-attempt": 2358,
+            "arp-failure": 14047,
+            "arp-outcome": 18558,
+            "arp-wake": 10299,
+            "food-budget": 392,
+            "food-checkout": 440,
+            "food-checkout-summary": 24035,
+            "food-consume": 5009,
+            "food-pns": 2076,
+            "food-purchase": 1849,
+            "food-work": 14101,
+            "travel": 40351
+          },
+          "purchaseQuantities": {
+            "1": 89,
+            "2": 107,
+            "3": 1653
+          },
+          "consumeByGood": {
+            "bread": 5009
+          },
+          "purchaseByGood": {
+            "bread": 5262
+          },
+          "purchaseCostsCents": 3110393,
+          "purchases": 1849,
+          "consumedUnits": 5009,
+          "productionUnits": 5278,
+          "quoteQuantities": {
+            "1": 89,
+            "2": 107,
+            "3": 1653
+          },
+          "suspensionReasons": {
+            "ITEM_UNAVAILABLE": 20939,
+            "SHOP_CLOSED": 1247
+          },
+          "observedMeals": 5009,
+          "storedHungerReductionSum": 194685.46000000945,
+          "measuredHungerReductions": 5009,
+          "criticalResidentsAtEnd": 1038,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 71.13953333333336,
+          "lifeCountersAtEnd": {
+            "produced": 15152,
+            "consumed": 23209,
+            "trades": 6444,
+            "wagesCents": 92066210,
+            "expensesCents": 7500,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 168,
+              "meanHunger": 63.45085483870963,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 3,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 149,
+              "meanHunger": 65.59964705882355,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 13,
+              "householdNutrition": 80
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 180,
+              "meanHunger": 75.94433613445379,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 166,
+              "householdNutrition": 360
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 368,
+              "meanHunger": 83.28452100840343,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 4,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 173,
+              "meanHunger": 67.74136134453785,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 24,
+              "householdNutrition": 200
+            }
+          },
+          "criticalFraction": 0.29854166666666665,
+          "meanHungerAcrossHourlyEndpoints": 68.23699222222227,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.867131163906855,
+          "acceptedUnitsPurchased": 5262,
+          "unitsPerAcceptedPurchase": 2.8458626284478097,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase12"
+        }
+      ],
+      "eventCounts": {
+        "arp-attempt": 5269,
+        "arp-failure": 34601,
+        "arp-outcome": 45602,
+        "arp-wake": 22206,
+        "food-budget": 1519,
+        "food-checkout": 2127,
+        "food-checkout-summary": 58583,
+        "food-consume": 23209,
+        "food-pns": 21437,
+        "food-purchase": 6444,
+        "food-work": 64193,
+        "travel": 131113
+      },
+      "receiptAudit": {
+        "uniqueTransactions": 6444,
+        "uniqueCostCents": 8243276,
+        "duplicateObservations": 0,
+        "conflictingPayloads": []
+      },
+      "operationReconciliation": {
+        "quoteAndAcceptedQuantityComparisons": 6444,
+        "receiptMatch:UNIQUE": 6444
+      },
+      "purchasesWithoutCheckoutOperation": 0,
+      "checkoutContextCoverage": {
+        "carriedFreshFoodContexts": 9,
+        "knownMarketAtCheckout": 678,
+        "pantryFreshFoodContexts": 40,
+        "sampledCheckoutContexts": 678,
+        "withExplicitObservedOffers": 678,
+        "withPendingPurchaseIntents": 678,
+        "withReceivedMarketReports": 625
+      },
+      "budgetAndExpiryObservedCallDistributions": {
+        "currentCashCents": {
+          "count": 1519,
+          "minimum": 10234,
+          "median": 94789.0,
+          "mean": 98441.7465437788,
+          "p95": 185822,
+          "maximum": 204979
+        },
+        "obligationsCents": {
+          "count": 1519,
+          "minimum": 250,
+          "median": 250.0,
+          "mean": 257.07702435813036,
+          "p95": 250,
+          "maximum": 500
+        },
+        "essentialReserveCents": {
+          "count": 1519,
+          "minimum": 250,
+          "median": 250.0,
+          "mean": 257.07702435813036,
+          "p95": 250,
+          "maximum": 500
+        },
+        "disposableCents": {
+          "count": 1519,
+          "minimum": 9984,
+          "median": 94539.0,
+          "mean": 98184.66951942067,
+          "p95": 185572,
+          "maximum": 204729
+        },
+        "foodBudgetCents": {
+          "count": 1519,
+          "minimum": 0,
+          "median": 0.0,
+          "mean": 479.84331797235023,
+          "p95": 5194,
+          "maximum": 11415
+        },
+        "anticipatedFoodDeficitCents": {
+          "count": 1519,
+          "minimum": 0,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "horizonMinutes": {
+          "count": 1519,
+          "minimum": 19,
+          "median": 10080.0,
+          "mean": 7632.192890059249,
+          "p95": 10080,
+          "maximum": 10080
+        },
+        "actualBudgetInputOwnedNutrition": {
+          "count": 1519,
+          "minimum": 0,
+          "median": 0.0,
+          "mean": 1.0796576695194207,
+          "p95": 0,
+          "maximum": 120
+        },
+        "carriedFirstExpiryRemainingMinutes": {
+          "count": 9,
+          "minimum": 3714,
+          "median": 4260.0,
+          "mean": 4034.4444444444443,
+          "p95": 4272,
+          "maximum": 4272
+        },
+        "pantryFirstExpiryRemainingMinutes": {
+          "count": 40,
+          "minimum": 1128,
+          "median": 3008.0,
+          "mean": 2787.375,
+          "p95": 4264,
+          "maximum": 4272
+        },
+        "marketFreshUnitsPerObservedOffer": {
+          "count": 97,
+          "minimum": 1,
+          "median": 50.0,
+          "mean": 150.22680412371133,
+          "p95": 614,
+          "maximum": 662
+        },
+        "marketFirstExpiryRemainingMinutes": {
+          "count": 97,
+          "minimum": 2515,
+          "median": 4262.0,
+          "mean": 4051.0309278350514,
+          "p95": 4320,
+          "maximum": 4320
+        }
+      },
+      "unfinishedOperationRecords": 0,
+      "omittedOperationCaseCandidates": 613
+    },
+    {
+      "manifest": {
+        "format": "blackwater-endurance",
+        "version": 1,
+        "runId": "c0c51713-1f1b-4600-8731-4385e50e7ed8",
+        "createdAt": "2026-11-28T20:13:08.376Z",
+        "updatedAt": "2026-11-28T20:30:06.322Z",
+        "config": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase13",
+          "durationMinutes": 7200,
+          "blockMinutes": 1440,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "source": {
+          "commit": "5927bab90ffd58af8bcec727d6483c14c924e478",
+          "runtimeDirty": false,
+          "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+          "fingerprintFiles": 214
+        },
+        "initialTotals": {
+          "moneyCents": 1075756181,
+          "foodEquivalents": 551164,
+          "water": 186724,
+          "ovens": 65,
+          "materials": 240,
+          "industrialGoods": {
+            "standing-grain": 540000,
+            "wheat": 0,
+            "standing-timber": 270000,
+            "raw-timber": 0,
+            "industry-machine": 48,
+            "construction-equipment": 1
+          }
+        },
+        "startTime": 420,
+        "targetTime": 7620,
+        "initialSha256": "44d9c4f4527bd57e933f7d771576035c40b3d444bb86a94d8d236297148a93ee",
+        "boundary": {
+          "index": 5,
+          "slot": "b5-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+          "commitId": "35c77733ad232d6610f2accd125e8880c76683e3af2737f0dd0d9aa46fb4a496",
+          "time": 7620,
+          "revision": 2329068,
+          "portableSha256": "8636784d5813fb7e09b813232fccd75591ec33a0c77f6f19dd6e0b0933016328",
+          "portableBytes": 134921408,
+          "confirmedAt": "2026-11-28T20:30:06.276Z"
+        },
+        "status": "PASSED",
+        "lastAttemptId": "2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+        "completedMinutes": 7200,
+        "completedDays": 5
+      },
+      "provenance": {
+        "directory": "/workspace/phase14-runs/14.1/phase13",
+        "manifestSha256": "682469be0a1d3b3b23997ac68b9854fd560f8e3ec6e1d7531d5de3850c3203ed",
+        "runId": "c0c51713-1f1b-4600-8731-4385e50e7ed8",
+        "source": {
+          "commit": "5927bab90ffd58af8bcec727d6483c14c924e478",
+          "runtimeDirty": false,
+          "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+          "fingerprintFiles": 214
+        },
+        "configuration": {
+          "seed": "phase06-endurance-v1",
+          "population": 3000,
+          "workload": "phase13",
+          "durationMinutes": 7200,
+          "blockMinutes": 1440,
+          "turnMinutes": 60,
+          "segmentBytes": 524288,
+          "recovery": true
+        },
+        "initialNormalizedSha256": "9ac07e330832c4f057acce0c9cd8679c07ebf8ae473a9ca56deea8610aaef0df",
+        "initialCanonicalSha256": "44d9c4f4527bd57e933f7d771576035c40b3d444bb86a94d8d236297148a93ee",
+        "finalBoundary": {
+          "index": 5,
+          "slot": "b5-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+          "commitId": "35c77733ad232d6610f2accd125e8880c76683e3af2737f0dd0d9aa46fb4a496",
+          "time": 7620,
+          "revision": 2329068,
+          "portableSha256": "8636784d5813fb7e09b813232fccd75591ec33a0c77f6f19dd6e0b0933016328",
+          "portableBytes": 134921408,
+          "confirmedAt": "2026-11-28T20:30:06.276Z"
+        },
+        "diagnosticsConfig": {
+          "version": 1,
+          "workload": "phase13",
+          "observe": true,
+          "sampleSize": 40,
+          "recovery": true,
+          "cts": false,
+          "actionPlanningLimit": 3,
+          "maxBufferedBytes": 134217728,
+          "instrumentation": {
+            "tools/audit/phase14-run.ts": "d8c08ff23a62804b2e3db3a226ce8b07edd499c14d9e51c7a37e4da339a5ff94",
+            "tools/audit/phase14-food-travel.ts": "bafb3c701179ae58e81050226265418417f5ca14ab860e2dd092827e43cecf76",
+            "tools/audit/phase14-arp.ts": "faa548409d98e3ceca41a00f7a9a46829534508c37853ea20ac0d54558f485f9",
+            "tools/audit/phase08-observer.ts": "931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7",
+            "tools/benchmark/phase07-endurance.ts": "081888e5c687304e7275d85809aa6eb60c95851145b186d52d161c70aa4632e6",
+            "tools/benchmark/phase05-common.ts": "4281df98e9ef549f59d7efac5bcadd5a6cc6d4463cacdcd98fe388416f358405",
+            "tools/storage/node.ts": "ce6549be99c5c5a66e072d0e1277532f6f9123dd6413f026d45888a082d8d777",
+            "tools/report/mutable-output.ts": "44cf60ab1e9d8b588860864c090bc41161c909fb11737087489bd12428e66c34"
+          },
+          "node": "v24.19.0",
+          "nodeOptions": "--max-old-space-size=5120"
+        },
+        "confirmedBoundaries": [
+          {
+            "boundary": {
+              "index": 0,
+              "slot": "b0-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+              "commitId": "c4ca7713065bf4fae36ed024239041bc3d9841dd20b418af92782694a8e55ac6",
+              "time": 420,
+              "revision": 15,
+              "portableSha256": "44d9c4f4527bd57e933f7d771576035c40b3d444bb86a94d8d236297148a93ee",
+              "portableBytes": 13515189,
+              "confirmedAt": "2026-11-28T20:13:12.174Z"
+            },
+            "sidecarSha256": "752757954b34e62089c7f0ef91bbe2dc4ba34cff3db98c66b67fc8ce52bb634b"
+          },
+          {
+            "boundary": {
+              "index": 1,
+              "slot": "b1-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+              "commitId": "c280009fc1e4e403bc5469c6b76404a490fdaeb890e5fee1a19f2694d9e41991",
+              "time": 1860,
+              "revision": 190713,
+              "portableSha256": "84f9f9f148549ce47d713b3036f999fe9df162915f65dbc5996a6ed5bc6a28f8",
+              "portableBytes": 26481295,
+              "confirmedAt": "2026-11-28T20:14:38.025Z"
+            },
+            "sidecarSha256": "06fb8ae492c23053463247b56967e20b08b289d3cf86c4c80b290cd56f253803"
+          },
+          {
+            "boundary": {
+              "index": 2,
+              "slot": "b2-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+              "commitId": "1b7afbdf0d88a4daa604ce4075e12864c1212de4cb90b71617258c364d591818",
+              "time": 3300,
+              "revision": 431177,
+              "portableSha256": "e178f6cd56715f01459b3fed6fcf69de56027f5337d7d8c1cc906fb285a85618",
+              "portableBytes": 35973057,
+              "confirmedAt": "2026-11-28T20:16:29.017Z"
+            },
+            "sidecarSha256": "c94c4d6d2211c60a02cc7f3e8fece0134d4569d08846929a83330eed6df39e70"
+          },
+          {
+            "boundary": {
+              "index": 3,
+              "slot": "b3-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+              "commitId": "c80a5212c5a07212bb9e9d50e7ec3ce19927b9a43a8005e8c19cfc207d0d0993",
+              "time": 4740,
+              "revision": 1251431,
+              "portableSha256": "fc6cbb2c739cb2fb8bbcad35013319205500f62ee537bee94877f46a8a3b00e7",
+              "portableBytes": 45514387,
+              "confirmedAt": "2026-11-28T20:20:11.495Z"
+            },
+            "sidecarSha256": "e1dbb9f4f63a8438893bf3e925c6fbc56a0d8c4a54fc899c13d57d8e5f380ee5"
+          },
+          {
+            "boundary": {
+              "index": 4,
+              "slot": "b4-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+              "commitId": "32899a365ee198f97aa3c48b3176c865ff2e97fb40fb38cebc4c2cc1fa32fb7b",
+              "time": 6180,
+              "revision": 1977773,
+              "portableSha256": "a58b58351fa932753a53b4f5031e01853a19c97240c45c5a150cbe358b1cdb83",
+              "portableBytes": 81287473,
+              "confirmedAt": "2026-11-28T20:24:33.785Z"
+            },
+            "sidecarSha256": "34365f74158329b7a53af084df3e79f0eff4bf7c913f7d7032ca2dfa3230dd3b"
+          },
+          {
+            "boundary": {
+              "index": 5,
+              "slot": "b5-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+              "commitId": "35c77733ad232d6610f2accd125e8880c76683e3af2737f0dd0d9aa46fb4a496",
+              "time": 7620,
+              "revision": 2329068,
+              "portableSha256": "8636784d5813fb7e09b813232fccd75591ec33a0c77f6f19dd6e0b0933016328",
+              "portableBytes": 134921408,
+              "confirmedAt": "2026-11-28T20:30:06.276Z"
+            },
+            "sidecarSha256": "d2ce8501cbb6c58be10be4df35abaaa9dd654ce132c2aac52f8bbe312cd738ba"
+          }
+        ],
+        "consumedEvidenceSegments": [
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/hourly.jsonl",
+            "start": 0,
+            "end": 50998,
+            "sha256": "0474c842627ed8b3c1a7427946a00af4a1bb9da964c675e47b39ccf8ac918616"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/hourly.jsonl",
+            "start": 50998,
+            "end": 1513277,
+            "sha256": "01a5614268183c2dc9b413724fccd9addc7856fe4abc5bfcb7ab6e8b8f3d6aca"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/hourly.jsonl",
+            "start": 1513277,
+            "end": 3010533,
+            "sha256": "5e8306b432c3dcacbf82fec91188d71d6432039f6777952219da5ee8781d5a6d"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/hourly.jsonl",
+            "start": 3010533,
+            "end": 4532605,
+            "sha256": "c92a31ce22eaed15277ec483106815f8de49a4e73ee8d59c11aa34577b2dfd66"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/hourly.jsonl",
+            "start": 4532605,
+            "end": 6063042,
+            "sha256": "5eb2988b980d418393d8e2f48dd530d5c5d90218f7d3429a3fad78a5b092101e"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/hourly.jsonl",
+            "start": 6063042,
+            "end": 7597939,
+            "sha256": "82172003beda0313ad75c92eee52ae793a75088b51c07705ac19f3170f23dc66"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/events.jsonl",
+            "start": 0,
+            "end": 16841816,
+            "sha256": "4ace90d4d32679f70583f0a98374ecb2f6c576f02c3612a040113c2f91d2dd04"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/events.jsonl",
+            "start": 16841816,
+            "end": 44920890,
+            "sha256": "4b5cf9742589ad5052a1a716118a042502267a637177ee624af7f70de0658e43"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/events.jsonl",
+            "start": 44920890,
+            "end": 77500189,
+            "sha256": "3f7794cb703918ceb53f6a84192628289d505b3da90f66436735c7670b0641cf"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/events.jsonl",
+            "start": 77500189,
+            "end": 137817588,
+            "sha256": "caf3e9a3156672903c6f4f5d7f27a747fd1578c60c8858fab8abe4921f3a0f7a"
+          },
+          {
+            "path": "/workspace/phase14-runs/14.1/phase13/diagnostics/2f2e3f45-f7ce-40b6-9e19-f966d35934c5/events.jsonl",
+            "start": 137817588,
+            "end": 253862041,
+            "sha256": "39e11e7936dfb08cfa4b79e427af4a2242222832a6647c7a13396d1e84130bed"
+          }
+        ]
+      },
+      "storedHourlyRowsIncludingOrigin": 121,
+      "analysedHourlyRows": 120,
+      "daily": [
+        {
+          "day": 1,
+          "fromExclusive": 420,
+          "throughInclusive": 1860,
+          "residentHours": 72000,
+          "criticalResidentHours": 0,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 28202,
+            "budgetPlanCalls": 1300,
+            "checkoutCalls": 543,
+            "checkoutFinishCalls": 543,
+            "foodConsumptionCommands": 4219,
+            "foodUnitsConsumed": 4219,
+            "journeyAdmissionProposals": 4255,
+            "legs:arrived": 4234,
+            "legsAccepted": 4255,
+            "legsFirstPositiveProgress": 4234,
+            "pnsPreparationCalls": 83320,
+            "purchasesAccepted": 458,
+            "quotedJourneyPlans": 4255,
+            "unitsPurchased": 478,
+            "workPaymentCommands": 14593
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 0,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 0,
+            "hungrySheltering": 0,
+            "hungrySleeping": 0,
+            "hungryWalking": 0,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 0,
+            "hungryWithoutRetailFood": 0,
+            "hungryWorking": 0
+          },
+          "events": {
+            "food-budget": 4,
+            "food-checkout": 8,
+            "food-checkout-summary": 543,
+            "food-consume": 4219,
+            "food-pns": 1730,
+            "food-purchase": 458,
+            "food-work": 14593,
+            "travel": 12781
+          },
+          "purchaseQuantities": {
+            "1": 448,
+            "3": 10
+          },
+          "consumeByGood": {
+            "bread": 4219
+          },
+          "purchaseByGood": {
+            "bread": 478
+          },
+          "purchaseCostsCents": 96078,
+          "purchases": 458,
+          "consumedUnits": 4219,
+          "productionUnits": 1912,
+          "quoteQuantities": {
+            "1": 448,
+            "3": 10
+          },
+          "suspensionReasons": {},
+          "observedMeals": 4219,
+          "storedHungerReductionSum": 162592.28500000466,
+          "measuredHungerReductions": 4219,
+          "criticalResidentsAtEnd": 0,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 52.88999999999965,
+          "lifeCountersAtEnd": {
+            "produced": 1912,
+            "consumed": 4219,
+            "trades": 458,
+            "wagesCents": 21451600,
+            "expensesCents": 1500,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 0,
+              "meanHunger": 29.154774193548363,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 5,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 54.50036134453781,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 28,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 60.2396218487394,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 27,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 61.149504201680635,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 51,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 60.4030168067226,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 41,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.0,
+          "meanHungerAcrossHourlyEndpoints": 47.52792590277772,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.538109741646046,
+          "acceptedUnitsPurchased": 478,
+          "unitsPerAcceptedPurchase": 1.0436681222707425,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase13"
+        },
+        {
+          "day": 2,
+          "fromExclusive": 1860,
+          "throughInclusive": 3300,
+          "residentHours": 72000,
+          "criticalResidentHours": 0,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 51799,
+            "budgetPlanCalls": 5339,
+            "checkoutCalls": 2609,
+            "checkoutFinishCalls": 2538,
+            "checkoutSuspension:PRECONDITION_CHANGED": 71,
+            "foodConsumptionCommands": 6611,
+            "foodUnitsConsumed": 6611,
+            "journeyAdmissionProposals": 8529,
+            "legs:arrived": 8550,
+            "legsAccepted": 8529,
+            "legsFirstPositiveProgress": 8550,
+            "pnsPreparationCalls": 105275,
+            "progressCommandsAccepted": 81,
+            "purchasesAccepted": 2376,
+            "quotedJourneyPlans": 8529,
+            "unitsPurchased": 2376,
+            "workPaymentCommands": 14233
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 0,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 0,
+            "hungrySheltering": 0,
+            "hungrySleeping": 0,
+            "hungryWalking": 0,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 0,
+            "hungryWithoutRetailFood": 0,
+            "hungryWorking": 0
+          },
+          "events": {
+            "arp-outcome": 122,
+            "food-budget": 49,
+            "food-checkout": 96,
+            "food-checkout-summary": 2609,
+            "food-consume": 6611,
+            "food-pns": 2134,
+            "food-purchase": 2376,
+            "food-work": 14233,
+            "travel": 25706
+          },
+          "purchaseQuantities": {
+            "1": 2376
+          },
+          "consumeByGood": {
+            "bread": 6611
+          },
+          "purchaseByGood": {
+            "bread": 2376
+          },
+          "purchaseCostsCents": 881496,
+          "purchases": 2376,
+          "consumedUnits": 6611,
+          "productionUnits": 1892,
+          "quoteQuantities": {
+            "1": 2376
+          },
+          "suspensionReasons": {
+            "PRECONDITION_CHANGED": 71
+          },
+          "observedMeals": 6611,
+          "storedHungerReductionSum": 253436.4300000091,
+          "measuredHungerReductions": 6611,
+          "criticalResidentsAtEnd": 0,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 48.93892166666674,
+          "lifeCountersAtEnd": {
+            "produced": 3804,
+            "consumed": 10830,
+            "trades": 2834,
+            "wagesCents": 41597300,
+            "expensesCents": 3000,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 0,
+              "meanHunger": 44.84652419354838,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 40
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 45.021722689075666,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 55,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 45.81369747899155,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 57,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 56.97679831932773,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 0,
+              "meanHunger": 52.20781512605032,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 28,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.0,
+          "meanHungerAcrossHourlyEndpoints": 44.92495333333332,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.33556648011029,
+          "acceptedUnitsPurchased": 2376,
+          "unitsPerAcceptedPurchase": 1.0,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase13"
+        },
+        {
+          "day": 3,
+          "fromExclusive": 3300,
+          "throughInclusive": 4740,
+          "residentHours": 72000,
+          "criticalResidentHours": 9981,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 526307,
+            "budgetPlanCalls": 9708,
+            "checkoutCalls": 5147,
+            "checkoutFinishCalls": 4545,
+            "checkoutSuspension:ITEM_UNAVAILABLE": 471,
+            "checkoutSuspension:PRECONDITION_CHANGED": 0,
+            "checkoutSuspension:SHOP_CLOSED": 131,
+            "foodConsumptionCommands": 4690,
+            "foodUnitsConsumed": 4690,
+            "journeyAdmissionProposals": 7339,
+            "legs:arrived": 7339,
+            "legsAccepted": 7339,
+            "legsFirstPositiveProgress": 7339,
+            "pnsPreparationCalls": 568446,
+            "progressCommandsAccepted": 20,
+            "purchasesAccepted": 4297,
+            "quotedJourneyPlans": 7339,
+            "unitsPurchased": 4471,
+            "workPaymentCommands": 10772
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 4132,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 0,
+            "hungrySheltering": 9902,
+            "hungrySleeping": 64,
+            "hungryWalking": 0,
+            "hungryWithClosedRetailFood": 5770,
+            "hungryWithOwnedMeal": 0,
+            "hungryWithoutRetailFood": 79,
+            "hungryWorking": 0
+          },
+          "events": {
+            "arp-attempt": 19,
+            "arp-failure": 602,
+            "arp-outcome": 707,
+            "arp-wake": 22,
+            "food-budget": 117,
+            "food-checkout": 311,
+            "food-checkout-summary": 5147,
+            "food-consume": 4690,
+            "food-pns": 8693,
+            "food-purchase": 4297,
+            "food-work": 10772,
+            "travel": 22098
+          },
+          "purchaseQuantities": {
+            "1": 4123,
+            "2": 174
+          },
+          "consumeByGood": {
+            "bread": 4690
+          },
+          "purchaseByGood": {
+            "bread": 4471
+          },
+          "purchaseCostsCents": 1561612,
+          "purchases": 4297,
+          "consumedUnits": 4690,
+          "productionUnits": 3054,
+          "quoteQuantities": {
+            "1": 4123,
+            "2": 174
+          },
+          "suspensionReasons": {
+            "ITEM_UNAVAILABLE": 471,
+            "SHOP_CLOSED": 131
+          },
+          "observedMeals": 4690,
+          "storedHungerReductionSum": 180895.41500000964,
+          "measuredHungerReductions": 4690,
+          "criticalResidentsAtEnd": 610,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 62.28750999999995,
+          "lifeCountersAtEnd": {
+            "produced": 6858,
+            "consumed": 15520,
+            "trades": 7131,
+            "wagesCents": 57178350,
+            "expensesCents": 4500,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 0,
+              "meanHunger": 49.182766129032245,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 2,
+              "meanHunger": 50.71958823529413,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 28,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 10,
+              "meanHunger": 56.66878151260506,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 50,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 595,
+              "meanHunger": 100,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 3,
+              "meanHunger": 55.41703361344542,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 55,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.138625,
+          "meanHungerAcrossHourlyEndpoints": 58.84225638888888,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.57045095949033,
+          "acceptedUnitsPurchased": 4471,
+          "unitsPerAcceptedPurchase": 1.0404933674656738,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase13"
+        },
+        {
+          "day": 4,
+          "fromExclusive": 4740,
+          "throughInclusive": 6180,
+          "residentHours": 72000,
+          "criticalResidentHours": 16077,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 420437,
+            "budgetPlanCalls": 44586,
+            "checkoutCalls": 13996,
+            "checkoutFinishCalls": 3028,
+            "checkoutSuspension:ITEM_UNAVAILABLE": 9001,
+            "checkoutSuspension:PRECONDITION_CHANGED": 0,
+            "checkoutSuspension:SHOP_CLOSED": 1967,
+            "foodConsumptionCommands": 3509,
+            "foodUnitsConsumed": 3509,
+            "journeyAdmissionProposals": 9685,
+            "legs:arrived": 9685,
+            "legsAccepted": 9685,
+            "legsFirstPositiveProgress": 9685,
+            "pnsPreparationCalls": 453943,
+            "progressCommandsAccepted": 61,
+            "purchasesAccepted": 2897,
+            "quotedJourneyPlans": 9685,
+            "unitsPurchased": 3042,
+            "workPaymentCommands": 10684
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 8539,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 31,
+            "hungrySheltering": 10710,
+            "hungrySleeping": 3780,
+            "hungryWalking": 2,
+            "hungryWithClosedRetailFood": 5235,
+            "hungryWithOwnedMeal": 31,
+            "hungryWithoutRetailFood": 2303,
+            "hungryWorking": 322
+          },
+          "events": {
+            "arp-attempt": 1965,
+            "arp-failure": 10968,
+            "arp-outcome": 15740,
+            "arp-wake": 3802,
+            "food-budget": 705,
+            "food-checkout": 757,
+            "food-checkout-summary": 13996,
+            "food-consume": 3509,
+            "food-pns": 7187,
+            "food-purchase": 2897,
+            "food-work": 10684,
+            "travel": 29146
+          },
+          "purchaseQuantities": {
+            "1": 2752,
+            "2": 145
+          },
+          "consumeByGood": {
+            "bread": 3509
+          },
+          "purchaseByGood": {
+            "bread": 3042
+          },
+          "purchaseCostsCents": 1622847,
+          "purchases": 2897,
+          "consumedUnits": 3509,
+          "productionUnits": 3052,
+          "quoteQuantities": {
+            "1": 2752,
+            "2": 145
+          },
+          "suspensionReasons": {
+            "ITEM_UNAVAILABLE": 9001,
+            "SHOP_CLOSED": 1967
+          },
+          "observedMeals": 3509,
+          "storedHungerReductionSum": 135302.48000000638,
+          "measuredHungerReductions": 3509,
+          "criticalResidentsAtEnd": 907,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 82.26258166666642,
+          "lifeCountersAtEnd": {
+            "produced": 9910,
+            "consumed": 19029,
+            "trades": 10028,
+            "wagesCents": 72382846,
+            "expensesCents": 6000,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 96,
+              "meanHunger": 80.58671774193536,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 112,
+              "meanHunger": 79.9510336134454,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 138,
+              "meanHunger": 78.62034453781516,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 10,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 452,
+              "meanHunger": 92.74184873949604,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 109,
+              "meanHunger": 79.48337815126052,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 2,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.22329166666666667,
+          "meanHungerAcrossHourlyEndpoints": 67.10630722222221,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.55870048447033,
+          "acceptedUnitsPurchased": 3042,
+          "unitsPerAcceptedPurchase": 1.05005177770107,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase13"
+        },
+        {
+          "day": 5,
+          "fromExclusive": 6180,
+          "throughInclusive": 7620,
+          "residentHours": 72000,
+          "criticalResidentHours": 18813,
+          "hourlySamples": 24,
+          "counters": {
+            "actionRequestBatches": 62886,
+            "budgetPlanCalls": 73411,
+            "checkoutCalls": 29396,
+            "checkoutFinishCalls": 4792,
+            "checkoutSuspension:ITEM_UNAVAILABLE": 23132,
+            "checkoutSuspension:PRECONDITION_CHANGED": 0,
+            "checkoutSuspension:SHOP_CLOSED": 1472,
+            "foodConsumptionCommands": 5390,
+            "foodUnitsConsumed": 5390,
+            "journeyAdmissionProposals": 15044,
+            "legs:arrived": 15044,
+            "legsAccepted": 15044,
+            "legsFirstPositiveProgress": 15044,
+            "pnsPreparationCalls": 93550,
+            "progressCommandsAccepted": 165,
+            "purchasesAccepted": 4642,
+            "quotedJourneyPlans": 15044,
+            "unitsPurchased": 5310,
+            "workPaymentCommands": 13935
+          },
+          "conflicts": {
+            "hungryCanAffordOpenFood": 7612,
+            "hungryCannotAffordOpenFood": 0,
+            "hungryEating": 437,
+            "hungrySheltering": 0,
+            "hungrySleeping": 5520,
+            "hungryWalking": 1,
+            "hungryWithClosedRetailFood": 0,
+            "hungryWithOwnedMeal": 450,
+            "hungryWithoutRetailFood": 11201,
+            "hungryWorking": 5701
+          },
+          "events": {
+            "arp-attempt": 5754,
+            "arp-failure": 21153,
+            "arp-outcome": 28906,
+            "arp-wake": 15942,
+            "food-budget": 1281,
+            "food-checkout": 1898,
+            "food-checkout-summary": 29396,
+            "food-consume": 5390,
+            "food-pns": 2364,
+            "food-purchase": 4642,
+            "food-work": 13935,
+            "travel": 45241
+          },
+          "purchaseQuantities": {
+            "1": 3974,
+            "2": 668
+          },
+          "consumeByGood": {
+            "bread": 5390
+          },
+          "purchaseByGood": {
+            "bread": 5310
+          },
+          "purchaseCostsCents": 2805240,
+          "purchases": 4642,
+          "consumedUnits": 5390,
+          "productionUnits": 5100,
+          "quoteQuantities": {
+            "1": 3974,
+            "2": 668
+          },
+          "suspensionReasons": {
+            "ITEM_UNAVAILABLE": 23132,
+            "SHOP_CLOSED": 1472
+          },
+          "observedMeals": 5390,
+          "storedHungerReductionSum": 208244.61500001088,
+          "measuredHungerReductions": 5390,
+          "criticalResidentsAtEnd": 1211,
+          "residentCountAtEnd": 3000,
+          "hungerMeanAtEnd": 75.99917499999991,
+          "lifeCountersAtEnd": {
+            "produced": 15010,
+            "consumed": 24419,
+            "trades": 14670,
+            "wagesCents": 92079421,
+            "expensesCents": 7500,
+            "defaultsCents": 0
+          },
+          "regionRowsAtEnd": {
+            "coast": {
+              "residents": 620,
+              "hungerAtLeast90": 202,
+              "meanHunger": 70.3615725806451,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "town": {
+              "residents": 595,
+              "hungerAtLeast90": 213,
+              "meanHunger": 64.2377478991596,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "forest": {
+              "residents": 595,
+              "hungerAtLeast90": 158,
+              "meanHunger": 67.72096638655465,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 7,
+              "householdNutrition": 0
+            },
+            "wetland": {
+              "residents": 595,
+              "hungerAtLeast90": 485,
+              "meanHunger": 95.40557142857149,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            },
+            "island": {
+              "residents": 595,
+              "hungerAtLeast90": 153,
+              "meanHunger": 82.5068907563026,
+              "sleeping": 0,
+              "working": 0,
+              "eating": 0,
+              "householdNutrition": 0
+            }
+          },
+          "criticalFraction": 0.26129166666666664,
+          "meanHungerAcrossHourlyEndpoints": 70.35694861111105,
+          "meanStoredHungerReductionPerAcceptedConsume": 38.635364564009436,
+          "acceptedUnitsPurchased": 5310,
+          "unitsPerAcceptedPurchase": 1.1439034898750537,
+          "counterEventAgreement": {
+            "purchases": true,
+            "purchasedUnits": true,
+            "consumeNotifications": true,
+            "consumedUnits": true
+          },
+          "workload": "phase13"
+        }
+      ],
+      "eventCounts": {
+        "arp-attempt": 7738,
+        "arp-failure": 32723,
+        "arp-outcome": 45475,
+        "arp-wake": 19766,
+        "food-budget": 2156,
+        "food-checkout": 3070,
+        "food-checkout-summary": 51691,
+        "food-consume": 24419,
+        "food-pns": 22108,
+        "food-purchase": 14670,
+        "food-work": 64217,
+        "travel": 134972
+      },
+      "receiptAudit": {
+        "uniqueTransactions": 14670,
+        "uniqueCostCents": 6967273,
+        "duplicateObservations": 0,
+        "conflictingPayloads": []
+      },
+      "operationReconciliation": {
+        "quoteAndAcceptedQuantityComparisons": 14670,
+        "receiptMatch:UNIQUE": 14670
+      },
+      "purchasesWithoutCheckoutOperation": 0,
+      "checkoutContextCoverage": {
+        "carriedFreshFoodContexts": 15,
+        "knownMarketAtCheckout": 948,
+        "pantryFreshFoodContexts": 11,
+        "sampledCheckoutContexts": 948,
+        "withExplicitObservedOffers": 948,
+        "withPendingPurchaseIntents": 948,
+        "withReceivedMarketReports": 803
+      },
+      "budgetAndExpiryObservedCallDistributions": {
+        "currentCashCents": {
+          "count": 2156,
+          "minimum": 11504,
+          "median": 103888.0,
+          "mean": 109285.366419295,
+          "p95": 188495,
+          "maximum": 214689
+        },
+        "obligationsCents": {
+          "count": 2156,
+          "minimum": 250,
+          "median": 250.0,
+          "mean": 258.0009276437848,
+          "p95": 250,
+          "maximum": 500
+        },
+        "essentialReserveCents": {
+          "count": 2156,
+          "minimum": 250,
+          "median": 250.0,
+          "mean": 258.0009276437848,
+          "p95": 250,
+          "maximum": 500
+        },
+        "disposableCents": {
+          "count": 2156,
+          "minimum": 11004,
+          "median": 103638.0,
+          "mean": 109027.3654916512,
+          "p95": 188245,
+          "maximum": 214439
+        },
+        "foodBudgetCents": {
+          "count": 2156,
+          "minimum": 0,
+          "median": 0.0,
+          "mean": 661.0839517625232,
+          "p95": 7476,
+          "maximum": 8544
+        },
+        "anticipatedFoodDeficitCents": {
+          "count": 2156,
+          "minimum": 0,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "horizonMinutes": {
+          "count": 2156,
+          "minimum": 55,
+          "median": 10080.0,
+          "mean": 7184.477272727273,
+          "p95": 10080,
+          "maximum": 10080
+        },
+        "actualBudgetInputOwnedNutrition": {
+          "count": 2156,
+          "minimum": 0,
+          "median": 0.0,
+          "mean": 0.01855287569573284,
+          "p95": 0,
+          "maximum": 40
+        },
+        "carriedFirstExpiryRemainingMinutes": {
+          "count": 15,
+          "minimum": 4221,
+          "median": 4310.0,
+          "mean": 4297.133333333333,
+          "p95": 4310,
+          "maximum": 4310
+        },
+        "pantryFirstExpiryRemainingMinutes": {
+          "count": 11,
+          "minimum": 2395,
+          "median": 2574.0,
+          "mean": 2911.0,
+          "p95": 4272,
+          "maximum": 4272
+        },
+        "marketFreshUnitsPerObservedOffer": {
+          "count": 221,
+          "minimum": 1,
+          "median": 106.0,
+          "mean": 192.71493212669682,
+          "p95": 599,
+          "maximum": 797
+        },
+        "marketFirstExpiryRemainingMinutes": {
+          "count": 221,
+          "minimum": 1915,
+          "median": 4125.0,
+          "mean": 3885.945701357466,
+          "p95": 4310,
+          "maximum": 4320
+        }
+      },
+      "unfinishedOperationRecords": 0,
+      "omittedOperationCaseCandidates": 720
+    }
+  ],
+  "historicalF11": {
+    "sourcePath": "/workspace/blackwater-engine/artifacts/phases/phase-12/matched-first-four-days.csv",
+    "sourceSha256": "e173fbe7576f0b570d78773bd7e443ba19b077fcef2c40fe5e5672242b42a422",
+    "role": "Historical Phase11 control in the Phase12 runtime, not a new official Phase14 arm",
+    "population": 3000,
+    "seed": "phase06-endurance-v1",
+    "days": 4,
+    "runtimeSha256": "f0c90bfd17649ac1ae4973b6149942b09db19f6b1e21e20e66bd9f6bb74f687a",
+    "rows": [
+      {
+        "day": 1,
+        "logicalEnd": 1860,
+        "phase11CriticalHourObservations": 0,
+        "phase12CriticalHourObservations": 0,
+        "phase11ResidentHourObservations": 72000,
+        "phase12ResidentHourObservations": 72000,
+        "phase11CriticalResidentsAtEnd": 0,
+        "phase12CriticalResidentsAtEnd": 0,
+        "phase11PhysicalStarts": 4126,
+        "phase12PhysicalStarts": 4233
+      },
+      {
+        "day": 2,
+        "logicalEnd": 3300,
+        "phase11CriticalHourObservations": 0,
+        "phase12CriticalHourObservations": 0,
+        "phase11ResidentHourObservations": 72000,
+        "phase12ResidentHourObservations": 72000,
+        "phase11CriticalResidentsAtEnd": 0,
+        "phase12CriticalResidentsAtEnd": 0,
+        "phase11PhysicalStarts": 8289,
+        "phase12PhysicalStarts": 8362
+      },
+      {
+        "day": 3,
+        "logicalEnd": 4740,
+        "phase11CriticalHourObservations": 13344,
+        "phase12CriticalHourObservations": 13317,
+        "phase11ResidentHourObservations": 72000,
+        "phase12ResidentHourObservations": 72000,
+        "phase11CriticalResidentsAtEnd": 732,
+        "phase12CriticalResidentsAtEnd": 951,
+        "phase11PhysicalStarts": 7675,
+        "phase12PhysicalStarts": 7908
+      },
+      {
+        "day": 4,
+        "logicalEnd": 6180,
+        "phase11CriticalHourObservations": 18862,
+        "phase12CriticalHourObservations": 29096,
+        "phase11ResidentHourObservations": 72000,
+        "phase12ResidentHourObservations": 72000,
+        "phase11CriticalResidentsAtEnd": 1059,
+        "phase12CriticalResidentsAtEnd": 1452,
+        "phase11PhysicalStarts": 11100,
+        "phase12PhysicalStarts": 9648
+      }
+    ],
+    "limitations": [
+      "Different historical runtime; compare descriptive trajectories, not isolate a single Phase13 mechanism or pool CPU.",
+      "This control has no day5 row. Do not replace it with the older lots-control19,071day4 critical endpoints; this source records18,862."
+    ]
+  },
+  "limits": [
+    "No simulation, RNG, quotes, budget calculations or gameplay functions were executed by this reporter.",
+    "Contextual checkout/PNS/budget detail covers40deterministic actors. Purchase/consume notification counts cover all observed accepted commands.",
+    "Carried-food hunger indicators from the old hourly observer do not include pantry coverage and are not a complete physical eligibility test.",
+    "No universal purchase-lot-to-consumed-lot foreignkey is exposed. Actorchronology is not proof that a particular purchased unit caused a later meal.",
+    "The same operation is linked byattemptId+operationId. PNSrequestadmission may require actor/time association; no unrecorded universal operation link is invented.",
+    "Official completion andcounteragreement do not imply foodstability, causal proof of every anomaly, or correctness of every field.",
+    "The hypothesis of double subtraction remains NOTVERIFIED unless a trace proves the same canonical unit was deducted twice."
+  ]
+}
