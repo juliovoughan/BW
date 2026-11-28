@@ -1,0 +1,2260 @@
+{
+  "schemaVersion": 1,
+  "referenceCommit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+  "statusDefinitions": {
+    "ABSENT": "Funcionalidade inexistente.",
+    "PARTIAL": "Funcionalidade incompleta.",
+    "IMPLEMENTED": "Código existente.",
+    "INTEGRATED": "Código alcançado pelo runtime relevante.",
+    "VERIFIED": "Critério comprovado com a evidência indicada.",
+    "NOT_VERIFIED": "Evidência insuficiente.",
+    "NOT_RUN": "Validação ainda por executar.",
+    "BLOCKED": "Impedimento documentado.",
+    "FAILED": "Critério avaliado e insatisfeito.",
+    "SUPERSEDED": "Substituído com justificação e evidência.",
+    "DEFERRED": "Adiado explicitamente."
+  },
+  "counts": {
+    "BLOCKED": 1,
+    "DEFERRED": 26,
+    "FAILED": 1,
+    "NOT_RUN": 14,
+    "NOT_VERIFIED": 15,
+    "PARTIAL": 14,
+    "SUPERSEDED": 3,
+    "VERIFIED": 27
+  },
+  "requirements": [
+    {
+      "id": "BW14-AUD-001",
+      "description": "Registar baseline e parâmetros congelados",
+      "origin": {
+        "section": "3–5",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [],
+      "mandatory": true,
+      "acceptance": "Commit, dependências, formatos, flags e configuração documentados e rastreáveis.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BASELINE.md",
+        "14.0-audit/baseline-provenance.json"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-002",
+      "description": "Identificar e preservar a árvore de entrada",
+      "origin": {
+        "section": "5",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Branch, SHA completo, estado inicial e equivalência do código com o runtime de referência confirmados.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BASELINE.md",
+        "14.0-audit/baseline-provenance.json"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-003",
+      "description": "Executar e registar as verificações atuais",
+      "origin": {
+        "section": "5",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Executar npm run check e arquivar os resultados e código de saída.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/checks.log",
+        "BASELINE.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-004",
+      "description": "Mapear a Action Foundation por ação e origem",
+      "origin": {
+        "section": "7",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Inventário de contratos, caminhos, prioridades, conhecimento, validação, resolução e testes.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/action-foundation-map.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-005",
+      "description": "Distinguir fila operacional de janelas de trabalho",
+      "origin": {
+        "section": "6, 8",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-004"
+      ],
+      "mandatory": true,
+      "acceptance": "Responder às 13 questões e obter pelo menos um rastreio de runtime representativo.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/action-queue-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-006",
+      "description": "Auditar a fronteira canónica e derivada",
+      "origin": {
+        "section": "6, 10",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-004"
+      ],
+      "mandatory": true,
+      "acceptance": "Classificar as categorias e verificar continuidade, efeitos, IDs, RNG e referências.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/canonical-derived-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-007",
+      "description": "Auditar BCCS e cache de ação",
+      "origin": {
+        "section": "9",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-006"
+      ],
+      "mandatory": true,
+      "acceptance": "Mapear backends, versionamento, invalidação, limites, corrupção, disco cheio e evidência de equivalência.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/cache-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-008",
+      "description": "Inventariar percursos deliberados que contornam a fundação",
+      "origin": {
+        "section": "11",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-004"
+      ],
+      "mandatory": true,
+      "acceptance": "Mapear origem, riscos, regras ignoradas, dependências, testes e gate de migração.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/legacy-bypasses.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-009",
+      "description": "Identificar evidência de movimento",
+      "origin": {
+        "section": "12.1",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Ligar a métrica ao marco físico, localizar rastreios e delimitar comparabilidade histórica.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/behavioral-diagnostics-plan.md",
+        "14.0-audit/handoff-14.1.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Preparação diagnóstica. A atribuição das causas é de 14.1.",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-010",
+      "description": "Identificar evidência alimentar",
+      "origin": {
+        "section": "12.2",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Localizar população, seed, horários, checkpoints e reprodução da cotação alimentar.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/behavioral-diagnostics-plan.md",
+        "14.0-audit/handoff-14.1.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Preparação diagnóstica. A comparação até ao dia 5 pertence a 14.1.",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-011",
+      "description": "Identificar evidência de falhas e retomas do ARP",
+      "origin": {
+        "section": "12.3",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Localizar razões, repetições, contagens, limites de cobertura e fontes de retoma.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/behavioral-diagnostics-plan.md",
+        "14.0-audit/handoff-14.1.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Cobertura histórica parcial explicitamente registada.",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-012",
+      "description": "Mapear os três LODs cognitivos",
+      "origin": {
+        "section": "13",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Explicar distância, histerese, trabalho coletivo, exceções, estado individual e transições.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/lod-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-013",
+      "description": "Identificar workloads e confirmar o percurso padrão",
+      "origin": {
+        "section": "14",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Mapear protótipo, CLI, API e saves atuais/históricos com flags e testes.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/runtime-workload-matrix.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-014",
+      "description": "Registar backlog histórico acessível",
+      "origin": {
+        "section": "4, 15",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Classificar os itens pedidos, ligar fontes e indicar lacunas do corpus.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Limitação do corpus documentada em BW14-LIMIT-004.",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-015",
+      "description": "Definir escopo das etapas 14.1–14.9",
+      "origin": {
+        "section": "16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-004",
+        "BW14-AUD-014"
+      ],
+      "mandatory": true,
+      "acceptance": "Preservar os nove objetivos e a autorização separada.",
+      "status": "VERIFIED",
+      "evidence": [
+        "MASTER_PLAN.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-016",
+      "description": "Atribuir identificadores permanentes",
+      "origin": {
+        "section": "18–19",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-015"
+      ],
+      "mandatory": true,
+      "acceptance": "Inventários legível e JSON coerentes, com IDs únicos e histórico de alterações.",
+      "status": "VERIFIED",
+      "evidence": [
+        "REQUIREMENTS.md",
+        "requirements.json"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-017",
+      "description": "Fixar critérios objetivos de aceitação",
+      "origin": {
+        "section": "16–19",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-015"
+      ],
+      "mandatory": true,
+      "acceptance": "Cada etapa e requisito obrigatórios têm uma condição de verificação.",
+      "status": "VERIFIED",
+      "evidence": [
+        "MASTER_PLAN.md",
+        "requirements.json"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-018",
+      "description": "Registar dependências e ordem de execução",
+      "origin": {
+        "section": "16–18",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-015"
+      ],
+      "mandatory": true,
+      "acceptance": "Plano e requisitos indicam precedentes e condicionantes antes de iniciar.",
+      "status": "VERIFIED",
+      "evidence": [
+        "MASTER_PLAN.md",
+        "requirements.json"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-019",
+      "description": "Documentar a matriz de validação",
+      "origin": {
+        "section": "17",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-015"
+      ],
+      "mandatory": true,
+      "acceptance": "Incluir escala, duração, seeds, comparação, checkpoints, orçamento, interrupção e determinismo.",
+      "status": "VERIFIED",
+      "evidence": [
+        "TEST_MATRIX.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-020",
+      "description": "Preservar protocolo contra abandono silencioso",
+      "origin": {
+        "section": "2",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Descrever progresso incremental, falhas, limites, evidências, retoma e fim por etapa.",
+      "status": "VERIFIED",
+      "evidence": [
+        "EXECUTION_PROTOCOL.md",
+        "PROGRESS.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-021",
+      "description": "Registar bloqueios e preparar o handoff",
+      "origin": {
+        "section": "20–22, 25–26",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-009",
+        "BW14-AUD-010",
+        "BW14-AUD-011"
+      ],
+      "mandatory": true,
+      "acceptance": "Entregar problemas, tentativas, impacto e comandos realistas para o próximo agente.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BLOCKERS.md",
+        "14.0-audit/handoff-14.1.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-AUD-022",
+      "description": "Preservar produção e evidência histórica",
+      "origin": {
+        "section": "23–25, 27",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.0",
+      "dependencies": [
+        "BW14-AUD-003",
+        "BW14-AUD-020"
+      ],
+      "mandatory": true,
+      "acceptance": "Diff de código e de históricos sem alterações; revisão da documentação e commit dedicado.",
+      "status": "VERIFIED",
+      "evidence": [
+        "14.0-audit/verification.log",
+        "14.0-audit/goal-summary.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-DIAG-001",
+      "description": "Decompor o aumento de deslocações físicas",
+      "origin": {
+        "section": "12.1, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.1",
+      "dependencies": [
+        "BW14-AUD-009",
+        "BW14-DIAG-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Reconciliar movimento, pernas aceites, jornadas, finalidade e amostras ligadas, com resíduos explicitados.",
+      "status": "NOT_RUN",
+      "evidence": [
+        "14.0-audit/behavioral-diagnostics-plan.md",
+        "14.0-audit/handoff-14.1.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-DIAG-002",
+      "description": "Isolar o pico do dia 4 e as quantidades alimentares",
+      "origin": {
+        "section": "12.2, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.1",
+      "dependencies": [
+        "BW14-AUD-010",
+        "BW14-DIAG-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Comparar séries horárias e reconstruir passos PNS–HBP/FPS–contrato–resolver com intervenções que isolem causas.",
+      "status": "NOT_RUN",
+      "evidence": [
+        "14.0-audit/behavioral-diagnostics-plan.md",
+        "14.0-audit/handoff-14.1.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-ARP-001",
+      "description": "Explicar falhas repetidas e retomas ARP",
+      "origin": {
+        "section": "12.3, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.1",
+      "dependencies": [
+        "BW14-AUD-011",
+        "BW14-DIAG-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Apresentar falhas por razão, ator, repetição e retoma; medir cobertura e separar hipótese de conclusão.",
+      "status": "NOT_RUN",
+      "evidence": [
+        "14.0-audit/behavioral-diagnostics-plan.md",
+        "14.0-audit/handoff-14.1.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-DIAG-003",
+      "description": "Replay comparável de 3.000 até pelo menos ao dia 5",
+      "origin": {
+        "section": "16–17, 26",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.1",
+      "dependencies": [
+        "BW14-AUD-021"
+      ],
+      "mandatory": true,
+      "acceptance": "Ambos os braços completam a janela com seed e estado inicial comparável, logs, checkpoint e hashes; migração analisada separadamente.",
+      "status": "BLOCKED",
+      "evidence": [
+        "14.0-audit/behavioral-diagnostics-plan.md",
+        "14.0-audit/handoff-14.1.md",
+        "BLOCKERS.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "A verificação permanece NOT_RUN. Bloqueios observados na preparação.",
+      "blockers": [
+        "BW14-BLOCK-001",
+        "BW14-BLOCK-002"
+      ],
+      "history": []
+    },
+    {
+      "id": "BW14-FOOD-001",
+      "description": "Estabilizar as causas alimentares demonstradas",
+      "origin": {
+        "section": "16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.2",
+      "dependencies": [
+        "BW14-DIAG-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Cada causa tem teste que reproduz a falha, correção dirigida e replay comparável sem mudar parâmetros de fome ou funcionamento comercial.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-FOOD-002",
+      "description": "Preservar conhecimento, orçamento e conservação",
+      "origin": {
+        "section": "6.8, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.2",
+      "dependencies": [
+        "BW14-FOOD-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Verificar saldo, obrigações, stock, lotes/perecibilidade, horários, conhecimento, prioridade e compras sem duplicação.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-ARP-002",
+      "description": "Estabilizar retomas e repetições do recovery",
+      "origin": {
+        "section": "16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.2",
+      "dependencies": [
+        "BW14-ARP-001",
+        "BW14-FOOD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Casos confirmados reproduzem suspensão e retoma causal sem falhas duplicadas; conservar restrição de prioridade e determinismo.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-QUEUE-001",
+      "description": "Selecionar, reutilizar e executar sequência heterogénea",
+      "origin": {
+        "section": "6, 8, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.3",
+      "dependencies": [
+        "BW14-FOOD-002",
+        "BW14-ARP-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Rastrear uma cadeia real de ações de pelo menos três tipos e demonstrar reúso de ações concretas entre decisões.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/action-queue-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-QUEUE-002",
+      "description": "Separar compromisso, meta, execução e duas profundidades",
+      "origin": {
+        "section": "6, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.3",
+      "dependencies": [
+        "BW14-QUEUE-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Provar seleção comportamental separada da capacidade de cache e reinício sem perda de execução ou compromisso.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/canonical-derived-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-QUEUE-003",
+      "description": "Verificar ordem, interrupção e invalidação de parte da fila",
+      "origin": {
+        "section": "7–8, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.3",
+      "dependencies": [
+        "BW14-QUEUE-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Verificar prioridade, elegibilidade, deduplicação, suspensões, crianças e revalidação localizada sem reiniciar toda a sequência por mudança local.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/action-foundation-map.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-QUEUE-004",
+      "description": "Preservar resultado referenciado quando a fila atinge a capacidade",
+      "origin": {
+        "section": "7–8, 10, 16 e sonda 14.0",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.3",
+      "dependencies": [
+        "BW14-QUEUE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Reproduzir a admissão em fila cheia por um chamador real. Preservar o resultado ainda necessário ou uma representação canónica equivalente, sem duplicar efeito ou impedir progresso.",
+      "status": "FAILED",
+      "evidence": [
+        "14.0-audit/canonical-derived-audit.md",
+        "14.0-audit/queue-retention-probe.json"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Falha de retenção confirmada no núcleo. O efeito no comportamento do objetivo permanece por medir.",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-CACHE-001",
+      "description": "Generalizar cache de ações e rotas pelo BCCS",
+      "origin": {
+        "section": "9, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.4",
+      "dependencies": [
+        "BW14-QUEUE-001",
+        "BW14-QUEUE-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Restaurar e reutilizar apenas trabalho reconstruível em memória e adaptadores suportados com equivalência canónica.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/cache-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-CACHE-002",
+      "description": "Verificar invalidação, limpeza, orçamento de RAM/disco e rotação",
+      "origin": {
+        "section": "9, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.4",
+      "dependencies": [
+        "BW14-CACHE-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Demonstrar invalidação seletiva, reconstrução sob procura, limites soft/hard e política de retenção/rotação com métricas.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/cache-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-CACHE-003",
+      "description": "Recuperar de exclusão, corrupção, incompatibilidade e disco cheio",
+      "origin": {
+        "section": "9, 16–17",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.4",
+      "dependencies": [
+        "BW14-CACHE-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Executar falhas dirigidas no adaptador, incluindo quota/ENOSPC, e comparar hash de retomada; preservar save, journal e RNG.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/cache-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-MIG-001",
+      "description": "Ordens explícitas do jogador",
+      "origin": {
+        "section": "11, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.5",
+      "dependencies": [
+        "BW14-QUEUE-003",
+        "BW14-CACHE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Cada ordem admitida tem estado persistente, validações aplicáveis e um único efeito após save/load.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/legacy-bypasses.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-MIG-002",
+      "description": "Contratação",
+      "origin": {
+        "section": "11, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.5",
+      "dependencies": [
+        "BW14-QUEUE-003",
+        "BW14-CACHE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "A decisão deliberada usa contrato e fila com qualificações, disponibilidade, distância ou canal conforme regra e contratação idempotente.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/legacy-bypasses.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-MIG-003",
+      "description": "Conselho",
+      "origin": {
+        "section": "11, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.5",
+      "dependencies": [
+        "BW14-QUEUE-003",
+        "BW14-CACHE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Interação usa alcance ou canal, conhecimento elegível e validação no instante do efeito.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/legacy-bypasses.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-MIG-004",
+      "description": "Encontros sociais autónomos",
+      "origin": {
+        "section": "11, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.5",
+      "dependencies": [
+        "BW14-QUEUE-003",
+        "BW14-CACHE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "O motor cria intenções consistentes para os participantes e confirma uma única interação no local e janela elegíveis.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/legacy-bypasses.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-MIG-005",
+      "description": "Arrumação doméstica",
+      "origin": {
+        "section": "11, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.5",
+      "dependencies": [
+        "BW14-QUEUE-003",
+        "BW14-CACHE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Ações adjacentes preservam ownership, lotes e capacidade ao concluir por um percurso comum.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/legacy-bypasses.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-MIG-006",
+      "description": "Outros bypasses confirmados",
+      "origin": {
+        "section": "11, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.5",
+      "dependencies": [
+        "BW14-QUEUE-003",
+        "BW14-CACHE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Inventariar e testar os percursos deliberados afetados, com exceções sistémicas justificadas e explícitas.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/legacy-bypasses.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-LOD-001",
+      "description": "Integrar a fila e o cache com os três LODs",
+      "origin": {
+        "section": "13, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.6",
+      "dependencies": [
+        "BW14-QUEUE-002",
+        "BW14-CACHE-002",
+        "BW14-MIG-006"
+      ],
+      "mandatory": true,
+      "acceptance": "Demonstrar dados individuais preservados, operações coletivas reais e transições durante execução, incluindo ator manual e promoção temporária.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/lod-audit.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-LOD-002",
+      "description": "Avaliar planeamento adaptativo",
+      "origin": {
+        "section": "16–17",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.6",
+      "dependencies": [
+        "BW14-LOD-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Comparar com profundidades estáticas com custo, comportamento e equivalência quando neutro; registar decisão de adoção.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "A experiência é obrigatória; a adoção depende do resultado.",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-TEST-001",
+      "description": "Validar comportamento e custo com várias seeds",
+      "origin": {
+        "section": "16–17",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.7",
+      "dependencies": [
+        "BW14-FOOD-002",
+        "BW14-ARP-002",
+        "BW14-LOD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Publicar matriz escalonada curta, CPU, wall time, RAM, save, cache e efeitos de comportamento emparelhados.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-TEST-002",
+      "description": "Executar stress e resistência obrigatórios",
+      "origin": {
+        "section": "16–17",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.7",
+      "dependencies": [
+        "BW14-TEST-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Executar 10.000/1 dia e 3.000/30 dias em runner retomável, com checkpoints, limites, logs e integridade.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [
+        "BW14-BLOCK-001"
+      ],
+      "history": []
+    },
+    {
+      "id": "BW14-TEST-003",
+      "description": "Medir acumulação a 60 dias",
+      "origin": {
+        "section": "17",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.7",
+      "dependencies": [
+        "BW14-TEST-002"
+      ],
+      "mandatory": false,
+      "acceptance": "Executar 3.000/60 dias se viável, com orçamento e restauro comprovado; documentar explicitamente qualquer caso por executar.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [
+        "BW14-BLOCK-001"
+      ],
+      "history": []
+    },
+    {
+      "id": "BW14-TEST-004",
+      "description": "Comprovar continuidade e invariância das otimizações",
+      "origin": {
+        "section": "6.7, 16–17",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.7",
+      "dependencies": [
+        "BW14-CACHE-003",
+        "BW14-LOD-001",
+        "BW14-TEST-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Comparar contínuo, save/load, checkpoint/resume e as variantes de cache com hashes canónicos e inspeção de efeitos únicos.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-RUNTIME-001",
+      "description": "Validar criação e carregamento em todas as interfaces",
+      "origin": {
+        "section": "14, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.8",
+      "dependencies": [
+        "BW14-TEST-002",
+        "BW14-TEST-004"
+      ],
+      "mandatory": true,
+      "acceptance": "Cobrir protótipo, CLI e API com workloads explícitos e implícitos, saves recentes e históricos, upgrades e erros de compatibilidade.",
+      "status": "PARTIAL",
+      "evidence": [
+        "14.0-audit/runtime-workload-matrix.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-RUNTIME-002",
+      "description": "Decidir e documentar o workload padrão",
+      "origin": {
+        "section": "14, 16",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.8",
+      "dependencies": [
+        "BW14-RUNTIME-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Verificar gates das etapas anteriores e decidir a promoção; se bloqueada, registar critérios faltantes e preservar controle histórico.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-FINAL-001",
+      "description": "Executar auditoria independente de conformidade",
+      "origin": {
+        "section": "16, 19, 25",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.9",
+      "dependencies": [
+        "BW14-RUNTIME-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Conferir todos os IDs, distingindo existência, alcance e evidência de comportamento/escala, idealmente com revisor independente.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-FINAL-002",
+      "description": "Verificar preservação dos requisitos e lacunas",
+      "origin": {
+        "section": "15–16, 18–19",
+        "document": "14.0-audit/request-original.txt"
+      },
+      "goal": "14.9",
+      "dependencies": [
+        "BW14-FINAL-001",
+        "BW14-AUD-014"
+      ],
+      "mandatory": true,
+      "acceptance": "Todos os requisitos obrigatórios têm evidência ou bloqueio explícito; toda lacuna histórica mantém estado, decisão e rastreabilidade.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "commit": null,
+      "notes": "",
+      "blockers": [],
+      "history": []
+    },
+    {
+      "id": "BW14-BKL-001",
+      "description": "Reconstruir causas de fome, viagens, volume de compra e falhas ARP",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-DIAG-002",
+        "BW14-ARP-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.1 e 14.2.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-002",
+      "description": "Separar opção avaliada, perna aceite, primeiro movimento, chegada, cancelamento e viagem completa",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-DIAG-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.1 e 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-003",
+      "description": "Consolidar viagens sem sacrificar horários",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-DIAG-001",
+        "BW14-FOOD-001",
+        "BW14-TEST-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Diagnóstico 14.1, estabilização 14.2 conforme causa, provas 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-004",
+      "description": "Preparar e executar sequências heterogéneas reutilizáveis",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-QUEUE-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.3.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-005",
+      "description": "Cobrir contratação, conselho, encontros, arrumação e ordens deliberadas do jogador",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-MIG-006"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.5.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-006",
+      "description": "Representação da fila e planos nos três níveis cognitivos",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-LOD-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.6 e 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-007",
+      "description": "Limitar, invalidar e descartar caches de planos e rotas com segurança",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-CACHE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.4 e 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-008",
+      "description": "Revalidar workload principal e compatibilidade de entrada",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-RUNTIME-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Atender os critérios dos objetivos responsáveis e verificar a condição histórica explícita em BACKLOG.md.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.8 condicionada à matriz 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "REQUIRED_FOR_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-009",
+      "description": "Controlar autoria, deduplicação, cancelamento e postergação",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-QUEUE-003",
+        "BW14-MIG-006"
+      ],
+      "mandatory": true,
+      "acceptance": "Confirmar o pré-requisito e as condições da linha do backlog nas etapas responsáveis.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.3 e 14.5.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEPENDENCY_OF_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-010",
+      "description": "Reabrir tentativa só perante condição relevante conhecida, mantendo ação física e conhecimento separados",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-ARP-002",
+        "BW14-QUEUE-003"
+      ],
+      "mandatory": true,
+      "acceptance": "Confirmar o pré-requisito e as condições da linha do backlog nas etapas responsáveis.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.1, 14.2 e 14.5.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEPENDENCY_OF_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-011",
+      "description": "Manter orçamento, posse, validade e cobertura FEFO em todos os caminhos alimentares migrados",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-FOOD-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Confirmar o pré-requisito e as condições da linha do backlog nas etapas responsáveis.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.2, 14.5 e 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEPENDENCY_OF_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-012",
+      "description": "Validar 3.000 habitantes além do quarto dia, múltiplas seeds e resistência final",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-DIAG-003",
+        "BW14-TEST-002"
+      ],
+      "mandatory": true,
+      "acceptance": "Confirmar o pré-requisito e as condições da linha do backlog nas etapas responsáveis.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.1 e 14.7, com capacidade medida.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEPENDENCY_OF_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-013",
+      "description": "Atribuir crescimento do save à base canónica e aos derivados",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [
+        "BW14-CACHE-002",
+        "BW14-TEST-001"
+      ],
+      "mandatory": true,
+      "acceptance": "Confirmar o pré-requisito e as condições da linha do backlog nas etapas responsáveis.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.4 e 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEPENDENCY_OF_PHASE14"
+    },
+    {
+      "id": "BW14-BKL-014",
+      "description": "Estratégias alimentares híbridas HYBRID",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de fontes de refeição e combinação real.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-015",
+      "description": "Refeições prontas e estratégia PREPARED_MEALS",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Requer preço, acesso e execução reais.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-016",
+      "description": "Compras semanais materialmente viáveis por rotina",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Diagnóstico pode observar, expansão deliberada posterior.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-017",
+      "description": "Compras mensais/volume longo viáveis por rotina",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de bens realmente duráveis, capital e capacidade.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-018",
+      "description": "Procurar rendimento por défice alimentar **previsto**, antes da falha",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Manter distinto do ARP após falha e avaliar apenas se a 14.1 justificar.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-019",
+      "description": "ARP automático para repouso e descanso",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Incluir caminhos existentes na revisão de prioridades, alargar gatilho só com contrato.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-020",
+      "description": "ARP de higiene",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Dependência de necessidade, fonte de falha e objetos/convenções verificadas.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-021",
+      "description": "ARP de saúde e cuidados",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende do motor de saúde e da fronteira de falha própria.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-022",
+      "description": "ARP de alojamento",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de explicitar recuperação de habitação, para além do abrigo no lar.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-023",
+      "description": "ARP de compromissos e falhas de objetos importantes em geral",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.5 trata migração dos caminhos existentes e exceções. A cobertura de produto fica para outra fase.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-024",
+      "description": "Mestria de todas as magias",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de magia, progresso e objetivos praticáveis.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-025",
+      "description": "Romance autónomo e progressão de relações íntimas",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Preservar 18+, consentimento e conhecimento.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-026",
+      "description": "Genealogia e parentesco entre gerações",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de demografia e regras familiares persistentes.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-027",
+      "description": "Manutenção, reparação e depreciação de imóveis",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de condições de obra e recurso real.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-028",
+      "description": "Arrendamento comercial, despejo, hipoteca e herança de imóveis",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de direitos, obrigações e transferência de título.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-029",
+      "description": "Insolvência geral multissetorial, crédito e liquidação",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.2 preserva o modelo económico atual.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-030",
+      "description": "Concorrência económica completa, promoções, escola técnica e serviços profissionais",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Falhas do trabalho existente cabem em 14.5. A expansão de produto fica para outra fase.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-031",
+      "description": "Viagens com compras, relações e múltiplas paragens gerais",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: A 14.3 prepara sequências. Os itinerários gerais dependem de política de mobilidade.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-032",
+      "description": "Aviso de reposição pelo vendedor, pedidos de comida e apoio social material",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.2 pode investigar uma causa concreta no mecanismo existente.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-033",
+      "description": "Expansão de necessidades preditivas, retenção de comida ao mudar de domicílio e métricas de erro de previsão",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.2 revalida fome/PNS atual. Novas necessidades ou regras patrimoniais ficam fora do escopo.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-034",
+      "description": "Mapa extenso, interiores, editor de terreno, carros e transporte público",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Visão de longo prazo, fora da 14.0.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-035",
+      "description": "Saúde completa, criminalidade, organizações autónomas, magia, clima e ecologia ampliados",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Fase 14.0 exclui expansão de gameplay.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-036",
+      "description": "Revisão de crenças, esquecimento seletivo, autonomia mais ampla e crescimento de traços",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.4 protege proveniência e descarte de derivados, respeitando canónico.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-037",
+      "description": "Android real, APK, execução offline empacotada e worker conforme benefício",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Validação da plataforma separada da execução headless.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-038",
+      "description": "Paginação ativa e recolha segura de histórico persistido",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: 14.4 trata caches. A retenção do canónico precisa de contrato próprio.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-039",
+      "description": "Opções de conteúdo sensível expostas e persistidas e alcance narrativo amplo",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "DEFERRED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Depende de camada de jogador e testes de narrativa.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "DEFERRED_FUTURE_PHASE"
+    },
+    {
+      "id": "BW14-BKL-040",
+      "description": "Corrigir uso do saldo bruto e bloqueio de aproximação a 20 m no novo fluxo da meta de provisão",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "SUPERSEDED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Fechado no recorte com Action Foundation.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "OBSOLETE_WITH_EVIDENCE"
+    },
+    {
+      "id": "BW14-BKL-041",
+      "description": "Corrigir meta pessoal suspensa que ainda executava antes do prazo nas cargas migradas",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "SUPERSEDED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Fechado no recorte com Action Foundation.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "OBSOLETE_WITH_EVIDENCE"
+    },
+    {
+      "id": "BW14-BKL-042",
+      "description": "Adotar SoA ou cópia seletiva como substituição geral do estado",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "SUPERSEDED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Candidatas rejeitadas. O objetivo de medir melhoria continua.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "OBSOLETE_WITH_EVIDENCE"
+    },
+    {
+      "id": "BW14-BKL-043",
+      "description": "Dar persistência física à viagem do jogador no modo experimental",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: `phase13`.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "ALREADY_VERIFIED"
+    },
+    {
+      "id": "BW14-BKL-044",
+      "description": "Preservar trabalho aceite e compra após limpar cache",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Recorte `phase13` verificado.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "ALREADY_VERIFIED"
+    },
+    {
+      "id": "BW14-BKL-045",
+      "description": "Garantir perecibilidade por lote, FEFO e validade de 100 + 50 pães",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Casos dirigidos e cargas da Fase 11.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "ALREADY_VERIFIED"
+    },
+    {
+      "id": "BW14-BKL-046",
+      "description": "Relógio e scheduler determinísticos, integridade e continuidade canónica",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Cenários históricos explicitados. Novos cenários dependem da 14.7.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "ALREADY_VERIFIED"
+    },
+    {
+      "id": "BW14-BKL-047",
+      "description": "Limite do ARP aos níveis de ações importantes/vitais",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a evidência e limitar a conclusão às revisões e workloads da linha do backlog.",
+      "status": "VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Contrato e regressões atuais.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "ALREADY_VERIFIED"
+    },
+    {
+      "id": "BW14-BKL-048",
+      "description": "Origens primárias e métricas por caso das Fases 01–03",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Registar proveniência quando aparecer.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "UNKNOWN"
+    },
+    {
+      "id": "BW14-BKL-049",
+      "description": "Textos completos de origem das Fases 12 e 13 acessíveis no workspace",
+      "origin": {
+        "section": "§15 e fontes históricas da linha",
+        "document": "BACKLOG.md"
+      },
+      "goal": "historical",
+      "dependencies": [],
+      "mandatory": false,
+      "acceptance": "Preservar a lacuna e as fontes. Reavaliar quando a condição indicada no backlog for satisfeita.",
+      "status": "NOT_VERIFIED",
+      "evidence": [
+        "BACKLOG.md"
+      ],
+      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+      "notes": "Etapa ou limite: Backlog derivado de artefactos e pedido 14.0.",
+      "blockers": [],
+      "history": [],
+      "historicalClassification": "UNKNOWN"
+    }
+  ]
+}

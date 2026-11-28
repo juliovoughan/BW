@@ -1,0 +1,3402 @@
+{
+  "seed": "phase14-queue-audit",
+  "population": 24,
+  "minutes": 1440,
+  "observerAndDepthEquivalent": true,
+  "control": {
+    "workload": "phase13",
+    "depth": 3,
+    "initialAt": 420,
+    "finalAt": 1860,
+    "finalSha256": "02566e7ee4d8f6b6cebdaf33af52d6571767467ef0797ec2774402bcde22da8d",
+    "fullReplans": 786,
+    "committedIntentsCreated": 299,
+    "dedup": 43,
+    "partialReplans": 0,
+    "dependenciesWoken": 0,
+    "workWindowCache": {
+      "reuses": 482,
+      "rebuilds": 18
+    }
+  },
+  "results": [
+    {
+      "workload": "phase12",
+      "depth": 3,
+      "initialAt": 420,
+      "finalAt": 1860,
+      "finalSha256": "0f4cdee583cacbab896d386a9936b46a45c61a55f56890a170cb36b182f9e95c",
+      "fullReplans": 774,
+      "committedIntentsCreated": 320,
+      "dedup": 91,
+      "partialReplans": 0,
+      "dependenciesWoken": 0,
+      "workWindowCache": {
+        "reuses": 0,
+        "rebuilds": 0
+      },
+      "queueTransactions": 935,
+      "maxLive": 3,
+      "maxStored": 8,
+      "routineAndPnsSubmissionSizes": {
+        "1": 289,
+        "2": 40
+      },
+      "routineAndPnsCreatedPerSubmission": {
+        "0": 78,
+        "1": 224,
+        "2": 27
+      },
+      "coexisting": [
+        "eat + work",
+        "rest + travel",
+        "socialize + work",
+        "travel + work"
+      ],
+      "typesByBrain": {
+        "individual": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "batch": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "simple": [
+          "eat",
+          "rest",
+          "travel",
+          "work"
+        ]
+      },
+      "focal": "npc-00002",
+      "focalTrace": [
+        {
+          "at": 421,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 422,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "socializing",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "active",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 452,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 453,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 454,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 480,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 481,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "walking",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 484,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 484,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 485,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 545,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 545,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 545,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 605,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 605,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 605,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 665,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 665,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 665,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 725,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 725,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 725,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 785,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 785,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 785,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 845,
+          "source": "population",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00003"
+            },
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 845,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        },
+        {
+          "at": 845,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00002:intent:2",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:3",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001",
+              "parentIntentId": "npc-00002:intent:2",
+              "deadline": 959
+            },
+            {
+              "id": "npc-00002:intent:4",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "work-coast-0001"
+            },
+            {
+              "id": "npc-00002:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "work-coast-0001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workload": "phase13",
+      "depth": 1,
+      "initialAt": 420,
+      "finalAt": 1860,
+      "finalSha256": "02566e7ee4d8f6b6cebdaf33af52d6571767467ef0797ec2774402bcde22da8d",
+      "fullReplans": 786,
+      "committedIntentsCreated": 299,
+      "dedup": 43,
+      "partialReplans": 0,
+      "dependenciesWoken": 0,
+      "workWindowCache": {
+        "reuses": 464,
+        "rebuilds": 36
+      },
+      "queueTransactions": 926,
+      "maxLive": 2,
+      "maxStored": 3,
+      "routineAndPnsSubmissionSizes": {
+        "1": 300
+      },
+      "routineAndPnsCreatedPerSubmission": {
+        "0": 43,
+        "1": 257
+      },
+      "coexisting": [
+        "rest + travel",
+        "travel + work"
+      ],
+      "typesByBrain": {
+        "individual": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "batch": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "simple": [
+          "eat",
+          "rest",
+          "travel",
+          "work"
+        ]
+      },
+      "focal": "npc-00019",
+      "focalTrace": [
+        {
+          "at": 481,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00017"
+            },
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 482,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "walking",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 506,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 507,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 960,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 1049,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:12",
+              "type": "eat",
+              "source": "routine",
+              "state": "planned"
+            }
+          ]
+        },
+        {
+          "at": 1050,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "eating",
+          "queue": [
+            {
+              "id": "npc-00019:intent:12",
+              "type": "eat",
+              "source": "routine",
+              "state": "active"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workload": "phase13",
+      "depth": 3,
+      "initialAt": 420,
+      "finalAt": 1860,
+      "finalSha256": "02566e7ee4d8f6b6cebdaf33af52d6571767467ef0797ec2774402bcde22da8d",
+      "fullReplans": 786,
+      "committedIntentsCreated": 299,
+      "dedup": 43,
+      "partialReplans": 0,
+      "dependenciesWoken": 0,
+      "workWindowCache": {
+        "reuses": 482,
+        "rebuilds": 18
+      },
+      "queueTransactions": 926,
+      "maxLive": 2,
+      "maxStored": 3,
+      "routineAndPnsSubmissionSizes": {
+        "1": 300
+      },
+      "routineAndPnsCreatedPerSubmission": {
+        "0": 43,
+        "1": 257
+      },
+      "coexisting": [
+        "rest + travel",
+        "travel + work"
+      ],
+      "typesByBrain": {
+        "individual": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "batch": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "simple": [
+          "eat",
+          "rest",
+          "travel",
+          "work"
+        ]
+      },
+      "focal": "npc-00019",
+      "focalTrace": [
+        {
+          "at": 481,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00017"
+            },
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 482,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "walking",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 506,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 507,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 960,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 1049,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:12",
+              "type": "eat",
+              "source": "routine",
+              "state": "planned"
+            }
+          ]
+        },
+        {
+          "at": 1050,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "eating",
+          "queue": [
+            {
+              "id": "npc-00019:intent:12",
+              "type": "eat",
+              "source": "routine",
+              "state": "active"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workload": "phase13",
+      "depth": 5,
+      "initialAt": 420,
+      "finalAt": 1860,
+      "finalSha256": "02566e7ee4d8f6b6cebdaf33af52d6571767467ef0797ec2774402bcde22da8d",
+      "fullReplans": 786,
+      "committedIntentsCreated": 299,
+      "dedup": 43,
+      "partialReplans": 0,
+      "dependenciesWoken": 0,
+      "workWindowCache": {
+        "reuses": 482,
+        "rebuilds": 18
+      },
+      "queueTransactions": 926,
+      "maxLive": 2,
+      "maxStored": 3,
+      "routineAndPnsSubmissionSizes": {
+        "1": 300
+      },
+      "routineAndPnsCreatedPerSubmission": {
+        "0": 43,
+        "1": 257
+      },
+      "coexisting": [
+        "rest + travel",
+        "travel + work"
+      ],
+      "typesByBrain": {
+        "individual": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "batch": [
+          "eat",
+          "rest",
+          "socialize",
+          "travel",
+          "work"
+        ],
+        "simple": [
+          "eat",
+          "rest",
+          "travel",
+          "work"
+        ]
+      },
+      "focal": "npc-00019",
+      "focalTrace": [
+        {
+          "at": 481,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:1",
+              "type": "socialize",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "npc-00017"
+            },
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 482,
+          "source": "action-foundation",
+          "brain": "individual",
+          "activity": "walking",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 506,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:4",
+              "type": "travel",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "parentIntentId": "npc-00019:intent:3",
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 507,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 567,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:3",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 627,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:5",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 687,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:6",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 747,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:7",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 807,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:8",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 867,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:9",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "planned",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 927,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "working",
+          "queue": [
+            {
+              "id": "npc-00019:intent:10",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            },
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "active",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 960,
+          "source": "population",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:11",
+              "type": "work",
+              "source": "routine",
+              "state": "completed",
+              "targetId": "industry:farm",
+              "earliestStart": 480,
+              "deadline": 959
+            }
+          ]
+        },
+        {
+          "at": 1049,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "idle",
+          "queue": [
+            {
+              "id": "npc-00019:intent:12",
+              "type": "eat",
+              "source": "routine",
+              "state": "planned"
+            }
+          ]
+        },
+        {
+          "at": 1050,
+          "source": "action-foundation",
+          "brain": "batch",
+          "activity": "eating",
+          "queue": [
+            {
+              "id": "npc-00019:intent:12",
+              "type": "eat",
+              "source": "routine",
+              "state": "active"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

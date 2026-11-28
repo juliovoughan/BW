@@ -1,0 +1,1306 @@
+# BLACKWATER ENGINE — FASE 14
+## GOAL 14.0 — Architecture Audit & Master Execution Plan
+
+### 1. MISSÃO DO GOAL
+
+A Blackwater Engine inicia a Fase 14 — **Action Foundation Completion & Runtime Stabilization**.
+
+Diferentemente das fases anteriores, esta fase será dividida em múltiplos objetivos independentes, executados sequencialmente e validados individualmente.
+
+O objetivo atual é exclusivamente a **Etapa 14.0**.
+
+Não implementar a Fase 14 inteira.
+
+Não iniciar automaticamente a etapa seguinte.
+
+Não corrigir problemas funcionais encontrados durante esta auditoria, salvo autorização posterior explícita.
+
+A missão deste Goal é:
+
+- Auditar o estado real da engine após a Fase 13.
+- Identificar requisitos incompletos das fundações anteriores.
+- Mapear dependências arquiteturais.
+- Estabelecer uma baseline reproduzível.
+- Criar o plano mestre da Fase 14.
+- Definir critérios objetivos de conclusão para cada etapa.
+- Criar um sistema persistente de acompanhamento de progresso, requisitos, decisões e bloqueios.
+
+O resultado deve permitir que qualquer agente competente continue a Fase 14 sem depender da memória desta conversa.
+
+---
+
+## 2. PROTOCOLO OBRIGATÓRIO DE EXECUÇÃO
+
+Este protocolo deverá ser preservado no repositório e aplicado aos próximos Goals da Fase 14.
+
+### 2.1 Escopo
+
+Executar exclusivamente a etapa autorizada.
+
+A conclusão de uma etapa não autoriza automaticamente o início da seguinte.
+
+Não adicionar funcionalidades fora do escopo.
+
+Não transformar descobertas de auditoria em alterações funcionais não autorizadas.
+
+### 2.2 Persistência do progresso
+
+O progresso deve ser registrado durante a execução, não apenas no final.
+
+Sempre que um requisito for investigado, implementado, validado, bloqueado ou alterado, atualizar os documentos correspondentes.
+
+Antes de operações prolongadas, registrar:
+
+- objetivo da operação;
+- requisitos afetados;
+- estado atual;
+- comandos utilizados;
+- evidências já obtidas;
+- procedimento de retoma, quando aplicável.
+
+Não depender exclusivamente do contexto da conversa.
+
+### 2.3 Política de falhas e bloqueios
+
+Não repetir indefinidamente uma operação que falha nas mesmas condições.
+
+Após uma falha:
+
+1. Registrar o erro.
+2. Investigar a causa.
+3. Verificar se a próxima tentativa altera materialmente as condições ou a abordagem.
+4. Executar uma tentativa fundamentada.
+
+Após três abordagens materialmente diferentes sem progresso relevante:
+
+- documentar o bloqueio;
+- preservar as evidências;
+- identificar os requisitos afetados;
+- registrar possíveis alternativas;
+- continuar requisitos independentes, quando possível.
+
+O limite refere-se a abordagens improdutivas, não a ciclos normais de desenvolvimento com progresso demonstrável.
+
+Não reduzir silenciosamente critérios de aceitação.
+
+Não omitir um requisito porque a sua implementação se revelou difícil.
+
+### 2.4 Interrupção da execução
+
+Caso o ambiente imponha limitações de tempo, tokens, memória, armazenamento, ferramentas ou orçamento:
+
+- preservar o progresso já obtido;
+- registrar o ponto exato da interrupção;
+- identificar requisitos ainda pendentes;
+- fornecer comandos ou procedimentos de retoma;
+- declarar o Goal como incompleto quando necessário.
+
+Nunca declarar conclusão apenas porque a sessão se aproxima de um limite operacional.
+
+### 2.5 Evidência obrigatória
+
+A existência de uma classe não demonstra integração.
+
+A existência de um teste unitário não demonstra utilização pelo runtime.
+
+A aprovação do build não demonstra correção comportamental.
+
+A existência de um relatório anterior não substitui evidência atual.
+
+**Ausência de evidência = NOT VERIFIED.**
+
+---
+
+## 3. BASELINE CONHECIDA
+
+A Fase 13 introduziu:
+
+- separação entre execução canônica e planejamento derivado;
+- cache descartável de janelas futuras de trabalho;
+- poda de resultados terminais dispensáveis;
+- reconstrução determinística de janelas;
+- validação semântica das entradas do cache;
+- integração da ordem de deslocação do jogador com mobilidade persistente;
+- correções no cálculo alimentar do balcão;
+- coordenação entre suspensão de compra e memória do ARP.
+
+O relatório final apresentou:
+
+- 757 testes em 116 ficheiros;
+- TypeScript aprovado;
+- validação de conteúdo aprovada;
+- build aprovado;
+- runtime de referência `545c0c1`;
+- workload `phase13` opt-in.
+
+### Matriz experimental da Fase 13
+
+- 300 habitantes;
+- três dias;
+- cinco seeds;
+- seis variantes;
+- 30 execuções totais.
+
+Dentro de cada seed, as cinco variantes da Fase 13 apresentaram hashes canônicos finais e observações horárias equivalentes.
+
+### Comparação Fase 12 → Fase 13
+
+| Indicador | Fase 12 | Fase 13 |
+|---|---:|---:|
+| Save portátil mediano | 4.382.430 B | 3.935.226 B |
+| Fila persistente mediana | 638.784 B | 97.283 B |
+| Resultados terminais medianos | 567.441 B | 58.948 B |
+| CPU mediano | 26,32 s | 24,84 s |
+| RSS máximo mediano | 361,24 MB | 349,63 MB |
+| Pernas com movimento, soma das seeds | 6.917 | 8.148 |
+| Fome crítica | 1.027/108.000 | 1.048/108.000 |
+| Falhas ARP | 1 | 0 |
+
+### Limitações conhecidas
+
+- A Fase 13 foi validada populacionalmente apenas com 300 habitantes.
+- O quarto dia histórico de fome crítica ficou fora da janela experimental.
+- A redução mediana de CPU não ocorreu em todos os pares.
+- As deslocações físicas aumentaram aproximadamente 17,8%.
+- O cache cobre janelas derivadas de trabalho, não necessariamente a Action Queue heterogênea completa.
+- Diversos percursos deliberados continuam fora da Action Foundation.
+- A arquitetura mais recente permanece opt-in.
+
+Estes dados constituem referências históricas.
+
+Confirmar a sua proveniência e verificar se o estado atual do repositório coincide com o estado descrito.
+
+Não presumir que todos permanecem atuais.
+
+---
+
+## 4. FONTES DA AUDITORIA
+
+Inspecionar, quando disponíveis:
+
+- `PHASE12.md`;
+- `PHASE13.md`;
+- `CHANGELOG_E_TESTES.txt`;
+- documentação arquitetural;
+- prompts anteriores preservados no repositório;
+- relatórios das Fases 01–13;
+- complementos da Fase 11;
+- auditoria das Fases 01–11;
+- testes;
+- implementação real;
+- histórico Git;
+- configurações dos workloads;
+- ferramentas de benchmark;
+- mecanismos de persistência;
+- BCCS;
+- Turn Cache;
+- World Cache;
+- scheduler;
+- resolver;
+- catálogos de ações;
+- Utility AI;
+- objetivos pessoais;
+- PNS;
+- HBP;
+- FPS;
+- ARP.
+
+Dar atenção especial aos seguintes artefactos da Fase 13:
+
+- `canonical-derived-map.md`;
+- `cache-schema.md`;
+- `cache-equivalence.json`;
+- `cache-reset-tests.md`;
+- `cache-semantic-validation.md`;
+- `legacy-paths.md`;
+- `planning-depth-comparison.json`;
+- `pns-coverage-investigation.md`;
+- `arp-investigation.md`;
+- `save-byte-attribution.json`;
+- `default-workload.md`;
+- `recommendations-phase14.md`.
+
+Se alguma fonte estiver indisponível, registrar essa ausência.
+
+Não reconstruir requisitos históricos a partir de suposições quando a fonte original não estiver acessível.
+
+---
+
+## 5. CONGELAMENTO DA BASELINE
+
+Registrar o estado inicial da Fase 14.
+
+Incluir:
+
+- branch;
+- commit SHA completo;
+- estado do working tree;
+- versão Node;
+- versão do gestor de dependências;
+- configuração TypeScript;
+- configuração de testes;
+- workload padrão;
+- workloads experimentais;
+- formato atual dos saves;
+- versões dos schemas de cache;
+- flags relevantes;
+- configuração do scheduler;
+- configuração ARP;
+- configuração CTS;
+- configuração dos LODs;
+- configuração de profundidade do planejamento.
+
+Preservar as referências necessárias para reproduzir comparações posteriores.
+
+Não modificar commits históricos.
+
+Não sobrescrever artefactos da Fase 13.
+
+Não apagar workloads históricos.
+
+Não descartar alterações preexistentes do utilizador.
+
+Executar `npm run check` no estado atual e registrar os resultados reais.
+
+Se houver falhas, documentá-las como baseline, sem modificar silenciosamente a engine para obter aprovação.
+
+---
+
+## 6. DISTINÇÕES ARQUITETURAIS OBRIGATÓRIAS
+
+Toda a Fase 14 deve respeitar as seguintes distinções.
+
+### 6.1 Schedule
+
+Representa horários, rotinas e compromissos temporais.
+
+Exemplo:
+
+- trabalho às 08h;
+- encontro às 19h;
+- pagamento até sexta-feira.
+
+### 6.2 Goal
+
+Representa um objetivo do ator.
+
+Exemplo:
+
+- obter comida;
+- encontrar emprego;
+- melhorar uma relação;
+- conseguir alojamento.
+
+### 6.3 Action Queue
+
+Representa uma sequência operacional de ações concretas selecionadas pelo cérebro.
+
+Exemplo:
+
+`EAT → SHOWER → TRAVEL → WORK → SHOP → RETURN_HOME`
+
+A Action Queue não é uma schedule.
+
+Uma fila de horários futuros, por si só, não constitui uma Action Queue universal.
+
+### 6.4 Current Execution
+
+Representa uma ação admitida cuja execução precisa continuar corretamente.
+
+Exemplo:
+
+- viagem iniciada;
+- refeição em curso;
+- interação em curso;
+- reserva ou débito já efetuado.
+
+O estado necessário à continuidade não pode depender exclusivamente de cache descartável.
+
+### 6.5 Cache
+
+Representa dados reconstruíveis.
+
+A eliminação do cache não pode destruir fatos, compromissos, ordens explícitas, consequências físicas ou informação necessária à continuidade canônica.
+
+### 6.6 Profundidade comportamental da fila
+
+Quantidade de ações concretas que o cérebro decide preparar.
+
+Pode influenciar legitimamente o comportamento, conforme a política de decisão utilizada.
+
+### 6.7 Profundidade computacional do cache
+
+Quantidade de trabalho derivado preparado antecipadamente.
+
+Quando apenas otimiza uma política comportamental existente, não deve alterar os resultados canônicos.
+
+### 6.8 World Truth e NPC Knowledge
+
+A realidade do mundo não equivale ao conhecimento do NPC.
+
+O planeador só pode utilizar informação legitimamente conhecida ou inferida pelo ator.
+
+O resolver pode consultar a realidade física necessária para confirmar uma execução.
+
+---
+
+## 7. AUDITORIA DA ACTION FOUNDATION
+
+Mapear a arquitetura efetivamente existente.
+
+Identificar:
+
+- tipos de ações;
+- contratos;
+- pontos de entrada;
+- origens das intenções;
+- estados de execução;
+- prioridades;
+- regras de interrupção;
+- preconditions;
+- dependencies;
+- parent/child intents;
+- deduplicação;
+- suspensão;
+- retoma;
+- criação de IDs;
+- utilização de RNG;
+- resolução;
+- persistência;
+- invalidação;
+- integração com scheduler.
+
+Para cada ActionType relevante, indicar:
+
+| Campo | Informação exigida |
+|---|---|
+| ActionType | Identificador real |
+| Origin | Sistemas que originam a ação |
+| Entry point | Localização no código |
+| Queue | Se passa pela fila |
+| Contract | Contrato utilizado |
+| Priority | Regra aplicada |
+| Knowledge | Limites de conhecimento |
+| Interaction | Alcance e aproximação |
+| Resolver | Caminho de resolução |
+| Persistence | Estado preservado |
+| Runtime | Workloads em que é utilizado |
+| Tests | Evidência existente |
+| Status | Estado de conformidade |
+
+Não assumir integração universal apenas porque a infraestrutura existe.
+
+Verificar o caminho efetivamente percorrido no runtime.
+
+---
+
+## 8. AUDITORIA DA ACTION QUEUE REAL
+
+Determinar precisamente o que as Fases 12 e 13 implementaram.
+
+Responder:
+
+1. Existem sequências de ações heterogêneas efetivamente preparadas?
+2. Quais tipos de ação podem coexistir na mesma fila?
+3. Quantas ações são realmente preparadas por ciclo?
+4. Existe reutilização de decisões anteriores?
+5. Existem revalidações localizadas?
+6. O planeador continua sendo chamado integralmente após cada ação?
+7. As profundidades 1, 3 e 5 correspondem a ações, janelas de trabalho ou outro tipo de representação?
+8. A fila pode reconstruir ações não relacionadas com trabalho?
+9. Existem exemplos reais de sequências `EAT → TRAVEL → WORK → SHOP`?
+10. A fila permanece semanticamente separada da schedule?
+11. Quais partes são persistidas?
+12. Quais partes são descartáveis?
+13. Quais partes são utilizadas por NPCs próximos, médios e distantes?
+
+Produzir pelo menos um rastreio representativo da arquitetura atual.
+
+Se a sequência heterogênea não existir, marcar explicitamente como PARTIAL ou ABSENT.
+
+Não implementar a sequência nesta etapa.
+
+---
+
+## 9. AUDITORIA DO CACHE
+
+Inspecionar o BCCS e a integração atual da Fase 13.
+
+Mapear:
+
+- Turn Cache;
+- World Cache;
+- cache quente;
+- armazenamento Node;
+- armazenamento IndexedDB;
+- implementação em memória;
+- versionamento;
+- políticas de invalidação;
+- persistência entre sessões;
+- limites de tamanho;
+- eviction;
+- rotação;
+- reconstrução;
+- tratamento de corrupção;
+- tratamento de disco cheio;
+- tratamento de schemas incompatíveis;
+- dependências de RNG;
+- dependências de IDs canônicos.
+
+Determinar se existem mecanismos redundantes.
+
+Identificar o que já foi implementado e pode ser reutilizado pela Fase 14.
+
+### Questão central
+
+O cache atual armazena apenas trabalho reconstruível ou ainda existe informação derivada cuja perda modifica decisões futuras?
+
+Não assumir que os testes existentes cobrem todos os tipos de plano.
+
+Distinguir equivalência demonstrada de equivalência ainda não validada.
+
+---
+
+## 10. AUDITORIA DO ESTADO CANÔNICO
+
+Identificar:
+
+- ações em execução;
+- compromissos;
+- ordens explícitas;
+- objetivos;
+- reservas;
+- conhecimento;
+- memória de falhas;
+- suspensões;
+- timestamps;
+- dependências necessárias;
+- resultados terminais;
+- metadata.
+
+Para cada categoria, responder:
+
+- Precisa sobreviver à exclusão do cache?
+- Precisa sobreviver ao save/load?
+- Pode ser reconstruída deterministicamente?
+- A reconstrução consome RNG?
+- A reconstrução cria novos IDs?
+- Existem referências externas?
+- Existe risco de duplicação de efeitos?
+
+Produzir mapa preliminar de classificação:
+
+`CANONICAL | DERIVED | DEBUG_ONLY | UNKNOWN`
+
+Não mover dados nesta etapa.
+
+---
+
+## 11. AUDITORIA DOS BYPASSES
+
+Investigar especialmente os caminhos ainda identificados na Fase 13:
+
+- contratação;
+- conselho;
+- encontros sociais autônomos;
+- arrumação doméstica;
+- ordens restantes do jogador.
+
+Procurar outros percursos deliberados que ignorem a Action Foundation.
+
+Para cada bypass:
+
+- identificar origem;
+- identificar localização;
+- identificar motivo histórico;
+- determinar regras comuns ignoradas;
+- avaliar riscos;
+- indicar dependências necessárias para migração;
+- identificar testes atuais;
+- propor critérios de aceitação.
+
+Distinguir ações deliberadas de eventos sistêmicos.
+
+Expiração de alimentos, clima, processamento institucional e passagem do tempo não precisam necessariamente de uma Action Queue individual.
+
+Não classificar automaticamente qualquer alteração do mundo como bypass.
+
+---
+
+## 12. AUDITORIA PRELIMINAR DAS REGRESSÕES
+
+Preparar, mas não executar integralmente, o diagnóstico que será desenvolvido na Etapa 14.1.
+
+Investigar a disponibilidade de evidências para:
+
+### 12.1 Deslocações
+
+Fase 12:
+
+6.917 pernas com movimento.
+
+Fase 13:
+
+8.148 pernas com movimento.
+
+Aumento aproximado de 17,8%.
+
+Determinar:
+
+- se a instrumentação existente permite decompor viagens;
+- se é possível identificar a finalidade;
+- se existem IDs que relacionam viagens, objetivos, intenções e recibos;
+- se é possível distinguir pernas de jornadas completas;
+- se existem rastreios individuais suficientes.
+
+Não assumir que o aumento representa necessariamente desperdício.
+
+### 12.2 Alimentação
+
+Identificar:
+
+- artefactos do pico histórico do quarto dia;
+- seed utilizada;
+- configuração original;
+- disponibilidade de checkpoints;
+- teste dos três pães versus um pão;
+- percurso PNS → HBP/FPS → Action Contract → Resolver.
+
+Não concluir que existe dupla subtração sem evidência.
+
+### 12.3 ARP
+
+Identificar a disponibilidade de:
+
+- histórico de falhas;
+- razões;
+- repetições;
+- atores afetados;
+- tentativas;
+- prazos de suspensão;
+- eventos de retoma.
+
+A Fase 13 conseguiu classificar apenas 64,7% das falhas históricas da Fase 12.
+
+Registrar essa limitação.
+
+Não apresentar a ausência de falhas nos cenários pequenos como validação definitiva da correção populacional.
+
+---
+
+## 13. AUDITORIA DOS LODs
+
+Verificar a arquitetura cognitiva existente e a sua integração real.
+
+### LOD próximo — 0 a 600 m
+
+Cérebro completo individual.
+
+### LOD intermediário — acima de 600 m até 2 km
+
+Cérebro completo coletivo, preservando decisões individuais relevantes.
+
+### LOD distante — acima de 2 km
+
+Cérebro simples coletivo.
+
+### Exceções
+
+NPCs manualmente configurados devem preservar simulação completa, conforme as regras existentes.
+
+Investigar:
+
+- como a distância é calculada;
+- como o workload seleciona o LOD;
+- quais operações são efetivamente coletivas;
+- quais estados permanecem individuais;
+- como as filas são representadas;
+- como são tratadas ações em curso durante transições;
+- se existem benchmarks próprios;
+- se a abstração está realmente integrada ou apenas prevista.
+
+Não alterar os limites espaciais.
+
+Não implementar novos LODs.
+
+---
+
+## 14. AUDITORIA DO RUNTIME PRINCIPAL
+
+Identificar exatamente o percurso utilizado quando:
+
+- se cria um mundo pelo protótipo existente;
+- se cria um mundo pela CLI;
+- se cria um mundo pela API;
+- se carrega um save recente;
+- se carrega um save histórico;
+- não se especifica workload;
+- se especifica `phase12`;
+- se especifica `phase13`.
+
+Verificar se o runtime padrão continua utilizando uma fase antiga.
+
+Produzir matriz de funcionalidades por workload.
+
+Distinguir:
+
+- runtime principal;
+- runtime experimental;
+- workload histórico;
+- configuração de benchmark;
+- camada de compatibilidade.
+
+Não promover `phase13` ou outro workload a padrão nesta etapa.
+
+A promoção será discutida na Etapa 14.8.
+
+---
+
+## 15. BACKLOG HISTÓRICO
+
+Recuperar requisitos incompletos das auditorias anteriores.
+
+Especialmente:
+
+- estratégias alimentares híbridas;
+- refeições prontas;
+- compras semanais e mensais;
+- procura de rendimento orientada pelo défice previsto;
+- consolidação de viagens respeitando horários;
+- cobertura ARP de descanso, higiene, saúde, alojamento e compromissos;
+- mestria mágica;
+- romance autônomo;
+- genealogia;
+- manutenção de imóveis;
+- arrendamento comercial;
+- insolvência;
+- demais lacunas comprovadas.
+
+Classificar cada requisito em:
+
+- REQUIRED_FOR_PHASE14;
+- DEPENDENCY_OF_PHASE14;
+- DEFERRED_FUTURE_PHASE;
+- OBSOLETE_WITH_EVIDENCE;
+- ALREADY_VERIFIED;
+- UNKNOWN.
+
+Não tentar implementar o backlog histórico inteiro na Fase 14.
+
+O objetivo é impedir que requisitos desapareçam.
+
+---
+
+# 16. PLANO MESTRE DA FASE 14
+
+Preservar a seguinte divisão de objetivos.
+
+O plano mestre poderá propor ajustes fundamentados, mas não deverá remover, fundir ou alterar silenciosamente os objetivos.
+
+## 14.0 — Architecture Audit & Master Execution Plan
+
+**Objetivo atual.**
+
+Auditoria, baseline, mapa arquitetural, inventário de requisitos e plano mestre.
+
+Nenhuma alteração funcional.
+
+## 14.1 — Behavioral Regression Diagnostics
+
+Diagnosticar:
+
+- aumento das viagens;
+- abastecimento;
+- quantidades compradas;
+- pico de fome no quarto dia;
+- falhas repetidas do ARP;
+- relações causais entre alterações das Fases 12 e 13.
+
+Planejar replay comparável com 3.000 habitantes até pelo menos ao quinto dia, utilizando a seed histórica quando disponível.
+
+Nesta etapa, a prioridade será diagnóstico reproduzível.
+
+## 14.2 — Food & Recovery Stabilization
+
+Corrigir causas comprovadas pela Etapa 14.1.
+
+Preservar:
+
+- conservação;
+- orçamento;
+- stock real;
+- perecibilidade;
+- horários;
+- conhecimento;
+- prioridades;
+- determinismo.
+
+Não alterar artificialmente necessidades fisiológicas, horários comerciais ou recursos para esconder falhas.
+
+Os requisitos concretos de correção serão definidos após o diagnóstico.
+
+## 14.3 — Universal Heterogeneous Action Queue
+
+Generalizar a preparação de ações futuras.
+
+Demonstrar uma sequência heterogênea efetivamente selecionada, reutilizada e executada.
+
+Distinguir explicitamente:
+
+- schedule;
+- goal;
+- action queue;
+- current execution;
+- computational cache depth;
+- behavioral planning depth.
+
+Preservar a fronteira canônica e a capacidade de reconstrução.
+
+## 14.4 — Disposable Cache Management
+
+Generalizar a gestão de cache através do BCCS existente.
+
+Investigar e implementar, conforme necessário:
+
+- cache de ações;
+- cache de rotas;
+- invalidação localizada;
+- limpeza seletiva;
+- limites de RAM;
+- limites de disco;
+- soft limit;
+- hard limit;
+- rotação;
+- lazy rebuild;
+- corrupção;
+- recuperação após exclusão;
+- recuperação após disco cheio.
+
+Não transformar o cache em segundo save.
+
+## 14.5 — Action Foundation Migration
+
+Migrar os percursos deliberados restantes.
+
+Especialmente:
+
+- ordens do jogador;
+- contratação;
+- conselho;
+- encontros autônomos;
+- arrumação doméstica.
+
+Outros caminhos serão incluídos quando comprovadamente constituírem bypasses.
+
+Ações sistêmicas legítimas podem manter resolução apropriada fora das filas individuais.
+
+## 14.6 — Cognitive LOD & Adaptive Planning
+
+Integrar a Action Queue e o cache com os três LODs cognitivos existentes.
+
+Verificar transições, representação coletiva, exceções manuais e conservação do estado.
+
+Avaliar planejamento adaptativo como experiência.
+
+Não exigir adoção se os benchmarks demonstrarem custo superior ou regressão comportamental.
+
+## 14.7 — Multiscale & Multiseed Validation
+
+Executar uma matriz escalonada de validação.
+
+Comparar comportamento, determinismo, CPU, RAM, save e cache.
+
+Validar cenários de curta e longa duração.
+
+## 14.8 — Main Runtime Consolidation
+
+Avaliar se a arquitetura estabilizada pode tornar-se o runtime padrão.
+
+Validar criação de mundos, CLI, API, migração e saves.
+
+Preservar workloads históricos necessários à reprodução.
+
+Se os critérios obrigatórios não forem atingidos, manter a promoção bloqueada e explicar o motivo.
+
+## 14.9 — Independent Final Conformance Audit
+
+Auditar todos os requisitos da Fase 14.
+
+Verificar código, integração, testes e evidências.
+
+Preferencialmente utilizar agente ou contexto independente da implementação.
+
+Nenhum requisito obrigatório pode ser omitido.
+
+---
+
+## 17. MATRIZ PROPOSTA DE TESTES
+
+Preparar a metodologia que será utilizada nas etapas seguintes.
+
+| População | Duração | Seeds | Finalidade |
+|---:|---:|---:|---|
+| 10 | Variável | Controladas | Reproduções dirigidas |
+| 100 | 3 dias | 5 | Regressões rápidas |
+| 300 | 7 dias | 5 | Diversidade comportamental |
+| 1.000 | 7 dias | 3 | Escalabilidade intermediária |
+| 3.000 | 7 dias | 2 | Economia urbana e abastecimento |
+| 10.000 | 1 dia | 1 | Stress |
+| 3.000 | 30 dias | 1 | Resistência final |
+| 3.000 | 60 dias | 1 | Acumulação de estado |
+
+Esta matriz é uma proposta inicial, não uma obrigação de executar todos os testes em todas as etapas.
+
+O plano deve indicar:
+
+- quais ensaios são obrigatórios por objetivo;
+- quais são opcionais;
+- dependências;
+- condições para avançar;
+- critérios de interrupção;
+- requisitos de armazenamento;
+- estratégia de checkpoints;
+- metodologia de comparação.
+
+### Comparações de comportamento
+
+Utilizar seeds distintas.
+
+### Comparações de performance
+
+Preferir repetições da mesma seed, hardware e condições equivalentes.
+
+Não confundir diversidade de cenários com repetibilidade de medição.
+
+Evitar benchmarks pesados concorrentes quando o objetivo for comparar CPU ou tempo de parede.
+
+### Determinismo
+
+Comparar configurações comportamentais idênticas.
+
+Testar, quando aplicável:
+
+- execução contínua;
+- save/load;
+- checkpoint/resume;
+- cache quente;
+- cache desativado;
+- exclusão de cache;
+- limpeza durante execução;
+- corrupção recuperável.
+
+A equivalência canônica é obrigatória quando a única diferença entre variantes é uma otimização supostamente neutra.
+
+---
+
+## 18. SISTEMA DE IDENTIFICAÇÃO DE REQUISITOS
+
+Criar identificadores permanentes.
+
+Exemplos:
+
+- `BW14-AUD-001`;
+- `BW14-DIAG-001`;
+- `BW14-FOOD-001`;
+- `BW14-ARP-001`;
+- `BW14-QUEUE-001`;
+- `BW14-CACHE-001`;
+- `BW14-MIG-001`;
+- `BW14-LOD-001`;
+- `BW14-TEST-001`;
+- `BW14-RUNTIME-001`;
+- `BW14-FINAL-001`.
+
+Cada requisito deve possuir:
+
+- identificador;
+- descrição;
+- origem;
+- objetivo responsável;
+- dependências;
+- obrigatoriedade;
+- critério de aceitação;
+- estado;
+- evidência;
+- commit associado, quando aplicável;
+- observações;
+- bloqueios.
+
+Os IDs não devem mudar quando um requisito for atualizado.
+
+Requisitos novos devem receber novos IDs.
+
+Requisitos removidos ou substituídos devem manter histórico e justificação.
+
+---
+
+## 19. ESTADOS DE CONFORMIDADE
+
+Utilizar estados explícitos.
+
+| Estado | Significado |
+|---|---|
+| ABSENT | Funcionalidade inexistente |
+| PARTIAL | Funcionalidade incompleta |
+| IMPLEMENTED | Código existente |
+| INTEGRATED | Código alcançado pelo runtime relevante |
+| VERIFIED | Critérios obrigatórios comprovados |
+| NOT_VERIFIED | Evidência insuficiente |
+| NOT_RUN | Validação ainda não executada |
+| BLOCKED | Impedimento documentado |
+| FAILED | Critério avaliado e não satisfeito |
+| SUPERSEDED | Substituído com justificação e evidência |
+| DEFERRED | Adiado explicitamente |
+
+Não utilizar IMPLEMENTED como sinônimo de VERIFIED.
+
+Quando necessário, registrar separadamente:
+
+- implementação;
+- integração;
+- validação unitária;
+- validação de integração;
+- validação populacional;
+- validação de resistência.
+
+---
+
+## 20. ESTRUTURA DE ARTEFACTOS
+
+Criar:
+
+```text
+artifacts/phases/phase-14/
+├── MASTER_PLAN.md
+├── EXECUTION_PROTOCOL.md
+├── REQUIREMENTS.md
+├── requirements.json
+├── PROGRESS.md
+├── BLOCKERS.md
+├── DECISIONS.md
+├── BACKLOG.md
+├── TEST_MATRIX.md
+├── BASELINE.md
+├── 14.0-audit/
+├── 14.1-diagnostics/
+├── 14.2-stabilization/
+├── 14.3-action-queue/
+├── 14.4-cache/
+├── 14.5-migration/
+├── 14.6-lod/
+├── 14.7-validation/
+├── 14.8-runtime/
+└── 14.9-final-audit/
+```
+
+Diretórios de etapas futuras podem permanecer reservados no plano até que as etapas sejam iniciadas.
+
+Não criar relatórios fictícios de etapas ainda não executadas.
+
+### MASTER_PLAN.md
+
+Visão global, objetivos, ordem, dependências, escopo e critérios de conclusão.
+
+### EXECUTION_PROTOCOL.md
+
+Protocolo obrigatório para todos os agentes e Goals.
+
+### REQUIREMENTS.md
+
+Inventário legível por humanos.
+
+### requirements.json
+
+Representação estruturada dos requisitos, permitindo futura auditoria automatizada.
+
+Manter consistência entre os dois inventários.
+
+### PROGRESS.md
+
+Estado atual, objetivo ativo, progresso, requisitos pendentes e instruções de retoma.
+
+### BLOCKERS.md
+
+Bloqueios, tentativas, evidências e requisitos afetados.
+
+### DECISIONS.md
+
+Decisões arquiteturais, alternativas, justificações e indicação de aprovação ou proposta.
+
+### BACKLOG.md
+
+Lacunas históricas e trabalhos explicitamente adiados.
+
+### TEST_MATRIX.md
+
+Metodologia e critérios de validação.
+
+### BASELINE.md
+
+Estado congelado de referência da Fase 13/início da Fase 14.
+
+---
+
+## 21. ARTEFACTOS ESPECÍFICOS DA ETAPA 14.0
+
+Criar dentro de `14.0-audit/`, adaptando nomes se houver convenções melhores:
+
+```text
+action-foundation-map.md
+action-queue-audit.md
+canonical-derived-audit.md
+cache-audit.md
+legacy-bypasses.md
+behavioral-diagnostics-plan.md
+lod-audit.md
+runtime-workload-matrix.md
+requirement-traceability.json
+baseline-provenance.json
+checks.log
+goal-summary.md
+handoff-14.1.md
+```
+
+Cada documento deve possuir evidências rastreáveis.
+
+Evitar duplicação desnecessária de conteúdo entre artefactos.
+
+---
+
+## 22. PLANO DE EXECUÇÃO DA ETAPA ATUAL
+
+Executar internamente nesta ordem:
+
+### 14.0-A — Inventário
+
+Localizar fontes, relatórios, implementação, testes e configurações.
+
+### 14.0-B — Baseline
+
+Congelar referências e executar as verificações existentes.
+
+### 14.0-C — Auditoria arquitetural
+
+Mapear ações, filas, execução, cache, conhecimento, persistência e bypasses.
+
+### 14.0-D — Diagnóstico preliminar
+
+Identificar dados disponíveis e preparar reproduções para a Etapa 14.1.
+
+### 14.0-E — Inventário de requisitos
+
+Classificar requisitos existentes, pendentes e históricos.
+
+### 14.0-F — Plano mestre
+
+Formalizar as etapas 14.1–14.9, dependências e critérios de aceitação.
+
+### 14.0-G — Matriz de validação
+
+Definir metodologia e orçamento experimental.
+
+### 14.0-H — Revisão de conformidade
+
+Verificar se todos os requisitos obrigatórios deste Goal possuem evidência.
+
+### 14.0-I — Handoff
+
+Preparar os documentos necessários à Etapa 14.1 e encerrar.
+
+Não iniciar 14.1.
+
+---
+
+## 23. ALTERAÇÕES AUTORIZADAS
+
+Nesta etapa são autorizadas:
+
+- documentação;
+- artefactos de auditoria;
+- inventários estruturados;
+- scripts não invasivos de inspeção;
+- testes diagnósticos que não modifiquem o comportamento de produção;
+- ferramentas necessárias para recolher evidência;
+- logs;
+- atualização do índice histórico de documentação.
+
+Qualquer instrumentação adicional deve ser identificada como diagnóstica e não deve alterar resultados canônicos.
+
+---
+
+## 24. ALTERAÇÕES NÃO AUTORIZADAS
+
+Não implementar:
+
+- Action Queue universal;
+- novos contratos funcionais;
+- novos tipos de ação;
+- alterações ao comportamento alimentar;
+- correções ARP;
+- novos mecanismos de cache;
+- novas políticas de eviction;
+- alterações de prioridades;
+- migração de bypasses;
+- alterações aos LODs;
+- promoção de workload padrão;
+- novos sistemas econômicos;
+- saúde;
+- doenças;
+- combate;
+- criminalidade;
+- magia;
+- romance;
+- genealogia;
+- UI;
+- gráficos;
+- gameplay.
+
+Não alterar parâmetros da simulação para produzir resultados mais favoráveis.
+
+A Etapa 14.0 é uma etapa de auditoria e preparação.
+
+---
+
+## 25. CRITÉRIOS OBRIGATÓRIOS DE CONCLUSÃO
+
+O Goal 14.0 somente poderá ser declarado COMPLETE quando:
+
+- [ ] A baseline estiver registrada.
+- [ ] O estado atual do repositório estiver identificado.
+- [ ] As verificações existentes tiverem resultados registrados.
+- [ ] A Action Foundation estiver mapeada.
+- [ ] A Action Queue real estiver distinguida das janelas de trabalho.
+- [ ] A fronteira canônica/derivada estiver auditada.
+- [ ] O cache existente estiver auditado.
+- [ ] Os bypasses conhecidos estiverem inventariados.
+- [ ] Os dados necessários ao diagnóstico comportamental estiverem identificados.
+- [ ] Os LODs estiverem mapeados.
+- [ ] Os workloads estiverem identificados.
+- [ ] O runtime padrão estiver confirmado.
+- [ ] O backlog histórico acessível estiver registrado.
+- [ ] As etapas 14.1–14.9 possuírem escopo definido.
+- [ ] Os requisitos possuírem identificadores estáveis.
+- [ ] Os critérios de aceitação estiverem registrados.
+- [ ] As dependências estiverem registradas.
+- [ ] A matriz de testes estiver documentada.
+- [ ] O protocolo contra abandono silencioso estiver preservado.
+- [ ] Os bloqueios existentes estiverem explicitamente registrados.
+- [ ] O handoff para a Etapa 14.1 estiver preparado.
+- [ ] Nenhuma alteração funcional não autorizada tiver sido introduzida.
+
+Uma auditoria pode descobrir funcionalidades incompletas sem que isso constitua falha da auditoria.
+
+Contudo, uma descoberta não comprovada deve ser classificada corretamente.
+
+A impossibilidade de inspecionar uma fonte obrigatória deve ser registrada como limitação, não ocultada.
+
+---
+
+## 26. HANDOFF PARA A ETAPA 14.1
+
+O ficheiro `handoff-14.1.md` deve conter:
+
+- commit de referência;
+- fontes relevantes;
+- regressões a investigar;
+- seeds históricas disponíveis;
+- configurações reproduzíveis;
+- checkpoints disponíveis;
+- comandos de reprodução;
+- métricas existentes;
+- lacunas de instrumentação;
+- hipóteses iniciais;
+- evidências disponíveis;
+- critérios de diagnóstico;
+- riscos;
+- requisitos e dependências.
+
+Distinguir claramente:
+
+- causas confirmadas;
+- hipóteses plausíveis;
+- questões ainda abertas.
+
+Não prescrever uma correção como definitiva antes de demonstrar causalidade.
+
+---
+
+## 27. RELATÓRIO FINAL DO GOAL
+
+Ao encerrar, apresentar:
+
+### A. Estado do Goal
+
+`COMPLETE | PARTIAL | BLOCKED | FAILED`
+
+### B. Baseline
+
+Commit, branch, verificações e configurações relevantes.
+
+### C. Descobertas
+
+Principais problemas arquiteturais confirmados.
+
+### D. Requisitos
+
+Quantidade por estado de conformidade.
+
+### E. Alterações
+
+Ficheiros criados ou modificados.
+
+### F. Desvios
+
+Qualquer alteração não prevista no plano original.
+
+### G. Bloqueios
+
+Problemas, tentativas, evidências e consequências.
+
+### H. Testes
+
+Comandos executados e resultados reais.
+
+### I. Artefactos
+
+Localizações dos documentos e dados produzidos.
+
+### J. Próxima etapa
+
+Condições necessárias para iniciar 14.1.
+
+### K. Commit
+
+Registrar o trabalho em commit dedicado, preservando alterações preexistentes do utilizador.
+
+Não incluir indiscriminadamente artefactos gigantes, caches, saves temporários ou ficheiros alheios à etapa.
+
+Não declarar a Fase 14 inteira concluída.
+
+---
+
+## 28. PRINCÍPIO FINAL
+
+A Fase 14 não deve repetir o padrão de implementar dezenas de requisitos e posteriormente descobrir que alguns foram ignorados.
+
+Cada etapa deve ser:
+
+- delimitada;
+- rastreável;
+- retomável;
+- verificável;
+- auditável.
+
+Um Goal não termina porque o agente produziu muito código.
+
+Um Goal termina quando os seus critérios de aceitação foram efetivamente cumpridos.
+
+Se não forem cumpridos, o estado incompleto deve permanecer visível.
+
+A missão atual não é melhorar a engine.
+
+A missão atual é estabelecer, com evidências, **o que precisa ser melhorado, por qual ordem e como iremos comprovar a sua conclusão.**
+
+**INICIA EXCLUSIVAMENTE O GOAL 14.0 — ARCHITECTURE AUDIT & MASTER EXECUTION PLAN.**
+
+**ENCERRA APÓS A ENTREGA DA ETAPA 14.0. NÃO INICIA A ETAPA 14.1 SEM AUTORIZAÇÃO EXPLÍCITA.**

@@ -1,0 +1,35 @@
+# Fase 14 — Progresso
+
+## Registo da abertura
+
+**14.0 — Architecture Audit & Master Execution Plan.** Abaixo está a sequência de execução.
+
+Em 27 de novembro de 2026 foi congelada a referência `main@e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef`. O estado inicial dos ficheiros rastreados e não ignorados estava limpo. Foram localizados o prompt atual, os relatórios 01–13 e a auditoria transversal no Git. Os ensaios populacionais arquivados da Fase 13 servem como evidência histórica.
+
+## Operações registadas durante a auditoria
+
+| Operação | Requisitos | Estado e evidência inicial | Comando e retoma |
+| --- | --- | --- | --- |
+| Congelar e verificar a baseline | BW14-AUD-001 a BW14-AUD-003 | Node v24.19.0, npm 11.9.0, 2 CPUs efetivas, 8 GiB de limite cgroup, 56.365.056 B livres no overlay à entrada | `git status --porcelain=v1; git rev-parse HEAD` e `npm run check`. Se interrompido, arquivar o log parcial e reiniciar a verificação a partir da mesma árvore de código. |
+| Auditoria de runtime | BW14-AUD-004 a BW14-AUD-013 | Revisões paralelas de ações e fila, save e cache, regressões, bypasses e backlog, LOD e workloads | Inspecionar módulos e testes com `rg -n`. Um rastreio dirigido de fila pode executar via `node --import tsx` sob a baseline. Guardar comando, versão e saída com o rastreio. |
+| Inventário, plano, verificação documental e handoff | BW14-AUD-014 a BW14-AUD-022 | Identidades de auditoria reservadas pela ordem da secção 25 do prompt | Fechar após revisão das ligações, critérios de aceitação e diff de produção; executar `git diff --check`. |
+
+Diretório da auditoria: [14.0-audit](14.0-audit/). A Etapa 14.1 aguarda autorização explícita.
+
+## Verificação registada
+
+`npm run check` terminou com código 0 em 27 de novembro de 2026, com 757 testes em 116 ficheiros. Foram guardados a configuração e o log original. A auditoria foi retomada em 28 de novembro a partir da árvore equivalente. [Baseline](BASELINE.md) · [Log](14.0-audit/checks.log)
+
+Em 28 de novembro foram registados os limites para prosseguir com escala, incluindo capacidade persistente e aceitação do workload pelos runners. O protocolo, plano mestre e matriz de testes foram gravados enquanto as auditorias especializadas prosseguiam. [Bloqueios](BLOCKERS.md) · [Plano](MASTER_PLAN.md) · [Matriz](TEST_MATRIX.md)
+
+### Verificação dirigida da auditoria
+
+Em 28 de novembro foi executado `npm test -- tests/action12-runtime.test.ts tests/action13-cache.test.ts tests/action13-food.test.ts tests/action13-planner.test.ts tests/action13-recovery.test.ts tests/cache07.test.ts tests/cts07.test.ts` para BW14-AUD-004 a 007 e 010 a 011. A suíte completa do dia 27 já passou com o mesmo código. A saída separada permite examinar as regressões de contrato, PNS, ARP e cache. Se interrompido, repetir este comando e arquivar o log da tentativa anterior.
+
+A verificação dirigida terminou com código 0 (69 testes em 7 ficheiros). O rastreio controlado confirmou execução de ações heterogéneas quando já submetidas e a reconstrução das janelas de trabalho na Fase 13. Uma sonda da admissão em fila cheia preserva a reprodução de uma lacuna de retenção; o código auditado mantém-se como referência. [Log dirigido](14.0-audit/focused-checks.log) · [Rastreio](14.0-audit/action-queue-audit.md) · [Retenção](14.0-audit/canonical-derived-audit.md)
+
+## Encerramento e retoma
+
+**14.0 COMPLETE.** O mapa de runtime, os 22 critérios auditados, o inventário histórico e o plano estão arquivados. Nesta entrega, as sondas limitaram-se a casos diagnósticos. A auditoria mantém a implementação de produção da baseline. [Resumo](14.0-audit/goal-summary.md) · [Verificação](14.0-audit/verification.log)
+
+**Etapa ativa seguinte: nenhuma.** Quando 14.1 for explicitamente autorizada, ler o handoff, verificar novamente o destino de armazenamento, localizar os checkpoints e estabelecer a instrumentação/retoma da candidata antes do replay comparável. [Handoff](14.0-audit/handoff-14.1.md) · [Bloqueios](BLOCKERS.md)

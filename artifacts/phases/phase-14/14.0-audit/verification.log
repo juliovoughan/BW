@@ -1,0 +1,21 @@
+2026-11-28T07:07:22+00:00
+
+$ python3 artifacts/phases/phase-14/14.0-audit/verify-register.py
+101 IDs únicos, 22 critérios rastreados e 49 linhas históricas conferidas.
+Dependências, ligações locais, estados e hashes de fonte/log conferidos.
+
+$ node --import tsx artifacts/phases/phase-14/14.0-audit/queue-trace.mts | cmp - artifacts/phases/phase-14/14.0-audit/queue-trace.json
+Rastreio reproduzido byte a byte.
+
+$ node --import tsx artifacts/phases/phase-14/14.0-audit/queue-retention-probe.mts | cmp - artifacts/phases/phase-14/14.0-audit/queue-retention-probe.json
+Perda da referência reproduzida byte a byte.
+
+$ git diff --exit-code e84bfdf -- packages apps tools tests package.json package-lock.json tsconfig.json vite.config.ts vitest.config.ts docs
+Código, testes, configuração e documentação histórica sem diferenças.
+
+$ git diff --exit-code e84bfdf -- artifacts :(exclude)artifacts/phases/phase-14
+Artefactos históricos preservados.
+
+$ git diff --cached --check
+
+Validação final concluída com código 0.
