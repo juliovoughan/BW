@@ -33,3 +33,9 @@ A verificação dirigida terminou com código 0 (69 testes em 7 ficheiros). O ra
 **14.0 COMPLETE.** O mapa de runtime, os 22 critérios auditados, o inventário histórico e o plano estão arquivados. Nesta entrega, as sondas limitaram-se a casos diagnósticos. A auditoria mantém a implementação de produção da baseline. [Resumo](14.0-audit/goal-summary.md) · [Verificação](14.0-audit/verification.log)
 
 **Etapa ativa seguinte: nenhuma.** Quando 14.1 for explicitamente autorizada, ler o handoff, verificar novamente o destino de armazenamento, localizar os checkpoints e estabelecer a instrumentação/retoma da candidata antes do replay comparável. [Handoff](14.0-audit/handoff-14.1.md) · [Bloqueios](BLOCKERS.md)
+
+## 14.1 — Em execução
+
+Autorizada pelo adendo de pré-condições. Em 28 de novembro foi aberto BW14-DIAG-003, com prioridade na capacidade persistente. O runner, piloto, replay oficial, análise e intervenções seguem a ordem do adendo. A nota de progresso anterior descreve o estado à saída da 14.0. [Plano de armazenamento](14.1-diagnostics/storage-plan.md)
+
+Storage preflight concluído. O checkout esparso em 15 cópias já rastreadas elevou o espaço persistente para 3,07 GiB. A validação integral de três checkpoints históricos selecionados está em curso antes das alterações do runner. Serão usadas as fontes Phase12 dia 2/dia 4 e Phase11 com lotes dia 2 para contrastes controlados. O ensaio oficial nasce de novo em cada workload, com a mesma seed e estado inicial equivalente. [Preflight](14.1-diagnostics/storage-plan.md)
