@@ -113,6 +113,11 @@ def main():
     a, b = control['firstChangedQuotes'][0], forecast['firstChangedQuotes'][0]
     first_match = all(a[name] == b[name] for name in ('at', 'actorId', 'intentId', 'marketId', 'witness', 'normal', 'forecast'))
     assert first_match, 'The first differing counterfactual quote lacks a common prior state'
+    for endpoint, branch, quote_key in ((a, control, 'normal'), (b, forecast, 'forecast')):
+        paid = next((event for event in branch['effectsAtFirstChangedIntent'] if event['at'] == endpoint['at']), None)
+        expected = endpoint[quote_key]
+        assert expected['ok'] and paid, f"{branch['arm']} did not settle the first divergent quote"
+        assert paid['quantity'] == expected['quantity'] and paid['actualCostCents'] == expected['costCents']
     delta = {day: {key: forecast['daily'][day][key] - control['daily'][day][key]
                    for key in ('storedCriticalHours', 'rate', 'storedMean', 'endCritical', 'consumedFoodUnits',
                                'producedFoodUnits', 'firstProgress', 'arpFailures', 'repeatedArp', 'acceptedPurchases', 'acceptedUnits')}
