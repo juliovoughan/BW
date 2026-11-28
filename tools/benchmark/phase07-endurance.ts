@@ -61,7 +61,7 @@ export interface EnduranceResult {
 class IntegrityFailure extends Error { override name = 'EnduranceIntegrityError'; }
 
 const hashPattern = /^[a-f0-9]{64}$/;
-const workloads: readonly SimulationWorkload[] = ['phase03', 'phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11', 'phase12'];
+const workloads: readonly SimulationWorkload[] = ['phase03', 'phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11', 'phase12', 'phase13'];
 function positive(value: number, label: string): void { if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${label} must be a positive safe integer`); }
 function nonnegative(value: number | undefined, label: string): void { if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) throw new Error(`${label} must be a nonnegative safe integer`); }
 function configuration(options: Partial<Configuration>): Configuration {

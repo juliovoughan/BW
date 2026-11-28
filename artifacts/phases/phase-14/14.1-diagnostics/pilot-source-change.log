@@ -1,0 +1,75 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Instrumentation or audit settings changed; choose a new run
++ actual - expected
+
+  {
+    actionPlanningLimit: 3,
+    cts: false,
+    instrumentation: {
+      'tools/audit/phase08-observer.ts': '931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7',
+      'tools/audit/phase14-arp.ts': 'faa548409d98e3ceca41a00f7a9a46829534508c37853ea20ac0d54558f485f9',
++     'tools/audit/phase14-food-travel.ts': '1c2814da2072d8545121e0354b42e23221d54a774a5cf17340e7bd9f0fa7fead',
+-     'tools/audit/phase14-food-travel.ts': '4359f4d38678f8d1ce2daa400daaa9ea594ea7ce6de1a9781b52e41b6ae2ad84',
+      'tools/audit/phase14-run.ts': 'd8c08ff23a62804b2e3db3a226ce8b07edd499c14d9e51c7a37e4da339a5ff94',
+      'tools/benchmark/phase05-common.ts': '4281df98e9ef549f59d7efac5bcadd5a6cc6d4463cacdcd98fe388416f358405',
+      'tools/benchmark/phase07-endurance.ts': '081888e5c687304e7275d85809aa6eb60c95851145b186d52d161c70aa4632e6',
+      'tools/report/mutable-output.ts': '44cf60ab1e9d8b588860864c090bc41161c909fb11737087489bd12428e66c34',
+      'tools/storage/node.ts': 'ce6549be99c5c5a66e072d0e1277532f6f9123dd6413f026d45888a082d8d777'
+
+    at runPhase14 (/workspace/blackwater-engine/tools/audit/phase14-run.ts:102:24)
+    at async cli (/workspace/blackwater-engine/tools/audit/phase14-run.ts:256:20)
+    at async <anonymous> (/workspace/blackwater-engine/tools/audit/phase14-run.ts:270:85) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    version: 1,
+    workload: 'phase12',
+    observe: true,
+    sampleSize: 40,
+    recovery: true,
+    cts: false,
+    actionPlanningLimit: 3,
+    maxBufferedBytes: 134217728,
+    instrumentation: {
+      'tools/audit/phase14-run.ts': 'd8c08ff23a62804b2e3db3a226ce8b07edd499c14d9e51c7a37e4da339a5ff94',
+      'tools/audit/phase14-food-travel.ts': '1c2814da2072d8545121e0354b42e23221d54a774a5cf17340e7bd9f0fa7fead',
+      'tools/audit/phase14-arp.ts': 'faa548409d98e3ceca41a00f7a9a46829534508c37853ea20ac0d54558f485f9',
+      'tools/audit/phase08-observer.ts': '931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7',
+      'tools/benchmark/phase07-endurance.ts': '081888e5c687304e7275d85809aa6eb60c95851145b186d52d161c70aa4632e6',
+      'tools/benchmark/phase05-common.ts': '4281df98e9ef549f59d7efac5bcadd5a6cc6d4463cacdcd98fe388416f358405',
+      'tools/storage/node.ts': 'ce6549be99c5c5a66e072d0e1277532f6f9123dd6413f026d45888a082d8d777',
+      'tools/report/mutable-output.ts': '44cf60ab1e9d8b588860864c090bc41161c909fb11737087489bd12428e66c34'
+    },
+    node: 'v24.19.0',
+    nodeOptions: '--max-old-space-size=5120'
+  },
+  expected: {
+    version: 1,
+    workload: 'phase12',
+    observe: true,
+    sampleSize: 40,
+    recovery: true,
+    cts: false,
+    actionPlanningLimit: 3,
+    maxBufferedBytes: 134217728,
+    instrumentation: {
+      'tools/audit/phase14-run.ts': 'd8c08ff23a62804b2e3db3a226ce8b07edd499c14d9e51c7a37e4da339a5ff94',
+      'tools/audit/phase14-food-travel.ts': '4359f4d38678f8d1ce2daa400daaa9ea594ea7ce6de1a9781b52e41b6ae2ad84',
+      'tools/audit/phase14-arp.ts': 'faa548409d98e3ceca41a00f7a9a46829534508c37853ea20ac0d54558f485f9',
+      'tools/audit/phase08-observer.ts': '931d74fce24db09b3383cabb25e2b146d5daa46e6df4152b72b6addb004f83a7',
+      'tools/benchmark/phase07-endurance.ts': '081888e5c687304e7275d85809aa6eb60c95851145b186d52d161c70aa4632e6',
+      'tools/benchmark/phase05-common.ts': '4281df98e9ef549f59d7efac5bcadd5a6cc6d4463cacdcd98fe388416f358405',
+      'tools/storage/node.ts': 'ce6549be99c5c5a66e072d0e1277532f6f9123dd6413f026d45888a082d8d777',
+      'tools/report/mutable-output.ts': '44cf60ab1e9d8b588860864c090bc41161c909fb11737087489bd12428e66c34'
+    },
+    node: 'v24.19.0',
+    nodeOptions: '--max-old-space-size=5120'
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

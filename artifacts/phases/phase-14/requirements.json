@@ -15,12 +15,11 @@
     "DEFERRED": "Adiado explicitamente."
   },
   "counts": {
-    "BLOCKED": 1,
     "DEFERRED": 26,
     "FAILED": 1,
     "NOT_RUN": 14,
     "NOT_VERIFIED": 15,
-    "PARTIAL": 14,
+    "PARTIAL": 15,
     "SUPERSEDED": 3,
     "VERIFIED": 27
   },
@@ -608,19 +607,30 @@
       ],
       "mandatory": true,
       "acceptance": "Ambos os braços completam a janela com seed e estado inicial comparável, logs, checkpoint e hashes; migração analisada separadamente.",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "evidence": [
         "14.0-audit/behavioral-diagnostics-plan.md",
         "14.0-audit/handoff-14.1.md",
-        "BLOCKERS.md"
+        "BLOCKERS.md",
+        "14.1-diagnostics/storage-plan.md",
+        "14.1-diagnostics/checkpoint-validation.md",
+        "14.1-diagnostics/pilot-neutral.json"
       ],
-      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
-      "notes": "A verificação permanece NOT_RUN. Bloqueios observados na preparação.",
-      "blockers": [
-        "BW14-BLOCK-001",
-        "BW14-BLOCK-002"
-      ],
-      "history": []
+      "commit": "ad48b5e05c64c6117c4e5a8389bf648470bb2831",
+      "notes": "Capacidade, restauração e piloto verificados. O replay oficial está em curso.",
+      "blockers": [],
+      "history": [
+        {
+          "status": "BLOCKED",
+          "notes": "A verificação permanece NOT_RUN. Bloqueios observados na preparação.",
+          "blockers": [
+            "BW14-BLOCK-001",
+            "BW14-BLOCK-002"
+          ],
+          "date": "2026-11-28",
+          "referenceCommit": "888237dfbd90bf7d5c79f09896ca9e963cdbfe9c"
+        }
+      ]
     },
     {
       "id": "BW14-FOOD-001",

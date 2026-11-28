@@ -7,13 +7,13 @@ Cada ID é permanente. A coluna **Estado** aplica-se ao critério da linha. As r
 | Estado | Significado | Total |
 | --- | --- | ---: |
 | `ABSENT` | Funcionalidade inexistente. | 0 |
-| `PARTIAL` | Funcionalidade incompleta. | 14 |
+| `PARTIAL` | Funcionalidade incompleta. | 15 |
 | `IMPLEMENTED` | Código existente. | 0 |
 | `INTEGRATED` | Código alcançado pelo runtime relevante. | 0 |
 | `VERIFIED` | Critério comprovado com a evidência indicada. | 27 |
 | `NOT_VERIFIED` | Evidência insuficiente. | 15 |
 | `NOT_RUN` | Validação ainda por executar. | 14 |
-| `BLOCKED` | Impedimento documentado. | 1 |
+| `BLOCKED` | Impedimento documentado. | 0 |
 | `FAILED` | Critério avaliado e insatisfeito. | 1 |
 | `SUPERSEDED` | Substituído com justificação e evidência. | 3 |
 | `DEFERRED` | Adiado explicitamente. | 26 |
@@ -47,7 +47,7 @@ Cada ID é permanente. A coluna **Estado** aplica-se ao critério da linha. As r
 | `BW14-DIAG-001` | 14.1 | `NOT_RUN` | 12.1, 16 | Decompor o aumento de deslocações físicas. Reconciliar movimento, pernas aceites, jornadas, finalidade e amostras ligadas, com resíduos explicitados. | BW14-AUD-009, BW14-DIAG-003 | [behavioral-diagnostics-plan.md](14.0-audit/behavioral-diagnostics-plan.md) · [handoff-14.1.md](14.0-audit/handoff-14.1.md) |
 | `BW14-DIAG-002` | 14.1 | `NOT_RUN` | 12.2, 16 | Isolar o pico do dia 4 e as quantidades alimentares. Comparar séries horárias e reconstruir passos PNS–HBP/FPS–contrato–resolver com intervenções que isolem causas. | BW14-AUD-010, BW14-DIAG-003 | [behavioral-diagnostics-plan.md](14.0-audit/behavioral-diagnostics-plan.md) · [handoff-14.1.md](14.0-audit/handoff-14.1.md) |
 | `BW14-ARP-001` | 14.1 | `NOT_RUN` | 12.3, 16 | Explicar falhas repetidas e retomas ARP. Apresentar falhas por razão, ator, repetição e retoma; medir cobertura e separar hipótese de conclusão. | BW14-AUD-011, BW14-DIAG-003 | [behavioral-diagnostics-plan.md](14.0-audit/behavioral-diagnostics-plan.md) · [handoff-14.1.md](14.0-audit/handoff-14.1.md) |
-| `BW14-DIAG-003` | 14.1 | `BLOCKED` | 16–17, 26 | Replay comparável de 3.000 até pelo menos ao dia 5. Ambos os braços completam a janela com seed e estado inicial comparável, logs, checkpoint e hashes; migração analisada separadamente. | BW14-AUD-021 | [behavioral-diagnostics-plan.md](14.0-audit/behavioral-diagnostics-plan.md) · [handoff-14.1.md](14.0-audit/handoff-14.1.md) · [BLOCKERS.md](BLOCKERS.md) A verificação permanece NOT_RUN. Bloqueios observados na preparação. Bloqueios BW14-BLOCK-001, BW14-BLOCK-002. |
+| `BW14-DIAG-003` | 14.1 | `PARTIAL` | 16–17, 26 | Replay comparável de 3.000 até pelo menos ao dia 5. Ambos os braços completam a janela com seed e estado inicial comparável, logs, checkpoint e hashes; migração analisada separadamente. | BW14-AUD-021 | [behavioral-diagnostics-plan.md](14.0-audit/behavioral-diagnostics-plan.md) · [handoff-14.1.md](14.0-audit/handoff-14.1.md) · [BLOCKERS.md](BLOCKERS.md) · [Armazenamento](14.1-diagnostics/storage-plan.md) · [Checkpoints](14.1-diagnostics/checkpoint-validation.md) · [Piloto](14.1-diagnostics/pilot-neutral.json) Capacidade, restauração e piloto verificados. O replay oficial está em curso. |
 | `BW14-FOOD-001` | 14.2 | `NOT_RUN` | 16 | Estabilizar as causas alimentares demonstradas. Cada causa tem teste que reproduz a falha, correção dirigida e replay comparável sem mudar parâmetros de fome ou funcionamento comercial. | BW14-DIAG-002 | — |
 | `BW14-FOOD-002` | 14.2 | `NOT_RUN` | 6.8, 16 | Preservar conhecimento, orçamento e conservação. Verificar saldo, obrigações, stock, lotes/perecibilidade, horários, conhecimento, prioridade e compras sem duplicação. | BW14-FOOD-001 | — |
 | `BW14-ARP-002` | 14.2 | `NOT_RUN` | 16 | Estabilizar retomas e repetições do recovery. Casos confirmados reproduzem suspensão e retoma causal sem falhas duplicadas; conservar restrição de prioridade e determinismo. | BW14-ARP-001, BW14-FOOD-002 | — |

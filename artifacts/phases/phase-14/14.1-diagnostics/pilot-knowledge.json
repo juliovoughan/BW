@@ -1,0 +1,1571 @@
+{
+  "status": "PASSED",
+  "workload": "phase13",
+  "seed": "personal-goal-action-levels",
+  "population": 10,
+  "actorId": "npc-00003",
+  "marketId": "work-coast-0001",
+  "runtime": {
+    "commit": "ad48b5e05c64c6117c4e5a8389bf648470bb2831",
+    "runtimeDirty": false,
+    "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+    "fingerprintFiles": 214
+  },
+  "observerEquivalence": true,
+  "canonical": {
+    "stages": [
+      {
+        "name": "fixture-ready",
+        "at": 420,
+        "revision": 2,
+        "sha256": "09ebe3ad4a2de47b36cd75439d4b249a6e920ea9ccdb050d9aacf2ce82afa0a7"
+      },
+      {
+        "name": "purchase-planned-by-pns",
+        "at": 421,
+        "revision": 67,
+        "sha256": "2796d26ee36b1a34d3bcaa67d07e7e10eb36379b3c3d9e45bbfec1515146336c"
+      },
+      {
+        "name": "journey-accepted-before-physical-start",
+        "at": 423,
+        "revision": 81,
+        "sha256": "f93dbd8a88f4d059c299c2f9f397c0d04b51f57faf573f77798601f8dbe1a8ac"
+      },
+      {
+        "name": "empty-checkout-confirmed-arp-failure",
+        "at": 425,
+        "revision": 98,
+        "sha256": "22b198b49af0120059b1dfb45d6fffe62502ecdf9a7718bcbe7856cac7f95772"
+      },
+      {
+        "name": "same-intent-woke-on-direct-observation",
+        "at": 426,
+        "revision": 104,
+        "sha256": "a4f344d1aaf33c5e9c052af5cc7932d6808224c003d6099c1179fa4e7d998a55"
+      },
+      {
+        "name": "same-intent-paid-once",
+        "at": 427,
+        "revision": 111,
+        "sha256": "496bcc9d25212c502c41a1012f1fd244f5f078f187f63d997d146850de2fef94"
+      }
+    ],
+    "purchaseIntentId": "npc-00003:intent:1",
+    "travelIntentId": "npc-00003:intent:2",
+    "journeyId": "journey:1",
+    "suspension": {
+      "reason": "ITEM_UNAVAILABLE",
+      "retryAt": 455,
+      "evidenceAfter": 425,
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-coast-0001"
+        }
+      ]
+    },
+    "actualPayment": {
+      "id": "transaction:3",
+      "at": 427,
+      "from": "citizen:npc-00003",
+      "to": "business:work-coast-0001",
+      "amountCents": 200,
+      "reason": "Purchase: bread ×1 from work-coast-0001"
+    }
+  },
+  "evidence": {
+    "events": [
+      {
+        "channel": "food-pns",
+        "at": 421,
+        "provenance": "ACTUAL_ARGUMENT",
+        "operationId": "pns:421:npc-00003:1",
+        "actorId": "npc-00003",
+        "brain": "individual",
+        "regionId": "coast",
+        "projectedActorNeeds": {
+          "hunger": 96.07,
+          "energy": 99.975,
+          "social": 99.982,
+          "safety": 100
+        },
+        "intention": {
+          "kind": "idle",
+          "priority": 30.44,
+          "reason": "free time"
+        },
+        "provision": {
+          "kind": "request",
+          "targetId": "work-coast-0001",
+          "immediate": true,
+          "earliestStart": null,
+          "quotedQuantity": null,
+          "forecast": {
+            "projectedHunger": 98.86999999999999,
+            "coveredHunger": 98.86999999999999,
+            "risk": "critical",
+            "reserveTarget": 1,
+            "uncoveredNutrition": 26.86999999999999
+          }
+        },
+        "context": {
+          "isWorkTime": false,
+          "isNight": false,
+          "storm": false,
+          "shelteredAtHome": null
+        },
+        "ownedFoodEvidence": {
+          "carried": [
+            {
+              "goodId": "bread",
+              "units": 0,
+              "freshUnits": 0,
+              "firstExpiryAt": null
+            }
+          ],
+          "pantry": [],
+          "pantryId": "pantry:[\"npc-00003\",\"home-coast-0001\"]"
+        },
+        "planningEvidence": {
+          "provenance": "READONLY_DERIVED",
+          "knownMarket": true,
+          "knownHours": {
+            "opensAt": 420,
+            "closesAt": 1260
+          },
+          "locallyObservedOffers": [
+            {
+              "goodId": "bread",
+              "observation": {
+                "priceCents": 200,
+                "quantity": 0,
+                "open": true,
+                "observedAt": 421
+              }
+            },
+            {
+              "goodId": "cracker",
+              "observation": {
+                "priceCents": 90,
+                "quantity": 0,
+                "open": true,
+                "observedAt": 421
+              }
+            }
+          ],
+          "receivedMarketReports": [],
+          "plannedPurchases": []
+        },
+        "internalForecastInputs": null,
+        "quantityStatus": "NOT_QUOTED_AT_PNS",
+        "requests": [
+          {
+            "type": "buy-food",
+            "source": "pns",
+            "targetId": "work-coast-0001",
+            "parentIntentId": null,
+            "dependsOn": [],
+            "priorityTier": 5,
+            "utilityScore": 150,
+            "goodId": null,
+            "requestedQuantity": null,
+            "earliestStart": null,
+            "deadline": null,
+            "expectedDuration": null
+          }
+        ]
+      },
+      {
+        "channel": "food-pns",
+        "at": 421,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "requests": [
+          {
+            "type": "buy-food",
+            "source": "pns",
+            "targetId": "work-coast-0001",
+            "parentIntentId": null,
+            "dependsOn": [],
+            "priorityTier": 5,
+            "utilityScore": 150,
+            "goodId": null,
+            "requestedQuantity": null,
+            "earliestStart": null,
+            "deadline": null,
+            "expectedDuration": null
+          }
+        ],
+        "stage": "request-admission",
+        "outcomes": [
+          {
+            "outcome": "created",
+            "intentId": "npc-00003:intent:1"
+          }
+        ]
+      },
+      {
+        "channel": "food-pns",
+        "at": 421,
+        "provenance": "ACTUAL_ARGUMENT",
+        "operationId": "pns:421:npc-00003:2",
+        "actorId": "npc-00003",
+        "brain": "individual",
+        "regionId": "coast",
+        "projectedActorNeeds": {
+          "hunger": 96.07,
+          "energy": 99.975,
+          "social": 99.982,
+          "safety": 100
+        },
+        "intention": {
+          "kind": "idle",
+          "priority": 30.44,
+          "reason": "free time"
+        },
+        "provision": {
+          "kind": "request",
+          "targetId": "work-coast-0001",
+          "immediate": true,
+          "earliestStart": null,
+          "quotedQuantity": null,
+          "forecast": {
+            "projectedHunger": 100,
+            "coveredHunger": 100,
+            "risk": "critical",
+            "reserveTarget": 2,
+            "uncoveredNutrition": 63.26999999999998
+          }
+        },
+        "context": {
+          "isWorkTime": false,
+          "isNight": false,
+          "storm": false,
+          "shelteredAtHome": null
+        },
+        "ownedFoodEvidence": {
+          "carried": [
+            {
+              "goodId": "bread",
+              "units": 0,
+              "freshUnits": 0,
+              "firstExpiryAt": null
+            }
+          ],
+          "pantry": [],
+          "pantryId": "pantry:[\"npc-00003\",\"home-coast-0001\"]"
+        },
+        "planningEvidence": {
+          "provenance": "READONLY_DERIVED",
+          "knownMarket": true,
+          "knownHours": {
+            "opensAt": 420,
+            "closesAt": 1260
+          },
+          "locallyObservedOffers": [
+            {
+              "goodId": "bread",
+              "observation": {
+                "priceCents": 200,
+                "quantity": 0,
+                "open": true,
+                "observedAt": 421
+              }
+            },
+            {
+              "goodId": "cracker",
+              "observation": {
+                "priceCents": 90,
+                "quantity": 0,
+                "open": true,
+                "observedAt": 421
+              }
+            }
+          ],
+          "receivedMarketReports": [],
+          "plannedPurchases": [
+            {
+              "intentId": "npc-00003:intent:1",
+              "state": "planned",
+              "quantity": null
+            }
+          ]
+        },
+        "internalForecastInputs": null,
+        "quantityStatus": "NOT_QUOTED_AT_PNS",
+        "requests": [
+          {
+            "type": "buy-food",
+            "source": "pns",
+            "targetId": "work-coast-0001",
+            "parentIntentId": null,
+            "dependsOn": [],
+            "priorityTier": 5,
+            "utilityScore": 150,
+            "goodId": null,
+            "requestedQuantity": null,
+            "earliestStart": null,
+            "deadline": null,
+            "expectedDuration": null
+          }
+        ]
+      },
+      {
+        "channel": "food-pns",
+        "at": 421,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "requests": [
+          {
+            "type": "buy-food",
+            "source": "pns",
+            "targetId": "work-coast-0001",
+            "parentIntentId": null,
+            "dependsOn": [],
+            "priorityTier": 5,
+            "utilityScore": 150,
+            "goodId": null,
+            "requestedQuantity": null,
+            "earliestStart": null,
+            "deadline": null,
+            "expectedDuration": null
+          }
+        ],
+        "stage": "request-admission",
+        "outcomes": [
+          {
+            "outcome": "deduplicated",
+            "intentId": "npc-00003:intent:1"
+          }
+        ]
+      },
+      {
+        "channel": "food-budget",
+        "at": 422,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "operationId": "budget:422:npc-00003:3",
+        "intentId": null,
+        "marketId": null,
+        "actualInput": {
+          "knownMealPriceCents": 0,
+          "mealNutrition": 40,
+          "ownedNutrition": 0
+        },
+        "actorHungerAtCall": 96.07,
+        "cashAtCallCents": 89318,
+        "actualBudgetResult": {
+          "currentCashCents": 89318,
+          "obligationsCents": 250,
+          "essentialReserveCents": 250,
+          "disposableCents": 89068,
+          "foodBudgetCents": 0,
+          "expectedFoodCostCents": 0,
+          "anticipatedFoodDeficitCents": 0,
+          "horizonMinutes": 118,
+          "commitmentUntilAt": 1862,
+          "nextObligationAt": 1860,
+          "nextIncomeAt": 540,
+          "expectedIncomeCents": 1500,
+          "knownUnpaidIncomeCents": 0,
+          "incomeRisk": "expected"
+        }
+      },
+      {
+        "channel": "travel",
+        "at": 423,
+        "provenance": "ACCEPTED_COMMAND",
+        "stage": "accepted-leg",
+        "actorId": "npc-00003",
+        "journeyId": "journey:1",
+        "sequence": 1,
+        "intentId": "npc-00003:intent:2",
+        "parentIntentId": "npc-00003:intent:1",
+        "intentSource": "pns",
+        "priorityTier": 5,
+        "parentSource": "pns",
+        "parentType": "buy-food",
+        "source": "action-foundation",
+        "proposalId": "actions:npc-00003:423:79",
+        "purpose": "shop",
+        "targetId": "work-coast-0001",
+        "origin": {
+          "x": 460,
+          "y": 320,
+          "regionId": "coast"
+        },
+        "destination": {
+          "x": 440,
+          "y": 320,
+          "regionId": "coast"
+        },
+        "plannedMetres": 20,
+        "plannedMinutes": 1,
+        "eta": 424,
+        "resumeAt": 423,
+        "consolidated": false,
+        "foodStop": null,
+        "carryIn": false
+      },
+      {
+        "channel": "travel",
+        "at": 423,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "intentId": "npc-00003:intent:2",
+        "state": "planned",
+        "attempts": 0,
+        "type": "travel",
+        "source": "pns",
+        "targetId": "work-coast-0001",
+        "parentIntentId": "npc-00003:intent:1",
+        "dependsOn": [],
+        "priorityTier": 5,
+        "utilityScore": 150,
+        "goodId": null,
+        "requestedQuantity": null,
+        "earliestStart": null,
+        "deadline": null,
+        "expectedDuration": null,
+        "journeyId": "journey:1",
+        "planOk": true,
+        "plannedDurationMinutes": 1,
+        "quotedRoute": {
+          "origin": {
+            "x": 460,
+            "y": 320,
+            "regionId": "coast"
+          },
+          "destination": {
+            "x": 440,
+            "y": 320,
+            "regionId": "coast"
+          },
+          "purpose": "shop",
+          "destinationId": "work-coast-0001",
+          "eta": 424,
+          "metres": 20,
+          "minutes": 1,
+          "linkIds": [],
+          "foodStop": null
+        },
+        "stage": "quoted-leg-resolution",
+        "accepted": true
+      },
+      {
+        "channel": "travel",
+        "at": 424,
+        "provenance": "CANONICAL_PHYSICAL_EVENT",
+        "stage": "first-positive-progress",
+        "actorId": "npc-00003",
+        "journeyId": "journey:1",
+        "sequence": 1,
+        "intentId": "npc-00003:intent:2",
+        "parentIntentId": "npc-00003:intent:1",
+        "intentSource": "pns",
+        "priorityTier": 5,
+        "parentSource": "pns",
+        "parentType": "buy-food",
+        "carryIn": false,
+        "purpose": "shop",
+        "startedAt": 423,
+        "eta": 424,
+        "resumeAt": 423,
+        "progressMetres": 20,
+        "positiveCoordinates": true,
+        "from": {
+          "x": 460,
+          "y": 320,
+          "regionId": "coast"
+        },
+        "to": {
+          "x": 440,
+          "y": 320,
+          "regionId": "coast"
+        }
+      },
+      {
+        "channel": "travel",
+        "at": 424,
+        "provenance": "ACCEPTED_COMMAND",
+        "stage": "arrived",
+        "actorId": "npc-00003",
+        "journeyId": "journey:1",
+        "sequence": 1,
+        "intentId": "npc-00003:intent:2",
+        "parentIntentId": "npc-00003:intent:1",
+        "intentSource": "pns",
+        "priorityTier": 5,
+        "parentSource": "pns",
+        "parentType": "buy-food",
+        "purpose": "shop",
+        "carryIn": false,
+        "atAdmission": 423,
+        "etaBefore": 424,
+        "etaAfter": 424,
+        "resumeAtAfter": 423,
+        "progressMetres": 20,
+        "position": {
+          "x": 440,
+          "y": 320,
+          "regionId": "coast"
+        }
+      },
+      {
+        "channel": "food-pns",
+        "at": 424,
+        "provenance": "ACTUAL_ARGUMENT",
+        "operationId": "pns:424:npc-00003:4",
+        "actorId": "npc-00003",
+        "brain": "individual",
+        "regionId": "coast",
+        "projectedActorNeeds": {
+          "hunger": 96.28,
+          "energy": 99.705,
+          "social": 99.928,
+          "safety": 100
+        },
+        "intention": {
+          "kind": "idle",
+          "priority": 30.44,
+          "reason": "free time"
+        },
+        "provision": {
+          "kind": "request",
+          "targetId": "work-coast-0001",
+          "immediate": true,
+          "earliestStart": null,
+          "quotedQuantity": null,
+          "forecast": {
+            "projectedHunger": 100,
+            "coveredHunger": 100,
+            "risk": "critical",
+            "reserveTarget": 2,
+            "uncoveredNutrition": 63.27000000000001
+          }
+        },
+        "context": {
+          "isWorkTime": false,
+          "isNight": false,
+          "storm": false,
+          "shelteredAtHome": null
+        },
+        "ownedFoodEvidence": {
+          "carried": [
+            {
+              "goodId": "bread",
+              "units": 0,
+              "freshUnits": 0,
+              "firstExpiryAt": null
+            }
+          ],
+          "pantry": [],
+          "pantryId": "pantry:[\"npc-00003\",\"home-coast-0001\"]"
+        },
+        "planningEvidence": {
+          "provenance": "READONLY_DERIVED",
+          "knownMarket": true,
+          "knownHours": {
+            "opensAt": 420,
+            "closesAt": 1260
+          },
+          "locallyObservedOffers": [
+            {
+              "goodId": "bread",
+              "observation": {
+                "priceCents": 200,
+                "quantity": 0,
+                "open": true,
+                "observedAt": 424
+              }
+            },
+            {
+              "goodId": "cracker",
+              "observation": {
+                "priceCents": 90,
+                "quantity": 0,
+                "open": true,
+                "observedAt": 424
+              }
+            }
+          ],
+          "receivedMarketReports": [],
+          "plannedPurchases": [
+            {
+              "intentId": "npc-00003:intent:1",
+              "state": "planned",
+              "quantity": null
+            }
+          ]
+        },
+        "internalForecastInputs": null,
+        "quantityStatus": "NOT_QUOTED_AT_PNS",
+        "requests": [
+          {
+            "type": "buy-food",
+            "source": "pns",
+            "targetId": "work-coast-0001",
+            "parentIntentId": null,
+            "dependsOn": [],
+            "priorityTier": 5,
+            "utilityScore": 150,
+            "goodId": null,
+            "requestedQuantity": null,
+            "earliestStart": null,
+            "deadline": null,
+            "expectedDuration": null
+          }
+        ]
+      },
+      {
+        "channel": "food-pns",
+        "at": 424,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "requests": [
+          {
+            "type": "buy-food",
+            "source": "pns",
+            "targetId": "work-coast-0001",
+            "parentIntentId": null,
+            "dependsOn": [],
+            "priorityTier": 5,
+            "utilityScore": 150,
+            "goodId": null,
+            "requestedQuantity": null,
+            "earliestStart": null,
+            "deadline": null,
+            "expectedDuration": null
+          }
+        ],
+        "stage": "request-admission",
+        "outcomes": [
+          {
+            "outcome": "deduplicated",
+            "intentId": "npc-00003:intent:1"
+          }
+        ]
+      },
+      {
+        "channel": "food-checkout",
+        "at": 425,
+        "provenance": "ACTUAL_ARGUMENT",
+        "operationId": "checkout:425:npc-00003:5",
+        "actorId": "npc-00003",
+        "stage": "before",
+        "intentId": "npc-00003:intent:1",
+        "marketId": "work-coast-0001",
+        "purchases": 0,
+        "intent": {
+          "intentId": "npc-00003:intent:1",
+          "state": "planned",
+          "attempts": 0,
+          "type": "buy-food",
+          "source": "pns",
+          "targetId": "work-coast-0001",
+          "parentIntentId": null,
+          "dependsOn": [],
+          "priorityTier": 5,
+          "utilityScore": 150,
+          "goodId": null,
+          "requestedQuantity": null,
+          "earliestStart": null,
+          "deadline": null,
+          "expectedDuration": null
+        },
+        "evidence": {
+          "evidenceProvenance": "READONLY_DERIVED",
+          "position": {
+            "x": 440,
+            "y": 320,
+            "regionId": "coast"
+          },
+          "privateCashCents": 89318,
+          "ownedFood": {
+            "carried": [
+              {
+                "goodId": "bread",
+                "units": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              }
+            ],
+            "pantry": [],
+            "pantryId": "pantry:[\"npc-00003\",\"home-coast-0001\"]"
+          },
+          "planningEvidence": {
+            "provenance": "READONLY_DERIVED",
+            "knownMarket": true,
+            "knownHours": {
+              "opensAt": 420,
+              "closesAt": 1260
+            },
+            "locallyObservedOffers": [
+              {
+                "goodId": "bread",
+                "observation": {
+                  "priceCents": 200,
+                  "quantity": 0,
+                  "open": true,
+                  "observedAt": 425
+                }
+              },
+              {
+                "goodId": "cracker",
+                "observation": {
+                  "priceCents": 90,
+                  "quantity": 0,
+                  "open": true,
+                  "observedAt": 425
+                }
+              }
+            ],
+            "receivedMarketReports": [],
+            "plannedPurchases": [
+              {
+                "intentId": "npc-00003:intent:1",
+                "state": "planned",
+                "quantity": null
+              }
+            ]
+          },
+          "marketId": "work-coast-0001",
+          "distanceMetres": 0,
+          "market": {
+            "position": {
+              "x": 440,
+              "y": 320,
+              "regionId": "coast"
+            },
+            "opensAt": 420,
+            "closesAt": 1260,
+            "businessStatus": "operating",
+            "goods": [
+              {
+                "goodId": "bread",
+                "priceCents": 200,
+                "physicalUnits": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              },
+              {
+                "goodId": "cracker",
+                "priceCents": 90,
+                "physicalUnits": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              }
+            ]
+          }
+        },
+        "forecastRevalidationPolicy": true,
+        "fpsInternalOffers": null,
+        "unavailableReason": "Internal pure-function locals are not exposed by these method hooks."
+      },
+      {
+        "channel": "food-budget",
+        "at": 425,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "operationId": "checkout:425:npc-00003:5",
+        "intentId": "npc-00003:intent:1",
+        "marketId": "work-coast-0001",
+        "actualInput": {
+          "knownMealPriceCents": 0,
+          "mealNutrition": 40,
+          "ownedNutrition": 0
+        },
+        "actorHungerAtCall": 96.28,
+        "cashAtCallCents": 89318,
+        "actualBudgetResult": {
+          "currentCashCents": 89318,
+          "obligationsCents": 250,
+          "essentialReserveCents": 250,
+          "disposableCents": 89068,
+          "foodBudgetCents": 0,
+          "expectedFoodCostCents": 0,
+          "anticipatedFoodDeficitCents": 0,
+          "horizonMinutes": 115,
+          "commitmentUntilAt": 1865,
+          "nextObligationAt": 1860,
+          "nextIncomeAt": 540,
+          "expectedIncomeCents": 1500,
+          "knownUnpaidIncomeCents": 0,
+          "incomeRisk": "expected"
+        }
+      },
+      {
+        "channel": "arp-attempt",
+        "kind": "failure-quote",
+        "quote": "failureQuotesProduced",
+        "at": 425,
+        "actorId": "npc-00003",
+        "action": "eat",
+        "failureId": "npc-00003:intent:1:failure:1",
+        "targetId": "work-coast-0001",
+        "observable": true,
+        "reason": "ITEM_UNAVAILABLE",
+        "retryAt": 455
+      },
+      {
+        "channel": "arp-attempt",
+        "at": 425,
+        "kind": "dependency-evidence-check",
+        "trigger": {
+          "kind": "social",
+          "actorId": "npc-00003"
+        },
+        "result": "kept",
+        "waiting": [
+          {
+            "id": "npc-00003:intent:1",
+            "retryAt": 455,
+            "dependencies": [
+              {
+                "kind": "market-stock",
+                "targetId": "work-coast-0001"
+              }
+            ]
+          }
+        ],
+        "resumedIntentIds": []
+      },
+      {
+        "channel": "arp-failure",
+        "at": 425,
+        "actorId": "npc-00003",
+        "proposalId": "actions:npc-00003:425:96",
+        "proposalSource": "action-foundation",
+        "failureId": "npc-00003:intent:1:failure:1",
+        "action": "eat",
+        "reason": "ITEM_UNAVAILABLE",
+        "identifiedPerceivedReason": true,
+        "targetId": "work-coast-0001",
+        "level": 5,
+        "blocker": "supply",
+        "retryClass": "ALTERNATIVE_AVAILABLE",
+        "condition": "fb418972a0efa1c6",
+        "repetitions": 1,
+        "classification": "new-streak",
+        "recoveryRootId": "npc-00003:intent:1:failure:1",
+        "arpRetryAt": 455,
+        "arpNextAt": 425,
+        "intentId": "npc-00003:intent:1",
+        "intentState": "suspended",
+        "intentAttempts": 1,
+        "intentRetryAt": 455,
+        "intentDependencies": [
+          {
+            "kind": "market-stock",
+            "targetId": "work-coast-0001"
+          }
+        ],
+        "evidenceAfter": 425
+      },
+      {
+        "channel": "arp-outcome",
+        "at": 425,
+        "actorId": "npc-00003",
+        "proposalId": "actions:npc-00003:425:96",
+        "proposalSource": "action-foundation",
+        "intentId": "npc-00003:intent:1",
+        "action": "buy-food",
+        "source": "pns",
+        "targetId": "work-coast-0001",
+        "priorityTier": 5,
+        "before": "planned",
+        "after": "suspended",
+        "prevAttempts": 0,
+        "attempts": 1,
+        "retryAt": 455,
+        "evidenceAfter": 425,
+        "reason": "ITEM_UNAVAILABLE",
+        "failureId": "npc-00003:intent:1:failure:1",
+        "condition": "fb418972a0efa1c6",
+        "kind": "intent-suspended",
+        "dependencies": [
+          {
+            "kind": "market-stock",
+            "targetId": "work-coast-0001"
+          }
+        ]
+      },
+      {
+        "channel": "food-checkout",
+        "at": 425,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "intentId": "npc-00003:intent:1",
+        "operationId": "checkout:425:npc-00003:5",
+        "parentIntentId": null,
+        "reason": "ITEM_UNAVAILABLE",
+        "retryAt": 455,
+        "requiredCents": null,
+        "stage": "suspension-resolution",
+        "accepted": true
+      },
+      {
+        "channel": "food-checkout",
+        "at": 425,
+        "provenance": "ACTUAL_RETURN",
+        "operationId": "checkout:425:npc-00003:5",
+        "actorId": "npc-00003",
+        "stage": "after",
+        "intentId": "npc-00003:intent:1",
+        "marketId": "work-coast-0001",
+        "purchases": 0,
+        "suspensionReason": "ITEM_UNAVAILABLE",
+        "acceptedPurchasesDuringCall": 0,
+        "resultingIntent": {
+          "intentId": "npc-00003:intent:1",
+          "state": "suspended",
+          "attempts": 1,
+          "type": "buy-food",
+          "source": "pns",
+          "targetId": "work-coast-0001",
+          "parentIntentId": null,
+          "dependsOn": [],
+          "priorityTier": 5,
+          "utilityScore": 150,
+          "goodId": null,
+          "requestedQuantity": null,
+          "earliestStart": null,
+          "deadline": null,
+          "expectedDuration": null
+        },
+        "cashAfterCents": 89318
+      },
+      {
+        "channel": "food-checkout-summary",
+        "at": 425,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "intentId": "npc-00003:intent:1",
+        "operationId": "checkout:425:npc-00003:5",
+        "marketId": "work-coast-0001",
+        "quotedQuantity": null,
+        "quotedGoodId": null,
+        "acceptedPurchases": 0,
+        "suspensionReason": "ITEM_UNAVAILABLE",
+        "finishedWithoutPurchase": false
+      },
+      {
+        "channel": "food-budget",
+        "at": 426,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "operationId": "budget:426:npc-00003:6",
+        "intentId": null,
+        "marketId": null,
+        "actualInput": {
+          "knownMealPriceCents": 0,
+          "mealNutrition": 40,
+          "ownedNutrition": 0
+        },
+        "actorHungerAtCall": 96.28,
+        "cashAtCallCents": 89318,
+        "actualBudgetResult": {
+          "currentCashCents": 89318,
+          "obligationsCents": 250,
+          "essentialReserveCents": 250,
+          "disposableCents": 89068,
+          "foodBudgetCents": 0,
+          "expectedFoodCostCents": 0,
+          "anticipatedFoodDeficitCents": 0,
+          "horizonMinutes": 114,
+          "commitmentUntilAt": 1866,
+          "nextObligationAt": 1860,
+          "nextIncomeAt": 540,
+          "expectedIncomeCents": 1500,
+          "knownUnpaidIncomeCents": 0,
+          "incomeRisk": "expected"
+        }
+      },
+      {
+        "channel": "arp-attempt",
+        "at": 426,
+        "actorId": "npc-00003",
+        "proposalId": "recovery:426:98",
+        "proposalSource": "recovery",
+        "failureId": "npc-00003:intent:1:failure:1",
+        "reason": "ITEM_UNAVAILABLE",
+        "condition": "fb418972a0efa1c6",
+        "targetId": "work-coast-0001",
+        "kind": "committed-planning-result",
+        "decision": {
+          "at": 426,
+          "failureId": "npc-00003:intent:1:failure:1",
+          "outcome": "waiting",
+          "routeId": "provider:work-coast-0001",
+          "reason": "no-immediate-solution-wait",
+          "nodes": 3,
+          "depth": 1,
+          "cycles": 0
+        },
+        "nextAt": 546,
+        "routes": [
+          {
+            "id": "npc-00003:intent:1:failure:1:immediate",
+            "kind": "wait-provider",
+            "targetId": "work-coast-0001",
+            "status": "waiting",
+            "retryAt": 546
+          }
+        ]
+      },
+      {
+        "channel": "arp-wake",
+        "at": 426,
+        "actorId": "npc-00003",
+        "proposalId": "actions:npc-00003:426:102",
+        "proposalSource": "action-foundation",
+        "intentId": "npc-00003:intent:1",
+        "action": "buy-food",
+        "source": "pns",
+        "targetId": "work-coast-0001",
+        "priorityTier": 5,
+        "before": "suspended",
+        "after": "planned",
+        "prevAttempts": 1,
+        "attempts": 1,
+        "retryAt": 455,
+        "evidenceAfter": 425,
+        "reason": "ITEM_UNAVAILABLE",
+        "failureId": "npc-00003:intent:1:failure:1",
+        "condition": "fb418972a0efa1c6",
+        "kind": "intent-resumed",
+        "dependencies": [
+          {
+            "kind": "market-stock",
+            "targetId": "work-coast-0001"
+          }
+        ],
+        "trigger": {
+          "kind": "market",
+          "actorId": "npc-00003",
+          "marketId": "work-coast-0001"
+        },
+        "triggerProposalId": "phase14-pilot:refill-at-counter:426",
+        "beforeRetryAt": true
+      },
+      {
+        "channel": "arp-attempt",
+        "at": 426,
+        "kind": "dependency-evidence-check",
+        "trigger": {
+          "kind": "market",
+          "actorId": "npc-00003",
+          "marketId": "work-coast-0001"
+        },
+        "result": "changed",
+        "waiting": [
+          {
+            "id": "npc-00003:intent:1",
+            "retryAt": 455,
+            "dependencies": [
+              {
+                "kind": "market-stock",
+                "targetId": "work-coast-0001"
+              }
+            ]
+          }
+        ],
+        "resumedIntentIds": [
+          "npc-00003:intent:1"
+        ]
+      },
+      {
+        "channel": "food-checkout",
+        "at": 427,
+        "provenance": "ACTUAL_ARGUMENT",
+        "operationId": "checkout:427:npc-00003:7",
+        "actorId": "npc-00003",
+        "stage": "before",
+        "intentId": "npc-00003:intent:1",
+        "marketId": "work-coast-0001",
+        "purchases": 0,
+        "intent": {
+          "intentId": "npc-00003:intent:1",
+          "state": "planned",
+          "attempts": 1,
+          "type": "buy-food",
+          "source": "pns",
+          "targetId": "work-coast-0001",
+          "parentIntentId": null,
+          "dependsOn": [],
+          "priorityTier": 5,
+          "utilityScore": 150,
+          "goodId": null,
+          "requestedQuantity": null,
+          "earliestStart": null,
+          "deadline": null,
+          "expectedDuration": null
+        },
+        "evidence": {
+          "evidenceProvenance": "READONLY_DERIVED",
+          "position": {
+            "x": 440,
+            "y": 320,
+            "regionId": "coast"
+          },
+          "privateCashCents": 89318,
+          "ownedFood": {
+            "carried": [
+              {
+                "goodId": "bread",
+                "units": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              }
+            ],
+            "pantry": [],
+            "pantryId": "pantry:[\"npc-00003\",\"home-coast-0001\"]"
+          },
+          "planningEvidence": {
+            "provenance": "READONLY_DERIVED",
+            "knownMarket": true,
+            "knownHours": {
+              "opensAt": 420,
+              "closesAt": 1260
+            },
+            "locallyObservedOffers": [
+              {
+                "goodId": "bread",
+                "observation": {
+                  "priceCents": 200,
+                  "quantity": 1,
+                  "open": true,
+                  "observedAt": 427
+                }
+              },
+              {
+                "goodId": "cracker",
+                "observation": {
+                  "priceCents": 90,
+                  "quantity": 0,
+                  "open": true,
+                  "observedAt": 427
+                }
+              }
+            ],
+            "receivedMarketReports": [
+              {
+                "factId": "stockout:npc-00003:work-coast-0001:bread:425",
+                "learnedAt": 425,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00003",
+                  "label": "market-stockout:work-coast-0001:bread"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00003:work-coast-0001:bread:425",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00003",
+                    "label": "market-stockout:work-coast-0001:bread"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00003"
+                  },
+                  "updatedAt": 425
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00003"
+                }
+              },
+              {
+                "factId": "stockout:npc-00003:work-coast-0001:cracker:425",
+                "learnedAt": 425,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00003",
+                  "label": "market-stockout:work-coast-0001:cracker"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00003:work-coast-0001:cracker:425",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00003",
+                    "label": "market-stockout:work-coast-0001:cracker"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00003"
+                  },
+                  "updatedAt": 425
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00003"
+                }
+              }
+            ],
+            "plannedPurchases": [
+              {
+                "intentId": "npc-00003:intent:1",
+                "state": "planned",
+                "quantity": null
+              }
+            ]
+          },
+          "marketId": "work-coast-0001",
+          "distanceMetres": 0,
+          "market": {
+            "position": {
+              "x": 440,
+              "y": 320,
+              "regionId": "coast"
+            },
+            "opensAt": 420,
+            "closesAt": 1260,
+            "businessStatus": "operating",
+            "goods": [
+              {
+                "goodId": "bread",
+                "priceCents": 200,
+                "physicalUnits": 1,
+                "freshUnits": 1,
+                "firstExpiryAt": 4740
+              },
+              {
+                "goodId": "cracker",
+                "priceCents": 90,
+                "physicalUnits": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              }
+            ]
+          }
+        },
+        "forecastRevalidationPolicy": true,
+        "fpsInternalOffers": null,
+        "unavailableReason": "Internal pure-function locals are not exposed by these method hooks."
+      },
+      {
+        "channel": "food-budget",
+        "at": 427,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "operationId": "checkout:427:npc-00003:7",
+        "intentId": "npc-00003:intent:1",
+        "marketId": "work-coast-0001",
+        "actualInput": {
+          "knownMealPriceCents": 200,
+          "mealNutrition": 40,
+          "ownedNutrition": 0
+        },
+        "actorHungerAtCall": 96.28,
+        "cashAtCallCents": 89318,
+        "actualBudgetResult": {
+          "currentCashCents": 89318,
+          "obligationsCents": 250,
+          "essentialReserveCents": 250,
+          "disposableCents": 89068,
+          "foodBudgetCents": 3200,
+          "expectedFoodCostCents": 200,
+          "anticipatedFoodDeficitCents": 0,
+          "horizonMinutes": 113,
+          "commitmentUntilAt": 1867,
+          "nextObligationAt": 1860,
+          "nextIncomeAt": 540,
+          "expectedIncomeCents": 1500,
+          "knownUnpaidIncomeCents": 0,
+          "incomeRisk": "expected"
+        }
+      },
+      {
+        "channel": "food-checkout",
+        "at": 427,
+        "provenance": "ACTUAL_ARGUMENT",
+        "actorId": "npc-00003",
+        "intentId": "npc-00003:intent:1",
+        "operationId": "checkout:427:npc-00003:7",
+        "quotedPurchases": [
+          {
+            "marketId": "work-coast-0001",
+            "goodId": "bread",
+            "quantity": 1,
+            "sequence": 1
+          }
+        ],
+        "householdResult": {
+          "evaluatedAt": 427,
+          "reviewAt": 540,
+          "foodBudgetCents": 3200,
+          "essentialReserveCents": 250,
+          "expectedFoodCostCents": 200,
+          "anticipatedFoodDeficitCents": 0,
+          "nextIncomeAt": 540,
+          "strategy": "DAILY",
+          "lastPurchaseAt": 427,
+          "purchasedUnits": 1,
+          "spentCents": 200,
+          "wasteUnitsAtPurchase": 0
+        },
+        "reasonForCompletionWithoutPurchase": null,
+        "stage": "quote-before-resolution",
+        "quoteCommandTypes": [
+          "economic.purchase",
+          "citizen.update"
+        ]
+      },
+      {
+        "channel": "arp-wake",
+        "at": 427,
+        "actorId": "npc-00003",
+        "proposalId": "recovery:427:109",
+        "proposalSource": "recovery",
+        "failureId": "npc-00003:intent:1:failure:1",
+        "reason": "ITEM_UNAVAILABLE",
+        "condition": "fb418972a0efa1c6",
+        "targetId": "work-coast-0001",
+        "kind": "arp-advanced-clock-without-reactivated",
+        "nextAtBefore": 546,
+        "nextAtAfter": 427,
+        "arpRetryAt": 455,
+        "parent": "actions:npc-00003:427:107"
+      },
+      {
+        "channel": "food-purchase",
+        "at": 427,
+        "provenance": "ACCEPTED_COMMAND",
+        "actorId": "npc-00003",
+        "intentId": "npc-00003:intent:1",
+        "parentIntentId": null,
+        "operationId": "checkout:427:npc-00003:7",
+        "source": "action-foundation",
+        "proposalId": "actions:npc-00003:427:107",
+        "marketId": "work-coast-0001",
+        "goodId": "bread",
+        "quantity": 1,
+        "moneyBeforeCents": 89318,
+        "moneyAfterCents": 89118,
+        "receipts": [
+          {
+            "id": "transaction:3",
+            "at": 427,
+            "cents": 200,
+            "from": "citizen:npc-00003",
+            "to": "business:work-coast-0001"
+          }
+        ],
+        "actualCostCents": 200,
+        "receiptMatchStatus": "UNIQUE"
+      },
+      {
+        "channel": "arp-outcome",
+        "at": 427,
+        "actorId": "npc-00003",
+        "proposalId": "actions:npc-00003:427:107",
+        "proposalSource": "action-foundation",
+        "intentId": "npc-00003:intent:1",
+        "action": "buy-food",
+        "source": "pns",
+        "targetId": "work-coast-0001",
+        "priorityTier": 5,
+        "before": "planned",
+        "after": "completed",
+        "prevAttempts": 1,
+        "attempts": 2,
+        "retryAt": 455,
+        "evidenceAfter": 425,
+        "reason": "ITEM_UNAVAILABLE",
+        "failureId": "npc-00003:intent:1:failure:1",
+        "condition": "fb418972a0efa1c6",
+        "kind": "intent-terminal",
+        "purchaseTransfers": [
+          {
+            "goodId": "bread",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "channel": "food-checkout",
+        "at": 427,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "intentId": "npc-00003:intent:1",
+        "operationId": "checkout:427:npc-00003:7",
+        "quotedPurchases": [
+          {
+            "marketId": "work-coast-0001",
+            "goodId": "bread",
+            "quantity": 1,
+            "sequence": 1
+          }
+        ],
+        "householdResult": {
+          "evaluatedAt": 427,
+          "reviewAt": 540,
+          "foodBudgetCents": 3200,
+          "essentialReserveCents": 250,
+          "expectedFoodCostCents": 200,
+          "anticipatedFoodDeficitCents": 0,
+          "nextIncomeAt": 540,
+          "strategy": "DAILY",
+          "lastPurchaseAt": 427,
+          "purchasedUnits": 1,
+          "spentCents": 200,
+          "wasteUnitsAtPurchase": 0
+        },
+        "reasonForCompletionWithoutPurchase": null,
+        "stage": "finish-committed",
+        "accepted": true
+      },
+      {
+        "channel": "food-checkout",
+        "at": 427,
+        "provenance": "ACTUAL_RETURN",
+        "operationId": "checkout:427:npc-00003:7",
+        "actorId": "npc-00003",
+        "stage": "after",
+        "intentId": "npc-00003:intent:1",
+        "marketId": "work-coast-0001",
+        "purchases": 1,
+        "quoteQuantity": 1,
+        "quoteGoodId": "bread",
+        "finishedWithoutPurchase": false,
+        "acceptedPurchasesDuringCall": 1,
+        "resultingIntent": {
+          "intentId": "npc-00003:intent:1",
+          "state": "completed",
+          "attempts": 2,
+          "type": "buy-food",
+          "source": "pns",
+          "targetId": "work-coast-0001",
+          "parentIntentId": null,
+          "dependsOn": [],
+          "priorityTier": 5,
+          "utilityScore": 150,
+          "goodId": null,
+          "requestedQuantity": null,
+          "earliestStart": null,
+          "deadline": null,
+          "expectedDuration": null
+        },
+        "cashAfterCents": 89118
+      },
+      {
+        "channel": "food-checkout-summary",
+        "at": 427,
+        "provenance": "ACTUAL_RETURN",
+        "actorId": "npc-00003",
+        "intentId": "npc-00003:intent:1",
+        "operationId": "checkout:427:npc-00003:7",
+        "marketId": "work-coast-0001",
+        "quotedQuantity": 1,
+        "quotedGoodId": "bread",
+        "acceptedPurchases": 1,
+        "suspensionReason": null,
+        "finishedWithoutPurchase": false
+      }
+    ],
+    "travelAndFood": {
+      "counters": {
+        "pnsPreparationCalls": 13,
+        "actionRequestBatches": 11,
+        "budgetPlanCalls": 4,
+        "quotedJourneyPlans": 1,
+        "journeyAdmissionProposals": 1,
+        "legsAccepted": 1,
+        "legsFirstPositiveProgress": 1,
+        "legs:arrived": 1,
+        "checkoutCalls": 2,
+        "checkoutSuspension:ITEM_UNAVAILABLE": 1,
+        "checkoutFinishCalls": 1,
+        "purchasesAccepted": 1,
+        "unitsPurchased": 1
+      },
+      "cumulative": {
+        "pnsPreparationCalls": 13,
+        "actionRequestBatches": 11,
+        "budgetPlanCalls": 4,
+        "quotedJourneyPlans": 1,
+        "journeyAdmissionProposals": 1,
+        "legsAccepted": 1,
+        "legsFirstPositiveProgress": 1,
+        "legs:arrived": 1,
+        "checkoutCalls": 2,
+        "checkoutSuspension:ITEM_UNAVAILABLE": 1,
+        "checkoutFinishCalls": 1,
+        "purchasesAccepted": 1,
+        "unitsPurchased": 1
+      },
+      "hookCoverage": {
+        "prepareActions": true,
+        "requestMany": true,
+        "buy": true,
+        "finish": true,
+        "suspend": true,
+        "startJourney": true,
+        "plan": true,
+        "resolve": true
+      },
+      "activeObservedLegs": 0,
+      "observerFaults": [],
+      "detailedActors": 1,
+      "scope": "Actual PNS method arguments, actual HBP inputs/results, checkout method outcomes and accepted purchase/physical leg effects. Internal FPS/forecast locals not exposed by methods remain unavailable; canonical checkout evidence is labelled derived."
+    },
+    "recovery": {
+      "canonicalDelta": {
+        "failures": 1,
+        "plans": 1,
+        "ready": 0,
+        "blocked": 1,
+        "cycles": 0,
+        "budgetStops": 0,
+        "nodes": 3,
+        "repeated": 0,
+        "preventedRetries": 0,
+        "reactivated": 0,
+        "completed": 0
+      },
+      "counters": {
+        "failureQuotesProduced": 1,
+        "evidence-social-kept": 1,
+        "committedFailures": 1,
+        "new-streak": 1,
+        "identifiedPerceivedReason": 1,
+        "intentSuspended": 1,
+        "intentResumed": 1,
+        "evidence-market-changed": 1,
+        "arpAdvancedClockWithoutReactivated": 1,
+        "intent-completed": 1
+      },
+      "reasons": {
+        "ITEM_UNAVAILABLE": 1
+      },
+      "affectedByReason": {
+        "ITEM_UNAVAILABLE": 1
+      },
+      "diagnosticCumulative": {
+        "byReason": {
+          "ITEM_UNAVAILABLE": {
+            "failures": 1,
+            "repeatedFailures": 0,
+            "affectedActors": 1,
+            "successfulRecoveries": 0,
+            "decisionCalls": 1,
+            "decisionWallMs": 1.1426969999999983,
+            "decisionCpuMs": 1.2149999999999181,
+            "failurePercent": 100
+          }
+        },
+        "observedFailures": 1,
+        "observedCompletions": 0,
+        "unattributedFailures": 0,
+        "unattributedCompletions": 0
+      },
+      "unattributedCanonicalFailures": 0
+    }
+  },
+  "limits": "Controlled checkout. The only scene interventions prepare position/needs and move existing stock. PNS and the shared action queue choose and execute the journey and purchase. Internal FPS/prediction locals unavailable to method observers remain labelled as such."
+}
