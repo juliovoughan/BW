@@ -48,3 +48,12 @@ O indicador objetivo de falta de alimento no retalho regional acompanhou 26.726 
 O JSON de trajetórias dos atores está preservado sem perda em [food-actor-cases.json.gz](food-actor-cases.json.gz). O ficheiro descompactado permanece no diretório de resultados da cloud. O diário bruto inclui as operações não selecionadas para os exemplos.
 
 Os CSV arquivados usam fins de linha LF. As colunas e valores são os mesmos da saída gerada.
+
+## Duas cadeias observadas no quarto dia
+
+| Workload | Ator | Intenção PNS | Admissão da perna | Chegada | Compra confirmada | Consumo seguinte do mesmo produto |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| phase12 | npc-00007 | 3.978 | 4.741 | 4.744 | 3 pães por 1.911 cents, minuto 4.830 | minuto 4.852, fome armazenada 78,605 → 40,565 |
+| phase13 | npc-00022 | 4.740 | 4.741 | 4.749 | 1 pão por 530 cents, minuto 4.820 | minuto 4.841, fome armazenada 74,515 → 36,755 |
+
+Ambos tinham zero porções acessíveis no inventário e na despensa à hora do checkout observado. Os casos foram selecionados da amostra por terem previsão PNS, intenção, perna com movimento, oferta observada, orçamento, quantidade paga e refeição real. Os preços e atores divergem, pelo que estas cronologias demonstram alcance e não isolam o efeito quantitativo. O consumo posterior identifica o mesmo ator e produto, com quantidade e alteração de fome confirmadas. A unidade exata do lote consumido permanece desconhecida. [Cadeias com IDs e referências](food-linked-examples.json)
