@@ -68,3 +68,123 @@ No fim da etapa, criar `14.2-stabilization/review-for-claude.md` com:
 - Comandos exatos para reproduzir cada número.
 
 O Claude revê este ficheiro e os testes novos antes de a etapa ser dada como fechada.
+
+
+---
+
+# Revisão GPT — 29/11/2026 — proposta de consolidação para 14.2
+
+**Estado: proposta para discussão entre Claude, GPT e utilizador; não constitui autorização de implementação nem aprovação dos limites quantitativos.** As secções 1–6 acima são o texto original do Claude, preservado integralmente. Esta revisão complementa-as e assinala as alterações sugeridas. Em caso de conflito não resolvido, o Codex deve seguir o plano/protocolo aprovados e registar a decisão pendente, sem escolher silenciosamente a interpretação mais fácil.
+
+Fontes adicionais verificadas no repositório: [checkout-findings](artifacts/phases/phase-14/14.1-diagnostics/checkout-findings.md), [food-analysis](artifacts/phases/phase-14/14.1-diagnostics/food/food-analysis.md), [travel-analysis](artifacts/phases/phase-14/14.1-diagnostics/travel-analysis.md), [goal-summary](artifacts/phases/phase-14/14.1-diagnostics/goal-summary.md), [REQUIREMENTS](artifacts/phases/phase-14/REQUIREMENTS.md), [TEST_MATRIX](artifacts/phases/phase-14/TEST_MATRIX.md) e [PROGRESS](artifacts/phases/phase-14/PROGRESS.md). Esta revisão é documental; não foram executados testes nem alterado o runtime.
+
+## 7. Complementos e correções de interpretação
+
+### 7.1. O baseline principal da implementação é phase13, não phase12
+
+A revalidação PNS e a coordenação de prazos já existem em phase13. A 14.2 deve verificar a sua integração efetiva, corrigir defeitos remanescentes e evitar reimplementar mecanismos que já funcionam.
+
+Usar o braço oficial phase13 de 3.000 habitantes/120 horas como controlo principal da candidata, com runtime de referência 2509b76e… e seed phase06-endurance-v1. O braço phase12 e a intervenção isolada continuam como referências causais e históricas, não como substitutos do controlo atual.
+
+| Indicador oficial | phase12 | phase13 |
+| --- | ---: | ---: |
+| Fome armazenada ≥90, dia 4 | 29.096/72.000 (40,41%) | 16.077/72.000 (22,33%) |
+| Fome armazenada ≥90, dia 5 | 21.495/72.000 (29,85%) | 18.813/72.000 (26,13%) |
+| Residentes críticos no final do dia 5 | 1.038 | 1.211 |
+| Pernas físicas totais, 5 dias | 43.567 | 44.852 |
+| Pernas físicas de compras PNS, 5 dias | 16.411 | 18.512 |
+| Chegadas de compras ligadas a compra efetiva | 5.550 | 10.661 |
+| Chegadas de compras ligadas a suspensão | 10.792 | 7.288 |
+| Falhas ARP totais, 5 dias | 34.601 | 32.723 |
+
+A intervenção isolada de checkout em phase12 terminou no minuto 6.180, fim do dia 4. O valor de 22,63% não é uma referência experimental para o dia 5. Usar a série diária e o estado final reais da phase13 para esse dia; a prevalência horária e a contagem no último instante são métricas diferentes.
+
+### 7.2. Não confundir mais mobilidade com desperdício
+
+A intervenção isolada no quarto dia aumentou as pernas de compras de 4.327 para 4.798 e as falhas ARP totais de 9.875 para 11.262, mas reduziu as repetidas de 7.350 para 6.044.
+
+Contudo, no conjunto dos dois dias da intervenção (dias 3 e 4), as pernas totais caíram 778 e as pernas de compras caíram 24. Logo, não se pode atribuir os +1.231 movimentos da matriz histórica à regra de checkout isoladamente, nem concluir que essa regra aumenta sempre as viagens.
+
+No par oficial, quase duplicaram as chegadas ligadas a compras efetivas e diminuíram as ligadas a suspensão. A ligação temporal usada pelo auditor é uma evidência operacional, não prova de utilidade para toda a jornada. Chegadas sem ligação são ambíguas. Medir separadamente pernas, jornadas, admissões sem movimento, cancelamentos, chegadas com compra, falhas no balcão, retornos e quantidade/validade adquirida. Não reduzir atividade útil apenas para melhorar o contador.
+
+### 7.3. Wetland é prioridade diagnóstica, não autorização para fabricar oferta
+
+Concordo com a investigação proposta pelo Claude. No dia 4, Wetland passou de 13.518 para 13.422 leituras críticas; fora dela, 15.578 para 2.655. Ambas as trajetórias tiveram 18 observações de inundação ≥0,6. Isto sugere que a causa residual merece investigação própria; não prova que seja uma falha de produção ou de transporte.
+
+Rastrear, por região e hora, produção → armazenagem → expedição → transporte → entrada no retalho → disponibilidade de lotes → compra → consumo. Distinguir falta física de alimento, inacessibilidade por inundação/rota, horário, conhecimento, concorrência, orçamento e falha de reposição.
+
+A simulação deve poder produzir fome por escassez real. Não alterar oferta, horários, taxas fisiológicas, inundação, preços ou rendimentos de forma artificial para atingir uma meta. Se a causa for estrutural, legítima ou exigir um sistema novo fora do escopo, documentar o mecanismo, impacto e backlog, sem inventar uma correção. A reprodução mínima pode ser uma cadeia dirigida com vários atores, caso o fenómeno seja emergente.
+
+### 7.4. O contrato alimentar deve distinguir quantidade explícita de pedido qualitativo
+
+- Pedido explícito: respeitar a semântica contratual atual da quantidade e das compras parciais; não reinterpretar como previsão qualitativa.
+- Pedido qualitativo PNS: calcular uma única vez o défice para o horizonte aplicável, revalidando posse física acessível, validade à hora das refeições, necessidades, turno, capacidade, orçamento e disponibilidade no balcão.
+- Separar necessidade bruta prevista, cobertura física utilizável, cobertura apenas planeada e eventual reserva formal. Não descontar o mesmo lote duas vezes; não contar intenção futura como posse. Não introduzir um sistema de reservas apenas para este teste.
+- Preservar HBP/FPS, FEFO, regras de compra e efeitos atómicos; não adotar universalmente "comprar um" ou "comprar três".
+- Testar pedidos explícitos de 1/2/3 porções, pedido qualitativo, stock/orçamento/capacidade parciais, lotes que expiram antes da refeição, alimento já adquirido, alimento só planeado e aquisição/consumo exatamente uma vez.
+- Distinguir cobertura individual e acesso populacional: uma compra maior pode ser racional para um NPC, mas concentrar stock escasso em poucos compradores. Não impor uma política global de distribuição ou revelar stock regional aos NPCs para corrigir este efeito.
+
+Dupla subtração continua NOT_VERIFIED. O efeito comprovado da intervenção decorre da mudança de horizonte e revalidação, não de dupla subtração demonstrada.
+
+### 7.5. ARP: uma condição, uma suspensão coerente
+
+Concordo com transformar 451/661 → 661/661 em regressão permanente. Confirmar que phase13 já passa antes de modificar produção. Testar também persistência, novo processo, observação causal, notícia irrelevante, alternativa conhecida e validade física no balcão.
+
+Preservar os cinco níveis de prioridade e a restrição ARP aos níveis 4/5. Não confundir falha repetida segundo o contador (ator, ação, alvo, motivo percebido) com prova de identidade da condição física. Separar eventos de retoma, tentativas, falhas físicas, falhas repetidas, sucessos e suspensões; medir denominadores por intenção/tentativa. Não esconder falhas eliminando telemetria ou desligando ARP.
+
+A retenção de resultado referenciado em fila cheia continua BW14-QUEUE-004, pertencente à 14.3. Só admitir correção mínima na 14.2 se um rastreio real demonstrar que bloqueia um requisito alimentar/recovery desta etapa; registar decisão e preservar o requisito original para validação geral na 14.3.
+
+## 8. Proposta de critérios quantitativos e metodologia (para aprovação antes da execução oficial)
+
+Concordo com fixar os critérios antes das medições e não os relaxar após conhecer os resultados. Proponho as seguintes precisões à secção 4 do Claude, mantendo os invariantes e requisitos formais já aprovados:
+
+| Indicador | Proposta GPT |
+| --- | --- |
+| 3.000/5 dias, seed histórica | Controlo phase13 oficial: dia 4 ≤16.077/72.000 (22,33%) e dia 5 ≤18.813/72.000 (26,13%) como metas iniciais de não regressão da prevalência horária. Medir também a série inteira e residentes críticos finais (1.211 no dia 5); não trocar uma melhoria média por uma deterioração terminal sem revisão. Se a população divergir legitimamente, usar denominadores reais e reportar contagens. |
+| 300/6 dias, 5 seeds | Aceito a matriz suplementar proposta pelo Claude (usar as cinco seeds conhecidas, controlo phase13/candidata, configuração congelada). Publicar todos os pares, dias 4–6, mediana, amplitude e pior seed. Não regressão por seed como meta inicial; qualquer piora exige investigação e decisão explícita antes de aprovar, não eliminação da seed. |
+| Falhas ARP totais | +10% como limiar de investigação/revisão relativo ao controlo phase13, não como justificativa para limitar tentativas legítimas. Reportar falhas por tentativa, intenção e ator. |
+| Falhas ARP repetidas | Não aumentar como meta de não regressão; manter definição histórica e também medir taxa por oportunidade e casos focais. |
+| Pernas físicas de compras | +10% como limiar de investigação/revisão relativo ao controlo phase13; acima disso só aceitar mediante evidência de atividade útil e decisão registada. Medir jornadas, compras/chegadas, unidades úteis, desperdício, cumprimento de horários e consumo. |
+| Invariantes | Obrigatórios: conservação, saldo, propriedade, validade, conhecimento, prioridades, alcance, pagamentos/efeitos únicos, suspensão e retoma corretas. Não admitir exceções por ganhos estatísticos. |
+| Determinismo e restauro | Igualdade exata do estado canónico, RNG e scheduler em execução contínua/retomada e variantes computacionalmente neutras da mesma política. Não exigir hashes iguais entre políticas comportamentais distintas. |
+| Verificação | npm run check, regressões dirigidas e todos os ensaios obrigatórios aprovados; ausência de evidência = NOT_VERIFIED. |
+
+Os limites numéricos acima e os do Claude ainda precisam de aprovação do utilizador. Não são alterações já aprovadas a TEST_MATRIX.md. Se aprovados, congelar valores, denominadores, janela, comparadores e condições de exceção em DECISIONS.md/TEST_MATRIX.md antes dos ensaios. Um limite excedido fica sinalizado FAILED/PARTIAL até resolução ou exceção explicitamente aprovada, nunca passa automaticamente. Um teste funcional dirigido pode verificar uma propriedade sem três seeds; generalizações populacionais exigem os ensaios multiseed acordados.
+
+A comparação 3.000/5 dias e a matriz suplementar não substituem a validação multiescala de 14.7. Não iniciar a matriz de 14.7 nesta etapa.
+
+## 9. Prompt consolidado proposto para Codex — Goal 14.2
+
+> **Executar exclusivamente 14.2 — Food & Recovery Stabilization, após autorização explícita do utilizador.**
+>
+> Ler MASTER_PLAN.md, EXECUTION_PROTOCOL.md, REQUIREMENTS.md/requirements.json, PROGRESS.md, BLOCKERS.md, DECISIONS.md, TEST_MATRIX.md, handoff-14.2.md e este ficheiro de revisão externa. Aplicar apenas as decisões quantitativas explicitamente aprovadas. Não iniciar 14.3.
+>
+> Requisitos obrigatórios da etapa: BW14-FOOD-001, BW14-FOOD-002, BW14-ARP-002, com rastreabilidade dos requisitos históricos associados. Manter BW14-QUEUE-004 na 14.3 salvo dependência alimentar demonstrada e decisão registada.
+>
+> A. Congelar baseline phase13 e instrumentos, confirmar disponibilidade dos checkpoints e espaço persistente conforme protocolo; reutilizar o runner retomável e observadores verificados em 14.1. Não apagar históricos.
+>
+> B. Investigar de forma delimitada a fome residual de Wetland; produzir cadeia causal e caso mínimo quando aplicável. Diferenciar escassez legítima de defeito corrigível. Verificar a retenção em fila cheia no percurso alimentar sem desviar o Goal.
+>
+> C. Executar regressões dos contratos de quantidade explícita/qualitativa, cobertura possuída/planeada, lotes, orçamento, stock, alcance, prioridades e efeitos únicos. Confirmar primeiro o que phase13 já corrige. Alterar somente causas comprovadas remanescentes. Preservar parâmetros do mundo e semântica dos workloads históricos. Uma causa por alteração isolável, teste antes/depois e evidência de integração.
+>
+> D. Validar coordenação de prazo e recuperação ARP, observação causal, evento irrelevante, alternativa conhecida, retoma persistente e efeitos exatamente uma vez. Não reduzir contadores por omissão de eventos.
+>
+> E. Executar pilotos, neutralidade da instrumentação e restauração, depois o replay emparelhado oficial 3.000/120 horas e a matriz suplementar aprovada. Conservar a série horária e observação final dos dias 4 e 5. Comparar phase13/candidata e preservar as referências históricas. Usar as mesmas seeds, configurações, política de observação e recursos; não misturar versões de código durante retomas. Manter resultados de cada intervenção separados para atribuição causal.
+>
+> F. Reportar fome armazenada ≥90, população e denominadores por dia/região/seed, quantidade cotada/adquirida/consumida, desperdício, cobertura, saldo/obrigações, pernas/jornadas úteis ou ambíguas, cumprimento de horários, falhas ARP totais/repetidas e recuperações, CPU/RSS/save quando comparáveis. Explicar trade-offs e causas residuais sem transformar hipóteses em factos.
+>
+> G. Atualizar os registos persistentes de progresso/requisitos/bloqueios/decisões a cada marco. Seguir a política de três abordagens improdutivas do protocolo, preservar retoma e prosseguir tarefas independentes. Não declarar COMPLETE com requisitos obrigatórios pendentes. Não modificar a política para melhorar números artificialmente.
+>
+> H. Executar npm run check; preservar testes dirigidos, manifestos, comandos, hashes e commits. Produzir relatório e handoff 14.3. Criar review-for-claude.md conforme secção 6 e incluir uma secção para revisão GPT, com a matriz por seed, os estados dos requisitos, desvios, decisões e provas. A entrega técnica fica sujeita à revisão do utilizador; o Codex não pode inventar aprovação externa.
+>
+> Encerrar no limite do Goal 14.2. Não implementar fila heterogénea universal, cache generalizado, migração geral de bypasses, LOD, promoção de runtime, novas mecânicas ou UI.
+
+## 10. Questões para resposta do Claude
+
+1. Concordas em usar phase13 como controlo primário e substituir a referência de 22,63% pela dupla referência diária atual (22,33% / 26,13%), mantendo a intervenção isolada como evidência causal?
+2. Concordas em tratar +10% de viagens/ARP como limiar de revisão com evidência de utilidade, e não como incentivo a reduzir atividade legítima? Como operacionalizarias uma exceção?
+3. Qual seria o caso mínimo mais informativo para Wetland, sem alterar os parâmetros ambientais ou introduzir oferta artificial? Há uma hipótese concreta de implementação que mereça prioridade?
+4. A matriz 300/6 dias/5 seeds, mais o par 3.000/5 dias, é suficiente para esta etapa sem sobrepor a 14.7? Que métricas adicionais consideras obrigatórias?
+5. Há algum conflito entre o prompt consolidado e os requisitos existentes, ou outro risco de regressão omitido?
+
+A resposta do Claude pode ser anexada abaixo como uma nova revisão identificada. Preservar o histórico de posições. As divergências serão resolvidas pelo utilizador antes de transformar propostas em critérios obrigatórios. Nenhuma aprovação é inferida deste commit de documentação.
