@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "directivesCommit": "c01dfb0fde55d015b6b0ece68199677e86802de7",
+  "referenceRuntimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+  "workload": "phase13",
+  "arms": ["control", "candidate"],
+  "sampleSize": 40,
+  "turnMinutes": 60,
+  "blockMinutes": 1440,
+  "startMinute": 420,
+  "recoveryEnabled": true,
+  "ctsEnabled": false,
+  "planningDepth": 3,
+  "compactEvidence": true,
+  "scenarios": [
+    {
+      "id": "small",
+      "population": 300,
+      "days": 6,
+      "seeds": ["phase06-endurance-v1", "phase13-coast", "phase13-forest", "phase13-wetland", "phase13-island"]
+    },
+    {
+      "id": "urban-historical",
+      "population": 3000,
+      "days": 7,
+      "interimDay": 5,
+      "seeds": ["phase06-endurance-v1"]
+    },
+    {
+      "id": "urban-second",
+      "population": 3000,
+      "days": 5,
+      "seeds": ["phase13-wetland"]
+    }
+  ],
+  "gates": {
+    "historicalDay4City": { "critical": 16077, "observations": 72000 },
+    "historicalDay5City": { "critical": 18813, "observations": 72000 },
+    "historicalDay4OutsideWetland": { "critical": 2655, "observations": 57720 },
+    "historicalDay5TerminalCritical": 1211,
+    "historicalThroughDay5ArpFailures": 32723,
+    "historicalThroughDay5ArpRepeated": 23287,
+    "historicalThroughDay5ArpSameSignature": 323,
+    "historicalThroughDay5PnsLegs": 18512,
+    "arpAndPnsLegsReviewIncrease": 0.1,
+    "normalizedExceptionMaxIncrease": 0.05,
+    "anyExceptionRequiresUserReview": true,
+    "recoveryRateBelow": 0.1,
+    "recoveryWindowHours": 24
+  }
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline';
+import { createGunzip } from 'node:zlib';
 import type { EnduranceBoundary, EnduranceManifest } from '../benchmark/phase07-endurance';
 
 interface EvidenceBoundary {
@@ -23,6 +23,7 @@ async function readJson<T>(path: string): Promise<T> {
  * Attempts may contain extra rows from an interrupted/uncommitted block. */
 export async function confirmedPhase14Evidence(directory: string) {
   const manifest = await readJson<EnduranceManifest>(join(directory, 'progress.json'));
+  const compact = manifest.config.checkpointEncoding === 'gzip-v1';
   const diagnostics = join(directory, 'diagnostics');
   const chain: EvidenceBoundary[] = [];
   let commit: string | null = manifest.boundary.commitId;
@@ -53,16 +54,29 @@ export async function confirmedPhase14Evidence(directory: string) {
       const limit = stream === 'hourly' ? row.hourlyBytes : row.eventBytes;
       assert(Number.isSafeInteger(limit) && limit >= written);
       if (limit === written) continue;
-      const path = join(diagnostics, attempt, `${stream}.jsonl`);
+      const path = join(diagnostics, attempt, `${stream}.jsonl${compact ? '.gz' : ''}`);
       assert((await stat(path)).size >= limit, 'Confirmed telemetry is truncated');
-      const input = createReadStream(path, { start: written, end: limit - 1, encoding: 'utf8' });
-      const lines = createInterface({ input, crlfDelay: Infinity });
-      for await (const line of lines) {
-        const item = JSON.parse(line) as T & { at?: number; observedAt?: number };
-        const at = stream === 'hourly' ? item.at : item.observedAt;
-        assert(typeof at === 'number' && at >= previousTime && at <= row.rowsThrough, 'Evidence clock outside this checkpoint boundary');
-        previousTime = at;
-        yield item as Awaited<T>;
+      const source = createReadStream(path, { start: written, end: limit - 1 });
+      const decoder = compact ? createGunzip() : undefined;
+      if (decoder) source.on('error', error => decoder.destroy(error));
+      const input = (decoder ? source.pipe(decoder) : source).setEncoding('utf8');
+      try {
+        let pending = '';
+        for await (const chunk of input) {
+          const lines = (pending + chunk).split('\n');
+          pending = lines.pop()!;
+          for (const line of lines) {
+            const item = JSON.parse(line) as T & { at?: number; observedAt?: number };
+            const at = stream === 'hourly' ? item.at : item.observedAt;
+            assert(typeof at === 'number' && at >= previousTime && at <= row.rowsThrough, 'Evidence clock outside this checkpoint boundary');
+            previousTime = at;
+            yield item as Awaited<T>;
+          }
+        }
+        assert.equal(pending, '', 'Confirmed telemetry ends within a record');
+      } finally {
+        input.destroy();
+        source.destroy();
       }
       written = limit;
     }

@@ -8,6 +8,7 @@ import { CheckpointStore, CheckpointCorruption, assertWorldIntegrity } from '@bl
 import { createSimulation, Simulation, type SimulationWorkload } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
 import { NodeCheckpointStorage, nodeSha256 } from '../storage/node';
+import { GzipCheckpointStorage } from '../storage/gzip-checkpoint';
 import { mutableReportOutput } from '../report/mutable-output';
 import { assertConserved, conservedTotals, memorySample, observeGc, quantile, socioeconomicMetrics, sourceProvenance } from './phase05-common';
 import { EngineProfiler07 } from './phase07-profile-common';
@@ -21,6 +22,7 @@ interface Configuration {
   durationMinutes: number; blockMinutes: number; turnMinutes: number; segmentBytes: number;
   /** Absent in historical workloads; only explicit Phase09 choices are persisted. */
   recovery?: boolean;
+  checkpointEncoding?: 'gzip-v1';
 }
 export interface EnduranceBoundary {
   index: number; slot: string; commitId: string; time: number; revision: number;
@@ -36,6 +38,8 @@ export interface EnduranceOptions {
   directory: string; resume?: boolean; seed?: string; population?: number; workload?: SimulationWorkload;
   recovery?: boolean;
   durationMinutes?: number; blockMinutes?: number; turnMinutes?: number; segmentBytes?: number;
+  /** Opt-in lossless storage encoding for new diagnostic runs only. */
+  checkpointEncoding?: Configuration['checkpointEncoding'];
   /** Limits this invocation only; neither setting changes the persisted workload. */
   maxBlocks?: number; budgetMs?: number; signal?: AbortSignal;
   /** A proven signal receipt, supplied by the CLI handler. Unproven interruption remains INCOMPLETE. */
@@ -68,10 +72,12 @@ function configuration(options: Partial<Configuration>): Configuration {
   const config: Configuration = { seed: options.seed ?? 'phase06-endurance-v1', population: options.population ?? 300,
     workload: options.workload ?? 'phase06', durationMinutes: options.durationMinutes ?? 30 * 1440,
     blockMinutes: options.blockMinutes ?? 1440, turnMinutes: options.turnMinutes ?? 60, segmentBytes: options.segmentBytes ?? 524288,
-    ...(options.recovery !== undefined ? { recovery: options.recovery } : {}) };
+    ...(options.recovery !== undefined ? { recovery: options.recovery } : {}),
+    ...(options.checkpointEncoding !== undefined ? { checkpointEncoding: options.checkpointEncoding } : {}) };
   for (const key of ['population', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes'] as const) positive(config[key], key);
   if (!config.seed || !workloads.includes(config.workload) || config.segmentBytes < 1024 || config.segmentBytes > 64 * 1024 * 1024) throw new Error('Invalid endurance seed, workload or segment budget');
   if (config.recovery !== undefined && typeof config.recovery !== 'boolean') throw new Error('Invalid recovery configuration');
+  if (config.checkpointEncoding !== undefined && config.checkpointEncoding !== 'gzip-v1') throw new Error('Invalid checkpoint encoding');
   return config;
 }
 async function optionalJson<T>(path: string): Promise<T | undefined> {
@@ -151,7 +157,7 @@ function validateManifest(value: EnduranceManifest): void {
     || !/^[a-zA-Z0-9_-]{1,80}$/.test(value.boundary.slot) || !ENDURANCE_STATUSES.includes(value.status)) throw new Error('Invalid endurance checkpoint reference');
 }
 function assertResumeOptions(options: EnduranceOptions, config: Configuration): void {
-  for (const key of ['seed', 'population', 'workload', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes', 'recovery'] as const) {
+  for (const key of ['seed', 'population', 'workload', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes', 'recovery', 'checkpointEncoding'] as const) {
     if (options[key] !== undefined && options[key] !== config[key]) throw new Error(`Resume configuration mismatch: ${key}; start a separate run for another workload`);
   }
 }
@@ -201,7 +207,9 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
     if (manifest && !options.resume) throw new Error('This directory already contains a run. Use --resume true or choose another directory.');
     if (!manifest && options.resume) throw new Error('No confirmed progress exists to resume');
     let config: Configuration, initial: Totals;
-    const adapter = new NodeCheckpointStorage(join(directory, 'checkpoints'));
+    const encoding = manifest ? manifest.config.checkpointEncoding : options.checkpointEncoding;
+    const Adapter = encoding === 'gzip-v1' ? GzipCheckpointStorage : NodeCheckpointStorage;
+    const adapter = new Adapter(join(directory, 'checkpoints'));
     let checkpoint: CheckpointStore;
     if (manifest) {
       validateManifest(manifest); assertResumeOptions(options, manifest.config);
