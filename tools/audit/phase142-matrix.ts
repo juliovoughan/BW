@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, open, readFile, statfs } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { argumentsMap } from '../../apps/tools/src/arguments';
@@ -10,6 +10,10 @@ const args = argumentsMap();
 const root = args.get('directory'), control = args.get('control'), candidate = args.get('candidate');
 assert(root && control && candidate, 'Use --directory PATH --control CHECKOUT --candidate CHECKOUT [--scenario small|urban-historical|urban-second]');
 const roots = { control: resolve(control), candidate: resolve(candidate) };
+const revisions = {
+  control: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: roots.control, encoding: 'utf8' }).trim(),
+  candidate: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: roots.candidate, encoding: 'utf8' }).trim(),
+};
 const output = resolve(root), scenarioId = args.get('scenario');
 const cases = matrix.scenarios.filter(entry => !scenarioId || entry.id === scenarioId);
 assert(cases.length, 'Unknown matrix scenario');
@@ -68,6 +72,8 @@ for (const scenario of cases) {
           assert.equal(progress.config.blockMinutes, matrix.blockMinutes);
           assert.equal(progress.config.recovery, matrix.recoveryEnabled);
           assert.equal(progress.config.checkpointEncoding, 'gzip-v1');
+          assert.equal(progress.source.commit, revisions[arm], 'Run belongs to a different pinned checkout');
+          assert.equal(progress.source.runtimeDirty, false, 'Run began with local runtime modifications');
           if (arm === 'control') assert.equal(progress.source.runtimeSha256, matrix.referenceRuntimeSha256);
         };
         let progress = await manifest(directory);
@@ -80,7 +86,7 @@ for (const scenario of cases) {
           assert(progress, `No checkpoint confirmed for ${name}`);
           confirm(progress);
         }
-        if (progress.status === 'INCOMPLETE') {
+        if (['INCOMPLETE', 'TIMED_OUT', 'EXTERNALLY_INTERRUPTED'].includes(progress.status)) {
           await invoke(roots[arm], name, [...initial, '--resume']);
           progress = await manifest(directory);
           assert(progress, `Confirmed progress went missing for ${name}`);
