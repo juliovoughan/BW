@@ -1,0 +1,1228 @@
+{
+  "status": "PASSED",
+  "directory": "/workspace/phase14-runs/14.1/phase13",
+  "source": {
+    "runId": "c0c51713-1f1b-4600-8731-4385e50e7ed8",
+    "source": {
+      "commit": "5927bab90ffd58af8bcec727d6483c14c924e478",
+      "runtimeDirty": false,
+      "runtimeSha256": "2509b76eed12a2fa2b18dc12119d5301bd6cf979b7a5c1284f6e40b190ffc6af",
+      "fingerprintFiles": 214
+    },
+    "config": {
+      "seed": "phase06-endurance-v1",
+      "population": 3000,
+      "workload": "phase13",
+      "durationMinutes": 7200,
+      "blockMinutes": 1440,
+      "turnMinutes": 60,
+      "segmentBytes": 524288,
+      "recovery": true
+    }
+  },
+  "boundary": {
+    "index": 5,
+    "slot": "b5-2f2e3f45-f7ce-40b6-9e19-f966d35934c5",
+    "commitId": "35c77733ad232d6610f2accd125e8880c76683e3af2737f0dd0d9aa46fb4a496",
+    "time": 7620,
+    "revision": 2329068,
+    "portableSha256": "8636784d5813fb7e09b813232fccd75591ec33a0c77f6f19dd6e0b0933016328",
+    "portableBytes": 134921408,
+    "confirmedAt": "2026-11-28T20:30:06.276Z"
+  },
+  "market": "work-wetland-0001",
+  "focalFailures": [
+    {
+      "channel": "arp-outcome",
+      "observedAt": 6190,
+      "eventSequence": 261308,
+      "at": 6190,
+      "actorId": "npc-00028",
+      "proposalId": "actions:npc-00028:6190:1996539",
+      "proposalSource": "action-foundation",
+      "intentId": "npc-00028:intent:157",
+      "action": "buy-food",
+      "source": "pns",
+      "targetId": "work-wetland-0001",
+      "priorityTier": 5,
+      "before": "planned",
+      "after": "suspended",
+      "prevAttempts": 0,
+      "attempts": 1,
+      "retryAt": 6220,
+      "evidenceAfter": 6190,
+      "reason": "ITEM_UNAVAILABLE",
+      "failureId": "npc-00028:intent:157:failure:1",
+      "condition": "61778d8c62b14bcc",
+      "kind": "intent-suspended",
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-wetland-0001"
+        }
+      ]
+    },
+    {
+      "channel": "arp-outcome",
+      "observedAt": 6220,
+      "eventSequence": 264042,
+      "at": 6220,
+      "actorId": "npc-00028",
+      "proposalId": "actions:npc-00028:6220:2001254",
+      "proposalSource": "action-foundation",
+      "intentId": "npc-00028:intent:157",
+      "action": "buy-food",
+      "source": "pns",
+      "targetId": "work-wetland-0001",
+      "priorityTier": 5,
+      "before": "suspended",
+      "after": "suspended",
+      "prevAttempts": 1,
+      "attempts": 2,
+      "retryAt": 6280,
+      "evidenceAfter": 6220,
+      "reason": "ITEM_UNAVAILABLE",
+      "failureId": "npc-00028:intent:157:failure:2",
+      "condition": "d34b2fcb6bdf885d",
+      "kind": "intent-suspended",
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-wetland-0001"
+        }
+      ]
+    },
+    {
+      "channel": "arp-wake",
+      "observedAt": 6250,
+      "eventSequence": 272251,
+      "at": 6250,
+      "actorId": "npc-00028",
+      "proposalId": "actions:npc-00028:6250:2023983",
+      "proposalSource": "action-foundation",
+      "intentId": "npc-00028:intent:157",
+      "action": "buy-food",
+      "source": "pns",
+      "targetId": "work-wetland-0001",
+      "priorityTier": 5,
+      "before": "suspended",
+      "after": "planned",
+      "prevAttempts": 2,
+      "attempts": 2,
+      "retryAt": 6280,
+      "evidenceAfter": 6220,
+      "reason": "ITEM_UNAVAILABLE",
+      "failureId": "npc-00028:intent:157:failure:2",
+      "condition": "d34b2fcb6bdf885d",
+      "kind": "intent-resumed",
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-wetland-0001"
+        }
+      ],
+      "trigger": {
+        "kind": "market",
+        "actorId": "npc-00028",
+        "marketId": "work-wetland-0001"
+      },
+      "triggerProposalId": "population:00000:npc-00028:6250",
+      "beforeRetryAt": true
+    },
+    {
+      "channel": "arp-outcome",
+      "observedAt": 6250,
+      "eventSequence": 276088,
+      "at": 6250,
+      "actorId": "npc-00028",
+      "proposalId": "actions:npc-00028:6250:2025908",
+      "proposalSource": "action-foundation",
+      "intentId": "npc-00028:intent:157",
+      "action": "buy-food",
+      "source": "pns",
+      "targetId": "work-wetland-0001",
+      "priorityTier": 5,
+      "before": "planned",
+      "after": "suspended",
+      "prevAttempts": 2,
+      "attempts": 3,
+      "retryAt": 6370,
+      "evidenceAfter": 6250,
+      "reason": "ITEM_UNAVAILABLE",
+      "failureId": "npc-00028:intent:157:failure:3",
+      "condition": "c1f8c3c1672de487",
+      "kind": "intent-suspended",
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-wetland-0001"
+        }
+      ]
+    },
+    {
+      "channel": "arp-wake",
+      "observedAt": 6281,
+      "eventSequence": 285748,
+      "at": 6281,
+      "actorId": "npc-00028",
+      "proposalId": "actions:npc-00028:6281:2036548",
+      "proposalSource": "action-foundation",
+      "intentId": "npc-00028:intent:157",
+      "action": "buy-food",
+      "source": "pns",
+      "targetId": "work-wetland-0001",
+      "priorityTier": 5,
+      "before": "suspended",
+      "after": "planned",
+      "prevAttempts": 3,
+      "attempts": 3,
+      "retryAt": 6370,
+      "evidenceAfter": 6250,
+      "reason": "ITEM_UNAVAILABLE",
+      "failureId": "npc-00028:intent:157:failure:3",
+      "condition": "c1f8c3c1672de487",
+      "kind": "intent-resumed",
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-wetland-0001"
+        }
+      ],
+      "trigger": {
+        "kind": "market",
+        "actorId": "npc-00028",
+        "marketId": "work-wetland-0001"
+      },
+      "triggerProposalId": "population:00000:npc-00028:6281",
+      "beforeRetryAt": true
+    },
+    {
+      "channel": "arp-outcome",
+      "observedAt": 6281,
+      "eventSequence": 286166,
+      "at": 6281,
+      "actorId": "npc-00028",
+      "proposalId": "actions:npc-00028:6281:2036775",
+      "proposalSource": "action-foundation",
+      "intentId": "npc-00028:intent:157",
+      "action": "buy-food",
+      "source": "pns",
+      "targetId": "work-wetland-0001",
+      "priorityTier": 5,
+      "before": "planned",
+      "after": "suspended",
+      "prevAttempts": 3,
+      "attempts": 4,
+      "retryAt": 6311,
+      "evidenceAfter": 6281,
+      "reason": "ITEM_UNAVAILABLE",
+      "failureId": "npc-00028:intent:157:failure:4",
+      "condition": "9d95ef3fa91e5f33",
+      "kind": "intent-suspended",
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-wetland-0001"
+        }
+      ]
+    },
+    {
+      "channel": "arp-wake",
+      "observedAt": 6300,
+      "eventSequence": 289182,
+      "at": 6300,
+      "actorId": "npc-00028",
+      "proposalId": "actions:npc-00028:6300:2039924",
+      "proposalSource": "action-foundation",
+      "intentId": "npc-00028:intent:157",
+      "action": "buy-food",
+      "source": "pns",
+      "targetId": "work-wetland-0001",
+      "priorityTier": 5,
+      "before": "suspended",
+      "after": "planned",
+      "prevAttempts": 4,
+      "attempts": 4,
+      "retryAt": 6311,
+      "evidenceAfter": 6281,
+      "reason": "ITEM_UNAVAILABLE",
+      "failureId": "npc-00028:intent:157:failure:4",
+      "condition": "9d95ef3fa91e5f33",
+      "kind": "intent-resumed",
+      "dependencies": [
+        {
+          "kind": "market-stock",
+          "targetId": "work-wetland-0001"
+        }
+      ],
+      "trigger": {
+        "kind": "market",
+        "actorId": "npc-00028",
+        "marketId": "work-wetland-0001"
+      },
+      "triggerProposalId": "economy-live:6300:2039923",
+      "beforeRetryAt": true
+    }
+  ],
+  "focalWakes": [
+    {
+      "wake": {
+        "channel": "arp-wake",
+        "observedAt": 6250,
+        "eventSequence": 272251,
+        "at": 6250,
+        "actorId": "npc-00028",
+        "proposalId": "actions:npc-00028:6250:2023983",
+        "proposalSource": "action-foundation",
+        "intentId": "npc-00028:intent:157",
+        "action": "buy-food",
+        "source": "pns",
+        "targetId": "work-wetland-0001",
+        "priorityTier": 5,
+        "before": "suspended",
+        "after": "planned",
+        "prevAttempts": 2,
+        "attempts": 2,
+        "retryAt": 6280,
+        "evidenceAfter": 6220,
+        "reason": "ITEM_UNAVAILABLE",
+        "failureId": "npc-00028:intent:157:failure:2",
+        "condition": "d34b2fcb6bdf885d",
+        "kind": "intent-resumed",
+        "dependencies": [
+          {
+            "kind": "market-stock",
+            "targetId": "work-wetland-0001"
+          }
+        ],
+        "trigger": {
+          "kind": "market",
+          "actorId": "npc-00028",
+          "marketId": "work-wetland-0001"
+        },
+        "triggerProposalId": "population:00000:npc-00028:6250",
+        "beforeRetryAt": true
+      },
+      "purchasesBeforeCheckout": 12,
+      "unitsBeforeCheckout": 12,
+      "checkout": {
+        "channel": "food-checkout",
+        "observedAt": 6250,
+        "eventSequence": 276083,
+        "at": 6250,
+        "provenance": "ACTUAL_ARGUMENT",
+        "operationId": "checkout:6250:npc-00028:39170",
+        "actorId": "npc-00028",
+        "stage": "before",
+        "intentId": "npc-00028:intent:157",
+        "marketId": "work-wetland-0001",
+        "purchases": 0,
+        "intent": {
+          "intentId": "npc-00028:intent:157",
+          "state": "planned",
+          "attempts": 2,
+          "type": "buy-food",
+          "source": "pns",
+          "targetId": "work-wetland-0001",
+          "parentIntentId": null,
+          "dependsOn": [],
+          "priorityTier": 5,
+          "utilityScore": 150,
+          "goodId": null,
+          "requestedQuantity": null,
+          "earliestStart": null,
+          "deadline": null,
+          "expectedDuration": null
+        },
+        "evidence": {
+          "evidenceProvenance": "READONLY_DERIVED",
+          "position": {
+            "x": 4580,
+            "y": 320,
+            "regionId": "wetland"
+          },
+          "privateCashCents": 168675,
+          "ownedFood": {
+            "carried": [
+              {
+                "goodId": "bread",
+                "units": 1,
+                "freshUnits": 1,
+                "firstExpiryAt": 10560
+              }
+            ],
+            "pantry": [],
+            "pantryId": "pantry:[\"npc-00028\",\"home-wetland-0001\"]"
+          },
+          "planningEvidence": {
+            "provenance": "READONLY_DERIVED",
+            "knownMarket": true,
+            "knownHours": {
+              "opensAt": 420,
+              "closesAt": 1260
+            },
+            "locallyObservedOffers": [
+              {
+                "goodId": "bread",
+                "observation": {
+                  "priceCents": 526,
+                  "quantity": 0,
+                  "open": true,
+                  "observedAt": 6250
+                }
+              },
+              {
+                "goodId": "cracker",
+                "observation": {
+                  "priceCents": 237,
+                  "quantity": 0,
+                  "open": true,
+                  "observedAt": 6250
+                }
+              }
+            ],
+            "receivedMarketReports": [
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:bread:6190",
+                "learnedAt": 6190,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:bread"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:bread:6190",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:bread"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6190
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:cracker:6190",
+                "learnedAt": 6190,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:cracker"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:cracker:6190",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:cracker"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6190
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:bread:6220",
+                "learnedAt": 6220,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:bread"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:bread:6220",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:bread"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6220
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:cracker:6220",
+                "learnedAt": 6220,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:cracker"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:cracker:6220",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:cracker"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6220
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              }
+            ],
+            "plannedPurchases": [
+              {
+                "intentId": "npc-00028:intent:157",
+                "state": "planned",
+                "quantity": null
+              }
+            ]
+          },
+          "marketId": "work-wetland-0001",
+          "distanceMetres": 0,
+          "market": {
+            "position": {
+              "x": 4580,
+              "y": 320,
+              "regionId": "wetland"
+            },
+            "opensAt": 420,
+            "closesAt": 1260,
+            "businessStatus": "operating",
+            "goods": [
+              {
+                "goodId": "bread",
+                "priceCents": 526,
+                "physicalUnits": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              },
+              {
+                "goodId": "cracker",
+                "priceCents": 237,
+                "physicalUnits": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              }
+            ]
+          }
+        },
+        "forecastRevalidationPolicy": true,
+        "fpsInternalOffers": null,
+        "unavailableReason": "Internal pure-function locals are not exposed by these method hooks."
+      }
+    },
+    {
+      "wake": {
+        "channel": "arp-wake",
+        "observedAt": 6281,
+        "eventSequence": 285748,
+        "at": 6281,
+        "actorId": "npc-00028",
+        "proposalId": "actions:npc-00028:6281:2036548",
+        "proposalSource": "action-foundation",
+        "intentId": "npc-00028:intent:157",
+        "action": "buy-food",
+        "source": "pns",
+        "targetId": "work-wetland-0001",
+        "priorityTier": 5,
+        "before": "suspended",
+        "after": "planned",
+        "prevAttempts": 3,
+        "attempts": 3,
+        "retryAt": 6370,
+        "evidenceAfter": 6250,
+        "reason": "ITEM_UNAVAILABLE",
+        "failureId": "npc-00028:intent:157:failure:3",
+        "condition": "c1f8c3c1672de487",
+        "kind": "intent-resumed",
+        "dependencies": [
+          {
+            "kind": "market-stock",
+            "targetId": "work-wetland-0001"
+          }
+        ],
+        "trigger": {
+          "kind": "market",
+          "actorId": "npc-00028",
+          "marketId": "work-wetland-0001"
+        },
+        "triggerProposalId": "population:00000:npc-00028:6281",
+        "beforeRetryAt": true
+      },
+      "purchasesBeforeCheckout": 16,
+      "unitsBeforeCheckout": 16,
+      "checkout": {
+        "channel": "food-checkout",
+        "observedAt": 6281,
+        "eventSequence": 286161,
+        "at": 6281,
+        "provenance": "ACTUAL_ARGUMENT",
+        "operationId": "checkout:6281:npc-00028:41287",
+        "actorId": "npc-00028",
+        "stage": "before",
+        "intentId": "npc-00028:intent:157",
+        "marketId": "work-wetland-0001",
+        "purchases": 0,
+        "intent": {
+          "intentId": "npc-00028:intent:157",
+          "state": "planned",
+          "attempts": 3,
+          "type": "buy-food",
+          "source": "pns",
+          "targetId": "work-wetland-0001",
+          "parentIntentId": null,
+          "dependsOn": [],
+          "priorityTier": 5,
+          "utilityScore": 150,
+          "goodId": null,
+          "requestedQuantity": null,
+          "earliestStart": null,
+          "deadline": null,
+          "expectedDuration": null
+        },
+        "evidence": {
+          "evidenceProvenance": "READONLY_DERIVED",
+          "position": {
+            "x": 4580,
+            "y": 320,
+            "regionId": "wetland"
+          },
+          "privateCashCents": 168925,
+          "ownedFood": {
+            "carried": [
+              {
+                "goodId": "bread",
+                "units": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              }
+            ],
+            "pantry": [],
+            "pantryId": "pantry:[\"npc-00028\",\"home-wetland-0001\"]"
+          },
+          "planningEvidence": {
+            "provenance": "READONLY_DERIVED",
+            "knownMarket": true,
+            "knownHours": {
+              "opensAt": 420,
+              "closesAt": 1260
+            },
+            "locallyObservedOffers": [
+              {
+                "goodId": "bread",
+                "observation": {
+                  "priceCents": 526,
+                  "quantity": 0,
+                  "open": true,
+                  "observedAt": 6281
+                }
+              },
+              {
+                "goodId": "cracker",
+                "observation": {
+                  "priceCents": 237,
+                  "quantity": 0,
+                  "open": true,
+                  "observedAt": 6281
+                }
+              }
+            ],
+            "receivedMarketReports": [
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:bread:6190",
+                "learnedAt": 6190,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:bread"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:bread:6190",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:bread"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6190
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:cracker:6190",
+                "learnedAt": 6190,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:cracker"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:cracker:6190",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:cracker"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6190
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:bread:6220",
+                "learnedAt": 6220,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:bread"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:bread:6220",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:bread"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6220
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:cracker:6220",
+                "learnedAt": 6220,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:cracker"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:cracker:6220",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:cracker"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6220
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:bread:6250",
+                "learnedAt": 6250,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:bread"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:bread:6250",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:bread"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6250
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              },
+              {
+                "factId": "stockout:npc-00028:work-wetland-0001:cracker:6250",
+                "learnedAt": 6250,
+                "certainty": 1,
+                "receivedClaim": {
+                  "type": "incident",
+                  "subjectId": "npc-00028",
+                  "label": "market-stockout:work-wetland-0001:cracker"
+                },
+                "belief": {
+                  "factId": "stockout:npc-00028:work-wetland-0001:cracker:6250",
+                  "claim": {
+                    "type": "incident",
+                    "subjectId": "npc-00028",
+                    "label": "market-stockout:work-wetland-0001:cracker"
+                  },
+                  "confidence": 1,
+                  "source": {
+                    "kind": "witness",
+                    "id": "npc-00028"
+                  },
+                  "updatedAt": 6250
+                },
+                "source": {
+                  "kind": "witness",
+                  "id": "npc-00028"
+                }
+              }
+            ],
+            "plannedPurchases": [
+              {
+                "intentId": "npc-00028:intent:157",
+                "state": "planned",
+                "quantity": null
+              }
+            ]
+          },
+          "marketId": "work-wetland-0001",
+          "distanceMetres": 0,
+          "market": {
+            "position": {
+              "x": 4580,
+              "y": 320,
+              "regionId": "wetland"
+            },
+            "opensAt": 420,
+            "closesAt": 1260,
+            "businessStatus": "operating",
+            "goods": [
+              {
+                "goodId": "bread",
+                "priceCents": 526,
+                "physicalUnits": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              },
+              {
+                "goodId": "cracker",
+                "priceCents": 237,
+                "physicalUnits": 0,
+                "freshUnits": 0,
+                "firstExpiryAt": null
+              }
+            ]
+          }
+        },
+        "forecastRevalidationPolicy": true,
+        "fpsInternalOffers": null,
+        "unavailableReason": "Internal pure-function locals are not exposed by these method hooks."
+      }
+    }
+  ],
+  "scope": "All accepted purchase commands of the official Phase 14.1 replay, for the named Wetland market only. Receipt ID uniqueness verified per window. Buyer concentration universe is distinct buyers within that window.",
+  "windows": [
+    {
+      "first": 3300,
+      "last": 4740,
+      "sales": 0,
+      "units": 0,
+      "cents": 0,
+      "withoutUniqueReceipt": 0,
+      "goods": {},
+      "sample": [],
+      "buyers": 0,
+      "uniqueReceiptIds": 0,
+      "buyersTopDecile": 0,
+      "unitsToTopDecile": 0,
+      "shareTopDecile": null
+    },
+    {
+      "first": 4740,
+      "last": 6180,
+      "sales": 0,
+      "units": 0,
+      "cents": 0,
+      "withoutUniqueReceipt": 0,
+      "goods": {},
+      "sample": [],
+      "buyers": 0,
+      "uniqueReceiptIds": 0,
+      "buyersTopDecile": 0,
+      "unitsToTopDecile": 0,
+      "shareTopDecile": null
+    },
+    {
+      "first": 6180,
+      "last": 6240,
+      "sales": 233,
+      "units": 233,
+      "cents": 122558,
+      "withoutUniqueReceipt": 0,
+      "goods": {
+        "bread": 233
+      },
+      "sample": [
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250371,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-00728",
+          "intentId": "npc-00728:intent:158",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-00728:34641",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-00728:6183:1983438",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 94765,
+          "moneyAfterCents": 94239,
+          "receipts": [
+            {
+              "id": "transaction:73170",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-00728",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250376,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-00738",
+          "intentId": "npc-00738:intent:160",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-00738:34643",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-00738:6183:1983442",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 70468,
+          "moneyAfterCents": 69942,
+          "receipts": [
+            {
+              "id": "transaction:73171",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-00738",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250384,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-00973",
+          "intentId": "npc-00973:intent:160",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-00973:34646",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-00973:6183:1983453",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 128235,
+          "moneyAfterCents": 127709,
+          "receipts": [
+            {
+              "id": "transaction:73172",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-00973",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250389,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-01248",
+          "intentId": "npc-01248:intent:160",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-01248:34648",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-01248:6183:1983456",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 127092,
+          "moneyAfterCents": 126566,
+          "receipts": [
+            {
+              "id": "transaction:73173",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-01248",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250430,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-01013",
+          "intentId": "npc-01013:intent:163",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-01013:34662",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-01013:6183:1983510",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 82182,
+          "moneyAfterCents": 81656,
+          "receipts": [
+            {
+              "id": "transaction:73174",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-01013",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        }
+      ],
+      "buyers": 233,
+      "uniqueReceiptIds": 233,
+      "buyersTopDecile": 24,
+      "unitsToTopDecile": 24,
+      "shareTopDecile": 0.10300429184549356
+    },
+    {
+      "first": 6180,
+      "last": 7620,
+      "sales": 851,
+      "units": 955,
+      "cents": 502330,
+      "withoutUniqueReceipt": 0,
+      "goods": {
+        "bread": 955
+      },
+      "sample": [
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250371,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-00728",
+          "intentId": "npc-00728:intent:158",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-00728:34641",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-00728:6183:1983438",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 94765,
+          "moneyAfterCents": 94239,
+          "receipts": [
+            {
+              "id": "transaction:73170",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-00728",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250376,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-00738",
+          "intentId": "npc-00738:intent:160",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-00738:34643",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-00738:6183:1983442",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 70468,
+          "moneyAfterCents": 69942,
+          "receipts": [
+            {
+              "id": "transaction:73171",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-00738",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250384,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-00973",
+          "intentId": "npc-00973:intent:160",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-00973:34646",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-00973:6183:1983453",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 128235,
+          "moneyAfterCents": 127709,
+          "receipts": [
+            {
+              "id": "transaction:73172",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-00973",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250389,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-01248",
+          "intentId": "npc-01248:intent:160",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-01248:34648",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-01248:6183:1983456",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 127092,
+          "moneyAfterCents": 126566,
+          "receipts": [
+            {
+              "id": "transaction:73173",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-01248",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        },
+        {
+          "channel": "food-purchase",
+          "observedAt": 6183,
+          "eventSequence": 250430,
+          "at": 6183,
+          "provenance": "ACCEPTED_COMMAND",
+          "actorId": "npc-01013",
+          "intentId": "npc-01013:intent:163",
+          "parentIntentId": null,
+          "operationId": "checkout:6183:npc-01013:34662",
+          "source": "action-foundation",
+          "proposalId": "actions:npc-01013:6183:1983510",
+          "marketId": "work-wetland-0001",
+          "goodId": "bread",
+          "quantity": 1,
+          "moneyBeforeCents": 82182,
+          "moneyAfterCents": 81656,
+          "receipts": [
+            {
+              "id": "transaction:73174",
+              "at": 6183,
+              "cents": 526,
+              "from": "citizen:npc-01013",
+              "to": "business:work-wetland-0001"
+            }
+          ],
+          "actualCostCents": 526,
+          "receiptMatchStatus": "UNIQUE"
+        }
+      ],
+      "buyers": 575,
+      "uniqueReceiptIds": 851,
+      "buyersTopDecile": 58,
+      "unitsToTopDecile": 120,
+      "shareTopDecile": 0.1256544502617801
+    }
+  ]
+}

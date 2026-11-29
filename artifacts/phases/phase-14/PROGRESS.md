@@ -77,3 +77,17 @@ Validação inicial com `npm run check` no runtime inalterado. O piloto usa o ru
 O piloto compactado em `phase13` preservou os 323.239 bytes e o SHA-256 portátil da execução contínua sem observação. O teste dirigido demonstrou uma retoma prematura quando o primeiro lote FEFO vence à fronteira de checkout e refeição. A candidata `ab59562` mantém a suspensão perante esse lote observado, e a reposição utilizável liberta o pedido com uma única compra. Os 40 testes dirigidos passaram. A prova de pressão de fila eliminou o resultado de uma compra já paga, mas a meta concluiu com a posse efetiva e sem novo débito. A retenção geral permanece BW14-QUEUE-004. [Piloto](14.2-stabilization/runner-pilot.json) · [Falha reproduzida](14.2-stabilization/fefo-before.log) · [Regressões](14.2-stabilization/fefo-after.log) · [Fila](14.2-stabilization/queue-retention.json)
 
 Próximo ensaio registado: piloto da candidata, seguido pelos 14 braços aprovados. Destino persistente `/workspace/phase14-runs/14.2/matrix`, controlo congelado em `4e41e24` e candidata em `ab59562`, cada um com o mesmo driver. Lançar a partir da raiz do projeto com `node --import tsx tools/audit/phase142-matrix.ts --directory /workspace/phase14-runs/14.2/matrix --control /workspace/phase14-runs/14.2/control-source --candidate /workspace/phase14-runs/14.2/candidate-source`. O controlador conserva logs e retoma os braços incompletos da mesma matriz. No par urbano histórico, a fronteira do dia 5 termina a primeira tentativa e o mesmo comando confirma os dias 6–7 por novo processo. [Configuração](14.2-stabilization/matrix.json) · [Runner](14.2-stabilization/runner.md)
+
+O primeiro replay focal Wetland repetiu as observações horárias oficiais e os hashes até ao dia 4. Dois restauros divergiram no hash portátil do dia 5, com o mesmo número de bytes. A perícia reproduziu o hash divergente mudando apenas a ordem de `targetId` em 11 objetivos profissionais, com todos os valores, RNG e scheduler iguais. O protocolo exige igualdade exata em retoma. O coordenador da primeira matriz foi pausado após os dez braços pequenos e o arranque do controlo urbano, que continua até à sua fronteira de retoma. Os braços concluídos e os seus manifestos ficam preservados. Uma nova candidata, após prova antes/depois, terá destinos separados. Os controlos com a revisão e instrumentação idênticas serão reutilizados.
+
+A regressão dirigida do motor de objetivos reproduziu a divergência portátil e passou com `c9aae26`. A mesma revisão passou no piloto com retoma em processo novo. A matriz final está em `/workspace/phase14-runs/14.2/matrix-final`. Os cinco controlos pequenos e o controlo urbano histórico são acedidos por ligações aos destinos originais, preservando dados e tentativas. A retoma utiliza o comando abaixo quando não houver outro processo a escrever no mesmo braço. O ensaio pequeno suplementar da primeira candidata está preservado com as duas revisões explícitas. [Provas](14.2-stabilization/review-for-claude.md) · [Wetland](14.2-stabilization/wetland/README.md)
+
+```sh
+cd /workspace/blackwater-engine
+export NODE_OPTIONS=--max-old-space-size=5120
+bw142_root=/workspace/phase14-runs/14.2
+node --import tsx tools/audit/phase142-matrix.ts \
+  --directory "$bw142_root/matrix-final" \
+  --control "$bw142_root/control-source" \
+  --candidate "$bw142_root/candidate-final-source"
+```
