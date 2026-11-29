@@ -1,0 +1,48 @@
+> blackwater-engine@0.1.0 test
+> vitest run tests/phase14-stage142-recovery.test.ts -t FEFO head
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ❯ tests/phase14-stage142-recovery.test.ts (5 tests | 1 failed | 4 skipped) 1895ms
+   ↓ Phase 14.2 recovery baseline > reproduces and isolates the 451/661 split and the coordinated 661/661 deadline
+   ↓ Phase 14.2 recovery baseline > restores the coordinated suspension and retries once after a causal observation
+   × Phase 14.2 recovery baseline > retains the original retry for a FEFO head that will expire before the earliest checkout and meal 1893ms
+     → expected { actorId: 'npc-00003', …(12) } to match object { state: 'suspended', …(2) }
+(11 matching properties omitted from actual)
+   ↓ Phase 14.2 recovery baseline > visits a known alternative with credible stock evidence and ignores an identical unknown alternative
+   ↓ Phase 14.2 recovery baseline > suspends a failed tier-3 checkout without creating a recovery record
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase14-stage142-recovery.test.ts > Phase 14.2 recovery baseline > retains the original retry for a FEFO head that will expire before the earliest checkout and meal
+AssertionError: expected { actorId: 'npc-00003', …(12) } to match object { state: 'suspended', …(2) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "attempts": 1,
+-   "state": "suspended",
+-   "suspension": {
+-     "retryAt": 4808,
+-   },
++   "state": "planned",
+  }
+
+ ❯ tests/phase14-stage142-recovery.test.ts:167:36
+    165|       commit(restored, transfer(expiringDonor, marketId, 1), transfer(…
+    166|       expect(nextFoodExpiry(restored.world, marketId, 'bread')).toBe(4…
+    167|       expect(intent(restored, id)).toMatchObject({ state: 'suspended',…
+       |                                    ^
+    168|       advance(restored);
+    169|       expect(restored.recovery.actor(actorId)!.failures.at(-1)).toEqua…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  20:44:11
+   Duration  4.45s (transform 1.53s, setup 0ms, collect 2.21s, tests 1.89s, environment 0ms, prepare 90ms)

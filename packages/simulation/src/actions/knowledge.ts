@@ -57,7 +57,7 @@ export class KnowledgeView {
     return result;
   }
 
-  marketOffer(id: string, goodId: string): ObservedMarketOffer | undefined {
+  marketOffer(id: string, goodId: string, checkoutMinutes = 0): ObservedMarketOffer | undefined {
     const position = this.world.buildings[id]?.position;
     if (!position || !this.observes(position)) return undefined;
     const { world } = this, life = world.life, priceCents = life?.markets[id]?.prices[goodId];
@@ -66,19 +66,20 @@ export class KnowledgeView {
     // The first valid serving offered at the counter must last through the meal.
     const expiresAt = life?.foodShelfLife && foodShelfLifeMinutes(world, goodId) !== undefined
       ? nextFoodExpiry(world, id, goodId) ?? 0 : Infinity;
-    const quantity = open && expiresAt > world.time + ROUTINE_MEAL_MINUTES ? freshFoodQuantity(world, id, goodId, world.time + ROUTINE_MEAL_MINUTES) : 0;
+    const mealThrough = world.time + checkoutMinutes + ROUTINE_MEAL_MINUTES;
+    const quantity = open && expiresAt > mealThrough ? freshFoodQuantity(world, id, goodId, mealThrough) : 0;
     return { priceCents: priceCents!, quantity, open, observedAt: world.time };
   }
 
-  observedFoodAvailable(id: string, goodId?: string): boolean | undefined {
+  observedFoodAvailable(id: string, goodId?: string, checkoutMinutes = 0): boolean | undefined {
     const position = this.world.buildings[id]?.position, market = this.world.life?.markets[id];
     if (!position || !market || !this.observes(position)) return undefined;
-    return goodId === undefined ? Object.keys(market.prices).some(good => (this.marketOffer(id, good)?.quantity ?? 0) > 0)
-      : (this.marketOffer(id, goodId)?.quantity ?? 0) > 0;
+    return goodId === undefined ? Object.keys(market.prices).some(good => (this.marketOffer(id, good, checkoutMinutes)?.quantity ?? 0) > 0)
+      : (this.marketOffer(id, goodId, checkoutMinutes)?.quantity ?? 0) > 0;
   }
 
-  restockEvidence(id: string, goodId?: string, after = -1): boolean {
-    const direct = this.observedFoodAvailable(id, goodId);
+  restockEvidence(id: string, goodId?: string, after = -1, checkoutMinutes = 0): boolean {
+    const direct = this.observedFoodAvailable(id, goodId, checkoutMinutes);
     return direct === undefined ? this.receivedMarketReport(id, goodId, after, true) : direct && this.world.time > after;
   }
 

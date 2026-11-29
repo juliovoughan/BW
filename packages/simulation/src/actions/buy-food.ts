@@ -11,7 +11,7 @@ import { forecastProvisioning, hasProvisioningMeal, provisioningMealThreshold, p
 import { BUY_FOOD_RANGE_METRES, withinInteractionRange } from './interaction';
 
 const DAY = 1440;
-const CHECKOUT_MINUTES = 1;
+export const CHECKOUT_MINUTES = 1;
 
 export interface FoodPurchaseRequest {
   goodId?: string;

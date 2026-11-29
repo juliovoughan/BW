@@ -10,7 +10,7 @@ import type { HouseholdBudgetPlanner } from '../food/budget';
 import { createHouseholdFoodMetrics } from '../food/household-provision';
 import { pendingFoodTripStop, planFoodTripStop } from '../food/trips';
 import type { ObjectEngine } from '../objects';
-import { planFoodPurchase } from './buy-food';
+import { CHECKOUT_MINUTES, planFoodPurchase } from './buy-food';
 import { approachRequest, interactionTarget, planActionApproach, withinInteractionRange } from './interaction';
 import { KnowledgeView } from './knowledge';
 import type { ActorActionRequests, SubmittedAction } from './requests';
@@ -430,8 +430,12 @@ export class ActionEngine implements ActorActionRequests {
     let queue = citizen.actionQueue;
     for (const intent of citizen.actionQueue.intents) for (const dependency of intent.suspension?.dependencies ?? []) {
       if (dependency.kind !== 'market-stock' && dependency.kind !== 'market-open' || market && dependency.targetId !== market) continue;
+      // To count a local refill as evidence, the FEFO head must survive at
+      // least an immediate checkout and meal. Travel or delayed execution
+      // still requires revalidation, and distant reports stay beliefs.
+      const checkoutMinutes = dependency.kind === 'market-stock' && world.simulationConfig?.workload === 'phase13' ? CHECKOUT_MINUTES : 0;
       if ((intent.deadline ?? Infinity) >= world.time
-        && view.restockEvidence(dependency.targetId, dependency.goodId, intent.suspension!.evidenceAfter ?? intent.createdAt - 1)) {
+        && view.restockEvidence(dependency.targetId, dependency.goodId, intent.suspension!.evidenceAfter ?? intent.createdAt - 1, checkoutMinutes)) {
         queue = transitionAction(queue, intent.id, { state: 'planned' }, world.time);
       }
     }
