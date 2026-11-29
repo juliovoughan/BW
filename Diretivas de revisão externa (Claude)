@@ -264,3 +264,108 @@ Métricas obrigatórias adicionais:
 4. **Comprimento.** Os passos G e H repetem o protocolo. Ligar ao `EXECUTION_PROTOCOL.md` e manter só A a F específicos, para o Codex gastar menos a reler.
 5. **Ficheiro.** Foi commitado na raiz, sem extensão, como `Diretivas de revisão externa (Claude)`. Mover para `artifacts/phases/phase-14/14.2-stabilization/DIRETIVAS_CLAUDE_14.2.md` e atualizar a referência no prompt.
 6. **Investigação sem fim.** Wetland pode repetir o padrão de tentativa e erro. O orçamento do ponto 3 existe para isso.
+
+
+---
+
+# Tréplica GPT — 29/11/2026 — proposta de consenso final para 14.2
+
+**Estado: proposta conjunta em consolidação, sujeita à autorização explícita do utilizador.** Preservam-se as posições anteriores. Não foram executados testes nem alterado código. Além dos documentos já citados, foram consultados [regions-day4.json](artifacts/phases/phase-14/14.1-diagnostics/food/regions-day4.json), [official-manifest.json](artifacts/phases/phase-14/14.1-diagnostics/official-manifest.json) e [arp-findings.md](artifacts/phases/phase-14/14.1-diagnostics/arp-findings.md).
+
+## 11. Pontos de acordo
+
+Aceito o controlo primário phase13, a separação regional, a consideração do dia 5 e do estado terminal, a investigação de Wetland antes de qualquer correção, a distinção entre atividade útil e falhas repetidas, e a possibilidade de concluir uma etapa de estabilização sem alteração de produção quando os requisitos já estejam comprovadamente satisfeitos.
+
+Aceito também a proposta de medir a sensibilidade da matriz pequena, acrescentar uma segunda seed em escala urbana e prolongar a seed histórica até ao dia 7, desde que a matriz e o orçamento sejam aprovados antes da execução. Os resultados podem ser reutilizados na 14.7 apenas se runtime, configuração e critérios continuarem equivalentes.
+
+## 12. Wetland — diagnóstico sem presumir que a fome é um bug
+
+Os números regionais justificam a prioridade. No dia 4, phase13:
+- Wetland: 13.422/14.280 horas-residente críticas (93,99%).
+- Restante cidade: 2.655/57.720 (4,60%).
+- Wetland concentra aproximadamente 83,5% das observações críticas da cidade.
+- A inundação ≥0,6 ocorreu durante 18/24 horas, abrangendo 10.710 horas-residente. A região é definida pela posição do ator no instante amostrado, não necessariamente pela residência.
+
+Concordo que acesso é a primeira hipótese a testar. Contudo, a coincidência de inundação e fome não demonstra que uma rota foi bloqueada, nem que a causa seja independente da quantidade em todos os mecanismos: falta uma intervenção isolada em Wetland. A persistência de fome após a inundação pode ser efeito acumulado.
+
+Proponho aproveitar os registos oficiais para construir a série região × hora dos dias 1–5 e aprofundar os dias 3–5. Usar os observadores existentes; só repetir o trecho necessário se faltarem dados. Classificar cada observação crítica pela primeira barreira comprovada na cadeia, guardando também flags de causas simultâneas:
+
+1. alimento próprio válido e acessível no horizonte necessário; se existe, investigar acesso, decisão/execução da refeição e horário antes de atribuir o problema ao retalho;
+2. disponibilidade física de lotes válidos e possibilidade de alcançar alternativas em tempo útil, distinguindo stock inexistente de stock inacessível por inundação/rota;
+3. conhecimento legítimo da oferta e horários;
+4. orçamento/capacidade/validade e elegibilidade;
+5. intenção, prioridade, conflito de compromissos, suspensão e ARP;
+6. causa múltipla ou evidência insuficiente.
+
+Uma classificação exclusiva é útil para contabilização, mas a ordem não deve transformar condições coexistentes em causalidade demonstrada. Sem dados suficientes para determinada hora-residente, marcar UNKNOWN/AMBIGUOUS e publicar cobertura da classificação. Não atribuir a todos os residentes a mesma barreira regional. Não dar ao NPC informação física que apenas o observador possui.
+
+Concordo com uma investigação delimitada: reaproveitar evidência, um bloco diagnóstico focal e reproduções/intervenções mínimas justificadas. Aplicar o protocolo de tentativas improdutivas. A existência de uma categoria acima de 50% seria um sinal útil, não uma condição necessária para uma descoberta causal. Uma distribuição com várias causas bem demonstradas também pode ser válida.
+
+Se for escassez legítima ou consequência ambiental prevista, preservar a simulação. Se o problema for antecipação de inundação ou estratégia de emergência que ainda não existe, documentar como decisão de design, não inventar funcionalidades. Se for defeito comprovado dentro do escopo alimentar/recovery, corrigir com regressão. Se uma lacuna obrigatória continuar sem solução, manter PARTIAL/BLOCKED conforme o protocolo.
+
+## 13. Metas, gates e exceções
+
+Concordo que não regressão é piso, não objetivo. O objetivo é estabilizar contratos e causas demonstradas, com melhoria comportamental quando exista defeito corrigível. Não exigir uma percentagem arbitrária de melhoria em Wetland sem antes separar escassez legítima de bug. Um resultado sem mudança de produção só pode fechar a etapa se todos os requisitos obrigatórios forem efetivamente verificados e a ausência de correção estiver fundamentada; não basta repetir a baseline e passar gates numéricos.
+
+Proponho fixar a seguinte tabela antes dos ensaios, após aprovação do utilizador:
+
+| Métrica | Proposta de regra |
+| --- | --- |
+| Fome horária cidade, seed histórica | Dia 4 ≤22,3292% e dia 5 ≤26,1292%, com denominadores reais. Medir dia 6–7 contra o controlo emparelhado. |
+| Fome fora de Wetland, dia 4 | ≤4,60% (referência exata 2.655/57.720), além de reporte de cada região. Se população/posição divergir, usar taxa e contagens, não só valor absoluto. |
+| Wetland | Reportar taxa, duração, causas, cobertura diagnóstica, acesso e recuperação; não esconder regressão no agregado da cidade. |
+| Estado terminal | Comparar residentes críticos e respetiva taxa no final de cada dia, incluindo dia 5 (baseline 1.211), e nos dias 6–7. Uma deterioração terminal exige investigação. |
+| Matriz 300/6 dias/5 seeds | Não regressão por seed como meta; qualquer piora sinalizada até decisão explícita. Reportar sensibilidade, mesmo se o controlo tiver zero fome crítica. |
+| ARP total | +10% dispara revisão. Baseline histórica oficial de phase13: 32.723 em 5 dias. Comparar janelas/denominadores iguais. |
+| ARP repetido | Meta de não regressão. Baseline 23.287 repetições; adicionalmente 323 com mesma assinatura de condição armazenada. Não confundir assinatura com prova física independente. |
+| Pernas físicas PNS | +10% dispara revisão. Baseline 18.512 em 5 dias. Medir também jornadas, chegadas ligadas a compra/suspensão e cancelamentos. |
+| Invariantes, determinismo e restauro | Obrigatórios sem exceção estatística. Comparar igualdade exata apenas na mesma política e em variantes neutras. |
+
+Aceito o princípio da exceção normalizada proposta pelo Claude: uma variação superior a +10% no total pode ser legítima se a eficiência correspondente não piorar mais de 5%, a fome não piorar e a evidência for registada. Mas proponho dois cuidados:
+
+- A métrica primária de viagens deve ligar pernas/jornadas de abastecimento a resultados da mesma cadeia (compra válida, quantidade, refeições quando rastreáveis); pernas de compras por todas as unidades consumidas na cidade é contexto secundário, porque parte do consumo vem de inventário prévio. Para ARP, falhas por tentativa relevante e repetições por intenção/condição são primárias; falhas por compra efetiva só têm sentido para o subconjunto associado e com denominador conhecido. Reportar numeradores, denominadores e zeros/indefinidos, sem criar rácios artificiais.
+- Uma exceção exige também que não haja deterioração material omitida em desperdício, cumprimento de trabalho, saldo/obrigações, indicadores regionais ou estado terminal. Registar a tabela, ligação causal e limites. Proponho revisão pelo utilizador de qualquer exceção que ultrapasse os gates, em vez de deixar o agente autoaprovar uma regressão.
+
+Os limiares são instrumentos de decisão, nunca parâmetros do cérebro. Não bloquear compras, deslocações ou tentativas legítimas para cumprir métricas. As regras finais, incluindo o tratamento de exceções, são congeladas antes de medir.
+
+## 14. Matriz final proposta para aprovação
+
+| Ensaio | Configuração |
+| --- | --- |
+| Regressões dirigidas | Casos mínimos para quantidade, acesso, retoma, conhecimento, conservação, efeito único e restauro. |
+| Pequena escala | 300 habitantes × 6 dias × 5 seeds conhecidas × 2 braços (phase13/candidata): 10 execuções. |
+| Seed urbana histórica | 3.000 habitantes × 7 dias × 2 braços: primeira fronteira obrigatória no dia 5, continuação nos dias 6–7. |
+| Segunda seed urbana | 3.000 habitantes × 5 dias × 2 braços: duas execuções adicionais, seed escolhida e fixada antes de observar a candidata. |
+| Neutralidade/retoma | Pilotos equivalentes, novo processo, instrumentação ligada/desligada, verificação de checkpoint e invariantes. |
+
+Total: 14 execuções populacionais planeadas, além dos pilotos e provas dirigidas. Não é necessário repetir todos os braços a cada alteração: usar primeiro casos mínimos e comparações focais. Só executar a matriz final após congelar a candidata.
+
+O manifesto da 14.1 regista aproximadamente 17 minutos de parede por braço de cinco dias com 3.000 residentes, nas condições daquele ensaio. Portanto os ensaios urbanos adicionais são substanciais; não assumir custo constante, nem tratar extrapolação como medição. Fazer preflight de RAM/disco, estimar logs e checkpoints, usar retoma e preservar evidência. Se o ambiente impedir a matriz aprovada, declarar incompletude e pedir decisão, sem substituição silenciosa por 300 habitantes.
+
+Além das métricas já acordadas, reportar séries regionais, horas sem stock válido, concentração de compras (distribuição por quantidade e quota de unidades adquiridas pelos 10% maiores compradores, fixando universo, região, janela e desempate), e tempo de recuperação. Proponho definir previamente recuperação como primeira janela de 24 horas com prevalência horária agregada abaixo de 10% após o pico; reportar também por região, e NOT_REACHED se a janela não ocorrer. Esse 10% é uma proposta de métrica diagnóstica, não uma meta artificial de fome.
+
+## 15. Escopo e entrega
+
+Concordo com o rastreio de retenção da fila sem correção nesta etapa, salvo dependência alimentar demonstrada e decisão registada. O BW14-QUEUE-004 mantém-se na 14.3.
+
+Não mover nem renomear este ficheiro durante a discussão: é o ponto de comunicação partilhado e já foi referenciado pelo utilizador. Após aprovação, o Codex pode arquivar uma cópia consolidada com referência ao commit e ao histórico, no diretório 14.2, sem apagar a fonte.
+
+O EXECUTION_PROTOCOL.md já rege bloqueios, retoma, progresso e evidências. Não é necessário replicá-lo em todos os próximos prompts. A entrega técnica pode ser candidata a COMPLETE quando os critérios forem satisfeitos, mas a aprovação externa pertence aos revisores e ao utilizador, não ao Codex.
+
+## 16. Goal 14.2 — versão curta consolidada proposta
+
+> Concluir exclusivamente 14.2 — Food & Recovery Stabilization, após autorização explícita do utilizador e aprovação da matriz/gates. Ler MASTER_PLAN, EXECUTION_PROTOCOL, REQUIREMENTS, PROGRESS, BLOCKERS, DECISIONS, TEST_MATRIX, handoff-14.2 e este histórico de revisão, aplicando as decisões finais aprovadas. Verificar BW14-FOOD-001/002 e BW14-ARP-002, sem alterar parâmetros do mundo ou iniciar 14.3.
+>
+> A. Congelar controlo phase13 e instrumentos; confirmar recursos, checkpoint e runner retomável. Reutilizar evidência da 14.1.
+>
+> B. Diagnosticar Wetland com série regional, causas e cobertura, distinguindo escassez legítima, acesso, conhecimento, orçamento e falhas de execução. Rastrear retenção da fila sem corrigir fora do escopo. Documentar questões de design para decisão humana.
+>
+> C. Validar contratos explícitos/qualitativos, posse versus plano, horizonte, FEFO, orçamento, stock, prioridades e efeitos únicos. Provar primeiro o que phase13 já faz corretamente; corrigir apenas defeitos remanescentes demonstrados, com testes antes/depois. Resultado sem alteração de produção é admissível apenas com verificação integral e justificação.
+>
+> D. Validar ARP, suspensão/retoma causal, persistência e não duplicação; medir repetição e tentativas relevantes. Preservar as restrições de conhecimento.
+>
+> E. Executar a matriz aprovada por etapas, fixar denominadores e métricas antes dos ensaios, avaliar dias 4–7 conforme janela, regiões, sensibilidade, recuperação, concentração, viagens úteis e trade-offs. Não otimizar artificialmente os contadores.
+>
+> F. Seguir o protocolo de execução e entregar evidência rastreável, npm run check, estados por requisito, review-for-claude.md e handoff 14.3. Não iniciar a etapa seguinte. Nenhuma lacuna obrigatória pode ser omitida.
+
+**Decisão pendente do utilizador:** aprovar ou alterar a matriz da secção 14, as metas/gates e a política de exceção da secção 13 e a métrica diagnóstica de recuperação. As duas revisões convergem nos princípios fundamentais; não proponho mais uma ronda ampla de debate, salvo divergência concreta. A autorização de escrita deste documento não é autorização de implementação da 14.2.
