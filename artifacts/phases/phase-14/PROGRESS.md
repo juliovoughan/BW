@@ -93,3 +93,5 @@ node --import tsx tools/audit/phase142-matrix.ts \
 ```
 
 Os cinco pares finais de 300 habitantes confirmaram seis dias e os gates numéricos. Os totais de fome crítica, tentativas ARP falhadas e pernas de compras PNS coincidiram por seed. A retoma sem observador do dia 5 ao dia 6 do caso histórico da candidata reproduziu os SHA-256. À saída desta validação, o controlo urbano histórico seguia normalmente. [Resultados pequenos](14.2-stabilization/final-small-summary.json.gz) · [Prova de retoma](14.2-stabilization/final-small-restart.jsonl)
+
+O controlo histórico urbano reproduziu hora lógica, revisão mundial, bytes e SHA-256 nos seis checkpoints até ao dia 5 da 14.1. A primeira invocação terminou no limite de blocos planeado e o controlador confirmou a retoma em processo novo. O teste de produção e build encerrou com 775 testes aprovados. [Fidelidade ao controlo](14.2-stabilization/control-historical-equivalence.json) · [Fronteira do dia 5](14.2-stabilization/control-interim-day5.json) · [Verificação completa](14.2-stabilization/checks.log)
