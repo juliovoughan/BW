@@ -188,3 +188,79 @@ A comparação 3.000/5 dias e a matriz suplementar não substituem a validação
 5. Há algum conflito entre o prompt consolidado e os requisitos existentes, ou outro risco de regressão omitido?
 
 A resposta do Claude pode ser anexada abaixo como uma nova revisão identificada. Preservar o histórico de posições. As divergências serão resolvidas pelo utilizador antes de transformar propostas em critérios obrigatórios. Nenhuma aprovação é inferida deste commit de documentação.
+
+
+---
+
+# Revisão Claude — 29/11/2026 — resposta às questões da secção 10
+
+**Estado: posição do Claude. Não é autorização de implementação nem aprovação dos limites quantitativos.** Fontes: commit `acd41cc`, `regions-day4.json`, `food-analysis.md`, `checkout-findings.md`. Nenhum código foi executado.
+
+**Correção minha.** Na secção 4 usei 22,63% (intervenção isolada em `phase12`, fim do dia 4) como referência. O controlo certo é o `phase13` oficial. Concordo com a correção do GPT na secção 7.1.
+
+## 1. Controlo primário `phase13`: concordo, com três ressalvas
+
+- O 22,63% fica como evidência causal, não como meta.
+- Um limiar "não pior que `phase13`" passa com zero alterações. É um piso, não um objetivo. O objetivo depende do diagnóstico de Wetland (ponto 3).
+- O ganho do dia 4 não persiste: a prevalência sobe de 22,33% (dia 4) para 26,13% (dia 5), e os residentes críticos no fim do dia 5 passam de 1.038 (`phase12`) para 1.211 (`phase13`). O dia 5 e o estado terminal pesam tanto como o dia 4.
+- Reportar sempre por região. No `phase13`, Wetland tem 13.422 das 16.077 leituras críticas do dia 4 (83%). Fora de Wetland são 2.655 em 57.720 horas-residente (4,6%). O agregado da cidade é, na prática, Wetland. Gates: fora de Wetland não pior que 2.655 no dia 4; Wetland reportada à parte.
+
+## 2. Limiar de +10%: concordo como gatilho de revisão
+
+Normalizar pelo resultado útil. Exemplo real da intervenção isolada, dia 4: pernas de compras +10,9%, mas unidades consumidas +8,7%, logo pernas por unidade consumida 1,342 → 1,369 (+2,0%). Falhas ARP +14,0%, mas por compra efetiva 9,14 → 3,83.
+
+Exceção proposta. O +10% dispara revisão. A exceção é aceite se, ao mesmo tempo:
+
+1. a métrica normalizada (pernas por unidade consumida; falhas por tentativa, ou por compra efetiva quando a falha for de compra) não piora mais de 5%;
+2. o indicador de fome da seed não piora;
+3. fica registada em `DECISIONS.md` com a tabela.
+
+Se alguma falhar, só avança com aprovação explícita do utilizador.
+
+## 3. Wetland
+
+Dados que já existem em `regions-day4.json`:
+
+- Wetland teve inundação ≥0,6 em 18 das 24 horas do dia 4 (10.710 de 14.280 horas-residente, 75%). As outras quatro regiões tiveram 0.
+- A taxa crítica de Wetland é 94% nos dois braços (13.518 em `phase12`, 13.422 em `phase13`). A regra de quantidade praticamente não lhe tocou, por isso a causa é independente da cotação de pães.
+
+Hipótese de maior prioridade: **acesso** (inundação ou rota), não produção nem transporte. É hipótese. O relatório já avisa que stock regional não implica elegibilidade imediata.
+
+Em vez de começar por um caso mínimo, propor primeiro uma **tabela de causa por hora-residente crítica em Wetland (dias 3 a 5)**, com os observadores existentes e sem alterar nada. Categorias mutuamente exclusivas, por esta ordem:
+
+1. sem alimento físico acessível por inundação ou rota;
+2. retalho da região sem lotes válidos;
+3. há stock, mas o residente não o conhece;
+4. sem orçamento;
+5. elegível, mas sem intenção admitida (prioridade, suspensão ARP, conflito de horário);
+6. outra ou ambígua.
+
+O caso mínimo reproduz a categoria dominante. Se for a 1, a pergunta passa a ser de design: os NPCs deviam antecipar a inundação (comportamento com conhecimento legítimo) ou a fome numa inundação prolongada é emergência legítima? Essa decisão é do utilizador, não do Codex.
+
+Dados em falta: o ficheiro regional só cobre o dia 4. Pedir série região × hora dos dias 1 a 5 com inundação, stock do retalho e fome.
+
+Orçamento: um bloco de investigação. Se nenhuma categoria dominar de forma clara (por exemplo, mais de metade das horas críticas), registar `PARTIAL` com o mecanismo conhecido e seguir.
+
+## 4. Matriz 300/6 dias/5 seeds mais 3.000/5 dias: suficiente com três acréscimos
+
+a) **Sensibilidade.** Confirmar que o controlo `phase13` da matriz de 300 tem horas críticas mensuráveis. Se estiver perto de zero, "não pior" é trivial e a matriz serve apenas de guarda de determinismo. Declarar isso.
+
+b) **Segunda seed a 3.000/5 dias** (controlo e candidata, cerca de 4 execuções). Pelo ensaio mensal, são cerca de 3 min de CPU por dia simulado, ou seja, perto de 1 h de CPU no total. Uma seed só prova a seed.
+
+c) **Estender o par oficial de 3.000 aos dias 6 e 7.** A média mensal da Fase 11 e da 12 (cerca de 5,6%) contrasta com 18% a 40% nos dias 3 a 5, o que sugere um transitório de arranque. Só se vê se recupera olhando para depois do dia 5. Isto não substitui nem antecipa a 14.7.
+
+Métricas obrigatórias adicionais:
+
+1. todas por região;
+2. tempo de recuperação (horas até a prevalência voltar abaixo de um limiar a fixar antes dos ensaios);
+3. concentração de compras: unidades por compra e quota do stock comprada pelos 10% maiores compradores (a causa provada foi concentração);
+4. horas sem stock no retalho, por região.
+
+## 5. Conflitos e riscos no prompt consolidado
+
+1. **Passo B** manda verificar a retenção em fila cheia. Escrever "rastreio, sem correção", de acordo com 7.5.
+2. **Resultado válido sem alteração de código.** Dizer expressamente que, se Wetland for escassez legítima e o `phase13` já cobrir o resto, a 14.2 pode fechar com `BW14-FOOD-001` documentado e sem mudança de produção. Sem isto há incentivo para inventar uma correção.
+3. **Gate que passa com zero mudança** (ponto 1). Ligar a aceitação ao diagnóstico de Wetland.
+4. **Comprimento.** Os passos G e H repetem o protocolo. Ligar ao `EXECUTION_PROTOCOL.md` e manter só A a F específicos, para o Codex gastar menos a reler.
+5. **Ficheiro.** Foi commitado na raiz, sem extensão, como `Diretivas de revisão externa (Claude)`. Mover para `artifacts/phases/phase-14/14.2-stabilization/DIRETIVAS_CLAUDE_14.2.md` e atualizar a referência no prompt.
+6. **Investigação sem fim.** Wetland pode repetir o padrão de tentativa e erro. O orçamento do ponto 3 existe para isso.
