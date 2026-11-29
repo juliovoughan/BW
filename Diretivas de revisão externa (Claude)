@@ -1,0 +1,70 @@
+# Fase 14.2 — Diretivas de revisão externa (Claude)
+
+Destino sugerido: `artifacts/phases/phase-14/14.2-stabilization/DIRETIVAS_CLAUDE_14.2.md`
+
+Estas diretivas são um **complemento** ao `EXECUTION_PROTOCOL.md`, que continua a mandar. Em caso de conflito, vale o protocolo. A Etapa 14.2 só começa com autorização explícita do utilizador, e esta autorização não está implícita neste ficheiro.
+
+Fonte: leitura externa da 14.0 e da 14.1 (`goal-summary.md`, `handoff-14.2.md`, `checkout-findings.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECISIONS.md`). Não foi executado código.
+
+## 1. Escopo
+
+Requisitos: `BW14-FOOD-001`, `BW14-FOOD-002`, `BW14-ARP-002`.
+
+Fora do escopo: fila universal (14.3), cache (14.4), migração de bypasses (14.5), LODs (14.6), promoção do workload padrão (14.8). Não alterar necessidades fisiológicas, horários comerciais, produção ou parâmetros para melhorar números.
+
+## 2. O que a 14.1 já provou e o que não provou
+
+Provado (intervenção isolada, `phase12`, checkpoint do minuto 3.300, seed `phase06-endurance-v1`):
+
+- A cotação qualitativa por défice diário por omissão concentrava stock: 3 pães por 1.470 cents contra 1 por 490.
+- Com a revalidação PNS isolada, a fome crítica do dia 4 desceu de 29.096 para 16.297 observações em 72.000.
+
+Não provado (manter `NOT_VERIFIED`):
+
+- Dupla subtração.
+- Atribuição do resto do pico (16.297 observações continuam críticas, ou seja, cerca de 56% do pico original).
+- Generalização a outras seeds e a outras janelas.
+- A condição física exata das falhas ARP históricas.
+
+## 3. Ordem de trabalho
+
+1. **Reprodução mínima do stock zero em Wetland.** O handoff indica períodos longos sem alimento no retalho regional e fome que quase não muda dentro de Wetland. Antes de qualquer correção, mostrar com evidência qual é a causa: produção, reposição do retalho, transporte, preço, horário, conhecimento do comprador ou concorrência por stock. Guardar o caso mínimo como teste.
+2. **Quantidade explícita e qualitativa como casos separados** (handoff, ponto 2). Verificar previsão, lote FEFO, caixa suficiente, propriedade antes da refeição, compra e consumo, pagamento único e que alimento planeado nunca passa a posse física.
+3. **ARP e retomas.** Transformar a sonda 451/661 → 661/661 num teste de regressão permanente. Verificar retoma justificada por observação local, manutenção perante notícia irrelevante e validação física no balcão.
+4. **Retenção em fila cheia (8 lugares).** A auditoria da 14.0 encontrou perda possível de um resultado ainda referenciado. Escrever um teste que reproduz o caso e registar em `DECISIONS.md` se a correção fica para 14.3/14.4. Só corrigir na 14.2 se afetar comprovadamente alimentação.
+5. **Só depois, uma correção por causa comprovada.** Cada alteração: um requisito, um teste que falhava antes e passa depois, e uma comparação emparelhada.
+
+## 4. Critérios de aceitação propostos
+
+Valores a confirmar pelo utilizador antes de os fixar em `TEST_MATRIX.md`. Nenhum pode ser reduzido depois sem decisão registada.
+
+| Critério | Limite proposto |
+| --- | --- |
+| Fome ≥90, dia 4 e dia 5 (3.000 hab., seed oficial) | Não pior que a revalidação isolada (22,63% no dia 4). Reportar também a subida ao dia 5 |
+| Fome ≥90, 300 hab., 6 dias, 5 seeds | Reportar por seed e a mediana. Nenhuma seed pior que o controlo |
+| Falhas ARP totais | No máximo +10% sobre o controlo. Falhas repetidas não podem subir |
+| Pernas físicas de compras | Reportar. No máximo +10% sobre o controlo, ou justificar por ligação a compras efetivas |
+| Determinismo, conservação, restauro | Igualdade exata de bytes e SHA-256 onde a única diferença for neutra |
+| Testes | `npm run check` sem regressões |
+
+Medir sempre as pernas **úteis** (com compra ou refeição associada) e a taxa de viagens canceladas ou repetidas, não só o total de pernas.
+
+## 5. Regras para não repetir o padrão das fases anteriores
+
+- Um objetivo por mudança. Corrigir e acrescentar sistema novo na mesma mudança não é permitido.
+- Se uma correção piora um limite da secção 4, a etapa não fecha. Registar `FAILED` ou `PARTIAL` e continuar requisitos independentes.
+- Seed única só serve para diagnóstico. Qualquer afirmação de que algo está corrigido exige pelo menos 3 seeds.
+- Não declarar `COMPLETE` com ensaios `NOT_RUN`.
+- Se o disco ou o tempo limitarem, registar o ponto de retoma e declarar o objetivo incompleto.
+
+## 6. Entrega para revisão externa
+
+No fim da etapa, criar `14.2-stabilization/review-for-claude.md` com:
+
+- SHA do commit e SHA da baseline de comparação.
+- Tabela controlo versus resultado nos indicadores da secção 4, por seed.
+- Lista de requisitos e estados (`VERIFIED`, `NOT_VERIFIED`, `NOT_RUN`, `BLOCKED`).
+- O que ficou por explicar do pico do dia 4.
+- Comandos exatos para reproduzir cada número.
+
+O Claude revê este ficheiro e os testes novos antes de a etapa ser dada como fechada.
