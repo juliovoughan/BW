@@ -27,6 +27,20 @@ Os 40 testes dirigidos de recuperação e alimentação passaram com a primeira 
 
 Os cinco pares de 300 habitantes por seis dias da primeira candidata igualaram os hashes finais do controlo. A seed histórica apresentou 2.507 observações de fome crítica em 43.200. As outras quatro apresentaram zero em ambos os braços, pelo que a sua sensibilidade ao problema de fome ficou por demonstrar. Estes ensaios são medições da primeira candidata. A matriz final conserva os controlos e repete braços da candidata com a última revisão. [Amostra da primeira candidata](fefo-only-small.json.gz)
 
+## Matriz final, escala de 300 habitantes
+
+Todos os indicadores das colunas coincidiram no controlo e na candidata final. Cada par observou 43.200 horas-residente por braço. Os gates numéricos passaram em todos os pares. A mediana da diferença de prevalência foi zero, com diferença zero nas cinco seeds. [Resultados estruturados desta fronteira](final-small-summary.json.gz)
+
+| Seed | Fome ≥90 | ARP total | ARP repetido | Pernas físicas de compras PNS |
+| --- | ---: | ---: | ---: | ---: |
+| `phase06-endurance-v1` | 2.507 | 259 | 161 | 1.252 |
+| `phase13-coast` | 0 | 97 | 0 | 1.339 |
+| `phase13-forest` | 0 | 104 | 0 | 1.356 |
+| `phase13-wetland` | 0 | 88 | 0 | 1.365 |
+| `phase13-island` | 0 | 62 | 1 | 1.335 |
+
+Na candidata final da seed histórica, um processo separado restaurou o dia 5 e avançou sem observação até ao dia 6. Ambos os hashes coincidiram com a execução contínua observada. Os hashes entre revisões podem diferir pela correção de ordem de propriedades. Não há uma inferência de ganho de desempenho a partir da primeira amostra, cuja execução sobrepôs verificações de desenvolvimento. [Restauro e avanço](final-small-restart.jsonl) · [Metodologia](metrics-method.md)
+
 ## Reprodução
 
 ```sh
