@@ -1,0 +1,34 @@
+
+> blackwater-engine@0.1.0 test
+> vitest run --run tests/phase14-stage142-portable-order.test.ts
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ❯ tests/phase14-stage142-portable-order.test.ts (1 test | 1 failed) 175ms
+   × portable personal-goal continuity > assigns a newly discovered workplace in the same portable field order after a restart 173ms
+     → expected '{"id":"career-after-wait","kind":"car…' to be '{"id":"career-after-wait","kind":"car…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase14-stage142-portable-order.test.ts > portable personal-goal continuity > assigns a newly discovered workplace in the same portable field order after a restart
+AssertionError: expected '{"id":"career-after-wait","kind":"car…' to be '{"id":"career-after-wait","kind":"car…' // Object.is equality
+
+Expected: "{"id":"career-after-wait","kind":"career","status":"active","priority":60,"utility":72.375,"createdAt":420,"updatedAt":421,"requirements":[{"kind":"skill","id":"service","minimum":2},{"kind":"employment","id":"qualified-service","minimum":1}],"plan":[{"id":"career-after-wait:step:0","kind":"visit-workplace","status":"running","estimatedMinutes":20,"targetId":"industry:farm","referenceId":"npc-00003:intent:1","startedAt":421},{"id":"career-after-wait:step:1","kind":"seek-advice","status":"pending","estimatedMinutes":5,"targetId":"industry:farm"},{"id":"career-after-wait:step:2","kind":"practice-service","status":"pending","estimatedMinutes":120,"targetId":"industry:farm"},{"id":"career-after-wait:step:3","kind":"apply-qualified","status":"pending","estimatedMinutes":5,"targetId":"industry:farm"}],"step":0,"progress":0,"reason":"Submitted the objective action to the shared queue.","reevaluateOn":["needs","job","skill","social","environment","arrival"],"targetId":"industry:farm","retryAt":451}"
+Received: "{"id":"career-after-wait","kind":"career","status":"active","priority":60,"utility":72.375,"createdAt":420,"updatedAt":421,"requirements":[{"kind":"skill","id":"service","minimum":2},{"kind":"employment","id":"qualified-service","minimum":1}],"plan":[{"id":"career-after-wait:step:0","kind":"visit-workplace","status":"running","estimatedMinutes":20,"targetId":"industry:farm","referenceId":"npc-00003:intent:1","startedAt":421},{"id":"career-after-wait:step:1","kind":"seek-advice","status":"pending","estimatedMinutes":5,"targetId":"industry:farm"},{"id":"career-after-wait:step:2","kind":"practice-service","status":"pending","estimatedMinutes":120,"targetId":"industry:farm"},{"id":"career-after-wait:step:3","kind":"apply-qualified","status":"pending","estimatedMinutes":5,"targetId":"industry:farm"}],"step":0,"progress":0,"reason":"Submitted the objective action to the shared queue.","reevaluateOn":["needs","job","skill","social","environment","arrival"],"retryAt":451,"targetId":"industry:farm"}"
+
+ ❯ tests/phase14-stage142-portable-order.test.ts:45:46
+     43|       }
+     44|       expect(goal(restored)).toEqual(goal(live));
+     45|       expect(JSON.stringify(goal(restored))).toBe(JSON.stringify(goal(…
+       |                                              ^
+     46|       expect(serializeSave(restored.snapshot())).toBe(serializeSave(li…
+     47|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:59:41
+   Duration  4.28s (transform 2.58s, setup 0ms, collect 3.47s, tests 175ms, environment 0ms, prepare 200ms)

@@ -114,7 +114,12 @@ export class AutonomyActions {
       return { nextAt: now + 1, reason: 'The qualified employment objective is already fulfilled.', outcome: 'goal-completed' };
     }
     if (goal.kind === 'career' || goal.kind === 'learn-service') {
-      goal.targetId ??= this.chooseWorkplace(actor);
+      if (goal.targetId === undefined) {
+        const targetId = this.chooseWorkplace(actor);
+        // A targetless Phase 13 goal must not reserve a property position
+        // that the portable save will omit before the target is discovered.
+        if (targetId !== undefined || world.simulationConfig?.workload !== 'phase13') goal.targetId = targetId;
+      }
       if (!goal.targetId) return { nextAt: now + DAY, reason: 'No accessible local workplace currently has a vacancy.', outcome: 'waiting-opportunity' };
       for (const step of goal.plan) if (step.kind !== 'meet-contact') step.targetId = goal.targetId;
       const workplace = world.buildings[goal.targetId];
