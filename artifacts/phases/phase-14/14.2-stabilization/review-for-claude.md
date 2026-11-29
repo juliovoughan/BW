@@ -41,6 +41,8 @@ Todos os indicadores das colunas coincidiram no controlo e na candidata final. C
 
 Na candidata final da seed histórica, um processo separado restaurou o dia 5 e avançou sem observação até ao dia 6. Ambos os hashes coincidiram com a execução contínua observada. Os hashes entre revisões podem diferir pela correção de ordem de propriedades. Não há uma inferência de ganho de desempenho a partir da primeira amostra, cuja execução sobrepôs verificações de desenvolvimento. [Restauro e avanço](final-small-restart.jsonl) · [Metodologia](metrics-method.md)
 
+`npm run check` terminou com código 0 na árvore publicada com runtime `c9aae26`. Passaram TypeScript, 775 testes em 121 ficheiros, validação de conteúdo e build. O Vite registou o aviso de tamanho de chunk. As tentativas anteriores de build que coincidiram com alterações não integradas a ferramentas de diagnóstico foram conservadas fora do Git. A execução final usou apenas as ferramentas integradas. [Verificação completa](checks.log)
+
 ## Reprodução
 
 ```sh

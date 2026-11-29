@@ -1,0 +1,371 @@
+$ nice -n 19 npm run check
+Runtime c9aae2639fbb61797444c1e4bbf59358d93d3158; checkout c02538f
+
+> blackwater-engine@0.1.0 check
+> npm run typecheck && npm test && npm run validate:content && npm run build
+
+
+> blackwater-engine@0.1.0 typecheck
+> tsc --noEmit
+
+
+> blackwater-engine@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/blackwater-engine
+
+ ✓ tests/simulation.test.ts (12 tests) 16316ms
+   ✓ Blackwater deterministic world integration > generates coherent adult housing, jobs, manual citizens and independent brains  996ms
+   ✓ Blackwater deterministic world integration > same seed and command sequence reproduce the whole save  6924ms
+   ✓ Blackwater deterministic world integration > save/load resumes pending decisions and RNG without duplicate entities or diverging results  3681ms
+   ✓ Blackwater deterministic world integration > chunking a time advance does not change results  1212ms
+   ✓ Blackwater deterministic world integration > does not pay or run a dead citizen and retains biography and pending consequences  563ms
+   ✓ Blackwater deterministic world integration > conserves all money while citizens perform paid work  2195ms
+   ✓ Blackwater deterministic world integration > a player interaction promotes a distant procedural brain while retaining identity and goals  390ms
+ ✓ tests/phase06-urban.integration.test.ts (3 tests) 19569ms
+   ✓ phase06 complete urban runtime > links autonomous labor, finite production, paid freight, rents and housing while preserving chunked save/load continuity  9210ms
+   ✓ phase06 complete urban runtime > invests autonomously in a real storage bottleneck and completes the productive building with paid labor and materials  5012ms
+   ✓ phase06 complete urban runtime > recovers real phase06 production, cargo and projects through copied cold/warm dependencies and a durable journal  5338ms
+ ✓ tests/autonomy.integration.test.ts (3 tests) 16179ms
+   ✓ persistent utility goals and real career actions > learns from a qualified citizen, practises through real employment, and obtains qualified work across a save  13976ms
+   ✓ persistent utility goals and real career actions > retains suspended plans, rejects duplicate active goals, and archives goals on death without resurrecting routines  2173ms
+ ✓ tests/demography05.test.ts (8 tests) 3972ms
+   ✓ real demographic transactions and inactive exterior citizens > releases jobs/housing, pays fares, preserves identity/social state and resumes a return trip after save/load  803ms
+   ✓ real demographic transactions and inactive exterior citizens > allows a persistent resource-constrained crisis to trigger departures while an unaffordable mover remains trapped  2424ms
+ ✓ tests/phase11-integration.test.ts (7 tests) 5802ms
+   ✓ Phase 11 household provisioning in the scheduled city > fills only the imminent food gap while the counter asks a premium price  619ms
+   ✓ Phase 11 household provisioning in the scheduled city > buys a serving with disposable cash and preserves the real near-term bill and lease  308ms
+   ✓ Phase 11 household provisioning in the scheduled city > still visits the market if its own bread cannot last through the meal  1331ms
+   ✓ Phase 11 household provisioning in the scheduled city > accounts for an aged serving as waste when expiry coincides with the meal completion  1064ms
+   ✓ Phase 11 household provisioning in the scheduled city > resumes a real shop stop with one sale and arrives at work after both legs  2056ms
+ ✓ tests/endurance07.test.ts (9 tests) 8944ms
+   ✓ Phase07 explicit resumable endurance runner > produces identical complete state across real process restarts and preserves attempt evidence  2745ms
+   ✓ Phase07 explicit resumable endurance runner > retains the prior manifest through orphan checkpoint writes and incomplete attempts  960ms
+   ✓ Phase07 explicit resumable endurance runner > refuses workload/source changes without overwriting confirmed progress  446ms
+   ✓ Phase07 explicit resumable endurance runner > detects complete-state checksum corruption without advancing the selected checkpoint  432ms
+   ✓ Phase07 explicit resumable endurance runner > distinguishes cooperative timeout, caller cancellation and tests not run  626ms
+   ✓ Phase07 explicit resumable endurance runner > collects optional profiling without changing the canonical final hash  776ms
+   ✓ Phase07 explicit resumable endurance runner > reports corrupt resume as integrity failure even when the confirmed manifest is retained  2015ms
+   ✓ Phase07 explicit resumable endurance runner > supervises a proved hard deadline without labelling an unstarted worker as an engine failure  768ms
+ ✓ tests/industry06.test.ts (5 tests) 7201ms
+   ✓ phase06 productive sectors in the real simulation > uses finite grain and timber, actual routine workers and paid local cargo without the player  4292ms
+   ✓ phase06 productive sectors in the real simulation > deduplicates procurement against goods in transit and keeps a purchase through save/load  2756ms
+ ✓ tests/logistics05.test.ts (5 tests) 8643ms
+   ✓ phase05 economic freight through the existing transport runtime > delays real automatic supply during a storm, retains cargo through load, then feeds actual production without administrative recovery  8322ms
+ ✓ tests/economic-scenarios05.test.ts (3 tests) 9087ms
+   ✓ reusable economic scenarios in the complete runtime > establishes severe constraints without deleting cash or goods and lets the real economy respond  3577ms
+   ✓ reusable economic scenarios in the complete runtime > paid departure of real productive workers changes regional labor, urban demand and housing without removing identities  830ms
+   ✓ reusable economic scenarios in the complete runtime > preserves real paid cargo, market decisions and migration when an interrupted route passes through JSON save/load  4677ms
+ ✓ tests/environment-trade.integration.test.ts (2 tests) 3896ms
+   ✓ environment, persistent freight and local economy integration > automatically replenishes a depleted bakery, delays its cargo during a real storm, and resumes deliveries and production after loading  3863ms
+ ✓ tests/society.integration.test.ts (8 tests) 6846ms
+   ✓ autonomous society in the real runtime > develops directed contacts and exchanges information across all distances without player input  4139ms
+   ✓ autonomous society in the real runtime > preserves exact social state after chunked time and JSON restoration, with pure detached inspection  2188ms
+   ✓ autonomous society in the real runtime > preserves the complete social and personal state when the observer moves across cognitive boundaries  338ms
+ ✓ tests/immigration-completion.test.ts (10 tests) 3903ms
+   ✓ new adult immigration through the real runtime > preserves exact future decisions, money, identity and new-actor cohorts across a save during transit  820ms
+   ✓ new adult immigration through the real runtime > keeps a live-admitted adult in development and autonomy cohorts across long-term reload  2480ms
+ ✓ tests/persistence-completion.integration.test.ts (2 tests) 3997ms
+   ✓ durable batches with external cold history and adult admissions > keeps the complete future identical across eviction, journal replay, consolidation and portable export  3930ms
+ ✓ tests/cold-history-completion.test.ts (6 tests) 3748ms
+   ✓ operational cold history with complete reconstructible financial ledger > actually releases NPC ledger records from the live world, preserves order, and leaves all future rules identical  1393ms
+   ✓ operational cold history with complete reconstructible financial ledger > carries cold dependencies into a different checkpoint adapter and restores the real runtime with a bound store  800ms
+   ✓ operational cold history with complete reconstructible financial ledger > persists custom read budgets so a valid large cold page can be restored automatically  420ms
+   ✓ operational cold history with complete reconstructible financial ledger > retains every hot record when writing or verifying a cold page fails and never applies a stale or forged plan  414ms
+   ✓ operational cold history with complete reconstructible financial ledger > refuses missing/corrupt external history before checkpoint activation into a runtime and checks identifier high watermarks  446ms
+ ✓ tests/phase08-observer.test.ts (4 tests) 3393ms
+   ✓ Phase08 non-semantic read-only audit observer > observes actual hourly needs and consumption while preserving the complete canonical future  1968ms
+   ✓ Phase08 non-semantic read-only audit observer > keeps the same telemetry through canonical save/load and a persisted observer state at an hourly boundary  1365ms
+ ✓ tests/phase14-stage142-recovery.test.ts (5 tests) 1784ms
+   ✓ Phase 14.2 recovery baseline > retains the original retry for a FEFO head that will expire before the earliest checkout and meal  1235ms
+ ✓ tests/integration07-cache-continuity.test.ts (5 tests) 3545ms
+   ✓ phase07 real runtime canonical continuity with persistent disposable computations > matches the original scheduler after one or many preparations, disk reopen, complete deletion and corruption  2538ms
+   ✓ phase07 real runtime canonical continuity with persistent disposable computations > keeps checkpoint and journal recovery independent of both caches and cache cleanup  428ms
+ ✓ tests/audit08-report.test.ts (3 tests) 2861ms
+   ✓ Phase08 reports admit only the confirmed recovery chain > reanalyses compressed original hourly streams without inflating a world or double-counting a plain duplicate  552ms
+   ✓ Phase08 reports admit only the confirmed recovery chain > combines actual resumed observations while excluding orphan and future diagnostic rows  1134ms
+   ✓ Phase08 reports admit only the confirmed recovery chain > reports a selected one-day prefix as incomplete despite successful later raw attempts  1172ms
+stdout | tests/audit08-runner.test.ts > Phase08 observer-only runner integration > keeps exact canonical results and observation state through a real checkpoint resume
+{"status":"confirmed","logicalTime":420,"completedDays":0,"targetDays":2,"sha256":"9dcde0c4dacd5823b46ef2252a939f3c78b1b0b72e6064066c3518c6ed3ad96a"}
+
+stdout | tests/audit08-runner.test.ts > Phase08 observer-only runner integration > keeps exact canonical results and observation state through a real checkpoint resume
+{"status":"confirmed","logicalTime":1860,"completedDays":1,"targetDays":2,"sha256":"59674b5e1a04f174e0f6e996702ed1e0867d5cfc161c168c0717e590f83d74dd"}
+
+stdout | tests/audit08-runner.test.ts > Phase08 observer-only runner integration > keeps exact canonical results and observation state through a real checkpoint resume
+{"status":"INCOMPLETE","manifest":{"format":"blackwater-endurance","version":1,"runId":"5fb6117e-2cc4-4118-9422-1c889b26080e","createdAt":"2026-11-29T21:09:09.346Z","updatedAt":"2026-11-29T21:09:09.910Z","config":{"seed":"audit08-full-runner","population":4,"workload":"phase06","durationMinutes":2880,"blockMinutes":1440,"turnMinutes":60,"segmentBytes":524288},"source":{"commit":"c02538fb04484abcb0ece3c8c291e02fce803375","runtimeDirty":false,"runtimeSha256":"eb75fd0d345b53ff457bc7699279e2661ed29fcb5f248f10f1a3a07d3be39ba1","fingerprintFiles":214},"initialTotals":{"moneyCents":108827976,"foodEquivalents":790,"water":270,"ovens":9,"materials":32,"industrialGoods":{"standing-grain":10000,"wheat":0,"standing-timber":5000,"raw-timber":0,"industry-machine":4,"construction-equipment":1}},"startTime":420,"targetTime":3300,"initialSha256":"9dcde0c4dacd5823b46ef2252a939f3c78b1b0b72e6064066c3518c6ed3ad96a","boundary":{"index":1,"slot":"b1-06b7465f-6acf-4d86-9a98-7585eeebaed6","commitId":"0671e215058692b15311dfdfdd58284d530795080c53b94fbb59b53afb9d7e53","time":1860,"revision":1413,"portableSha256":"59674b5e1a04f174e0f6e996702ed1e0867d5cfc161c168c0717e590f83d74dd","portableBytes":78125,"confirmedAt":"2026-11-29T21:09:09.904Z"},"status":"INCOMPLETE","lastAttemptId":"06b7465f-6acf-4d86-9a98-7585eeebaed6","completedMinutes":1440,"completedDays":1},"attemptId":"06b7465f-6acf-4d86-9a98-7585eeebaed6","directory":"/tmp/blackwater-audit08-30Tglu/observed","stopReason":"Invocation block limit reached; explicit resume required"}
+
+stdout | tests/audit08-runner.test.ts > Phase08 observer-only runner integration > keeps exact canonical results and observation state through a real checkpoint resume
+{"status":"confirmed","logicalTime":3300,"completedDays":2,"targetDays":2,"sha256":"a3bfe9dd07db816950aab5fef2e7375c548accd943f951810fbd0e401faee8c3"}
+
+stdout | tests/audit08-runner.test.ts > Phase08 observer-only runner integration > keeps exact canonical results and observation state through a real checkpoint resume
+{"status":"PASSED","manifest":{"format":"blackwater-endurance","version":1,"runId":"5fb6117e-2cc4-4118-9422-1c889b26080e","createdAt":"2026-11-29T21:09:09.346Z","updatedAt":"2026-11-29T21:09:10.563Z","config":{"seed":"audit08-full-runner","population":4,"workload":"phase06","durationMinutes":2880,"blockMinutes":1440,"turnMinutes":60,"segmentBytes":524288},"source":{"commit":"c02538fb04484abcb0ece3c8c291e02fce803375","runtimeDirty":false,"runtimeSha256":"eb75fd0d345b53ff457bc7699279e2661ed29fcb5f248f10f1a3a07d3be39ba1","fingerprintFiles":214},"initialTotals":{"moneyCents":108827976,"foodEquivalents":790,"water":270,"ovens":9,"materials":32,"industrialGoods":{"standing-grain":10000,"wheat":0,"standing-timber":5000,"raw-timber":0,"industry-machine":4,"construction-equipment":1}},"startTime":420,"targetTime":3300,"initialSha256":"9dcde0c4dacd5823b46ef2252a939f3c78b1b0b72e6064066c3518c6ed3ad96a","boundary":{"index":2,"slot":"b2-40804179-ae57-4d4f-81c6-65b8f6cfa145","commitId":"f6f93359e7abd5dc83d7d2c5effa5a6a96fd58ac717b9ccbd0f5a5d127a26b96","time":3300,"revision":2920,"portableSha256":"a3bfe9dd07db816950aab5fef2e7375c548accd943f951810fbd0e401faee8c3","portableBytes":96178,"confirmedAt":"2026-11-29T21:09:10.559Z"},"status":"PASSED","lastAttemptId":"40804179-ae57-4d4f-81c6-65b8f6cfa145","completedMinutes":2880,"completedDays":2},"attemptId":"40804179-ae57-4d4f-81c6-65b8f6cfa145","directory":"/tmp/blackwater-audit08-30Tglu/observed","stopReason":"Entire configured logical duration confirmed and verified"}
+
+ ✓ tests/audit08-runner.test.ts (2 tests) 3386ms
+   ✓ Phase08 observer-only runner integration > keeps exact canonical results and observation state through a real checkpoint resume  2346ms
+   ✓ Phase08 observer-only runner integration > retains the original daily hash grid after a checkpoint at a partial logical day  1038ms
+ ✓ packages/simulation/src/population/population.test.ts (10 tests) 2173ms
+   ✓ adaptive routines > uses bounded cohorts and deterministic adaptive scheduling  1930ms
+ ✓ tests/phase10-integration.test.ts (5 tests) 2800ms
+   ✓ Phase10 predictive household food in the complete urban simulation > changes a moderate evening need into a paid trip and advance purchase, then consumes owned food with the shop closed  1031ms
+   ✓ Phase10 predictive household food in the complete urban simulation > takes a real domestic meal during a storm with the shop closed, without buying or triggering ARP for that meal  340ms
+   ✓ Phase10 predictive household food in the complete urban simulation > upgrades a Phase09 save without inventing stock and resumes a stocked pantry and pending ARP exactly  915ms
+ ✓ tests/recovery09-edge.test.ts (15 tests) 1416ms
+ ✓ tests/property06.test.ts (12 tests) 2570ms
+   ✓ Phase06 property and real construction > cancels ended rent immediately when a citizen departs without an active construction project  447ms
+   ✓ Phase06 property and real construction > preserves historical ended-rent and cancelled-project tasks on load and future save/load continuity  625ms
+   ✓ Phase06 property and real construction > ends departed occupancy and gives a returning adult one fresh lease through the runtime  1103ms
+ ✓ tests/action13-cache.test.ts (5 tests) 2698ms
+   ✓ Phase 13 disposable action plans > resumes the same world with a reopened cache, a deleted cache and a reset during simulation  2671ms
+ ✓ tests/recovery09-cache.test.ts (1 test) 2384ms
+   ✓ Phase09 active recovery remains independent of CTS and disposable computational caches > matches conventional recovery after one or repeated preparations, persisted segments, reopen and deletion  2383ms
+ ✓ tests/audit08-replay.test.ts (2 tests) 1586ms
+   ✓ Phase08 controlled checkpoint recovery without engine changes > restores a real intermediate checkpoint and reproduces its complete future, ignoring an unselected orphan  1539ms
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > keeps 100 old and 50 new breads distinct, then expires exactly the old lot
+{"event":"100+50-bread-audit","shelfLife":4320,"initialProductionAt":420,"secondProductionAt":3300,"observedAt":6180,"afterPurchase":[[4740,100,20000],[7620,50,10000]],"afterExpiry":[[7620,50,10000]],"waste":{"units":100,"valueCents":20000}}
+
+stdout | tests/phase11-lot-integrity.test.ts > Phase 11 physical food lot audit > declines regional and external freight quotes on expired stock before cleanup
+{"event":"expired-freight-quote","raw":8,"usable":0,"regional":false,"exterior":false,"rejectedByResolver":false}
+
+ ✓ tests/phase11-lot-integrity.test.ts (10 tests) 819ms
+   ✓ Phase 11 physical food lot audit > keeps both expiries, ownership and deterministic continuation through portable and segmented saves  404ms
+ ✓ tests/life.test.ts (16 tests) 2104ms
+   ✓ timed usable objects and actual livelihood > save/load midway through rest has identical outcome and no duplicate completion  313ms
+   ✓ timed usable objects and actual livelihood > retains unpaid recurring expenses without creating negative money  853ms
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":420,"completedDays":0,"sha256":"0526cee45729644f033e0522f9ab6980e77144fad794e815b068332b0488b1ae","bytes":72242}
+
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":480,"completedDays":0.041666666666666664,"sha256":"71e362d32b4b76fa2538a4cad7c0722da266e72baf11db427a75bfb274c0b0ab","bytes":82582}
+
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":540,"completedDays":0.08333333333333333,"sha256":"d0f0b3577b9332d6971cb7b72a13c1ed64749e89530d7ee2315b1b4ba31d6f81","bytes":86401}
+
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":600,"completedDays":0.125,"sha256":"f805ed663b7576b7ff0ce08283d5f63122c69f65b663c46d63446f4791283851","bytes":92173}
+
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":420,"completedDays":0,"sha256":"0526cee45729644f033e0522f9ab6980e77144fad794e815b068332b0488b1ae","bytes":72242}
+
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":480,"completedDays":0.041666666666666664,"sha256":"71e362d32b4b76fa2538a4cad7c0722da266e72baf11db427a75bfb274c0b0ab","bytes":82582}
+
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":540,"completedDays":0.08333333333333333,"sha256":"d0f0b3577b9332d6971cb7b72a13c1ed64749e89530d7ee2315b1b4ba31d6f81","bytes":86401}
+
+stdout | tests/phase14-stage142-runner.test.ts > reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution
+{"status":"CONFIRMED","at":600,"completedDays":0.125,"sha256":"f805ed663b7576b7ff0ce08283d5f63122c69f65b663c46d63446f4791283851","bytes":92173}
+
+ ✓ tests/phase14-stage142-runner.test.ts (1 test) 1901ms
+   ✓ reads confirmed compressed telemetry across resumes and keeps the same portable save as plain unobserved execution  1900ms
+ ✓ packages/simulation/src/population/profiling.test.ts (2 tests) 436ms
+   ✓ population diagnostics and brain configuration > measures real decisions by brain without changing state, RNG or scheduler and returns detached inspection  428ms
+ ✓ tests/recovery09-integration.test.ts (9 tests) 1275ms
+   ✓ Phase09 recovery in the complete real urban runtime > reduces repeated impossible meals while retaining real poverty when no initial vacancy exists  322ms
+ ✓ tests/development.integration.test.ts (5 tests) 1922ms
+   ✓ character development through the complete simulation > requires seven distinct reading days for curiosity while every actual minute trains study  442ms
+   ✓ character development through the complete simulation > builds local reliability slowly, loses it on voluntary abandonment, and recovers through three new days  575ms
+   ✓ character development through the complete simulation > unlocks qualified employment through real paid practice and retains learned skills and contracts after disuse  820ms
+ ✓ tests/audit09-completion.test.ts (8 tests) 1166ms
+ ✓ tests/journal-completion.test.ts (14 tests) 1413ms
+   ✓ confirmed state journal and exact replay receipts > recovers complete engine state from deltas, then preserves future consequences without retaining another live world  665ms
+ ✓ tests/protected-state05.test.ts (3 tests) 2059ms
+   ✓ Phase05 transactional boundaries for inactive citizens > reconstructs social candidate membership identically after early IDs emigrate  1392ms
+   ✓ Phase05 transactional boundaries for inactive citizens > settles actual accrued wages before death and retains the estate debt when company cash is insufficient  578ms
+ ✓ tests/audit10-runner.test.ts (1 test) 1731ms
+   ✓ preserves canonical Phase10 state when sampled and resumed from a verified checkpoint  1729ms
+ ✓ tests/audit09-runner.test.ts (2 tests) 1709ms
+   ✓ Phase09 observed endurance runner > resumes the actual checkpoint without changing the canonical result or duplicating hourly observations  1305ms
+   ✓ Phase09 observed endurance runner > persists recovery disabled and rejects a resume that changes the behavior configuration  402ms
+ ✓ tests/storage05.test.ts (16 tests) 1223ms
+ ✓ tests/recovery09-historical.test.ts (3 tests) 1612ms
+   ✓ Phase09 historical checkpoint observation without rewriting evidence > verifies the original full hash before upgrade and leaves every historical file unchanged  1257ms
+   ✓ Phase09 historical checkpoint observation without rewriting evidence > records a proved caller cancellation as incomplete while preserving the immutable recovery point  349ms
+ ✓ tests/mobility06.test.ts (11 tests) 1079ms
+   ✓ phase06 persistent regional mobility through the real resolver and scheduler > uses real NPC routines and keeps detailed journey effects equivalent after save/load and chunked advance  771ms
+ ✓ packages/core/src/compaction/compaction.test.ts (2 tests) 1348ms
+   ✓ lossless persistence compaction in the real runtime > preserves pending tasks, every receipt and all future consequences through load and duplicate retries  1281ms
+ ✓ tests/storage09-performance.test.ts (7 tests) 543ms
+   ✓ bounded persistence encoding preserves canonical bytes and admission > round-trips real scheduler, RNG and receipts with bounded writes and unchanged continuation  350ms
+ ✓ tests/phase10-pantry.test.ts (5 tests) 459ms
+ ✓ tests/action12-runtime.test.ts (18 tests) 1419ms
+ ✓ tests/warm06.test.ts (5 tests) 1153ms
+   ✓ safe selective warm archives beyond the financial ledger > produces the same future consequences as a fully hot save under the real scheduler and brains  871ms
+ ✓ tests/cts07-shelter.test.ts (8 tests) 1040ms
+   ✓ Phase07 causal preparation respects safe shelter and private pantry observations > keeps individual meals conservative and identical with CTS off, cached and reopened  363ms
+ ✓ tests/decision-boundary05.test.ts (2 tests) 654ms
+   ✓ preserves future state when saved immediately after an autonomous staff decision  417ms
+ ✓ tests/scheduler07-burst.test.ts (3 tests) 2784ms
+   ✓ phase07 runtime scheduler finite bursts and actual recurrence guards > executes a finite burst of twelve thousand distinct tasks without classifying it as an infinite loop  344ms
+   ✓ phase07 runtime scheduler finite bursts and actual recurrence guards > still bounds a real task that perpetually reschedules itself at the same instant  2383ms
+stdout | tests/recovery09-observer.test.ts > Phase09 focal meal observation under nested confirmed notifications > keeps purchase consumer metadata restricted to real actors and correctly attributes the meal through FIFO recovery notifications
+{"diagnostic":"FROZEN_PHASE08_ATTRIBUTION_WITH_MERCHANT_METADATA","confirmedConsumptions":1,"consumptionActorIds":["npc-00003"],"focal":{"completedMealAttempts":1,"successfulMeals":1,"failedMealAttempts":0,"interruptedMeals":0,"firstFailureAt":null,"firstEmploymentAt":null},"frozen":{"attributed":1,"failed":0,"ambiguous":0,"consumedFoodUnits":1},"notifications":["population:economic.purchase,economic.consume,mobility.travel,citizen.update","recovery:recovery.actor,recovery.stats"]}
+
+ ✓ tests/recovery09-observer.test.ts (2 tests) 355ms
+ ✓ tests/recovery09-journal.test.ts (3 tests) 1353ms
+   ✓ Phase09 confirmed recovery across the existing journal and checkpoints > replays actual failed meals, persisted plans, real employment and paid food without losing or duplicating recovery state  859ms
+   ✓ Phase09 confirmed recovery across the existing journal and checkpoints > rejects unknown recovery schema versions without mutating caller input or the confirmed journal head  314ms
+ ✓ tests/property07-performance.test.ts (5 tests) 298ms
+ ✓ tests/checkpoint06.test.ts (6 tests) 898ms
+   ✓ bounded native streaming subtrees > serializes bounded subtrees without allowing a save-sized native stringify  347ms
+   ✓ selective checkpoint subtree hydration > reads a real citizen from one epoch with far fewer bytes than a whole save and detaches the result  437ms
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > resets backoff after a real paid meal, while retaining both actual failed attempts
+{"diagnostic":"backoff-after-real-success","old":{"id":"npc-00003:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":1,"retryAt":720,"requiredCents":90},"next":{"id":"npc-00003:meal:640:660","at":660,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"94e7577e27f03762","repetitions":1,"retryAt":840,"requiredCents":90},"resolvedSubgoals":[{"id":"npc-00003:meal:520:540:immediate","horizon":"immediate","purpose":"food","status":"completed","reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":722},{"id":"npc-00003:meal:520:540:income","horizon":"medium","purpose":"income","status":"completed","route":{"id":"payment:work-coast-0001","kind":"wait-payment","targetId":"work-coast-0001","estimatedMinutes":418,"confidence":0.85,"risk":0.1,"observedAt":542,"source":"self"},"reason":"The real eat action succeeded; its recovery objective is resolved.","createdAt":542,"updatedAt":628,"retryAt":960}]}
+
+stdout | tests/recovery09-backoff.test.ts > Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider
+{"diagnostic":"unobserved-closed-provider","failure":{"id":"npc-00002:meal:1270:1290","actorId":"npc-00002","at":1290,"action":"eat","level":5,"priority":"CRITICAL","trueReason":"SHOP_CLOSED","perceivedReason":"UNKNOWN_FAILURE","observableByActor":true},"memory":{"id":"npc-00002:meal:1270:1290","at":1290,"action":"eat","level":5,"priority":"CRITICAL","reason":"UNKNOWN_FAILURE","retryClass":"TRANSIENT","blocker":"unknown","condition":"18f05c0f2bb42273","repetitions":1,"retryAt":1300}}
+
+ ✓ tests/recovery09-backoff.test.ts (3 tests) 669ms
+   ✓ Phase09 consecutive backoff and unknown failure regressions > keeps an unobserved closed-shop cause unknown instead of inferring structural absence of a provider  426ms
+ ✓ tests/audit09-report.test.ts (8 tests) 676ms
+ ✓ tests/canonical-save.test.ts (1 test) 894ms
+   ✓ streamed complete-save verification > matches the complete native normalized JSON for compacted and unpacked worlds without modifying either input  892ms
+ ✓ tests/phase11-food-retry.test.ts (6 tests) 895ms
+   ✓ Phase 11 deferred food purchase in the scheduled city > waits for the deadline when replenishment is remote and preserves the single intent across both save formats and split advances  544ms
+ ✓ tests/recovery09-guard.test.ts (5 tests) 1186ms
+   ✓ Phase09 meal guard uses the same private prerequisites as full perception > denies a real cashless failed meal without changing any canonical state  355ms
+ ✓ tests/phase11-expiry.test.ts (2 tests) 876ms
+   ✓ Phase 11 dated food transactions > preserves expiry and paid inventory through regional cargo and save/load  704ms
+ ✓ tests/phase14-stage142-portable-order.test.ts (1 test) 314ms
+   ✓ portable personal-goal continuity > assigns a newly discovered workplace in the same portable field order after a restart  312ms
+ ✓ tests/knowledge12.test.ts (2 tests) 863ms
+   ✓ Phase 12 knowledge projection > keeps the advertised default market known without consulting distant stock or changing food work  782ms
+stdout | tests/recovery09-interruption.test.ts > Phase09 recovery continuity at a real interrupted scheduler boundary > preserves a saved recovery task already due at the current logical instant
+{"diagnostic":"RECOVERY_PENDING_AT_INTERRUPTED_NOW","logicalAt":541,"originalTask":{"id":"recovery:06","kind":"recovery.cohort","dueAt":541,"priority":65,"sequence":152,"payload":6,"dependsOn":[],"maxInterval":9007199254740991,"estimatedCost":1,"scheduledAt":540},"restoredTask":{"id":"recovery:06","kind":"recovery.cohort","dueAt":541,"priority":65,"sequence":152,"payload":6,"dependsOn":[],"maxInterval":9007199254740991,"estimatedCost":1,"scheduledAt":540},"originalHash":"b3e28e286ef4e88ec2544790f9ce7994bf56ab779f0536fd5e2d40b116b4380c","restoredHash":"b3e28e286ef4e88ec2544790f9ce7994bf56ab779f0536fd5e2d40b116b4380c"}
+
+stdout | tests/recovery09-interruption.test.ts > Phase09 recovery continuity at a real interrupted scheduler boundary > produces the same complete future after loading that interrupted boundary
+{"diagnostic":"RECOVERY_INTERRUPTED_FUTURE","logicalAt":661,"directHash":"cbe5dbae96f3c8aadd60ca9d834201c379e0baf1ad90e1dc62d8c5a37a19ce66","restoredHash":"cbe5dbae96f3c8aadd60ca9d834201c379e0baf1ad90e1dc62d8c5a37a19ce66","directRecovery":{"actorId":"npc-00002","failures":[{"id":"npc-00002:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"d43c9bcbc125a03d","repetitions":1,"retryAt":720,"requiredCents":90},{"id":"npc-00002:recovery:job:work-coast-0001:541","at":541,"action":"income","level":4,"priority":"HIGH","reason":"NO_CAPACITY","retryClass":"TRANSIENT","blocker":"capacity","condition":"f7269101c14c400d","repetitions":1,"retryAt":551,"targetId":"work-coast-0001","sourceGoalId":"npc-00002:meal:520:540:income"},{"id":"npc-00002:recovery:job:industry:farm:542","at":542,"action":"travel","level":4,"priority":"HIGH","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"565eedabd44f42b7","repetitions":1,"retryAt":722,"targetId":"industry:farm","sourceGoalId":"npc-00002:meal:520:540:income"}],"subgoals":[{"id":"npc-00002:meal:520:540:immediate","horizon":"immediate","purpose":"food","status":"waiting","route":{"id":"provider:work-coast-0001","kind":"wait-provider","targetId":"work-coast-0001","estimatedMinutes":120,"confidence":0.4,"risk":0.3,"observedAt":543,"source":"observation"},"reason":"Waiting for a known condition to change.","createdAt":543,"updatedAt":543,"retryAt":663},{"id":"npc-00002:meal:520:540:income","horizon":"medium","purpose":"income","status":"blocked","reason":"employment-required-for-income","createdAt":543,"updatedAt":543,"retryAt":723}],"recentFailureIds":["npc-00002:meal:520:540","npc-00002:recovery:job:work-coast-0001:541","npc-00002:recovery:job:industry:farm:542"],"createdAt":540,"updatedAt":543,"nextAt":663,"fingerprint":{"cashCents":0,"food":"[]","employment":"{\"employed\":false}","regionId":"coast","knowledge":"c16d08d3ffbfc033","route":"journey:2:arrived:0","environment":"clear:0:0"},"updates":3,"objective":{"id":"npc-00002:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"d43c9bcbc125a03d","repetitions":1,"retryAt":720,"requiredCents":90},"lastDecision":{"at":543,"failureId":"npc-00002:meal:520:540","outcome":"waiting","routeId":"provider:work-coast-0001","reason":"no-immediate-solution-wait","nodes":4,"depth":1,"cycles":0}},"restoredRecovery":{"actorId":"npc-00002","failures":[{"id":"npc-00002:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"d43c9bcbc125a03d","repetitions":1,"retryAt":720,"requiredCents":90},{"id":"npc-00002:recovery:job:work-coast-0001:541","at":541,"action":"income","level":4,"priority":"HIGH","reason":"NO_CAPACITY","retryClass":"TRANSIENT","blocker":"capacity","condition":"f7269101c14c400d","repetitions":1,"retryAt":551,"targetId":"work-coast-0001","sourceGoalId":"npc-00002:meal:520:540:income"},{"id":"npc-00002:recovery:job:industry:farm:542","at":542,"action":"travel","level":4,"priority":"HIGH","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"565eedabd44f42b7","repetitions":1,"retryAt":722,"targetId":"industry:farm","sourceGoalId":"npc-00002:meal:520:540:income"}],"subgoals":[{"id":"npc-00002:meal:520:540:immediate","horizon":"immediate","purpose":"food","status":"waiting","route":{"id":"provider:work-coast-0001","kind":"wait-provider","targetId":"work-coast-0001","estimatedMinutes":120,"confidence":0.4,"risk":0.3,"observedAt":543,"source":"observation"},"reason":"Waiting for a known condition to change.","createdAt":543,"updatedAt":543,"retryAt":663},{"id":"npc-00002:meal:520:540:income","horizon":"medium","purpose":"income","status":"blocked","reason":"employment-required-for-income","createdAt":543,"updatedAt":543,"retryAt":723}],"recentFailureIds":["npc-00002:meal:520:540","npc-00002:recovery:job:work-coast-0001:541","npc-00002:recovery:job:industry:farm:542"],"createdAt":540,"updatedAt":543,"nextAt":663,"fingerprint":{"cashCents":0,"food":"[]","employment":"{\"employed\":false}","regionId":"coast","knowledge":"c16d08d3ffbfc033","route":"journey:2:arrived:0","environment":"clear:0:0"},"updates":3,"objective":{"id":"npc-00002:meal:520:540","at":540,"action":"eat","level":5,"priority":"CRITICAL","reason":"INSUFFICIENT_FUNDS","retryClass":"STRUCTURAL","blocker":"employment","condition":"d43c9bcbc125a03d","repetitions":1,"retryAt":720,"requiredCents":90},"lastDecision":{"at":543,"failureId":"npc-00002:meal:520:540","outcome":"waiting","routeId":"provider:work-coast-0001","reason":"no-immediate-solution-wait","nodes":4,"depth":1,"cycles":0}}}
+
+ ✓ tests/recovery09-interruption.test.ts (2 tests) 857ms
+   ✓ Phase09 recovery continuity at a real interrupted scheduler boundary > preserves a saved recovery task already due at the current logical instant  408ms
+   ✓ Phase09 recovery continuity at a real interrupted scheduler boundary > produces the same complete future after loading that interrupted boundary  447ms
+ ✓ tests/food07.test.ts (10 tests) 1214ms
+   ✓ Phase07 food supply and consumption contracts > F: an acquired meal is consumed once at its scheduled boundary and observer reads do not change the future  680ms
+ ✓ tests/runtime-memory06.test.ts (6 tests) 908ms
+   ✓ operational runtime memory budgets and complete persistence > persists warm and cold dependencies through checkpoint, journal, portable export and further autonomous time  433ms
+ ✓ tests/memory05.test.ts (3 tests) 719ms
+   ✓ document-sized allocation-free JSON byte counting > measures actual saves exactly without changing world, scheduler or RNG  710ms
+ ✓ tests/audit08-profiler.test.ts (2 tests) 339ms
+   ✓ Phase08 audit-only bounded performance observation > preserves the complete real-runtime save and restores every operational hook  328ms
+ ✓ tests/action13-recovery.test.ts (3 tests) 418ms
+ ✓ tests/checkpoint-performance.test.ts (5 tests) 692ms
+   ✓ bounded native JSON encoding and allocation-free token UTF8 > matches native JSON and exact byte boundaries across every UTF16 code unit  580ms
+ ✓ tests/cache07.test.ts (17 tests) 693ms
+   ✓ Phase07 disposable persistent computational caches > reuses persisted Turn and World computations in an independent Node process  585ms
+ ✓ tests/phase11-trips.test.ts (6 tests) 817ms
+ ✓ tests/report.test.ts (9 tests) 661ms
+   ✓ faithful phase reporting > extracts both real historical phases from Git including all preserved reports  379ms
+ ✓ tests/action13-boundary.test.ts (5 tests) 396ms
+ ✓ tests/economy05.test.ts (10 tests) 487ms
+ ✓ tests/hazard07.test.ts (19 tests) 472ms
+ ✓ tests/action13-food.test.ts (5 tests) 332ms
+ ✓ tests/property09-validation.test.ts (8 tests) 448ms
+ ✓ tests/phase14-stage142-food.test.ts (7 tests) 685ms
+ ✓ tests/action13-planner.test.ts (3 tests) 159ms
+ ✓ tests/industry-invalidation06.test.ts (5 tests) 176ms
+ ✓ tests/phase11-travel-counter-audit.test.ts (8 tests) 456ms
+ ✓ tests/urban-index05.test.ts (1 test) 311ms
+   ✓ rebuilds the same macro/household projections after real moves, jobs, departures and deaths without changing canonical state  309ms
+ ✓ tests/causal07.test.ts (7 tests) 243ms
+ ✓ tests/cts07.test.ts (18 tests) 288ms
+ ✓ packages/core/src/events.test.ts (2 tests) 108ms
+ ✓ tests/portable06.test.ts (5 tests) 321ms
+ ✓ tests/action12-interaction.test.ts (3 tests) 121ms
+ ✓ tests/action12-trade.test.ts (4 tests) 183ms
+ ✓ tests/food-retry-regression.test.ts (1 test) 269ms
+ ✓ tests/profile07.test.ts (3 tests) 337ms
+   ✓ Phase07 operational performance instrumentation > leaves the complete confirmed world, RNG and scheduler identical and restores hooks  328ms
+ ✓ packages/simulation/src/environment/environment.test.ts (11 tests) 172ms
+ ✓ packages/simulation/src/transport/transport.test.ts (5 tests) 92ms
+ ✓ packages/simulation/src/development/engine.test.ts (15 tests) 170ms
+ ✓ packages/core/src/scheduler.test.ts (31 tests) 95ms
+ ✓ tests/phase10-provisioning.test.ts (5 tests) 151ms
+ ✓ tests/recovery09-behavior.test.ts (8 tests) 199ms
+ ✓ packages/content/src/content.test.ts (16 tests) 114ms
+ ✓ tests/action-priority.test.ts (5 tests) 143ms
+ ✓ packages/simulation/src/economy/economy.test.ts (13 tests) 64ms
+ ✓ packages/simulation/src/ecology/ecology.test.ts (3 tests) 139ms
+stdout | tests/phase11-travel-social-audit.test.ts > Phase 11 travel counters at the food stockout and social boundary > keeps six nearby trusted contacts outside the supported food recovery routes without logging a journey
+{"case":"six-trusted-food-holders","at":481,"actorId":"npc-00003","contacts":["npc-00001","npc-00002","npc-00004","npc-00005","npc-00006","npc-00007"],"socialCandidatesEvaluated":0,"contextOptions":5,"arpNodes":3,"physicalTripStarts":0,"legacyTripDelta":0}
+
+stdout | tests/phase11-travel-social-audit.test.ts > Phase 11 travel counters at the food stockout and social boundary > starts only the selected backup trip after a real market stockout and two independent route estimates
+{"case":"stockout-with-two-physical-market-backups","actorId":"npc-00003","initialMarket":"work-coast-0001","failedAt":481,"contextOptions":13,"feasibleBackupMarketOptions":2,"arpNodes":11,"independentPathQuotes":2,"selectedMarket":"work-forest-0001","newTripsStartedByQuotesAndPlan":0,"newTripsScheduled":1,"newTripsStarted":1,"newTripsCompleted":1,"newTripsCancelled":0,"legacyTripDelta":1}
+
+ ✓ tests/phase11-travel-social-audit.test.ts (2 tests) 168ms
+ ✓ tests/reporting-followups.test.ts (2 tests) 84ms
+ ✓ packages/simulation/src/objects/development-actions.test.ts (9 tests) 98ms
+ ✓ tests/phase11-lot-coverage.test.ts (6 tests) 90ms
+ ✓ tests/numeric-store06.test.ts (5 tests) 54ms
+ ✓ tests/recovery09-core.test.ts (17 tests) 20ms
+ ✓ packages/core/src/life-core.test.ts (10 tests) 46ms
+ ✓ packages/simulation/src/population/population-development.test.ts (6 tests) 47ms
+ ✓ tests/reporting-phase06.test.ts (4 tests) 21ms
+ ✓ packages/simulation/src/population/population-economy.test.ts (5 tests) 33ms
+ ✓ packages/core/src/resolver.test.ts (11 tests) 25ms
+ ✓ packages/simulation/src/creation/creation-development.test.ts (10 tests) 52ms
+ ✓ tests/phase11-budget.test.ts (4 tests) 35ms
+ ✓ packages/core/src/persistence.test.ts (5 tests) 20ms
+ ✓ tests/action12-core.test.ts (6 tests) 19ms
+ ✓ packages/core/src/development/development.test.ts (8 tests) 17ms
+ ✓ tests/memory-budget06.test.ts (5 tests) 11ms
+ ✓ packages/simulation/src/population/spatial-index.test.ts (3 tests) 77ms
+ ✓ tests/phase11-strategy.test.ts (6 tests) 8ms
+ ✓ tests/phase14-stage142-report.test.ts (4 tests) 7ms
+ ✓ packages/core/src/rng.test.ts (3 tests) 7ms
+ ✓ tests/phase10-forecast.test.ts (6 tests) 7ms
+ ✓ packages/core/src/compaction/receipts.test.ts (2 tests) 9ms
+
+ Test Files  121 passed (121)
+      Tests  775 passed (775)
+   Start at  21:06:36
+   Duration  311.84s (transform 5.27s, setup 0ms, collect 67.92s, tests 203.23s, environment 40ms, prepare 11.31s)
+
+
+> blackwater-engine@0.1.0 validate:content
+> tsx apps/tools/src/validate-content.ts
+
+Phase06 industry catalog validated: 4 recipes and 6 extra goods.
+Phase05 economic catalog validated: 3 extra goods and capacity/business settings.
+Ecology/freight schemas validated: 2 species; freight configuration v1.
+Development catalogs validated: 8 personality traits, 2 social traits, 3 skills, 2 employment roles.
+Life catalogs validated: 4 scenarios, 2 available challenges, 6 object types, 3 goods.
+Narrative coverage: 0 errors, 0 warnings.
+
+> blackwater-engine@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 1029 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/index.html                                 1.26 kB │ gzip:   0.70 kB
+../../dist/assets/index-BCCdfYE3.css                 19.11 kB │ gzip:   5.23 kB
+../../dist/assets/Filter-DLmLW_8m.js                  0.90 kB │ gzip:   0.47 kB
+../../dist/assets/getTexelRangeRects-DG7THvWJ.js     11.40 kB │ gzip:   2.99 kB
+../../dist/assets/webworkerAll-C089AYHQ.js           15.02 kB │ gzip:   4.69 kB
+../../dist/assets/CanvasRenderer-BXTf7Ue0.js         17.85 kB │ gzip:   5.98 kB
+../../dist/assets/browserAll-DF1n120M.js             43.93 kB │ gzip:  11.40 kB
+../../dist/assets/RenderTargetSystem-DOtwcgcN.js     53.48 kB │ gzip:  14.64 kB
+../../dist/assets/WebGPURenderer-Dt2LVgvy.js         55.86 kB │ gzip:  15.97 kB
+../../dist/assets/WebGLRenderer-C-9ZpRXj.js          73.63 kB │ gzip:  20.14 kB
+../../dist/assets/index-Sdux16sk.js               1,102.11 kB │ gzip: 336.14 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 16.42s
+Exit status: 0
