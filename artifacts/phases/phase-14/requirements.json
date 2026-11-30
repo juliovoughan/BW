@@ -16,12 +16,12 @@
   },
   "counts": {
     "DEFERRED": 26,
-    "FAILED": 1,
+    "FAILED": 0,
     "NOT_RUN": 8,
     "NOT_VERIFIED": 15,
-    "PARTIAL": 14,
+    "PARTIAL": 12,
     "SUPERSEDED": 3,
-    "VERIFIED": 34
+    "VERIFIED": 37
   },
   "requirements": [
     {
@@ -799,14 +799,23 @@
       ],
       "mandatory": true,
       "acceptance": "Rastrear uma cadeia real de ações de pelo menos três tipos e demonstrar reúso de ações concretas entre decisões.",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence": [
-        "14.0-audit/action-queue-audit.md"
+        "14.0-audit/action-queue-audit.md",
+        "14.3-action-queue/sequence-trace.json",
+        "14.3-action-queue/sequence-directed.log"
       ],
-      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
-      "notes": "",
+      "commit": "f3ef873d62b53a4abad587304451ba65291a0326",
+      "notes": "A política existente gera refeição, deslocação e trabalho sem pedidos semeados. O rastreio liga passos reutilizados em decisões posteriores à admissão e conclusão canónicas.",
       "blockers": [],
-      "history": []
+      "history": [
+        {
+          "status": "PARTIAL",
+          "date": "2026-11-30",
+          "referenceCommit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+          "notes": ""
+        }
+      ]
     },
     {
       "id": "BW14-QUEUE-002",
@@ -823,12 +832,23 @@
       "acceptance": "Provar seleção comportamental separada da capacidade de cache e reinício sem perda de execução ou compromisso.",
       "status": "PARTIAL",
       "evidence": [
-        "14.0-audit/canonical-derived-audit.md"
+        "14.0-audit/canonical-derived-audit.md",
+        "14.3-action-queue/sequence-300-prepare.json",
+        "14.3-action-queue/sequence-300-replay.json",
+        "14.3-action-queue/sequence-directed.log",
+        "14.3-action-queue/reproduce.md"
       ],
-      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
-      "notes": "",
+      "commit": "f3ef873d62b53a4abad587304451ba65291a0326",
+      "notes": "Bytes, RNG, scheduler e efeitos iguais em dois restauros e no ensaio dirigido B3 com a cache ativa, limpa ou desligada. Falta a matriz oficial de equivalência à 14.2.",
       "blockers": [],
-      "history": []
+      "history": [
+        {
+          "status": "PARTIAL",
+          "date": "2026-11-30",
+          "referenceCommit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+          "notes": ""
+        }
+      ]
     },
     {
       "id": "BW14-QUEUE-003",
@@ -843,14 +863,25 @@
       ],
       "mandatory": true,
       "acceptance": "Verificar prioridade, elegibilidade, deduplicação, suspensões, crianças e revalidação localizada sem reiniciar toda a sequência por mudança local.",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence": [
-        "14.0-audit/action-foundation-map.md"
+        "14.0-audit/action-foundation-map.md",
+        "14.3-action-queue/sequence-trace.json",
+        "14.3-action-queue/sequence-directed.log",
+        "14.3-action-queue/shift-before.log",
+        "14.3-action-queue/shift-after.log"
       ],
-      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
-      "notes": "",
+      "commit": "f3ef873d62b53a4abad587304451ba65291a0326",
+      "notes": "Passos de turno preservaram ID, ordem e decisão quando uma oferta mudou. O rastreio verifica a ligação do pai ao filho. Regressões cobrem revalidação de horário e elegibilidade sob pressão de capacidade.",
       "blockers": [],
-      "history": []
+      "history": [
+        {
+          "status": "PARTIAL",
+          "date": "2026-11-30",
+          "referenceCommit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
+          "notes": ""
+        }
+      ]
     },
     {
       "id": "BW14-QUEUE-004",
@@ -865,15 +896,25 @@
       ],
       "mandatory": true,
       "acceptance": "Reproduzir a admissão em fila cheia por um chamador real. Preservar o resultado ainda necessário ou uma representação canónica equivalente, sem duplicar efeito ou impedir progresso.",
-      "status": "FAILED",
+      "status": "VERIFIED",
       "evidence": [
         "14.0-audit/canonical-derived-audit.md",
-        "14.0-audit/queue-retention-probe.json"
+        "14.0-audit/queue-retention-probe.json",
+        "14.3-action-queue/retention-before.log",
+        "14.3-action-queue/retention-checkpoints.json",
+        "14.3-action-queue/retention-test.log"
       ],
-      "commit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef",
-      "notes": "Falha de retenção confirmada no núcleo. O efeito no comportamento do objetivo permanece por medir.",
+      "commit": "722f08529dfa2dd493bc5f74abc8acd6e5b18ba6",
+      "notes": "Compra real com oito ações vivas preservou o resultado, um débito e três pães. Dois restauros em processos novos confirmaram continuidade antes e depois do reconhecimento. A poda voltou ao hash da referência. Capacidade verificada em 24 ciclos.",
       "blockers": [],
-      "history": []
+      "history": [
+        {
+          "status": "FAILED",
+          "notes": "Falha de retenção confirmada no núcleo. O efeito no comportamento do objetivo permanece por medir.",
+          "date": "2026-11-30",
+          "referenceCommit": "e84bfdf94d3ff46f2df010ca7a8cdc13e90352ef"
+        }
+      ]
     },
     {
       "id": "BW14-CACHE-001",

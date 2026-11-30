@@ -1,0 +1,93 @@
+Isolated candidate copy with only predeparture guard removed: /workspace/phase14-runs/14.3/shift-red.G7VZ4eSs
+
+> blackwater-engine@0.1.0 test
+> vitest run --maxWorkers=1 tests/phase143-shift-validation.test.ts
+
+
+ RUN  v3.2.7 /workspace/phase14-runs/14.3/shift-red.G7VZ4eSs
+
+ ❯ tests/phase143-shift-validation.test.ts (4 tests | 4 failed) 764ms
+   × Stage 14.3 behavioral depth 3 > revalidates a changed shift before departure (approach already planned: false) 271ms
+     → expected { id: 'journey:1', sequence: 1, …(14) } to be undefined
+   × Stage 14.3 behavioral depth 3 > revalidates a changed shift before departure (approach already planned: true) 191ms
+     → expected { id: 'journey:1', sequence: 1, …(14) } to be undefined
+   × Stage 14.3 behavioral depth 5 > revalidates a changed shift before departure (approach already planned: false) 202ms
+     → expected { id: 'journey:1', sequence: 1, …(14) } to be undefined
+   × Stage 14.3 behavioral depth 5 > revalidates a changed shift before departure (approach already planned: true) 98ms
+     → expected { id: 'journey:1', sequence: 1, …(14) } to be undefined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/phase143-shift-validation.test.ts > Stage 14.3 behavioral depth 3 > revalidates a changed shift before departure (approach already planned: false)
+ FAIL  tests/phase143-shift-validation.test.ts > Stage 14.3 behavioral depth 3 > revalidates a changed shift before departure (approach already planned: true)
+ FAIL  tests/phase143-shift-validation.test.ts > Stage 14.3 behavioral depth 5 > revalidates a changed shift before departure (approach already planned: false)
+ FAIL  tests/phase143-shift-validation.test.ts > Stage 14.3 behavioral depth 5 > revalidates a changed shift before departure (approach already planned: true)
+AssertionError: expected { id: 'journey:1', sequence: 1, …(14) } to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+{
+  "actorId": "npc-00001",
+  "arrivedAt": 482,
+  "delayMinutes": 0,
+  "destination": {
+    "regionId": "coast",
+    "x": 440,
+    "y": 320,
+  },
+  "destinationId": "work-coast-0001",
+  "eta": 482,
+  "id": "journey:1",
+  "lastProgressAt": 482,
+  "origin": {
+    "regionId": "coast",
+    "x": 460,
+    "y": 353,
+  },
+  "progressMeters": 38.58756276314948,
+  "purpose": "work",
+  "resumeAt": 481,
+  "route": {
+    "distanceMeters": 38.58756276314948,
+    "durationMinutes": 1,
+    "feeCents": 0,
+    "linkIds": [],
+    "path": [
+      {
+        "regionId": "coast",
+        "x": 460,
+        "y": 353,
+      },
+      {
+        "regionId": "coast",
+        "x": 440,
+        "y": 320,
+      },
+    ],
+    "regionIds": [
+      "coast",
+    ],
+  },
+  "sequence": 1,
+  "startedAt": 481,
+  "status": "arrived",
+}
+
+ ❯ tests/phase143-shift-validation.test.ts:33:49
+     31|       sim.advance(job.startMinute + 5 - world.time, { interruptible: f…
+     32|       expect(world.life!.jobs[actorId]).toMatchObject({ workplaceId: j…
+     33|       expect(world.mobility!.journeys[actorId]).toBeUndefined();
+       |                                                 ^
+     34|       expect(world.citizens[actorId]!.position).toEqual(departureOrigi…
+     35|       expect(world.citizens[actorId]!.activity.kind).not.toBe('working…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  19:58:57
+   Duration  6.62s (transform 3.63s, setup 0ms, collect 5.38s, tests 764ms, environment 0ms, prepare 143ms)
+

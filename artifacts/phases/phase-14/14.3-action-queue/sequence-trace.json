@@ -1,0 +1,1751 @@
+{
+  "status": "PASSED",
+  "action": "trace",
+  "processId": 22562,
+  "seed": "phase06-endurance-v1",
+  "population": 30,
+  "policy": {
+    "behavioralDepth": 3,
+    "computationalDepth": 3,
+    "cacheMode": "enabled"
+  },
+  "from": 420,
+  "to": 3300,
+  "metrics": {
+    "decisions": 2037,
+    "decisionsReusing": 105,
+    "nonWorkReusingDecisions": 9,
+    "conditionalBids": 171,
+    "conditionalBidReuses": 105,
+    "stepsPrepared": 491,
+    "stepsReused": 526,
+    "stepsRevalidated": 138,
+    "dependencyChanges": 109,
+    "stepsInChangedSequences": 224,
+    "approachDecisions": 117,
+    "approachReuses": 117,
+    "evictions": 0,
+    "clears": 0,
+    "residentPlans": 25,
+    "cacheBytes": 25584
+  },
+  "reuse": {
+    "numerator": 105,
+    "denominator": 2037,
+    "nonWorkNumerator": 9,
+    "ratio": 0.05154639175257732,
+    "nonWorkRatio": 0.004418262150220913
+  },
+  "autonomousChains": [
+    {
+      "actorId": "npc-00001",
+      "decision": {
+        "lastDecisionAt": 1830,
+        "steps": [
+          {
+            "id": "[\"npc-00001\",\"routine\",\"eat\",null,null]",
+            "kind": "eat",
+            "request": {
+              "actorId": "npc-00001",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 108.3125,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "routine:npc-00001"
+            ],
+            "preparedAt": 1830,
+            "conditional": false
+          },
+          {
+            "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+            "kind": "travel",
+            "request": {
+              "actorId": "npc-00001",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "parentIntentId": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+              "purpose": "work",
+              "destination": {
+                "x": 440,
+                "y": 320,
+                "regionId": "coast"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "work-coast-0001",
+              "deadline": 2399
+            },
+            "dependencies": [
+              "shift:npc-00001",
+              "position:npc-00001",
+              "target:work-coast-0001"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          {
+            "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]",
+            "kind": "work",
+            "request": {
+              "actorId": "npc-00001",
+              "type": "work",
+              "targetId": "work-coast-0001",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "shift:npc-00001"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          }
+        ],
+        "reusedStepIds": [],
+        "changedStepIds": [],
+        "submissions": [
+          {
+            "submitted": {
+              "actorId": "npc-00001",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 108.3125,
+              "interruptPolicy": "none"
+            },
+            "id": "npc-00001:intent:15",
+            "outcome": "created"
+          },
+          {
+            "submitted": {
+              "actorId": "npc-00001",
+              "type": "work",
+              "targetId": "work-coast-0001",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "id": "npc-00001:intent:16",
+            "outcome": "created"
+          }
+        ]
+      },
+      "laterDecisions": [
+        {
+          "lastDecisionAt": 1850,
+          "steps": [
+            {
+              "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00001",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 440,
+                  "y": 320,
+                  "regionId": "coast"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "work-coast-0001",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00001",
+                "position:npc-00001",
+                "target:work-coast-0001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00001",
+                "type": "work",
+                "targetId": "work-coast-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+            "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00001",
+                "type": "work",
+                "targetId": "work-coast-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00001:intent:16",
+              "outcome": "deduplicated"
+            }
+          ]
+        },
+        {
+          "lastDecisionAt": 1870,
+          "steps": [
+            {
+              "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00001",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 440,
+                  "y": 320,
+                  "regionId": "coast"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "work-coast-0001",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00001",
+                "position:npc-00001",
+                "target:work-coast-0001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00001",
+                "type": "work",
+                "targetId": "work-coast-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+            "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00001",
+                "type": "work",
+                "targetId": "work-coast-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00001:intent:16",
+              "outcome": "deduplicated"
+            }
+          ]
+        },
+        {
+          "lastDecisionAt": 1890,
+          "steps": [
+            {
+              "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00001",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 440,
+                  "y": 320,
+                  "regionId": "coast"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "work-coast-0001",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00001",
+                "position:npc-00001",
+                "target:work-coast-0001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00001",
+                "type": "work",
+                "targetId": "work-coast-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+            "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00001",
+                "type": "work",
+                "targetId": "work-coast-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00001:intent:16",
+              "outcome": "deduplicated"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": {
+            "id": "[\"npc-00001\",\"routine\",\"eat\",null,null]",
+            "kind": "eat",
+            "request": {
+              "actorId": "npc-00001",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 108.3125,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "routine:npc-00001"
+            ],
+            "preparedAt": 1830,
+            "conditional": false
+          },
+          "evidence": [
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00001:intent:15",
+                "actorId": "npc-00001",
+                "type": "eat",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1830
+              }
+            },
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00001:intent:15",
+                "actorId": "npc-00001",
+                "type": "eat",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1830,
+                "startedAt": 1830
+              }
+            },
+            {
+              "at": 1850,
+              "intent": {
+                "id": "npc-00001:intent:15",
+                "actorId": "npc-00001",
+                "type": "eat",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1830,
+                "finishedAt": 1850
+              }
+            }
+          ],
+          "approach": null
+        },
+        {
+          "step": {
+            "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+            "kind": "travel",
+            "request": {
+              "actorId": "npc-00001",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "parentIntentId": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+              "purpose": "work",
+              "destination": {
+                "x": 440,
+                "y": 320,
+                "regionId": "coast"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "work-coast-0001",
+              "deadline": 2399
+            },
+            "dependencies": [
+              "shift:npc-00001",
+              "position:npc-00001",
+              "target:work-coast-0001"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          "evidence": [
+            {
+              "at": 1920,
+              "intent": {
+                "id": "npc-00001:intent:17",
+                "actorId": "npc-00001",
+                "type": "travel",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1920,
+                "targetId": "work-coast-0001",
+                "purpose": "work",
+                "parentIntentId": "npc-00001:intent:16"
+              }
+            },
+            {
+              "at": 1921,
+              "intent": {
+                "id": "npc-00001:intent:17",
+                "actorId": "npc-00001",
+                "type": "travel",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1920,
+                "targetId": "work-coast-0001",
+                "purpose": "work",
+                "parentIntentId": "npc-00001:intent:16",
+                "startedAt": 1921
+              }
+            },
+            {
+              "at": 1924,
+              "intent": {
+                "id": "npc-00001:intent:17",
+                "actorId": "npc-00001",
+                "type": "travel",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1920,
+                "targetId": "work-coast-0001",
+                "purpose": "work",
+                "parentIntentId": "npc-00001:intent:16",
+                "finishedAt": 1924
+              }
+            }
+          ],
+          "approach": {
+            "at": 1920,
+            "parentId": "npc-00001:intent:16",
+            "request": {
+              "actorId": "npc-00001",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 123.3,
+              "parentIntentId": "npc-00001:intent:16",
+              "purpose": "work",
+              "destination": {
+                "x": 440,
+                "y": 320,
+                "regionId": "coast"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "work-coast-0001",
+              "deadline": 2399
+            },
+            "reuse": {
+              "stepId": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]:approach",
+              "preparedAt": 1920
+            }
+          }
+        },
+        {
+          "step": {
+            "id": "[\"npc-00001\",\"routine\",\"work\",\"work-coast-0001\",null]",
+            "kind": "work",
+            "request": {
+              "actorId": "npc-00001",
+              "type": "work",
+              "targetId": "work-coast-0001",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "shift:npc-00001"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          "evidence": [
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00001:intent:16",
+                "actorId": "npc-00001",
+                "type": "work",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1830,
+                "targetId": "work-coast-0001"
+              }
+            },
+            {
+              "at": 1925,
+              "intent": {
+                "id": "npc-00001:intent:16",
+                "actorId": "npc-00001",
+                "type": "work",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1830,
+                "targetId": "work-coast-0001",
+                "startedAt": 1925
+              }
+            },
+            {
+              "at": 1985,
+              "intent": {
+                "id": "npc-00001:intent:16",
+                "actorId": "npc-00001",
+                "type": "work",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1830,
+                "targetId": "work-coast-0001",
+                "finishedAt": 1985
+              }
+            }
+          ],
+          "approach": null
+        }
+      ],
+      "verifiedTypes": [
+        "eat",
+        "travel",
+        "work"
+      ]
+    },
+    {
+      "actorId": "npc-00019",
+      "decision": {
+        "lastDecisionAt": 1830,
+        "steps": [
+          {
+            "id": "[\"npc-00019\",\"routine\",\"eat\",null,null]",
+            "kind": "eat",
+            "request": {
+              "actorId": "npc-00019",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 92.24,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "routine:npc-00019"
+            ],
+            "preparedAt": 1830,
+            "conditional": false
+          },
+          {
+            "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+            "kind": "travel",
+            "request": {
+              "actorId": "npc-00019",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "parentIntentId": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+              "purpose": "work",
+              "destination": {
+                "x": 2780,
+                "y": 790,
+                "regionId": "forest"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "industry:forestry",
+              "deadline": 2399
+            },
+            "dependencies": [
+              "shift:npc-00019",
+              "position:npc-00019",
+              "target:industry:forestry"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          {
+            "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]",
+            "kind": "work",
+            "request": {
+              "actorId": "npc-00019",
+              "type": "work",
+              "targetId": "industry:forestry",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "shift:npc-00019"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          }
+        ],
+        "reusedStepIds": [],
+        "changedStepIds": [],
+        "submissions": [
+          {
+            "submitted": {
+              "actorId": "npc-00019",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 92.24,
+              "interruptPolicy": "none"
+            },
+            "id": "npc-00019:intent:14",
+            "outcome": "created"
+          },
+          {
+            "submitted": {
+              "actorId": "npc-00019",
+              "type": "work",
+              "targetId": "industry:forestry",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "id": "npc-00019:intent:15",
+            "outcome": "created"
+          }
+        ]
+      },
+      "laterDecisions": [
+        {
+          "lastDecisionAt": 1850,
+          "steps": [
+            {
+              "id": "[\"npc-00019\",\"routine\",\"socialize\",\"npc-00020\",null]",
+              "kind": "socialize",
+              "request": {
+                "actorId": "npc-00019",
+                "type": "socialize",
+                "source": "routine",
+                "priorityTier": 2,
+                "utilityScore": 34.97204000000001,
+                "targetId": "npc-00020",
+                "interruptPolicy": "immediate"
+              },
+              "dependencies": [
+                "routine:npc-00019"
+              ],
+              "preparedAt": 1850,
+              "conditional": false
+            },
+            {
+              "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00019",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 2780,
+                  "y": 790,
+                  "regionId": "forest"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "industry:forestry",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00019",
+                "position:npc-00019",
+                "target:industry:forestry"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00019",
+                "type": "work",
+                "targetId": "industry:forestry",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00019"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+            "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00019",
+                "type": "socialize",
+                "source": "routine",
+                "priorityTier": 2,
+                "utilityScore": 34.97204000000001,
+                "targetId": "npc-00020",
+                "interruptPolicy": "immediate"
+              },
+              "id": "npc-00019:intent:16",
+              "outcome": "created"
+            },
+            {
+              "submitted": {
+                "actorId": "npc-00019",
+                "type": "work",
+                "targetId": "industry:forestry",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00019:intent:15",
+              "outcome": "deduplicated"
+            }
+          ]
+        },
+        {
+          "lastDecisionAt": 1880,
+          "steps": [
+            {
+              "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00019",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 2780,
+                  "y": 790,
+                  "regionId": "forest"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "industry:forestry",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00019",
+                "position:npc-00019",
+                "target:industry:forestry"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00019",
+                "type": "work",
+                "targetId": "industry:forestry",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00019"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+            "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00019",
+                "type": "work",
+                "targetId": "industry:forestry",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00019:intent:15",
+              "outcome": "deduplicated"
+            }
+          ]
+        },
+        {
+          "lastDecisionAt": 1900,
+          "steps": [
+            {
+              "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00019",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 2780,
+                  "y": 790,
+                  "regionId": "forest"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "industry:forestry",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00019",
+                "position:npc-00019",
+                "target:industry:forestry"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00019",
+                "type": "work",
+                "targetId": "industry:forestry",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00019"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+            "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00019",
+                "type": "work",
+                "targetId": "industry:forestry",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00019:intent:15",
+              "outcome": "deduplicated"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": {
+            "id": "[\"npc-00019\",\"routine\",\"eat\",null,null]",
+            "kind": "eat",
+            "request": {
+              "actorId": "npc-00019",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 92.24,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "routine:npc-00019"
+            ],
+            "preparedAt": 1830,
+            "conditional": false
+          },
+          "evidence": [
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00019:intent:14",
+                "actorId": "npc-00019",
+                "type": "eat",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1830
+              }
+            },
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00019:intent:14",
+                "actorId": "npc-00019",
+                "type": "eat",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1830,
+                "startedAt": 1830
+              }
+            },
+            {
+              "at": 1850,
+              "intent": {
+                "id": "npc-00019:intent:14",
+                "actorId": "npc-00019",
+                "type": "eat",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1830,
+                "finishedAt": 1850
+              }
+            }
+          ],
+          "approach": null
+        },
+        {
+          "step": {
+            "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+            "kind": "travel",
+            "request": {
+              "actorId": "npc-00019",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "parentIntentId": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+              "purpose": "work",
+              "destination": {
+                "x": 2780,
+                "y": 790,
+                "regionId": "forest"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "industry:forestry",
+              "deadline": 2399
+            },
+            "dependencies": [
+              "shift:npc-00019",
+              "position:npc-00019",
+              "target:industry:forestry"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          "evidence": [
+            {
+              "at": 1920,
+              "intent": {
+                "id": "npc-00019:intent:17",
+                "actorId": "npc-00019",
+                "type": "travel",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1920,
+                "targetId": "industry:forestry",
+                "purpose": "work",
+                "parentIntentId": "npc-00019:intent:15"
+              }
+            },
+            {
+              "at": 1921,
+              "intent": {
+                "id": "npc-00019:intent:17",
+                "actorId": "npc-00019",
+                "type": "travel",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1920,
+                "targetId": "industry:forestry",
+                "purpose": "work",
+                "parentIntentId": "npc-00019:intent:15",
+                "startedAt": 1921
+              }
+            },
+            {
+              "at": 1964,
+              "intent": {
+                "id": "npc-00019:intent:17",
+                "actorId": "npc-00019",
+                "type": "travel",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1920,
+                "targetId": "industry:forestry",
+                "purpose": "work",
+                "parentIntentId": "npc-00019:intent:15",
+                "finishedAt": 1964
+              }
+            }
+          ],
+          "approach": {
+            "at": 1920,
+            "parentId": "npc-00019:intent:15",
+            "request": {
+              "actorId": "npc-00019",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 112.65,
+              "parentIntentId": "npc-00019:intent:15",
+              "purpose": "work",
+              "destination": {
+                "x": 2780,
+                "y": 790,
+                "regionId": "forest"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "industry:forestry",
+              "deadline": 2399
+            },
+            "reuse": {
+              "stepId": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]:approach",
+              "preparedAt": 1920
+            }
+          }
+        },
+        {
+          "step": {
+            "id": "[\"npc-00019\",\"routine\",\"work\",\"industry:forestry\",null]",
+            "kind": "work",
+            "request": {
+              "actorId": "npc-00019",
+              "type": "work",
+              "targetId": "industry:forestry",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "shift:npc-00019"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          "evidence": [
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00019:intent:15",
+                "actorId": "npc-00019",
+                "type": "work",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1830,
+                "targetId": "industry:forestry"
+              }
+            },
+            {
+              "at": 1965,
+              "intent": {
+                "id": "npc-00019:intent:15",
+                "actorId": "npc-00019",
+                "type": "work",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1830,
+                "targetId": "industry:forestry",
+                "startedAt": 1965
+              }
+            },
+            {
+              "at": 2025,
+              "intent": {
+                "id": "npc-00019:intent:15",
+                "actorId": "npc-00019",
+                "type": "work",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1830,
+                "targetId": "industry:forestry",
+                "finishedAt": 2025
+              }
+            }
+          ],
+          "approach": null
+        }
+      ],
+      "verifiedTypes": [
+        "eat",
+        "travel",
+        "work"
+      ]
+    },
+    {
+      "actorId": "npc-00028",
+      "decision": {
+        "lastDecisionAt": 1830,
+        "steps": [
+          {
+            "id": "[\"npc-00028\",\"routine\",\"eat\",null,null]",
+            "kind": "eat",
+            "request": {
+              "actorId": "npc-00028",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 110,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "routine:npc-00028"
+            ],
+            "preparedAt": 1830,
+            "conditional": false
+          },
+          {
+            "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+            "kind": "travel",
+            "request": {
+              "actorId": "npc-00028",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "parentIntentId": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+              "purpose": "work",
+              "destination": {
+                "x": 4580,
+                "y": 320,
+                "regionId": "wetland"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "work-wetland-0001",
+              "deadline": 2399
+            },
+            "dependencies": [
+              "shift:npc-00028",
+              "position:npc-00028",
+              "target:work-wetland-0001"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          {
+            "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]",
+            "kind": "work",
+            "request": {
+              "actorId": "npc-00028",
+              "type": "work",
+              "targetId": "work-wetland-0001",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "shift:npc-00028"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          }
+        ],
+        "reusedStepIds": [],
+        "changedStepIds": [],
+        "submissions": [
+          {
+            "submitted": {
+              "actorId": "npc-00028",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 110,
+              "interruptPolicy": "none"
+            },
+            "id": "npc-00028:intent:14",
+            "outcome": "created"
+          },
+          {
+            "submitted": {
+              "actorId": "npc-00028",
+              "type": "work",
+              "targetId": "work-wetland-0001",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "id": "npc-00028:intent:15",
+            "outcome": "created"
+          }
+        ]
+      },
+      "laterDecisions": [
+        {
+          "lastDecisionAt": 1850,
+          "steps": [
+            {
+              "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00028",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 4580,
+                  "y": 320,
+                  "regionId": "wetland"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "work-wetland-0001",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00028",
+                "position:npc-00028",
+                "target:work-wetland-0001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00028",
+                "type": "work",
+                "targetId": "work-wetland-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00028"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+            "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00028",
+                "type": "work",
+                "targetId": "work-wetland-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00028:intent:15",
+              "outcome": "deduplicated"
+            }
+          ]
+        },
+        {
+          "lastDecisionAt": 1875,
+          "steps": [
+            {
+              "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00028",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 4580,
+                  "y": 320,
+                  "regionId": "wetland"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "work-wetland-0001",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00028",
+                "position:npc-00028",
+                "target:work-wetland-0001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00028",
+                "type": "work",
+                "targetId": "work-wetland-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00028"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+            "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00028",
+                "type": "work",
+                "targetId": "work-wetland-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00028:intent:15",
+              "outcome": "deduplicated"
+            }
+          ]
+        },
+        {
+          "lastDecisionAt": 1900,
+          "steps": [
+            {
+              "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+              "kind": "travel",
+              "request": {
+                "actorId": "npc-00028",
+                "type": "travel",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "parentIntentId": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+                "purpose": "work",
+                "destination": {
+                  "x": 4580,
+                  "y": 320,
+                  "regionId": "wetland"
+                },
+                "interruptPolicy": "safe",
+                "targetId": "work-wetland-0001",
+                "deadline": 2399
+              },
+              "dependencies": [
+                "shift:npc-00028",
+                "position:npc-00028",
+                "target:work-wetland-0001"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            },
+            {
+              "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]",
+              "kind": "work",
+              "request": {
+                "actorId": "npc-00028",
+                "type": "work",
+                "targetId": "work-wetland-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "dependencies": [
+                "shift:npc-00028"
+              ],
+              "preparedAt": 1830,
+              "conditional": true
+            }
+          ],
+          "reusedStepIds": [
+            "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+            "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]"
+          ],
+          "changedStepIds": [],
+          "submissions": [
+            {
+              "submitted": {
+                "actorId": "npc-00028",
+                "type": "work",
+                "targetId": "work-wetland-0001",
+                "source": "routine",
+                "priorityTier": 4,
+                "utilityScore": 100,
+                "earliestStart": 1920,
+                "deadline": 2399,
+                "interruptPolicy": "none"
+              },
+              "id": "npc-00028:intent:15",
+              "outcome": "deduplicated"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": {
+            "id": "[\"npc-00028\",\"routine\",\"eat\",null,null]",
+            "kind": "eat",
+            "request": {
+              "actorId": "npc-00028",
+              "type": "eat",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 110,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "routine:npc-00028"
+            ],
+            "preparedAt": 1830,
+            "conditional": false
+          },
+          "evidence": [
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00028:intent:14",
+                "actorId": "npc-00028",
+                "type": "eat",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1830
+              }
+            },
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00028:intent:14",
+                "actorId": "npc-00028",
+                "type": "eat",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1830,
+                "startedAt": 1830
+              }
+            },
+            {
+              "at": 1850,
+              "intent": {
+                "id": "npc-00028:intent:14",
+                "actorId": "npc-00028",
+                "type": "eat",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1830,
+                "finishedAt": 1850
+              }
+            }
+          ],
+          "approach": null
+        },
+        {
+          "step": {
+            "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+            "kind": "travel",
+            "request": {
+              "actorId": "npc-00028",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "parentIntentId": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+              "purpose": "work",
+              "destination": {
+                "x": 4580,
+                "y": 320,
+                "regionId": "wetland"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "work-wetland-0001",
+              "deadline": 2399
+            },
+            "dependencies": [
+              "shift:npc-00028",
+              "position:npc-00028",
+              "target:work-wetland-0001"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          "evidence": [
+            {
+              "at": 1920,
+              "intent": {
+                "id": "npc-00028:intent:16",
+                "actorId": "npc-00028",
+                "type": "travel",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1920,
+                "targetId": "work-wetland-0001",
+                "purpose": "work",
+                "parentIntentId": "npc-00028:intent:15"
+              }
+            },
+            {
+              "at": 1921,
+              "intent": {
+                "id": "npc-00028:intent:16",
+                "actorId": "npc-00028",
+                "type": "travel",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1920,
+                "targetId": "work-wetland-0001",
+                "purpose": "work",
+                "parentIntentId": "npc-00028:intent:15",
+                "startedAt": 1921
+              }
+            },
+            {
+              "at": 1925,
+              "intent": {
+                "id": "npc-00028:intent:16",
+                "actorId": "npc-00028",
+                "type": "travel",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1920,
+                "targetId": "work-wetland-0001",
+                "purpose": "work",
+                "parentIntentId": "npc-00028:intent:15",
+                "finishedAt": 1925
+              }
+            }
+          ],
+          "approach": {
+            "at": 1920,
+            "parentId": "npc-00028:intent:15",
+            "request": {
+              "actorId": "npc-00028",
+              "type": "travel",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "parentIntentId": "npc-00028:intent:15",
+              "purpose": "work",
+              "destination": {
+                "x": 4580,
+                "y": 320,
+                "regionId": "wetland"
+              },
+              "interruptPolicy": "safe",
+              "targetId": "work-wetland-0001",
+              "deadline": 2399
+            },
+            "reuse": {
+              "stepId": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]:approach",
+              "preparedAt": 1830
+            }
+          }
+        },
+        {
+          "step": {
+            "id": "[\"npc-00028\",\"routine\",\"work\",\"work-wetland-0001\",null]",
+            "kind": "work",
+            "request": {
+              "actorId": "npc-00028",
+              "type": "work",
+              "targetId": "work-wetland-0001",
+              "source": "routine",
+              "priorityTier": 4,
+              "utilityScore": 100,
+              "earliestStart": 1920,
+              "deadline": 2399,
+              "interruptPolicy": "none"
+            },
+            "dependencies": [
+              "shift:npc-00028"
+            ],
+            "preparedAt": 1830,
+            "conditional": true
+          },
+          "evidence": [
+            {
+              "at": 1830,
+              "intent": {
+                "id": "npc-00028:intent:15",
+                "actorId": "npc-00028",
+                "type": "work",
+                "source": "routine",
+                "state": "planned",
+                "createdAt": 1830,
+                "targetId": "work-wetland-0001"
+              }
+            },
+            {
+              "at": 1926,
+              "intent": {
+                "id": "npc-00028:intent:15",
+                "actorId": "npc-00028",
+                "type": "work",
+                "source": "routine",
+                "state": "active",
+                "createdAt": 1830,
+                "targetId": "work-wetland-0001",
+                "startedAt": 1926
+              }
+            },
+            {
+              "at": 1986,
+              "intent": {
+                "id": "npc-00028:intent:15",
+                "actorId": "npc-00028",
+                "type": "work",
+                "source": "routine",
+                "state": "completed",
+                "createdAt": 1830,
+                "targetId": "work-wetland-0001",
+                "finishedAt": 1986
+              }
+            }
+          ],
+          "approach": null
+        }
+      ],
+      "verifiedTypes": [
+        "eat",
+        "travel",
+        "work"
+      ]
+    }
+  ],
+  "actorsWithDecisions": 30,
+  "actorsWithChangedDependencies": 28
+}
