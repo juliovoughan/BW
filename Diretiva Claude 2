@@ -1,0 +1,87 @@
+# Goal 14.3 — Universal Heterogeneous Action Queue
+
+Destino sugerido: `artifacts/phases/phase-14/14.3-action-queue/DIRETIVA_14.3.md`
+
+> **Executar exclusivamente a Etapa 14.3, após autorização explícita do utilizador.** O `EXECUTION_PROTOCOL.md` prevalece em tudo o que não estiver aqui. Não iniciar a 14.4.
+
+## 0. Pré-condições
+
+- Baseline de código: runtime `c9aae26` (candidata final da 14.2). Confirmar árvore limpa e `npm run check` verde antes de começar.
+- Ler: `MASTER_PLAN.md` (14.3), `REQUIREMENTS.md` (`BW14-QUEUE-001` a `004`), `14.0-audit/action-queue-audit.md`, `14.2-stabilization/handoff-14.3.md` e `14.2-stabilization/review-for-claude.md`.
+- **A onda de fome dos dias 3 a 7 a 3.000 habitantes está fora do escopo.** A revisão externa da 14.2 levantou a hipótese de arranque a frio da economia (stock doméstico esgotado no dia 2, produção abaixo do consumo até ao dia 5), ainda por diagnosticar. Não alterar produção, stock inicial, preços, fisiologia, inundação nem horários. Se o utilizador autorizar antes uma etapa de diagnóstico (14.2b), ela corre primeiro e esta diretiva aguarda. Não iniciar a 14.2b por iniciativa própria.
+
+## 1. Escopo
+
+Requisitos obrigatórios: `BW14-QUEUE-001`, `002`, `003`, `004`.
+
+Ponto de partida (auditoria 14.0):
+
+- A fila aceita oito tipos de ação, até oito entradas, uma ativa. O planeador populacional só cria ofertas imediatas (0 a 2 por ciclo).
+- A sequência autónoma futura e heterogénea está `ABSENT`. A cache derivada de profundidade 1/3/5 só reconstrói janelas `work`.
+- `eat → work → buy-food → travel` só existe como fixture de teste.
+
+## 2. Ordem de trabalho
+
+**A. `BW14-QUEUE-004` primeiro.** Reproduzido ao minuto 421 (`queue-retention.json`): uma compra concluída e debitada perde a referência ao admitir a oitava ação. Corrigir com teste que falha antes e passa depois, usando um chamador real. Exigir: resultado referenciado preservado (ou equivalente canónico), efeito único, admissão não bloqueada. Testar pressão de capacidade e save/load com fila cheia.
+
+**B. Desenho curto em `queue-design.md`.** Decidir e registar em `DECISIONS.md` como proposta:
+
+1. quem forma a sequência: a política atual (Utility AI e PNS), a produzir vários passos de uma vez, sem novas regras de decisão;
+2. o que é canónico (intenções admitidas, execução) e o que é derivado (passos futuros não admitidos);
+3. como se invalida só parte da sequência (dependências indexadas);
+4. como as duas profundidades, comportamental e computacional, se configuram separadas.
+
+Fazer commit intermédio depois de A e B, para revisão externa, e continuar sem esperar, salvo bloqueio.
+
+**C. Implementação em modo de equivalência.** Com profundidade comportamental igual à atual (um passo), o mecanismo novo tem de dar o mesmo estado canónico (SHA-256, RNG, scheduler) que o runtime da 14.2.
+
+**D. Profundidade comportamental maior que 1, como experiência separada.** Comparar 1, 3 e 5. As sequências vêm da política atual. Adotar uma profundidade como padrão é decisão do utilizador. Reportar efeitos em fome, ARP e viagens úteis como efeito comportamental, nunca como correção alimentar.
+
+**E. Rastreio real.** Pelo menos uma cadeia autónoma (não fixture) com três ou mais tipos, por exemplo comer → deslocar → trabalhar → comprar, num runtime real, com IDs, reutilização entre decisões e revalidação local.
+
+**F. Continuidade.** Restaurar a meio de uma sequência (ação admitida em curso e passos futuros) e provar execução exatamente uma vez e igualdade de bytes depois da retoma.
+
+## 3. Critérios de aceitação
+
+| Requisito | Critério |
+| --- | --- |
+| `QUEUE-001` | Cadeia autónoma de pelo menos 3 tipos. Reutilização medida como decisões que aproveitam passos já preparados sobre decisões totais (não só acertos da janela `work`). `VERIFIED` só com percurso autónomo |
+| `QUEUE-002` | Seleção comportamental separada da capacidade de cache. Com política fixa, profundidade computacional 1/3/5, cache vazio, desligado e limpo a meio dão o mesmo SHA-256 canónico. Reinício sem perder execução nem compromisso |
+| `QUEUE-003` | Prioridade, elegibilidade, deduplicação, suspensão e filhos verificados. Uma mudança local reavalia só os passos dependentes: medir passos reavaliados por mudança contra o tamanho da sequência |
+| `QUEUE-004` | Como na etapa A |
+
+Invariantes obrigatórios, sem exceções por ganho estatístico: os contratos do `handoff-14.3.md` (quantidade explícita como limite, revalidação PNS, reserva distinta de posse, orçamento, alcance, FEFO, pagamento único, suspensão com prazo ARP coordenado, `targetId` portável).
+
+Serialização, lição da 14.2: nenhum campo novo no estado portátil pode ser criado como `undefined` e preenchido depois. Incluir teste que restaura a meio e compara bytes. O formato novo tem versão e migração do v1.
+
+## 4. Matriz de ensaios mínima
+
+| Ensaio | Finalidade |
+| --- | --- |
+| 300 hab., 6 dias, 5 seeds | Modo de equivalência: igualdade canónica exata face à 14.2, com cache vazio, limpo e desligado |
+| 300 hab., restauro a meio de sequência | Etapa F |
+| 3.000 hab., 7 dias, seed histórica | Equivalência exata no modo de equivalência. Etapa D: uma execução por profundidade comportamental (1, 3, 5), só observação |
+
+Desempenho: execuções **sequenciais, sem sobreposição**. Na 14.2, dois braços com resultado idêntico diferiram 12% em CPU (28,34 contra 31,88 min) só por sobreposição. Nenhuma conclusão de CPU ou RSS com execuções sobrepostas. A 3.000 habitantes contar cerca de 4 a 4,5 min de CPU por dia simulado, ou seja, uns 30 min por braço em 7 dias.
+
+Na Etapa D, os limiares da `TEST_MATRIX.md` da 14.2 (como +10% em ARP total e pernas de compras) são gatilhos de revisão, com a regra de exceção por métricas normalizadas registada em `DECISIONS.md`. No modo de equivalência não há tolerância: a igualdade é exata.
+
+## 5. Fora do escopo
+
+Gestão de cache além do necessário (limites, rotação, corrupção e disco cheio são da 14.4), migração de bypasses (14.5), LOD (14.6), promoção do runtime padrão (14.8), qualquer alteração aos parâmetros do mundo acima, abrigo de emergência em Wetland, novas mecânicas, UI.
+
+## 6. Regras de execução (resumo)
+
+- Um objetivo por alteração, com teste que falha antes e passa depois.
+- Três abordagens improdutivas seguidas: bloquear, registar e seguir requisitos independentes.
+- Um requisito só é `VERIFIED` com percurso autónomo real. Fixture prova o despachante, não a geração.
+- Não declarar `COMPLETE` com requisito obrigatório `NOT_RUN` ou `BLOCKED`.
+- Não fazer commit de saves, checkpoints nem caches: só relatórios, manifestos, scripts e dados pequenos.
+
+## 7. Entrega
+
+Em `14.3-action-queue/`: `queue-design.md`, rastreio da cadeia autónoma, testes e resultados da retenção, resultados de equivalência, experiência de profundidade, `review-for-claude.md` e `handoff-14.4.md`.
+
+`review-for-claude.md` leva: SHA do commit e da baseline, matriz por seed, estado de cada requisito, números com comandos exatos para os reproduzir, e o que ficou `NOT_VERIFIED`. Atualizar `requirements.json`, `PROGRESS.md`, `DECISIONS.md` e `BLOCKERS.md`. Commit dedicado.
+
+O revisor externo vai verificar, em particular: que o rastreio é autónomo e não fixture, que a equivalência é exata e não aproximada, e que a Etapa D não foi usada para disfarçar a fome nem para mexer na economia.
