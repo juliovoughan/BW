@@ -1,6 +1,6 @@
 # 14.2 — Revisão técnica externa
 
-**Estado atual: PARTIAL, validação populacional em curso.** Aprovação externa pendente. O controlo é `4e41e247307bcb4fbff88925186d237998bc1c6c`, a primeira candidata é `ab59562bd0cfdd34e0582e80a0c44eaf17a10ea4` e a candidata que inclui a correção de continuidade é `c9aae2639fbb61797444c1e4bbf59358d93d3158`. As diretivas e o histórico de revisão GPT/Claude permanecem na raiz. [Desenho](experiment-design.md) · [Diretivas](../../../../Diretivas%20de%20revis%C3%A3o%20externa%20%28Claude%29)
+**Validação técnica COMPLETE.** Aprovação externa pendente. O controlo é `4e41e247307bcb4fbff88925186d237998bc1c6c`, a primeira candidata é `ab59562bd0cfdd34e0582e80a0c44eaf17a10ea4` e a candidata que inclui a correção de continuidade é `c9aae2639fbb61797444c1e4bbf59358d93d3158`. As diretivas e o histórico de revisão GPT/Claude permanecem na raiz. [Desenho](experiment-design.md) · [Diretivas](../../../../Diretivas%20de%20revis%C3%A3o%20externa%20%28Claude%29)
 
 ## Correção demonstrada
 
@@ -16,11 +16,11 @@ Em Wetland, a inundação bloqueou diretamente o acesso a despensas com alimento
 
 ## Evidência dirigida
 
-| Requisito | Estado dirigido | Prova |
+| Requisito | Estado para o escopo 14.2 | Prova |
 | --- | --- | --- |
-| BW14-FOOD-001 | Parcial | Diagnóstico focal Wetland e reprodução da retoma FEFO. Frequência da retoma indevida no ensaio urbano por verificar. |
-| BW14-FOOD-002 | Verificação dirigida | Quantidades 1/2/3 explícitas, comparação qualitativa 3→1, reduções por stock/capacidade/orçamento, conservação, FEFO, compra e consumo singular, continuidade portátil. |
-| BW14-ARP-002 | Verificação dirigida | Prazos, evento irrelevante, observação local, alternativa conhecida com movimento físico, prioridade 3 sem ARP, persistência e compra singular. |
+| BW14-FOOD-001 | VERIFIED | Diagnóstico focal Wetland, caso FEFO antes/depois, matriz comparável com metas aprovadas. A incidência populacional do caso limite continua por demonstrar. |
+| BW14-FOOD-002 | VERIFIED | Quantidades 1/2/3 explícitas, comparação qualitativa 3→1, reduções por stock/capacidade/orçamento, conservação, FEFO, compra e consumo singular, continuidade portátil. |
+| BW14-ARP-002 | VERIFIED | Prazos, retoma causal, alternativa conhecida com movimento físico, prioridade 3 sem ARP, persistência, compra singular e não regressão populacional. |
 | BW14-QUEUE-004 | Falha de retenção reproduzida | Na sonda, a meta de abastecimento completou após perder a referência porque já possuía o alimento adquirido. O reparo geral continua reservado à 14.3. |
 
 Os 40 testes dirigidos de recuperação e alimentação passaram com a primeira candidata. Os nove testes dirigidos de continuidade, objetivos e recuperação passaram com a revisão seguinte. Os pilotos compararam processos com observação compactada, paragem no dia 1 e retoma frente ao avanço contínuo sem observação. Os hashes, bytes e commits de checkpoint coincidiram nos pilotos de 20 residentes. [Piloto controlo](runner-pilot.json) · [Piloto da primeira candidata](candidate-pilot.json) · [Piloto da candidata final](candidate-final-pilot.json) · [Matriz](matrix.json) · [Fila](queue-retention.json)
@@ -97,6 +97,8 @@ O CPU de avanço foi 16,84 min no controlo e 15,87 min na candidata. Os picos RS
 As 14 execuções confirmaram 2.016 horas pós-origem. Todos os sete pares passaram no avaliador e as 124 verificações de gates tiveram estado `PASS`. Nenhuma exceção foi aplicada. Os invariantes de conservação e integridade passaram nas fronteiras de checkpoint, com hashes e proveniência no relatório estruturado. O efeito da correção FEFO foi demonstrado na regressão dirigida. Os ensaios da matriz não mostram uma redução agregada da fome ou das falhas ARP. [Estado por braço e gate](matrix-status.json) · [Séries horárias](final-matrix-hourly.jsonl.gz)
 
 Continuam `NOT_VERIFIED` a identidade física dos bloqueios ARP históricos sem rastreio, uma ligação individual de cada compra a uma refeição e o cumprimento de todos os segmentos de trabalho. O avaliador guarda separadamente as ligações que consegue comprovar. Os 10% de recuperação são uma métrica diagnóstica e nenhuma alteração à política foi aplicada para deslocar os resultados.
+
+Os quatro checkpoints urbanos terminais foram lidos integralmente e coincidiram em SHA-256, relógio e tamanho. Na candidata histórica, um processo novo restaurou o checkpoint do dia 4 e avançou 24 horas sem observador. No dia 5 reproduziu os 134.921.408 bytes e o SHA-256 `b772cfea86304b3e44fc3772808c313458d88dee82d36fca70ace8b851c340f3` da execução observada. O formato inclui estado mundial, RNG e scheduler. A verificação final do avaliador e do repositório passou com 776 testes em 121 ficheiros. [Restauros](urban-final-readback.jsonl) · [Replay urbano](urban-candidate-day4-5-restart.jsonl) · [Verificação final](final-checks.log)
 
 ## Reprodução
 

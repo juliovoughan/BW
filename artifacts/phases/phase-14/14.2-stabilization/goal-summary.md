@@ -2,6 +2,8 @@
 
 As 14 execuções concluíram 2.016 horas pós-origem. Os sete pares passaram em 124 verificações numéricas, sem exceções. Os quatro checkpoints urbanos finais foram restaurados com igualdade exata de SHA-256, bytes, relógio e invariantes. [Estado por braço e gate](matrix-status.json) · [Restauros urbanos](urban-final-readback.jsonl) · [Relatório para revisão](review-for-claude.md)
 
+**Validação técnica COMPLETE em 30 de novembro de 2026.** A candidata histórica reproduziu o SHA-256 portátil do dia 5 após restauro separado do dia 4 e 24 horas de avanço sem observador. [Replay de 3.000 residentes](urban-candidate-day4-5-restart.jsonl)
+
 A verificação final terminou com 776 testes em 121 ficheiros. TypeScript, validação de conteúdo e build também passaram. [Log](final-checks.log)
 
 ## Alterações

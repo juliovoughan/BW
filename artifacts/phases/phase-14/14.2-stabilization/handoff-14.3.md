@@ -1,6 +1,6 @@
-# Preparação do handoff para 14.3
+# Handoff para 14.3
 
-A Etapa 14.3 depende do encerramento técnico da 14.2, da revisão das evidências e de autorização explícita. O estado de execução antes da autorização está nos registos da 14.2. [Relatório para revisão](review-for-claude.md) · [Progresso](../PROGRESS.md) · [Plano mestre](../MASTER_PLAN.md)
+A validação técnica da Etapa 14.2 encerrou. A revisão externa está pendente e a Etapa 14.3 aguarda autorização explícita. Usar como referência o runtime candidato `c9aae26` e os resultados emparelhados publicados. [Resumo](goal-summary.md) · [Relatório para revisão](review-for-claude.md) · [Plano mestre](../MASTER_PLAN.md)
 
 ## Contratos que a fila deverá preservar
 
