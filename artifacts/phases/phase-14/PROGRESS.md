@@ -95,3 +95,17 @@ node --import tsx tools/audit/phase142-matrix.ts \
 Os cinco pares finais de 300 habitantes confirmaram seis dias e os gates numéricos. Os totais de fome crítica, tentativas ARP falhadas e pernas de compras PNS coincidiram por seed. A retoma sem observador do dia 5 ao dia 6 do caso histórico da candidata reproduziu os SHA-256. À saída desta validação, o controlo urbano histórico seguia normalmente. [Resultados pequenos](14.2-stabilization/final-small-summary.json.gz) · [Prova de retoma](14.2-stabilization/final-small-restart.jsonl)
 
 O controlo histórico urbano reproduziu hora lógica, revisão mundial, bytes e SHA-256 nos seis checkpoints até ao dia 5 da 14.1. A primeira invocação terminou no limite de blocos planeado e o controlador confirmou a retoma em processo novo. O teste de produção e build encerrou com 775 testes aprovados. [Fidelidade ao controlo](14.2-stabilization/control-historical-equivalence.json) · [Fronteira do dia 5](14.2-stabilization/control-interim-day5.json) · [Verificação completa](14.2-stabilization/checks.log)
+
+**Retoma em 30 de novembro de 2026.** O controlo histórico estava `PASSED` no dia 7 e a candidata estava `INCOMPLETE` no dia 1. A tentativa da candidata tinha manifesto com checkpoint confirmado e ficheiro de início, sem recibo de fim. O identificador do boot mudou e o processo anterior já não existia. Não há prova da causa de término. Os manifestos e diários antigos foram preservados. A candidata retomou em novo processo com quatro blocos até ao dia 5, ponto de nova retoma até ao dia 7. A segunda seed iniciou o seu par independente. A execução usou duas CPUs permitidas distintas e a mesma cota do ambiente de 2 CPUs e 8 GiB, com braços sequenciais na segunda seed. Os tempos de parede e CPU entre condições de afinidade/concorrência diferentes são descritivos. O destino conserva 1,8 GiB livres à entrada.
+
+```sh
+cd /workspace/blackwater-engine
+export NODE_OPTIONS=--max-old-space-size=5120
+bw142_root=/workspace/phase14-runs/14.2
+taskset -c 1 node --import tsx tools/audit/phase142-matrix.ts \
+  --directory "$bw142_root/matrix-final" --control "$bw142_root/control-source" \
+  --candidate "$bw142_root/candidate-final-source" --scenario urban-historical
+taskset -c 2 node --import tsx tools/audit/phase142-matrix.ts \
+  --directory "$bw142_root/matrix-final" --control "$bw142_root/control-source" \
+  --candidate "$bw142_root/candidate-final-source" --scenario urban-second
+```
