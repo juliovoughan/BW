@@ -48,4 +48,25 @@ describe('Phase 14.2 comparison denominators', () => {
       pnsShopLegsWithExactPurchaseLink: 1, pnsShopExactLinkedPurchasedUnits: 2, shopLegsWithTemporalPurchaseLink: 1, edibleUnitsPurchased: 13 });
     expect(report.groups['full|town']?.buyerConcentration.purchasedUnits).toBe(13);
   });
+
+  it('links real eat recovery receipts to one uniquely matching failed purchase checkout', async () => {
+    const actorId = 'a', marketId = 'market', reason = 'ITEM_UNAVAILABLE';
+    const fail = (at: number, intentId: string, failureId: string, targetId = marketId) => ({
+      channel: 'arp-failure', at, observedAt: at, actorId, intentId, failureId, action: 'eat', reason, targetId,
+    });
+    const checkout = (at: number, intentId: string, suspensionReason = reason) => ({
+      channel: 'food-checkout-summary', at, observedAt: at, actorId, intentId, suspensionReason, marketId,
+    });
+    const events = [
+      fail(1, 'buy-1', 'failure-1'), checkout(1, 'buy-1'),
+      fail(2, 'buy-2', 'failure-2', 'other-market'), checkout(2, 'buy-2'),
+      fail(3, 'buy-3', 'failure-3'), checkout(3, 'buy-3', 'SHOP_CLOSED'),
+      fail(4, 'buy-4', 'failure-4'), checkout(4, 'buy-4'), checkout(4, 'buy-4'),
+      fail(5, 'buy-5', 'failure-5'), fail(5, 'buy-5', 'failure-6'), checkout(5, 'buy-5'),
+    ] as const satisfies readonly ReportEvent[];
+    const input = { manifest: { startTime: 0, boundary: { time: 1440 }, config: { durationMinutes: 1440 } },
+      async *rows() { yield* events; } } as unknown as Parameters<typeof reportEvents>[0];
+    const report = await reportEvents(input);
+    expect(report.groups.full?.totals).toMatchObject({ arpFailures: 6, checkoutCalls: 6, arpFailuresLinkedToUniqueCheckout: 1 });
+  });
 });

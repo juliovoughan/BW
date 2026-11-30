@@ -69,7 +69,8 @@ export async function reportEvents(evidence: Awaited<ReturnType<typeof confirmed
   const eventGroups = (day: number, region: string | null | undefined) => groupEntries(day, region).map(entry => entry.group);
   const scopeGroups = (event: ReportEvent, facility = false) => eventGroups(runDay(event.observedAt, start),
     facility ? event.populationObservation?.facilityRegionId : event.populationObservation?.actorRegionId);
-  const checkoutKey = (event: ReportEvent) => JSON.stringify([event.observedAt, event.actorId, event.intentId]);
+  const checkoutKey = (event: ReportEvent, marketId: string, reason: string) =>
+    JSON.stringify([event.observedAt, event.actorId, event.intentId, marketId, reason]);
 
   for await (const event of evidence.rows<ReportEvent>('events')) {
     if (lastEventAt !== event.observedAt) { duplicateGuard.clear(); lastEventAt = event.observedAt; }
@@ -138,7 +139,10 @@ export async function reportEvents(evidence: Awaited<ReturnType<typeof confirmed
       const key = JSON.stringify([actor, event.failureId]);
       assert(!failureIds.has(key), 'Duplicate committed ARP failure receipt');
       failureIds.add(key);
-      if (event.intentId && event.action === 'buy-food') use(checkoutScopedFailureKeys, checkoutKey(event), () => []).push(event);
+      // The action engine emits a failed purchase as recovery for the eat need.
+      if (event.intentId && event.action === 'eat' && event.targetId && event.reason) {
+        use(checkoutScopedFailureKeys, checkoutKey(event, event.targetId, event.reason), () => []).push(event);
+      }
       for (const group of scopeGroups(event)) {
         group.actorIds.add(actor);
         if (event.intentId) group.intentIds.add(JSON.stringify([actor, event.intentId]));
@@ -164,13 +168,15 @@ export async function reportEvents(evidence: Awaited<ReturnType<typeof confirmed
 
   for (const checkouts of checkoutsByActor.values()) {
     const matching = new Map<string, ReportEvent[]>();
-    for (const checkout of checkouts) use(matching, checkoutKey(checkout), () => []).push(checkout);
+    for (const checkout of checkouts) {
+      if (checkout.intentId && checkout.marketId && checkout.suspensionReason) {
+        use(matching, checkoutKey(checkout, checkout.marketId, checkout.suspensionReason), () => []).push(checkout);
+      }
+    }
     for (const [key, observed] of matching) {
       const failures = checkoutScopedFailureKeys.get(key);
-      if (!failures || observed.length !== 1) continue;
-      // Association is scoped to a single observed checkout operation. This
-      // numerator does not include movement or other types of ARP failure.
-      for (const failure of failures) for (const group of scopeGroups(failure)) add(group.totals, 'arpFailuresLinkedToUniqueCheckout');
+      if (failures?.length !== 1 || observed.length !== 1) continue;
+      for (const group of scopeGroups(failures[0]!)) add(group.totals, 'arpFailuresLinkedToUniqueCheckout');
     }
   }
 
