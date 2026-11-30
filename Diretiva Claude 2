@@ -85,3 +85,53 @@ Em `14.3-action-queue/`: `queue-design.md`, rastreio da cadeia autónoma, testes
 `review-for-claude.md` leva: SHA do commit e da baseline, matriz por seed, estado de cada requisito, números com comandos exatos para os reproduzir, e o que ficou `NOT_VERIFIED`. Atualizar `requirements.json`, `PROGRESS.md`, `DECISIONS.md` e `BLOCKERS.md`. Commit dedicado.
 
 O revisor externo vai verificar, em particular: que o rastreio é autónomo e não fixture, que a equivalência é exata e não aproximada, e que a Etapa D não foi usada para disfarçar a fome nem para mexer na economia.
+## 8. Revisão GPT — adendos antes da execução
+
+A diretiva está aprovada como base, com os adendos abaixo. Eles não ampliam a 14.3 para outros domínios; fecham ambiguidades de persistência e de semântica exatamente-uma-vez que podem produzir um falso gate de equivalência.
+
+### 8.1 Equivalência exata versus a correção de `QUEUE-004`
+
+Há uma distinção obrigatória entre **equivalência do novo mecanismo de profundidade** e **divergência deliberada causada pelo reparo de retenção**. O runtime 14.2 contém o defeito reproduzido em `queue-retention.json`: uma referência viva pode apontar para um resultado terminal que foi removido ao admitir a oitava entrada. Se a 14.3 preservar corretamente esse resultado, exigir byte/SHA idêntico ao baseline justamente num percurso que aciona o defeito seria exigir a reprodução do bug.
+
+- Em execuções onde `QUEUE-004` não é acionado, profundidade comportamental 1 e mudanças puramente computacionais exigem igualdade exata de bytes/SHA, RNG e scheduler face ao runtime 14.2.
+- Se um braço divergir porque o novo contrato retém um resultado ainda referenciado, classificar a divergência explicitamente como `QUEUE-004`, provar que **world/economia/efeitos/RNG/scheduler** permanecem equivalentes e demonstrar que a diferença portátil fica restrita ao estado de retenção necessário. Não conceder exceção genérica a outras diferenças.
+- Depois de todos os consumidores reconhecerem o resultado e ele se tornar podável, verificar se o estado candidato converge para a mesma projeção canónica quando isso for semanticamente possível.
+- O relatório deve dizer quais braços atingiram o caso `QUEUE-004`; não aceitar “hash diferente por causa da correção” sem localizar o primeiro byte/objeto divergente.
+
+### 8.2 Ciclo de vida do resultado terminal referenciado
+
+Antes do patch de A, definir em `queue-design.md` quem **possui** um resultado concluído e quando ele pode ser removido. A correção não pode trocar perda prematura por retenção ilimitada.
+
+Exigir pelo menos estas propriedades:
+
+1. um resultado terminal referenciado não pode ser expulso apenas porque a fila atingiu capacidade;
+2. a admissão de uma nova ação não pode depender de apagar silenciosamente um resultado ainda necessário;
+3. cada consumidor/referência tem uma condição observável de conclusão/acknowledgement; só depois dela o resultado pode ficar elegível para poda;
+4. save/load conserva referências e acknowledgement sem duplicar o efeito;
+5. após a última referência, a poda é limitada e demonstrável — medir também que resultados terminais não crescem sem limite num ensaio prolongado razoável da própria 14.3.
+
+A implementação pode usar retenção na fila, armazenamento terminal separado, referência estável ou outro desenho, desde que preserve estes contratos. Não escolher a estrutura antes do desenho.
+
+### 8.3 Gate de exactly-once em duas fronteiras de falha
+
+O restauro “a meio da sequência” de F é necessário, mas não cobre sozinho o pior caso. Para pelo menos uma ação com efeito económico real (preferencialmente a compra reproduzida em `QUEUE-004`), criar dois checkpoints controlados:
+
+- **Fronteira 1:** o efeito canónico já foi commitado (ex.: débito + posse), mas o consumidor ainda não reconheceu/processou o resultado;
+- **Fronteira 2:** o consumidor já reconheceu o resultado, mas a entrada terminal ainda não foi podada/compactada.
+
+Restaurar cada fronteira em processo novo e provar: um único débito, uma única transferência/efeito, nenhuma repetição do checkout, nenhuma perda da conclusão do objetivo, IDs/referências estáveis e continuação determinística. Este é o gate principal de `QUEUE-004`; um teste que só salva antes da execução não é suficiente.
+
+### 8.4 Estado derivado não deve forçar migração portátil sem necessidade
+
+A frase “o formato novo tem versão e migração do v1” deve ser tratada como **condicional**, não como obrigação de criar formato v2. O plano futuro ainda não admitido é classificado pela própria diretiva como derivado/reconstruível; logo, não deve entrar no save canónico apenas para facilitar cache ou profundidade computacional.
+
+- Se a solução 14.3 não adicionar estado canónico novo, preservar o formato portátil atual e provar reconstrução determinística do derivado.
+- Só criar nova versão/migração se um novo dado canónico for realmente indispensável (por exemplo, um contrato de acknowledgement que não possa ser representado pela estrutura existente).
+- Se houver v2, documentar por que o dado é canónico, migração v1→v2, idempotência da migração, leitura de save v1 e estabilidade de bytes após o primeiro upgrade. Não serializar `undefined` nem ordem dependente do caminho de execução.
+
+### 8.5 Revalidação localizada precisa preservar identidade e RNG
+
+Para `QUEUE-003`, além de medir “passos reavaliados / tamanho da sequência”, usar pelo menos um caso com duas dependências independentes. Mudar uma delas e provar que passos não dependentes preservam **ID, ordem, decisão já tomada e consumo de RNG**. A revalidação localizada não pode ser apenas uma reconstrução total que por acaso gere a mesma lista.
+
+Esses adendos devem aparecer no `queue-design.md` e nos gates/relatório da 14.3. Não autorizam 14.3 por si só; a autorização explícita do utilizador continua sendo a pré-condição de execução.
+
