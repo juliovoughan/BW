@@ -109,3 +109,5 @@ taskset -c 2 node --import tsx tools/audit/phase142-matrix.ts \
   --directory "$bw142_root/matrix-final" --control "$bw142_root/control-source" \
   --candidate "$bw142_root/candidate-final-source" --scenario urban-second
 ```
+
+A candidata histórica alcançou o dia 5 e retomou para os dias 6–7. As 120 observações horárias reproduzem os totais diários de fome e de estado terminal do controlo, incluindo 16.077/72.000 no dia 4 e 18.813/72.000 no dia 5. As 32.723 falhas ARP e as 23.287 repetições coincidem. O controlo de `phase13-wetland` confirmou os cinco dias e a candidata da mesma seed está em execução. [Fronteira intermédia](14.2-stabilization/historical-day5-interim.json)
