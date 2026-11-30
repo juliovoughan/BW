@@ -1,0 +1,648 @@
+{
+  "evidenceFormat": 1,
+  "requirement": "BW14-QUEUE-004",
+  "status": "PASSED",
+  "baselineRevision": "c9aae2639fbb61797444c1e4bbf59358d93d3158",
+  "candidateFileDigests": {
+    "packages/core/src/actions/model.ts": "56e243c63bb8ecf63173a78a33d74048da3fe11139a9ee6e617f032ea2044850",
+    "packages/core/src/actions/queue.ts": "4895f7ec4361897be897ecb6e522657bdc772cbe5272c8fff833de20f0aa2791",
+    "packages/core/src/actions/validation.ts": "4e04298e7f5b73146064eb2024859579189a8ba6071a70b82c0732f19a482dc9",
+    "packages/simulation/src/actions/engine.ts": "f4e0925c3d109a527b903ddc63540c3a8256e12547c8c7493978a5ca915b19e1",
+    "tools/audit/phase143-queue-retention.ts": "1f4b9021ac09bf4a72260a25cad515302f762466d17d049ebed385ac92c77311"
+  },
+  "scope": "Two complete scheduler callback boundaries at logical minute 421 with an autonomous paid checkout and controlled capacity pressure.",
+  "exactFirstDifference": {
+    "path": "world.citizens.npc-00003.actionQueue.intents",
+    "receipt": "npc-00003:intent:1",
+    "removeOnlyThisRecordToReproduceBaselineBytes": true,
+    "postPruningConverges": true
+  },
+  "baseline": {
+    "status": "PASSED",
+    "action": "prepare",
+    "processId": 15022,
+    "seed": "personal-goal-action-levels",
+    "legacyEviction": true,
+    "resultId": "npc-00003:intent:1",
+    "pressure": {
+      "admitted": "npc-00003:intent:9",
+      "physicalEntries": 8,
+      "rejectedAtLiveCapacity": true
+    },
+    "boundaries": {
+      "before-ack": {
+        "at": 421,
+        "goalStatus": "active",
+        "goalStep": 0,
+        "goalReference": "npc-00003:intent:1",
+        "stepStatus": "running",
+        "liveIntents": [
+          "npc-00003:intent:2",
+          "npc-00003:intent:3",
+          "npc-00003:intent:4",
+          "npc-00003:intent:5",
+          "npc-00003:intent:6",
+          "npc-00003:intent:7",
+          "npc-00003:intent:8",
+          "npc-00003:intent:9"
+        ],
+        "terminalIntents": [],
+        "retained": false,
+        "owned": 3,
+        "stock": 33,
+        "balance": 88718,
+        "marketBalance": 8640600,
+        "purchases": [
+          {
+            "id": "transaction:2",
+            "at": 421,
+            "from": "citizen:npc-00003",
+            "to": "business:work-coast-0001",
+            "amountCents": 600,
+            "reason": "Purchase: bread \u00d73 from work-coast-0001"
+          }
+        ],
+        "portableVersion": 1,
+        "bytes": 91596,
+        "sha256": "c39ac3d7f41f9e0a9ae9ce9a08a5b97e03dad5f25d65fee76450b2e3a90631f0",
+        "bytesWithoutResult": 91596,
+        "sha256WithoutResult": "c39ac3d7f41f9e0a9ae9ce9a08a5b97e03dad5f25d65fee76450b2e3a90631f0",
+        "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+        "schedulerSha256": "64231cbf1e389526cf9eef87d9ae8c60bf14b20632ecc3eba1bccbefc6e89282"
+      },
+      "after-ack": {
+        "at": 421,
+        "goalStatus": "completed",
+        "goalStep": 1,
+        "goalReference": "npc-00003:intent:1",
+        "stepStatus": "completed",
+        "liveIntents": [
+          "npc-00003:intent:2",
+          "npc-00003:intent:3",
+          "npc-00003:intent:4",
+          "npc-00003:intent:5",
+          "npc-00003:intent:6",
+          "npc-00003:intent:7",
+          "npc-00003:intent:8",
+          "npc-00003:intent:9"
+        ],
+        "terminalIntents": [],
+        "retained": false,
+        "owned": 3,
+        "stock": 33,
+        "balance": 88718,
+        "marketBalance": 8640600,
+        "purchases": [
+          {
+            "id": "transaction:2",
+            "at": 421,
+            "from": "citizen:npc-00003",
+            "to": "business:work-coast-0001",
+            "amountCents": 600,
+            "reason": "Purchase: bread \u00d73 from work-coast-0001"
+          }
+        ],
+        "portableVersion": 1,
+        "bytes": 91422,
+        "sha256": "7b170d32fab06a259a590016a19bb7689306386f63af5b687905ee3543dd9e31",
+        "bytesWithoutResult": 91422,
+        "sha256WithoutResult": "7b170d32fab06a259a590016a19bb7689306386f63af5b687905ee3543dd9e31",
+        "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+        "schedulerSha256": "c6412706847e9157785d1009ff0131eef6e264d359c3b448c52bcca608e6f92b"
+      }
+    },
+    "final": {
+      "at": 422,
+      "goalStatus": "completed",
+      "goalStep": 1,
+      "goalReference": "npc-00003:intent:1",
+      "stepStatus": "completed",
+      "liveIntents": [
+        "npc-00003:intent:2",
+        "npc-00003:intent:3",
+        "npc-00003:intent:4",
+        "npc-00003:intent:5",
+        "npc-00003:intent:6",
+        "npc-00003:intent:7",
+        "npc-00003:intent:8",
+        "npc-00003:intent:9"
+      ],
+      "terminalIntents": [],
+      "retained": false,
+      "owned": 3,
+      "stock": 33,
+      "balance": 88718,
+      "marketBalance": 8640599,
+      "purchases": [
+        {
+          "id": "transaction:2",
+          "at": 421,
+          "from": "citizen:npc-00003",
+          "to": "business:work-coast-0001",
+          "amountCents": 600,
+          "reason": "Purchase: bread \u00d73 from work-coast-0001"
+        }
+      ],
+      "portableVersion": 1,
+      "bytes": 92531,
+      "sha256": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+      "bytesWithoutResult": 92531,
+      "sha256WithoutResult": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+      "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+      "schedulerSha256": "0aead2224b124826bd3e929ac4e55de466456bc40c83c7a92dcea0962fe59ad5"
+    }
+  },
+  "candidate": {
+    "status": "PASSED",
+    "action": "prepare",
+    "processId": 15062,
+    "seed": "personal-goal-action-levels",
+    "legacyEviction": false,
+    "resultId": "npc-00003:intent:1",
+    "pressure": {
+      "admitted": "npc-00003:intent:9",
+      "physicalEntries": 9,
+      "rejectedAtLiveCapacity": true
+    },
+    "boundaries": {
+      "before-ack": {
+        "at": 421,
+        "goalStatus": "active",
+        "goalStep": 0,
+        "goalReference": "npc-00003:intent:1",
+        "stepStatus": "running",
+        "liveIntents": [
+          "npc-00003:intent:2",
+          "npc-00003:intent:3",
+          "npc-00003:intent:4",
+          "npc-00003:intent:5",
+          "npc-00003:intent:6",
+          "npc-00003:intent:7",
+          "npc-00003:intent:8",
+          "npc-00003:intent:9"
+        ],
+        "terminalIntents": [
+          "npc-00003:intent:1"
+        ],
+        "retained": true,
+        "owned": 3,
+        "stock": 33,
+        "balance": 88718,
+        "marketBalance": 8640600,
+        "purchases": [
+          {
+            "id": "transaction:2",
+            "at": 421,
+            "from": "citizen:npc-00003",
+            "to": "business:work-coast-0001",
+            "amountCents": 600,
+            "reason": "Purchase: bread \u00d73 from work-coast-0001"
+          }
+        ],
+        "portableVersion": 1,
+        "bytes": 91877,
+        "sha256": "81f21d3f4be9226efaf41387353393723d0e00302e7aff8ead9c07432171027d",
+        "bytesWithoutResult": 91596,
+        "sha256WithoutResult": "c39ac3d7f41f9e0a9ae9ce9a08a5b97e03dad5f25d65fee76450b2e3a90631f0",
+        "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+        "schedulerSha256": "64231cbf1e389526cf9eef87d9ae8c60bf14b20632ecc3eba1bccbefc6e89282"
+      },
+      "after-ack": {
+        "at": 421,
+        "goalStatus": "completed",
+        "goalStep": 1,
+        "goalReference": "npc-00003:intent:1",
+        "stepStatus": "completed",
+        "liveIntents": [
+          "npc-00003:intent:2",
+          "npc-00003:intent:3",
+          "npc-00003:intent:4",
+          "npc-00003:intent:5",
+          "npc-00003:intent:6",
+          "npc-00003:intent:7",
+          "npc-00003:intent:8",
+          "npc-00003:intent:9"
+        ],
+        "terminalIntents": [
+          "npc-00003:intent:1"
+        ],
+        "retained": true,
+        "owned": 3,
+        "stock": 33,
+        "balance": 88718,
+        "marketBalance": 8640600,
+        "purchases": [
+          {
+            "id": "transaction:2",
+            "at": 421,
+            "from": "citizen:npc-00003",
+            "to": "business:work-coast-0001",
+            "amountCents": 600,
+            "reason": "Purchase: bread \u00d73 from work-coast-0001"
+          }
+        ],
+        "portableVersion": 1,
+        "bytes": 91703,
+        "sha256": "93ea45c274786bbee48c646448ec600601464ca0b16f809e678f503f879b37ae",
+        "bytesWithoutResult": 91422,
+        "sha256WithoutResult": "7b170d32fab06a259a590016a19bb7689306386f63af5b687905ee3543dd9e31",
+        "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+        "schedulerSha256": "c6412706847e9157785d1009ff0131eef6e264d359c3b448c52bcca608e6f92b"
+      }
+    },
+    "final": {
+      "at": 422,
+      "goalStatus": "completed",
+      "goalStep": 1,
+      "goalReference": "npc-00003:intent:1",
+      "stepStatus": "completed",
+      "liveIntents": [
+        "npc-00003:intent:2",
+        "npc-00003:intent:3",
+        "npc-00003:intent:4",
+        "npc-00003:intent:5",
+        "npc-00003:intent:6",
+        "npc-00003:intent:7",
+        "npc-00003:intent:8",
+        "npc-00003:intent:9"
+      ],
+      "terminalIntents": [],
+      "retained": false,
+      "owned": 3,
+      "stock": 33,
+      "balance": 88718,
+      "marketBalance": 8640599,
+      "purchases": [
+        {
+          "id": "transaction:2",
+          "at": 421,
+          "from": "citizen:npc-00003",
+          "to": "business:work-coast-0001",
+          "amountCents": 600,
+          "reason": "Purchase: bread \u00d73 from work-coast-0001"
+        }
+      ],
+      "portableVersion": 1,
+      "bytes": 92531,
+      "sha256": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+      "bytesWithoutResult": 92531,
+      "sha256WithoutResult": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+      "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+      "schedulerSha256": "0aead2224b124826bd3e929ac4e55de466456bc40c83c7a92dcea0962fe59ad5"
+    }
+  },
+  "separateProcessRestores": {
+    "legacy": {
+      "before-ack": {
+        "status": "PASSED",
+        "action": "replay",
+        "boundary": "before-ack",
+        "processId": 15040,
+        "restored": {
+          "at": 421,
+          "goalStatus": "active",
+          "goalStep": 0,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "running",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [],
+          "retained": false,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640600,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 91596,
+          "sha256": "c39ac3d7f41f9e0a9ae9ce9a08a5b97e03dad5f25d65fee76450b2e3a90631f0",
+          "bytesWithoutResult": 91596,
+          "sha256WithoutResult": "c39ac3d7f41f9e0a9ae9ce9a08a5b97e03dad5f25d65fee76450b2e3a90631f0",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "64231cbf1e389526cf9eef87d9ae8c60bf14b20632ecc3eba1bccbefc6e89282"
+        },
+        "final": {
+          "at": 422,
+          "goalStatus": "completed",
+          "goalStep": 1,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "completed",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [],
+          "retained": false,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640599,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 92531,
+          "sha256": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "bytesWithoutResult": 92531,
+          "sha256WithoutResult": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "0aead2224b124826bd3e929ac4e55de466456bc40c83c7a92dcea0962fe59ad5"
+        }
+      },
+      "after-ack": {
+        "status": "PASSED",
+        "action": "replay",
+        "boundary": "after-ack",
+        "processId": 15051,
+        "restored": {
+          "at": 421,
+          "goalStatus": "completed",
+          "goalStep": 1,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "completed",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [],
+          "retained": false,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640600,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 91422,
+          "sha256": "7b170d32fab06a259a590016a19bb7689306386f63af5b687905ee3543dd9e31",
+          "bytesWithoutResult": 91422,
+          "sha256WithoutResult": "7b170d32fab06a259a590016a19bb7689306386f63af5b687905ee3543dd9e31",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "c6412706847e9157785d1009ff0131eef6e264d359c3b448c52bcca608e6f92b"
+        },
+        "final": {
+          "at": 422,
+          "goalStatus": "completed",
+          "goalStep": 1,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "completed",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [],
+          "retained": false,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640599,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 92531,
+          "sha256": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "bytesWithoutResult": 92531,
+          "sha256WithoutResult": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "0aead2224b124826bd3e929ac4e55de466456bc40c83c7a92dcea0962fe59ad5"
+        }
+      }
+    },
+    "candidate": {
+      "before-ack": {
+        "status": "PASSED",
+        "action": "replay",
+        "boundary": "before-ack",
+        "processId": 15080,
+        "restored": {
+          "at": 421,
+          "goalStatus": "active",
+          "goalStep": 0,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "running",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [
+            "npc-00003:intent:1"
+          ],
+          "retained": true,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640600,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 91877,
+          "sha256": "81f21d3f4be9226efaf41387353393723d0e00302e7aff8ead9c07432171027d",
+          "bytesWithoutResult": 91596,
+          "sha256WithoutResult": "c39ac3d7f41f9e0a9ae9ce9a08a5b97e03dad5f25d65fee76450b2e3a90631f0",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "64231cbf1e389526cf9eef87d9ae8c60bf14b20632ecc3eba1bccbefc6e89282"
+        },
+        "final": {
+          "at": 422,
+          "goalStatus": "completed",
+          "goalStep": 1,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "completed",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [],
+          "retained": false,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640599,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 92531,
+          "sha256": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "bytesWithoutResult": 92531,
+          "sha256WithoutResult": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "0aead2224b124826bd3e929ac4e55de466456bc40c83c7a92dcea0962fe59ad5"
+        }
+      },
+      "after-ack": {
+        "status": "PASSED",
+        "action": "replay",
+        "boundary": "after-ack",
+        "processId": 15091,
+        "restored": {
+          "at": 421,
+          "goalStatus": "completed",
+          "goalStep": 1,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "completed",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [
+            "npc-00003:intent:1"
+          ],
+          "retained": true,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640600,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 91703,
+          "sha256": "93ea45c274786bbee48c646448ec600601464ca0b16f809e678f503f879b37ae",
+          "bytesWithoutResult": 91422,
+          "sha256WithoutResult": "7b170d32fab06a259a590016a19bb7689306386f63af5b687905ee3543dd9e31",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "c6412706847e9157785d1009ff0131eef6e264d359c3b448c52bcca608e6f92b"
+        },
+        "final": {
+          "at": 422,
+          "goalStatus": "completed",
+          "goalStep": 1,
+          "goalReference": "npc-00003:intent:1",
+          "stepStatus": "completed",
+          "liveIntents": [
+            "npc-00003:intent:2",
+            "npc-00003:intent:3",
+            "npc-00003:intent:4",
+            "npc-00003:intent:5",
+            "npc-00003:intent:6",
+            "npc-00003:intent:7",
+            "npc-00003:intent:8",
+            "npc-00003:intent:9"
+          ],
+          "terminalIntents": [],
+          "retained": false,
+          "owned": 3,
+          "stock": 33,
+          "balance": 88718,
+          "marketBalance": 8640599,
+          "purchases": [
+            {
+              "id": "transaction:2",
+              "at": 421,
+              "from": "citizen:npc-00003",
+              "to": "business:work-coast-0001",
+              "amountCents": 600,
+              "reason": "Purchase: bread \u00d73 from work-coast-0001"
+            }
+          ],
+          "portableVersion": 1,
+          "bytes": 92531,
+          "sha256": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "bytesWithoutResult": 92531,
+          "sha256WithoutResult": "a693fae74d40c00e407a881d6055c673f1107a046102d527ce062fcfdea5915e",
+          "rngSha256": "a3633f5663e69e21d1bf167d0a41c62eeed80385cdad1821709ead51df9ddee6",
+          "schedulerSha256": "0aead2224b124826bd3e929ac4e55de466456bc40c83c7a92dcea0962fe59ad5"
+        }
+      }
+    }
+  }
+}

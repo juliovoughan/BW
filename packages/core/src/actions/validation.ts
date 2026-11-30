@@ -2,7 +2,7 @@ import type { WorldState } from '../model';
 import { finite, invariant, tick, validatePosition } from '../validation';
 import {
   ACTION_DEPENDENCY_KINDS, ACTION_INTERRUPT_POLICIES, ACTION_SOURCES, ACTION_STATES,
-  ACTION_SUSPENSION_REASONS, ACTION_TYPES, MAX_ACTION_DEPENDENCIES, MAX_ACTION_QUEUE,
+  ACTION_SUSPENSION_REASONS, ACTION_TYPES, MAX_ACTION_DEPENDENCIES, MAX_ACTION_QUEUE, MAX_RETAINED_ACTION_RESULTS,
   hasActionFoundation, type ActionIntent, type ActionQueue,
 } from './model';
 import { actionTerminal } from './queue';
@@ -99,15 +99,17 @@ function validateIntent(intent: ActionIntent, actorId: string, sequence: number,
 export function validateActionQueue(queue: ActionQueue, actorId: string, world: Pick<WorldState, 'simulationConfig' | 'regions' | 'time'>): void {
   invariant(hasActionFoundation(world.simulationConfig?.workload), 'Action queue requires an action foundation workload');
   shape(queue, QUEUE_FIELDS, 'action queue');
+  const limit = MAX_ACTION_QUEUE + (world.simulationConfig?.workload === 'phase13' ? MAX_RETAINED_ACTION_RESULTS : 0);
   invariant(queue.version === 1 && Number.isSafeInteger(queue.nextSequence) && queue.nextSequence > 0
-    && Array.isArray(queue.intents) && queue.intents.length <= MAX_ACTION_QUEUE, 'Invalid or oversized action queue');
+    && Array.isArray(queue.intents) && queue.intents.length <= limit, 'Invalid or oversized action queue');
   const rows = new Map<string, ActionIntent>();
   const children = new Map<string, string[]>();
-  let active = 0;
+  let active = 0, live = 0;
   for (const intent of queue.intents) {
     validateIntent(intent, actorId, queue.nextSequence, world);
     invariant(!rows.has(intent.id), 'Duplicate action intent ID');
     rows.set(intent.id, intent);
+    if (!actionTerminal(intent)) live++;
     if (intent.state === 'active') active++;
     if (intent.parentIntentId && !actionTerminal(intent)) {
       const siblings = children.get(intent.parentIntentId) ?? [];
@@ -117,6 +119,7 @@ export function validateActionQueue(queue: ActionQueue, actorId: string, world: 
     }
   }
   invariant(active <= 1, 'Only one action can be active per actor');
+  invariant(live <= MAX_ACTION_QUEUE, 'Too many live actions in one queue');
   for (const intent of queue.intents) {
     let parent = intent.parentIntentId;
     let depth = 0;

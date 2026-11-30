@@ -109,7 +109,7 @@ export class ActionEngine implements ActorActionRequests {
       if (input.actorId !== actorId) return { outcome: 'rejected' as const };
       const normalized = input.type === 'buy-food' && !input.targetId ? this.withMarket(citizen, input) : input;
       if (!normalized) return { outcome: 'rejected' as const };
-      const result = requestAction(queue, normalized, world.time);
+      const result = requestAction(queue, normalized, world.time, world);
       if (result.superseded) superseded++;
       queue = result.queue;
       return { outcome: result.outcome, ...(result.intent ? { intentId: result.intent.id } : {}) };
@@ -289,7 +289,7 @@ export class ActionEngine implements ActorActionRequests {
         return;
       }
       if (this.consolidate(citizen, queue, intent, target)) return;
-      const request = requestAction(queue, approachRequest(intent, target), now);
+      const request = requestAction(queue, approachRequest(intent, target), now, world);
       if (request.outcome === 'full') this.suspend(citizen, queue, intent, 'RESOURCE_RESERVED');
       else if (request.queue !== queue && this.commit(id, request.queue)) this.counters.intentsCreated++;
       return;
@@ -382,7 +382,7 @@ export class ActionEngine implements ActorActionRequests {
     if (!onward || detour.firstLeg.journey.eta + 3 + onward.durationMinutes > detour.stop.latestArrivalAt) return false;
     const shop = selected.type === 'buy-food' ? target : interactionTarget(world, citizen, buy);
     if (!shop) return false;
-    const child = requestAction(queue, approachRequest(buy, shop), now);
+    const child = requestAction(queue, approachRequest(buy, shop), now, world);
     if (child.outcome !== 'created' || !child.intent || !this.startJourney(citizen.id, child.queue, child.intent, detour.firstLeg)) return false;
     this.counters.intentsCreated++;
     this.tradeMetrics.consolidatedStarted++;
@@ -402,7 +402,7 @@ export class ActionEngine implements ActorActionRequests {
     if (!alternate) return false;
     const superseded = transitionAction(queue, intent.id, { state: 'superseded', attempted: true }, world.time);
     const request = requestAction(superseded, { actorId: citizen.id, type: intent.type, source: intent.source, priorityTier: intent.priorityTier,
-      utilityScore: intent.utilityScore, targetId: alternate.id, goodId: intent.goodId, quantity: intent.quantity, deadline: intent.deadline }, world.time);
+      utilityScore: intent.utilityScore, targetId: alternate.id, goodId: intent.goodId, quantity: intent.quantity, deadline: intent.deadline }, world.time, world);
     if (!request.intent || !this.commit(citizen.id, request.queue, observations)) return false;
     this.counters.intentsSuperseded++; this.counters.intentsCreated++; this.counters.partialReplans++; this.counters.replans++;
     return true;

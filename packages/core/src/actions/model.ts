@@ -3,6 +3,8 @@ import type { Position, Tick, WorldState } from '../model';
 import { FAILURE_REASONS } from '../recovery/model';
 
 export const MAX_ACTION_QUEUE = 8;
+/** At most one retained result for each of the eight persistent personal goals. */
+export const MAX_RETAINED_ACTION_RESULTS = 8;
 export const MAX_ACTION_DEPENDENCIES = 4;
 export const ACTION_TYPES = ['buy-food', 'eat', 'travel', 'work', 'rest', 'shelter', 'socialize', 'use-object'] as const;
 export const ACTION_SOURCES = ['routine', 'personal-goal', 'arp', 'pns', 'hbp', 'fps', 'utility-ai', 'social', 'employment', 'player', 'system'] as const;

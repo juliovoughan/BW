@@ -1,7 +1,7 @@
 import { compareActionPriority } from '../action-priority';
 import type { WorldState } from '../model';
 import {
-  MAX_ACTION_QUEUE,
+  MAX_ACTION_QUEUE, MAX_RETAINED_ACTION_RESULTS,
   type ActionDependency, type ActionIntent, type ActionQueue, type ActionRequest, type ActionTransition,
 } from './model';
 
@@ -11,6 +11,13 @@ export function createActionQueue(): ActionQueue {
 
 export function actionTerminal(intent: ActionIntent): boolean {
   return ['completed', 'failed', 'cancelled', 'superseded'].includes(intent.state);
+}
+
+function* currentGoalReferences(world: Pick<WorldState, 'autonomy'>, actorId: string): Iterable<string> {
+  for (const goal of Object.values(world.autonomy?.actors[actorId]?.goals ?? {})) {
+    const action = goal.plan[goal.step];
+    if ((goal.status === 'active' || goal.status === 'suspended') && action?.referenceId) yield action.referenceId;
+  }
 }
 
 /** Retain results still observed this tick, followed by any result that a live
@@ -26,10 +33,7 @@ export function pruneActionHistory(world: Pick<WorldState, 'time' | 'autonomy'>,
     if (intent.parentIntentId) retain(intent.parentIntentId);
     for (const dependency of intent.dependsOn ?? []) retain(dependency);
   };
-  for (const goal of Object.values(world.autonomy?.actors[actorId]?.goals ?? {})) {
-    const action = goal.plan[goal.step];
-    if ((goal.status === 'active' || goal.status === 'suspended') && action?.referenceId) retain(action.referenceId);
-  }
+  for (const id of currentGoalReferences(world, actorId)) retain(id);
   const blockedMarkets = queue.intents.some(intent => intent.type === 'buy-food' && !actionTerminal(intent));
   for (const intent of queue.intents) {
     if (!actionTerminal(intent) || intent.finishedAt === world.time
@@ -51,20 +55,45 @@ function matchesIntent(intent: ActionIntent, request: ActionRequest): boolean {
     && intent.destination.x === destination.x && intent.destination.y === destination.y;
 }
 
-function makeRoomFor(queue: ActionQueue, request: ActionRequest): { intents: ActionIntent[]; superseded?: ActionIntent } {
+type AdmissionWorld = Pick<WorldState, 'autonomy' | 'simulationConfig'>;
+
+function makeRoomFor(queue: ActionQueue, request: ActionRequest, world?: AdmissionWorld): { intents: ActionIntent[]; superseded?: ActionIntent } | undefined {
   const referenced = new Set(queue.intents.flatMap(intent => [...(intent.dependsOn ?? []), ...(intent.parentIntentId ? [intent.parentIntentId] : [])]));
   for (const id of request.dependsOn ?? []) referenced.add(id);
   if (request.parentIntentId) referenced.add(request.parentIntentId);
   const terminal = queue.intents.find(intent => actionTerminal(intent) && !referenced.has(intent.id));
-  if (terminal) return { intents: queue.intents.filter(intent => intent !== terminal) };
+  const goalReferences = world?.simulationConfig?.workload === 'phase13' && (terminal || queue.intents.length > MAX_ACTION_QUEUE)
+    ? new Set(currentGoalReferences(world, request.actorId)) : undefined;
+  // Keep the original admission order until it would evict a goal's result.
+  // After overflow, acknowledged rows can reclaim ordinary slots again.
+  const preserveResults = goalReferences && (queue.intents.length > MAX_ACTION_QUEUE || terminal && goalReferences.has(terminal.id));
+  let intents = queue.intents;
+  if (preserveResults) {
+    const retained = new Set(intents.filter(intent => actionTerminal(intent) && goalReferences.has(intent.id)));
+    let occupied = intents.length - retained.size;
+    const removed = new Set<ActionIntent>();
+    for (const intent of intents) {
+      if (removed.size && occupied < MAX_ACTION_QUEUE) break;
+      if (actionTerminal(intent) && !retained.has(intent) && !referenced.has(intent.id)) {
+        removed.add(intent);
+        occupied--;
+      }
+    }
+    if (removed.size) intents = intents.filter(intent => !removed.has(intent));
+    if (occupied < MAX_ACTION_QUEUE && intents.length < MAX_ACTION_QUEUE + MAX_RETAINED_ACTION_RESULTS) return { intents };
+    if (occupied !== MAX_ACTION_QUEUE) return undefined;
+  } else {
+    if (intents.length > MAX_ACTION_QUEUE) return undefined;
+    if (terminal) return { intents: intents.filter(intent => intent !== terminal) };
+  }
   // An overdue optional plan should not consume the last queue slot when a
   // vital action needs it. Keep active work and connected plans intact.
   let replaceable: ActionIntent | undefined;
-  if (request.priorityTier === 5) for (const intent of queue.intents) {
-    if (intent.priorityTier >= request.priorityTier || intent.state === 'active' || intent.parentIntentId || referenced.has(intent.id)) continue;
+  if (request.priorityTier === 5) for (const intent of intents) {
+    if (intent.priorityTier >= request.priorityTier || intent.state === 'active' || actionTerminal(intent) || intent.parentIntentId || referenced.has(intent.id)) continue;
     if (!replaceable || compareIntents(intent, replaceable) > 0) replaceable = intent;
   }
-  return replaceable ? { intents: queue.intents.filter(intent => intent !== replaceable), superseded: replaceable } : { intents: queue.intents };
+  return replaceable ? { intents: intents.filter(intent => intent !== replaceable), superseded: replaceable } : undefined;
 }
 
 export interface ActionRequestResult {
@@ -74,7 +103,7 @@ export interface ActionRequestResult {
   superseded?: ActionIntent;
 }
 
-export function requestAction(existing: ActionQueue | undefined, request: ActionRequest, now: number): ActionRequestResult {
+export function requestAction(existing: ActionQueue | undefined, request: ActionRequest, now: number, world?: AdmissionWorld): ActionRequestResult {
   const queue = existing ?? createActionQueue();
   const current = queue.intents.find(intent => !actionTerminal(intent) && matchesIntent(intent, request));
   if (current) {
@@ -84,8 +113,9 @@ export function requestAction(existing: ActionQueue | undefined, request: Action
     const upgraded = { ...current, priorityTier: request.priorityTier, utilityScore: request.utilityScore };
     return { queue: replace(queue, upgraded), intent: upgraded, outcome: 'deduplicated' };
   }
-  const { intents, superseded } = queue.intents.length >= MAX_ACTION_QUEUE ? makeRoomFor(queue, request) : { intents: queue.intents };
-  if (intents.length >= MAX_ACTION_QUEUE || queue.nextSequence >= Number.MAX_SAFE_INTEGER) return { queue, outcome: 'full' };
+  const space = queue.intents.length >= MAX_ACTION_QUEUE ? makeRoomFor(queue, request, world) : { intents: queue.intents };
+  if (!space || queue.nextSequence >= Number.MAX_SAFE_INTEGER) return { queue, outcome: 'full' };
+  const { intents, superseded } = space;
   const intent: ActionIntent = {
     ...structuredClone(request), id: `${request.actorId}:intent:${queue.nextSequence}`, state: 'planned',
     createdAt: now, attempts: 0, interruptPolicy: request.interruptPolicy ?? 'safe',
