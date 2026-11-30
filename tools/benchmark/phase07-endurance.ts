@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { availableParallelism, arch, cpus, platform, release } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { CheckpointStore, CheckpointCorruption, assertWorldIntegrity } from '@blackwater/core';
-import { createSimulation, Simulation, type SimulationWorkload } from '@blackwater/simulation';
+import { createSimulation, Simulation, type SimulationOptions, type SimulationWorkload } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
 import { NodeCheckpointStorage, nodeSha256 } from '../storage/node';
 import { GzipCheckpointStorage } from '../storage/gzip-checkpoint';
@@ -17,12 +17,14 @@ export const ENDURANCE_STATUSES = ['PASSED', 'FAILED_INTEGRITY', 'FAILED_RUNTIME
 export type EnduranceStatus = typeof ENDURANCE_STATUSES[number];
 type Provenance = Awaited<ReturnType<typeof sourceProvenance>>;
 type Totals = ReturnType<typeof conservedTotals>;
+export type EnduranceActionSequence = NonNullable<SimulationOptions['actionSequence']>;
 interface Configuration {
   seed: string; population: number; workload: SimulationWorkload;
   durationMinutes: number; blockMinutes: number; turnMinutes: number; segmentBytes: number;
   /** Absent in historical workloads; only explicit Phase09 choices are persisted. */
   recovery?: boolean;
   checkpointEncoding?: 'gzip-v1';
+  actionSequence?: EnduranceActionSequence;
 }
 export interface EnduranceBoundary {
   index: number; slot: string; commitId: string; time: number; revision: number;
@@ -40,6 +42,8 @@ export interface EnduranceOptions {
   durationMinutes?: number; blockMinutes?: number; turnMinutes?: number; segmentBytes?: number;
   /** Opt-in lossless storage encoding for new diagnostic runs only. */
   checkpointEncoding?: Configuration['checkpointEncoding'];
+  /** Experimental runtime selection, recorded in the run rather than portable state. */
+  actionSequence?: EnduranceActionSequence;
   /** Limits this invocation only; neither setting changes the persisted workload. */
   maxBlocks?: number; budgetMs?: number; signal?: AbortSignal;
   /** A proven signal receipt, supplied by the CLI handler. Unproven interruption remains INCOMPLETE. */
@@ -73,11 +77,17 @@ function configuration(options: Partial<Configuration>): Configuration {
     workload: options.workload ?? 'phase06', durationMinutes: options.durationMinutes ?? 30 * 1440,
     blockMinutes: options.blockMinutes ?? 1440, turnMinutes: options.turnMinutes ?? 60, segmentBytes: options.segmentBytes ?? 524288,
     ...(options.recovery !== undefined ? { recovery: options.recovery } : {}),
-    ...(options.checkpointEncoding !== undefined ? { checkpointEncoding: options.checkpointEncoding } : {}) };
+    ...(options.checkpointEncoding !== undefined ? { checkpointEncoding: options.checkpointEncoding } : {}),
+    ...(options.actionSequence !== undefined ? { actionSequence: options.actionSequence } : {}) };
   for (const key of ['population', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes'] as const) positive(config[key], key);
   if (!config.seed || !workloads.includes(config.workload) || config.segmentBytes < 1024 || config.segmentBytes > 64 * 1024 * 1024) throw new Error('Invalid endurance seed, workload or segment budget');
   if (config.recovery !== undefined && typeof config.recovery !== 'boolean') throw new Error('Invalid recovery configuration');
   if (config.checkpointEncoding !== undefined && config.checkpointEncoding !== 'gzip-v1') throw new Error('Invalid checkpoint encoding');
+  if (config.actionSequence !== undefined) {
+    const { behavioralDepth, computationalDepth, cacheMode } = config.actionSequence;
+    if (config.workload !== 'phase13' || ![1, 3, 5].includes(behavioralDepth) || ![1, 3, 5].includes(computationalDepth)
+      || cacheMode !== 'enabled' && cacheMode !== 'disabled') throw new Error('Invalid experimental action sequence configuration');
+  }
   return config;
 }
 async function optionalJson<T>(path: string): Promise<T | undefined> {
@@ -112,7 +122,7 @@ async function processOwner(pid: number): Promise<ProcessOwner & { exited?: true
   } catch { /* Unsupported process introspection falls back to conservative PID ownership. */ }
   return owner;
 }
-async function lockDirectory(directory: string): Promise<() => Promise<void>> {
+export async function acquireEnduranceDirectoryLock(directory: string): Promise<() => Promise<void>> {
   const path = join(directory, 'run.lock');
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -160,6 +170,12 @@ function assertResumeOptions(options: EnduranceOptions, config: Configuration): 
   for (const key of ['seed', 'population', 'workload', 'durationMinutes', 'blockMinutes', 'turnMinutes', 'segmentBytes', 'recovery', 'checkpointEncoding'] as const) {
     if (options[key] !== undefined && options[key] !== config[key]) throw new Error(`Resume configuration mismatch: ${key}; start a separate run for another workload`);
   }
+  if (options.actionSequence !== undefined) {
+    assert.deepEqual(options.actionSequence, config.actionSequence, 'Action sequence configuration changed before resume');
+  }
+}
+function actionSequenceOptions(config: Configuration) {
+  return config.actionSequence ? { actionSequence: config.actionSequence } : undefined;
 }
 async function digest(sim: Simulation) {
   const hash = createHash('sha256'), at = performance.now();
@@ -188,7 +204,7 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
   nonnegative(options.maxBlocks, 'maxBlocks'); nonnegative(options.budgetMs, 'budgetMs');
   const directory = dirname(await mutableReportOutput(join(resolve(options.directory), 'progress.json')));
   await mkdir(directory, { recursive: true });
-  const unlock = await lockDirectory(directory), attemptId = randomUUID(), attemptDirectory = join(directory, 'attempts', attemptId);
+  const unlock = await acquireEnduranceDirectoryLock(directory), attemptId = randomUUID(), attemptDirectory = join(directory, 'attempts', attemptId);
   await mkdir(attemptDirectory, { recursive: true });
   const started = performance.now(), startedAt = new Date().toISOString(), initialCpu = process.cpuUsage(), gc = observeGc();
   let sim: Simulation | undefined, profiler: EngineProfiler07 | undefined, manifest: EnduranceManifest | undefined, writableManifest = false, blocks = 0;
@@ -218,7 +234,7 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
       checkpoint = new CheckpointStore(adapter, nodeSha256, { cacheBytes: 0, maxSegmentBytes: config.segmentBytes });
       if (await adapter.active(manifest.boundary.slot) !== manifest.boundary.commitId) throw new IntegrityFailure('Confirmed checkpoint pointer is missing or changed');
       const loadAt = performance.now(), memoryBefore = memorySample(); options.diagnostics?.stage?.('load', 'before');
-      try { sim = await Simulation.fromCheckpoint(checkpoint, manifest.boundary.slot); }
+      try { sim = await Simulation.fromCheckpoint(checkpoint, manifest.boundary.slot, actionSequenceOptions(config)); }
       finally { options.diagnostics?.stage?.('load', 'after'); }
       await syncedJson(join(attemptDirectory, 'load.json'), { elapsedMs: performance.now() - loadAt, boundary: manifest.boundary, memoryBefore, memory: memorySample() }, true);
       if (!sim || sim.world.time !== manifest.boundary.time || sim.world.revision !== manifest.boundary.revision) throw new IntegrityFailure('Loaded checkpoint epoch differs from confirmed progress');
@@ -228,7 +244,7 @@ export async function runEndurance07(options: EnduranceOptions): Promise<Enduran
     } else {
       config = configuration(options); checkpoint = new CheckpointStore(adapter, nodeSha256, { cacheBytes: 0, maxSegmentBytes: config.segmentBytes });
       const at = performance.now(); sim = createSimulation({ seed: config.seed, population: config.population, workload: config.workload,
-        ...(config.recovery !== undefined ? { recovery: config.recovery } : {}) });
+        ...(config.recovery !== undefined ? { recovery: config.recovery } : {}), ...actionSequenceOptions(config) });
       initial = conservedTotals(sim.world); integrity(sim, initial);
       await syncedJson(join(attemptDirectory, 'initialization.json'), { elapsedMs: performance.now() - at, memory: memorySample() }, true);
     }

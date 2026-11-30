@@ -57,7 +57,8 @@ function matchesIntent(intent: ActionIntent, request: ActionRequest): boolean {
 
 type AdmissionWorld = Pick<WorldState, 'autonomy' | 'simulationConfig'>;
 
-function makeRoomFor(queue: ActionQueue, request: ActionRequest, world?: AdmissionWorld): { intents: ActionIntent[]; superseded?: ActionIntent } | undefined {
+function makeRoomFor(queue: ActionQueue, request: ActionRequest, world?: AdmissionWorld):
+  ({ intents: ActionIntent[] } & Pick<ActionRequestResult, 'superseded' | 'retainedResultId'>) | undefined {
   const referenced = new Set(queue.intents.flatMap(intent => [...(intent.dependsOn ?? []), ...(intent.parentIntentId ? [intent.parentIntentId] : [])]));
   for (const id of request.dependsOn ?? []) referenced.add(id);
   if (request.parentIntentId) referenced.add(request.parentIntentId);
@@ -66,7 +67,9 @@ function makeRoomFor(queue: ActionQueue, request: ActionRequest, world?: Admissi
     ? new Set(currentGoalReferences(world, request.actorId)) : undefined;
   // Keep the original admission order until it would evict a goal's result.
   // After overflow, acknowledged rows can reclaim ordinary slots again.
-  const preserveResults = goalReferences && (queue.intents.length > MAX_ACTION_QUEUE || terminal && goalReferences.has(terminal.id));
+  const retainedResultId = terminal && goalReferences?.has(terminal.id) ? terminal.id : undefined;
+  const preserveResults = goalReferences && (queue.intents.length > MAX_ACTION_QUEUE || retainedResultId !== undefined);
+  const retention = retainedResultId === undefined ? {} : { retainedResultId };
   let intents = queue.intents;
   if (preserveResults) {
     const retained = new Set(intents.filter(intent => actionTerminal(intent) && goalReferences.has(intent.id)));
@@ -80,7 +83,7 @@ function makeRoomFor(queue: ActionQueue, request: ActionRequest, world?: Admissi
       }
     }
     if (removed.size) intents = intents.filter(intent => !removed.has(intent));
-    if (occupied < MAX_ACTION_QUEUE && intents.length < MAX_ACTION_QUEUE + MAX_RETAINED_ACTION_RESULTS) return { intents };
+    if (occupied < MAX_ACTION_QUEUE && intents.length < MAX_ACTION_QUEUE + MAX_RETAINED_ACTION_RESULTS) return { intents, ...retention };
     if (occupied !== MAX_ACTION_QUEUE) return undefined;
   } else {
     if (intents.length > MAX_ACTION_QUEUE) return undefined;
@@ -93,7 +96,7 @@ function makeRoomFor(queue: ActionQueue, request: ActionRequest, world?: Admissi
     if (intent.priorityTier >= request.priorityTier || intent.state === 'active' || actionTerminal(intent) || intent.parentIntentId || referenced.has(intent.id)) continue;
     if (!replaceable || compareIntents(intent, replaceable) > 0) replaceable = intent;
   }
-  return replaceable ? { intents: intents.filter(intent => intent !== replaceable), superseded: replaceable } : undefined;
+  return replaceable ? { intents: intents.filter(intent => intent !== replaceable), superseded: replaceable, ...retention } : undefined;
 }
 
 export interface ActionRequestResult {
@@ -101,6 +104,8 @@ export interface ActionRequestResult {
   intent?: ActionIntent;
   outcome: 'created' | 'deduplicated' | 'full';
   superseded?: ActionIntent;
+  /** Terminal goal result the legacy capacity path would have evicted. */
+  retainedResultId?: string;
 }
 
 export function requestAction(existing: ActionQueue | undefined, request: ActionRequest, now: number, world?: AdmissionWorld): ActionRequestResult {
@@ -115,13 +120,14 @@ export function requestAction(existing: ActionQueue | undefined, request: Action
   }
   const space = queue.intents.length >= MAX_ACTION_QUEUE ? makeRoomFor(queue, request, world) : { intents: queue.intents };
   if (!space || queue.nextSequence >= Number.MAX_SAFE_INTEGER) return { queue, outcome: 'full' };
-  const { intents, superseded } = space;
+  const { intents, superseded, retainedResultId } = space;
   const intent: ActionIntent = {
     ...structuredClone(request), id: `${request.actorId}:intent:${queue.nextSequence}`, state: 'planned',
     createdAt: now, attempts: 0, interruptPolicy: request.interruptPolicy ?? 'safe',
   };
   return { queue: { ...queue, nextSequence: queue.nextSequence + 1, intents: [...intents, intent] }, intent, outcome: 'created',
-    ...(superseded ? { superseded: { ...superseded, state: 'superseded', finishedAt: now, suspension: undefined } } : {}) };
+    ...(superseded ? { superseded: { ...superseded, state: 'superseded', finishedAt: now, suspension: undefined } } : {}),
+    ...(retainedResultId === undefined ? {} : { retainedResultId }) };
 }
 
 export function actionEligible(queue: ActionQueue, intent: ActionIntent, now: number): boolean {

@@ -11,13 +11,20 @@ import { createHouseholdFoodMetrics } from '../food/household-provision';
 import { pendingFoodTripStop, planFoodTripStop } from '../food/trips';
 import type { ObjectEngine } from '../objects';
 import { CHECKOUT_MINUTES, planFoodPurchase } from './buy-food';
+import { currentScheduledAction, planScheduledActions, scheduledActionInputs } from './derived-plan';
 import { approachRequest, interactionTarget, planActionApproach, withinInteractionRange } from './interaction';
-import { KnowledgeView } from './knowledge';
+import { KnowledgeView, phase12FoodProductionOpportunity } from './knowledge';
 import type { ActorActionRequests, SubmittedAction } from './requests';
 import { activityForIntent, harmfulWeather, hasMealHere, mealDestination, routineActivity } from './routine';
+import type { ActionSequencePlanner } from './sequence';
 
 const KIND = 'actions.cohort';
 const BUCKETS = 64;
+
+function deferredShift(intent: ActionIntent | undefined): intent is ActionIntent & { type: 'work'; earliestStart: number; deadline: number } {
+  return intent?.type === 'work' && intent.source === 'routine' && intent.earliestStart !== undefined
+    && intent.earliestStart > intent.createdAt && intent.deadline !== undefined;
+}
 
 function bucket(id: string): number {
   let hash = 0;
@@ -31,6 +38,8 @@ export class ActionEngine implements ActorActionRequests {
   private readonly actorMarkets = new Map<string, Set<string>>();
   private readonly disposeCallbacks: (() => void)[] = [];
   private readonly processing = new Set<number>();
+  private retentionAdmissions = 0;
+  private readonly retainedExamples: { actorId: string; resultId: string; at: number }[] = [];
   private readonly tradeMetrics = createHouseholdFoodMetrics();
   private failureObserver?: (failure: ActionFailure) => void;
   private failurePlanner?: (failure: ActionFailure) => { commands: WorldCommand[]; retryAt?: number; onCommitted?: () => void };
@@ -42,7 +51,18 @@ export class ActionEngine implements ActorActionRequests {
     replans: 0, generationMs: 0, validationMs: 0, queueMs: 0, interactionMs: 0, movementMs: 0,
   };
 
-  constructor(private readonly ctx: EngineContext, private readonly budget: HouseholdBudgetPlanner, private readonly objects: ObjectEngine) {}
+  constructor(private readonly ctx: EngineContext, private readonly budget: HouseholdBudgetPlanner,
+    private readonly objects: ObjectEngine, private readonly sequence?: ActionSequencePlanner) {}
+
+  retentionMetrics() {
+    return { admissions: this.retentionAdmissions, examples: structuredClone(this.retainedExamples) };
+  }
+
+  private recordRetention(actorId: string, resultId: string | undefined): void {
+    if (resultId === undefined) return;
+    this.retentionAdmissions++;
+    if (this.retainedExamples.length < 8) this.retainedExamples.push({ actorId, resultId, at: this.ctx.world.time });
+  }
 
   setFailureObserver(observer: (failure: ActionFailure) => void): void { this.failureObserver = observer; }
   setFailurePlanner(planner: NonNullable<ActionEngine['failurePlanner']>): void { this.failurePlanner = planner; }
@@ -105,17 +125,25 @@ export class ActionEngine implements ActorActionRequests {
     const started = performance.now();
     let queue = citizen.actionQueue;
     let superseded = 0;
+    let retained: string[] | undefined;
     const outcomes = inputs.map(input => {
       if (input.actorId !== actorId) return { outcome: 'rejected' as const };
       const normalized = input.type === 'buy-food' && !input.targetId ? this.withMarket(citizen, input) : input;
       if (!normalized) return { outcome: 'rejected' as const };
       const result = requestAction(queue, normalized, world.time, world);
+      // Future provisioning is optional at admission. Its eventual urgency
+      // cannot evict or raise the priority of an existing intent early.
+      const deferredProvision = this.sequence && this.sequence.options.behavioralDepth > 1
+        && normalized.source === 'pns' && normalized.type === 'buy-food' && (normalized.earliestStart ?? world.time) > world.time;
+      if (deferredProvision && result.superseded) return { outcome: 'full' as const };
       if (result.superseded) superseded++;
-      queue = result.queue;
+      if (result.retainedResultId !== undefined) (retained ??= []).push(result.retainedResultId);
+      if (!deferredProvision || result.outcome !== 'deduplicated') queue = result.queue;
       return { outcome: result.outcome, ...(result.intent ? { intentId: result.intent.id } : {}) };
     });
     this.counters.generationMs += performance.now() - started;
     if (queue && queue !== citizen.actionQueue && !this.commit(actorId, queue)) return outcomes.map(() => ({ outcome: 'rejected' }));
+    if (retained) for (const resultId of retained) this.recordRetention(actorId, resultId);
     this.counters.intentsSuperseded += superseded;
     for (const outcome of outcomes) {
       if (outcome.outcome === 'created') this.counters.intentsCreated++;
@@ -250,6 +278,18 @@ export class ActionEngine implements ActorActionRequests {
 
   private execute(citizen: Citizen, queue: ActionQueue, intent: ActionIntent): void {
     const { world } = this.ctx, now = world.time, id = citizen.id, checkStart = performance.now();
+    const plannedShift = this.sequence && this.sequence.options.behavioralDepth > 1
+      ? intent.type === 'travel' ? queue.intents.find(candidate => candidate.id === intent.parentIntentId) : intent
+      : undefined;
+    if (deferredShift(plannedShift) && !this.canStartDeferredShift(citizen, plannedShift)) {
+      // Check the contract before starting an approach (including one already
+      // admitted). The canonical cancellation also expires any planned child.
+      if (intent.id !== plannedShift.id) {
+        const cancelled = transitionAction(queue, plannedShift.id, { state: 'cancelled' }, now);
+        if (this.commit(id, cancelled)) this.counters.intentsCancelled++;
+      } else this.fail(id, queue, intent);
+      return;
+    }
     if (intent.type === 'buy-food' && (!intent.targetId || !new KnowledgeView(world, citizen).knowsMarket(intent.targetId))) {
       this.suspend(citizen, queue, intent, 'TARGET_UNAVAILABLE'); return;
     }
@@ -289,9 +329,13 @@ export class ActionEngine implements ActorActionRequests {
         return;
       }
       if (this.consolidate(citizen, queue, intent, target)) return;
-      const request = requestAction(queue, approachRequest(intent, target), now, world);
+      const approach = this.sequence?.approach(citizen, intent, target, now) ?? approachRequest(intent, target);
+      const request = requestAction(queue, approach, now, world);
       if (request.outcome === 'full') this.suspend(citizen, queue, intent, 'RESOURCE_RESERVED');
-      else if (request.queue !== queue && this.commit(id, request.queue)) this.counters.intentsCreated++;
+      else if (request.queue !== queue && this.commit(id, request.queue)) {
+        this.recordRetention(id, request.retainedResultId);
+        this.counters.intentsCreated++;
+      }
       return;
     }
     if (intent.type === 'buy-food') { this.buy(citizen, queue, intent); return; }
@@ -306,7 +350,9 @@ export class ActionEngine implements ActorActionRequests {
     if (intent.type === 'socialize' && !socialTarget || intent.type === 'eat' && !hasMealHere(world, citizen)) {
       this.fail(id, queue, intent); return;
     }
-    const activity = routineActivity(world, citizen, intent);
+    const work = deferredShift(plannedShift) && intent.id === plannedShift.id
+      && phase12FoodProductionOpportunity(world, citizen, { minuteOfDay: now % 1440, storm: false, isNight: false });
+    const activity = routineActivity(world, citizen, work ? { ...intent, expectedDuration: 10 } : intent);
     if (!activity) { this.fail(id, queue, intent); return; }
     const active = transitionAction(queue, intent.id, { state: 'active', endsAt: activity.until }, now);
     this.commit(id, active, [this.activityCommand(id, activity)]);
@@ -366,6 +412,8 @@ export class ActionEngine implements ActorActionRequests {
     const commitment = selected.type !== 'buy-food' ? selected : queue.intents.find(intent => (intent.type === 'work' || intent.type === 'rest')
       && intent.priorityTier === selected.priorityTier && actionEligible(queue, intent, now));
     if (!buy?.targetId || !commitment?.targetId || buy.attempts || commitment.attempts) return false;
+    if (this.sequence && this.sequence.options.behavioralDepth > 1
+      && deferredShift(commitment) && !this.canStartDeferredShift(citizen, commitment)) return false;
     const view = new KnowledgeView(world, citizen);
     if (!view.knowsMarket(buy.targetId) || view.observedFoodAvailable(buy.targetId, buy.goodId) === false) return false;
     if (this.budget.plan(citizen, { knownMealPriceCents: 0, mealNutrition: 40, ownedNutrition: 0 }).disposableCents < 1) return false;
@@ -382,13 +430,24 @@ export class ActionEngine implements ActorActionRequests {
     if (!onward || detour.firstLeg.journey.eta + 3 + onward.durationMinutes > detour.stop.latestArrivalAt) return false;
     const shop = selected.type === 'buy-food' ? target : interactionTarget(world, citizen, buy);
     if (!shop) return false;
-    const child = requestAction(queue, approachRequest(buy, shop), now, world);
+    const approach = this.sequence?.approach(citizen, buy, shop, now) ?? approachRequest(buy, shop);
+    const child = requestAction(queue, approach, now, world);
     if (child.outcome !== 'created' || !child.intent || !this.startJourney(citizen.id, child.queue, child.intent, detour.firstLeg)) return false;
+    this.recordRetention(citizen.id, child.retainedResultId);
     this.counters.intentsCreated++;
     this.tradeMetrics.consolidatedStarted++;
     this.tradeMetrics.detourMetres += detour.extraMeters;
     this.tradeMetrics.detourMinutes += detour.extraMinutes;
     return true;
+  }
+
+  private canStartDeferredShift(citizen: Citizen, intent: ActionIntent): boolean {
+    const { world } = this.ctx;
+    if (harmfulWeather(world, citizen)) return false;
+    const inputs = scheduledActionInputs(world, citizen, 1);
+    const window = inputs && currentScheduledAction(planScheduledActions(inputs), world.time);
+    return !!window && window.targetId === intent.targetId
+      && window.earliestStart === intent.earliestStart && window.deadline === intent.deadline;
   }
 
   private alternative(citizen: Citizen, queue: ActionQueue, intent: ActionIntent, reason: ActionSuspensionReason, observations: WorldCommand[]): boolean {
@@ -404,6 +463,7 @@ export class ActionEngine implements ActorActionRequests {
     const request = requestAction(superseded, { actorId: citizen.id, type: intent.type, source: intent.source, priorityTier: intent.priorityTier,
       utilityScore: intent.utilityScore, targetId: alternate.id, goodId: intent.goodId, quantity: intent.quantity, deadline: intent.deadline }, world.time, world);
     if (!request.intent || !this.commit(citizen.id, request.queue, observations)) return false;
+    this.recordRetention(citizen.id, request.retainedResultId);
     this.counters.intentsSuperseded++; this.counters.intentsCreated++; this.counters.partialReplans++; this.counters.replans++;
     return true;
   }

@@ -38,11 +38,12 @@ import { FoodExpiryEngine } from './food/expiry';
 import { ActionEngine } from './actions/engine';
 import { migrateActionQueues } from './actions/migration';
 import { ActionPlanCache } from './actions/derived-cache';
+import { ActionSequencePlanner, type ActionSequenceOptions } from './actions/sequence';
 
 export type SimulationWorkload = 'phase03' | NonNullable<WorldState['simulationConfig']>['workload'];
 export const DEFAULT_SIMULATION_WORKLOAD = 'phase04' satisfies SimulationWorkload;
-export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache }
-export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number }
+export interface SimulationOptions { recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions }
+export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
   world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
@@ -62,6 +63,7 @@ export class Simulation {
   readonly actions?: ActionEngine;
   readonly actionPlans?: ActionPlanCache;
   readonly actionPlanDepth?: number;
+  readonly actionSequence?: ActionSequencePlanner;
   readonly recovery: AdaptiveRecoveryEngine;
   readonly causal?: CausalTurnScheduler;
   readonly memory: MemoryBudgetManager;
@@ -97,8 +99,11 @@ export class Simulation {
   private disposed = false;
   private writingCheckpoint = false;
 
-  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false, memoryBudget?: MemoryBudgetOptions, causalOptions?: CausalTurnOptions, actionPlanCache?: ActionPlanCache, actionPlanningDepth?: number) {
+  private constructor(readonly world: WorldState, readonly rng: RandomStreams, readonly scheduler: WorldScheduler, bootstrap = false,
+    memoryBudget?: MemoryBudgetOptions, causalOptions?: CausalTurnOptions, actionPlanCache?: ActionPlanCache, actionPlanningDepth?: number,
+    actionSequenceOptions?: ActionSequenceOptions) {
     if (world.recovery?.settings.enabled && (!world.mobility || !world.economics || !world.society)) throw new Error('Adaptive recovery requires the phase06 urban systems; explicitly upgrade with workload: phase09.');
+    if (actionSequenceOptions && world.simulationConfig?.workload !== 'phase13') throw new Error('Heterogeneous action sequencing requires Phase13.');
     this.memory = new MemoryBudgetManager(memoryBudget ?? { maxBytes: 1024 * 1024 * 1024, maxConcurrent: 1, maxQueued: 32 });
     if (this.memory.maxConcurrent !== 1) throw new Error('A simulation serializes persistence operations; maxConcurrent must be 1');
     this.resolver = new StateResolver(world, this.bus, () => !this.writingCheckpoint);
@@ -134,12 +139,18 @@ export class Simulation {
       const depth = actionPlanningDepth ?? 3;
       if (!Number.isInteger(depth) || depth < 1 || depth > 5) throw new RangeError('Action planning depth must be 1 to 5.');
       this.actionPlanDepth = depth;
-      this.actionPlans = actionPlanCache ?? new ActionPlanCache();
+      this.actionPlans = actionSequenceOptions?.cacheMode === 'disabled'
+        ? new ActionPlanCache({ maxBytes: 0, maxEntries: 0 })
+        : actionPlanCache ?? new ActionPlanCache();
       this.registerMemoryCache(this.actionPlans, 'action-plans');
+      if (actionSequenceOptions) {
+        this.actionSequence = new ActionSequencePlanner(actionSequenceOptions);
+        this.registerMemoryCache(this.actionSequence, 'action-sequence');
+      }
     }
     if (hasActionFoundation(world.simulationConfig?.workload)) {
-      this.actions = new ActionEngine(context, this.householdBudget!, this.objects);
-      this.population.setActions(this.actions, this.actionPlans, this.actionPlanDepth);
+      this.actions = new ActionEngine(context, this.householdBudget!, this.objects, this.actionSequence);
+      this.population.setActions(this.actions, this.actionPlans, this.actionPlanDepth, this.actionSequence);
     }
     this.challenges = new ChallengeEngine(context);
     this.development = new CharacterDevelopmentEngine(context);
@@ -198,7 +209,8 @@ export class Simulation {
       if (workload === 'phase12') world.simulationConfig!.actionPlanningLimit = options.actionPlanningLimit;
     }
     assertWorldIntegrity(world);
-    return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit);
+    return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal,
+      options.actionPlanCache, options.actionPlanningLimit, options.actionSequence);
   }
 
   static fromSave(save: SaveSnapshot, options: SimulationRestoreOptions = {}): Simulation {
@@ -238,7 +250,8 @@ export class Simulation {
     }
     if (needsLifeMigration || target !== current || options.recovery !== undefined) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
-    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler), bootstrapSocial, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit);
+    return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler),
+      bootstrapSocial, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit, options.actionSequence);
   }
 
   /** Load into detached ownership without a second world clone. Dependencies are verified before activation. */

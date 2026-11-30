@@ -20,5 +20,6 @@ export * from './mobility';
 export * from './causal';
 export * from './actions/derived-cache';
 export * from './actions/derived-plan';
+export type { ActionSequenceOptions } from './actions/sequence';
 
 export * from "./recovery";

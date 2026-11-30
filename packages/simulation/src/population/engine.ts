@@ -16,6 +16,7 @@ import { pendingFoodTripStop, planFoodTripStop, resumeFoodTripStop } from '../fo
 import { deferredFoodPurchase, makeFoodPurchaseRetry, observesUsableMeal } from '../food/retry';
 import type { ActionEngine } from '../actions/engine';
 import type { ActionPlanCache } from '../actions/derived-cache';
+import type { ActionSequencePlanner } from '../actions/sequence';
 import { currentScheduledAction, matchesScheduledWindow, nextScheduledActionAt, planScheduledActions, scheduledActionInputs, scheduledActionKey } from '../actions/derived-plan';
 import { KnowledgeView, phase12FoodProductionOpportunity } from '../actions/knowledge';
 
@@ -40,9 +41,15 @@ export class PopulationEngine {
   private actions?: ActionEngine;
   private actionPlans?: ActionPlanCache;
   private actionPlanDepth = 3;
+  private actionSequence?: ActionSequencePlanner;
   private readonly planning = { queueRebuilds: 0, queueReuses: 0, rebuildMs: 0 };
   setRecovery(recovery: AdaptiveRecoveryEngine): void { this.recovery = recovery; }
-  setActions(actions: ActionEngine, plans?: ActionPlanCache, depth = 3): void { this.actions = actions; this.actionPlans = plans; this.actionPlanDepth = depth; }
+  setActions(actions: ActionEngine, plans?: ActionPlanCache, depth = 3, sequence?: ActionSequencePlanner): void {
+    this.actions = actions;
+    this.actionPlans = plans;
+    this.actionPlanDepth = depth;
+    this.actionSequence = sequence;
+  }
   actionPlanningMetrics() { return { ...this.planning }; }
   readonly profiling = new PopulationProfiler();
   private readonly food = createFoodMetrics();
@@ -671,16 +678,36 @@ export class PopulationEngine {
         utilityScore: provision.immediate ? 150 : 90, earliestStart: provision.earliestStart });
     }
     requests.sort((a, b) => compareActionPriority({ level: a.priorityTier, priority: a.utilityScore }, { level: b.priorityTier, priority: b.utilityScore }));
-    // Phase 13 memoizes future work windows. Only current bids enter the resolver.
-    if (this.actionPlans) return requests;
-    const limit = world.simulationConfig?.actionPlanningLimit ?? 3, job = world.life?.jobs[actorId];
-    if (limit > 1 && requests.length < limit && job && intention.kind !== 'work' && !context.storm) {
-      const untilShift = (job.startMinute - context.minuteOfDay + 1440) % 1440;
-      const shiftLength = (job.endMinute - job.startMinute + 1440) % 1440 || 1440;
-      if (untilShift > 0 && untilShift <= 120) requests.push({ actorId, type: 'work', targetId: job.workplaceId, source: 'routine',
-        priorityTier: 4, utilityScore: 100, earliestStart: world.time + untilShift, deadline: world.time + untilShift + shiftLength - 1, interruptPolicy: 'none' });
+    if (this.actionPlans) {
+      if (!this.actionSequence) return requests;
+      const conditional: ActionRequest[] = [];
+      const nextWork = this.nearbyShiftRequest(citizen, intention, context);
+      if (nextWork) conditional.push(nextWork);
+      if (provision?.kind === 'request' && (provision.earliestStart ?? world.time) > world.time) {
+        conditional.push({ actorId, type: 'buy-food', source: 'pns', targetId: provision.targetId,
+          priorityTier: provision.immediate && citizen.needs.hunger >= 90 ? 5 : 4,
+          utilityScore: provision.immediate ? 150 : 90, earliestStart: provision.earliestStart });
+      }
+      conditional.sort((a, b) => (a.earliestStart ?? world.time) - (b.earliestStart ?? world.time)
+        || compareActionPriority({ level: a.priorityTier, priority: a.utilityScore }, { level: b.priorityTier, priority: b.utilityScore }));
+      return this.actionSequence.prepare(world, citizen, requests, conditional);
+    }
+    const limit = world.simulationConfig?.actionPlanningLimit ?? 3;
+    if (limit > 1 && requests.length < limit) {
+      const shift = this.nearbyShiftRequest(citizen, intention, context);
+      if (shift) requests.push(shift);
     }
     return requests.slice(0, limit);
+  }
+
+  private nearbyShiftRequest(citizen: Citizen, intention: Intention, context: SharedContext): ActionRequest | undefined {
+    const { world } = this.ctx, job = world.life?.jobs[citizen.id];
+    if (!job || intention.kind === 'work' || context.storm) return undefined;
+    const untilShift = (job.startMinute - context.minuteOfDay + 1440) % 1440;
+    if (!untilShift || untilShift > 120) return undefined;
+    const shiftLength = (job.endMinute - job.startMinute + 1440) % 1440 || 1440;
+    return { actorId: citizen.id, type: 'work', targetId: job.workplaceId, source: 'routine', priorityTier: 4, utilityScore: 100,
+      earliestStart: world.time + untilShift, deadline: world.time + untilShift + shiftLength - 1, interruptPolicy: 'none' };
   }
 
   private scheduledWork(citizen: Citizen) {

@@ -4,10 +4,11 @@ import { mkdir, open, readFile, rename, rm, statfs, type FileHandle } from 'node
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { actionTerminal, MAX_ACTION_QUEUE } from '@blackwater/core';
 import { type Simulation } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
 import {
-  inspectEndurance07, runEndurance07, type EnduranceDiagnostics, type EnduranceOptions,
+  inspectEndurance07, runEndurance07, type EnduranceActionSequence, type EnduranceDiagnostics, type EnduranceOptions,
 } from '../benchmark/phase07-endurance';
 import { memorySample, sourceProvenance } from '../benchmark/phase05-common';
 import { mutableReportOutput } from '../report/mutable-output';
@@ -40,20 +41,22 @@ interface DiagnosticConfig {
   actionPlanningLimit: 3;
   maxBufferedBytes: number;
   encoding?: 'gzip-v1';
+  actionSequence?: EnduranceActionSequence;
+  clearCacheAt?: number;
   instrumentation: Record<string, string>;
   node: string;
   nodeOptions: string;
 }
 interface Options extends Pick<EnduranceOptions, 'seed' | 'population' | 'durationMinutes' | 'blockMinutes'
-  | 'maxBlocks' | 'budgetMs' | 'signal' | 'interruptionEvidence'> {
+  | 'maxBlocks' | 'budgetMs' | 'signal' | 'interruptionEvidence' | 'actionSequence'> {
   directory: string;
   resume?: boolean;
   workload?: Workload;
   sampleSize?: number;
   observe?: boolean;
   compact?: boolean;
+  clearCacheAt?: number;
 }
-
 async function json<T>(path: string): Promise<T | undefined> {
   try { return JSON.parse(await readFile(path, 'utf8')) as T; }
   catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw error; }
@@ -90,6 +93,26 @@ export function normalizedInitialHash(sim: Simulation): string {
   return createHash('sha256').update(JSON.stringify(snap)).digest('hex');
 }
 
+function activeSequences(sim: Simulation) {
+  const sample = [];
+  for (const actorId of Object.keys(sim.world.citizens).sort()) {
+    if (sample.length >= 8) break;
+    const queue = sim.world.citizens[actorId]?.actionQueue;
+    const active = queue?.intents.find(intent => intent.state === 'active');
+    if (!active) continue;
+    const plan = sim.actionSequence?.inspect(actorId);
+    const admitted = queue!.intents.filter(intent => intent.state === 'planned' || intent.state === 'suspended');
+    const pending = plan?.steps.filter(step => step.conditional && !admitted.some(intent =>
+      intent.type === step.request.type && intent.targetId === step.request.targetId && intent.purpose === step.request.purpose));
+    if (admitted.length || pending?.length) sample.push({ actorId,
+      active: { id: active.id, type: active.type, state: active.state, startedAt: active.startedAt, endsAt: active.endsAt },
+      admitted: admitted.map(intent => ({ id: intent.id, type: intent.type, state: intent.state, parentIntentId: intent.parentIntentId })),
+      pending: pending?.map(step => ({ id: step.id, kind: step.kind, preparedAt: step.preparedAt, dependencies: step.dependencies })) ?? [],
+    });
+  }
+  return sample;
+}
+
 export async function runPhase14(options: Options) {
   const configPath = await mutableReportOutput(join(resolve(options.directory), 'diagnostics-config.json'));
   const directory = dirname(configPath);
@@ -98,14 +121,21 @@ export async function runPhase14(options: Options) {
   if (options.resume && !previous) throw Error('Missing diagnostic configuration for resume');
   if (!options.resume && previous) throw Error('Use --resume for this destination or choose a fresh directory');
   const compact = options.compact ?? previous?.encoding === 'gzip-v1';
+  const actionSequence = options.actionSequence ?? previous?.actionSequence;
+  const clearCacheAt = options.clearCacheAt ?? previous?.clearCacheAt;
   const config: DiagnosticConfig = {
     version: 1, workload: options.workload ?? previous?.workload ?? 'phase13',
     observe: options.observe ?? previous?.observe ?? true, sampleSize: options.sampleSize ?? previous?.sampleSize ?? 40,
     recovery: true, cts: false, actionPlanningLimit: 3, maxBufferedBytes,
     ...(compact ? { encoding: 'gzip-v1' } : {}),
+    ...(actionSequence !== undefined ? { actionSequence } : {}),
+    ...(clearCacheAt !== undefined ? { clearCacheAt } : {}),
     instrumentation: await fingerprint(compact), node: process.version, nodeOptions: process.env.NODE_OPTIONS ?? '',
   };
   assert(config.sampleSize >= 1 && config.sampleSize <= 100, 'Sample size must be 1–100');
+  assert(clearCacheAt === undefined || actionSequence?.cacheMode === 'enabled' && config.observe,
+    'A recorded clear requires observed, enabled action caches');
+  assert(actionSequence === undefined || config.workload === 'phase13', 'Experimental action sequences require phase13');
   if (previous) assert.deepEqual(previous, config, 'Instrumentation or audit settings changed; choose a new run');
   const population = options.population ?? (previous ? undefined : 3000);
   const durationMinutes = options.durationMinutes ?? (previous ? undefined : 5 * dayMinutes);
@@ -130,6 +160,10 @@ export async function runPhase14(options: Options) {
   let eventSequence = 0, bytesBuffered = 0, observationFailure: unknown;
   let previousCommitId: string | null = null;
   let rows: string[] = [];
+  let previousPlanning: Record<string, number> = {};
+  let previousRetentions = 0;
+  let sequenceDiagnostics: Simulation['actionSequence'];
+  let detachRetention: (() => void) | undefined;
   const writeRows = async (file: FileHandle, text: string) => {
     await file.writeFile(compact ? gzipSync(text, { level: 1 }) : text);
   };
@@ -150,15 +184,38 @@ export async function runPhase14(options: Options) {
     bytesBuffered = 0;
   };
   const hourly = async (simulation: Simulation, turn?: Parameters<NonNullable<EnduranceDiagnostics['turn']>>[1]) => {
+    const beforeClear = clearCacheAt === simulation.world.time && sequenceDiagnostics && simulation.actionPlans
+      ? { sequenceBytes: sequenceDiagnostics.cacheBytes, work: simulation.actionPlans.metrics() } : undefined;
+    if (beforeClear) {
+      sequenceDiagnostics!.clearCache();
+      simulation.actionPlans!.clearCache();
+      assert.equal(sequenceDiagnostics!.cacheBytes, 0, 'Sequence cache retained bytes after explicit clear');
+      assert.equal(simulation.actionPlans!.cacheBytes, 0, 'Legacy work cache retained bytes after explicit clear');
+    }
     if (!observer) return;
     const observed = observer.sampleHour();
     const travelAndFood = foodTravel!.interval();
     assert.equal(travelAndFood.observerFaults.length, 0, JSON.stringify(travelAndFood.observerFaults));
     const recovery = arp!.interval();
+    const snapshot = sequenceDiagnostics?.metrics();
+    const planning = snapshot && Object.fromEntries(Object.entries(snapshot).filter(([key]) => key !== 'cacheBytes' && key !== 'residentPlans'));
+    const changes = planning && Object.fromEntries(Object.entries(planning).map(([key, value]) => [key, value - (previousPlanning[key] ?? 0)]));
+    if (planning) previousPlanning = planning;
+    const retention = sequenceDiagnostics && simulation.actions?.retentionMetrics();
+    const retentionDelta = retention && retention.admissions - previousRetentions;
+    if (retention) previousRetentions = retention.admissions;
     await flush();
     await writeRows(hourFile!, JSON.stringify({
       ...observed, attemptId, elapsed: simulation.world.time - startTime, travelAndFood, recovery, turn: turn ?? null, memory: memorySample(),
       ...(compact ? { phase142: samplePhase142Regions(simulation) } : {}),
+      ...(planning ? { phase143: {
+        planningDelta: changes, sequenceCacheBytes: sequenceDiagnostics!.cacheBytes, residentPlans: snapshot?.residentPlans,
+        work: simulation.actionPlans?.metrics(),
+        ...(retention && retentionDelta ? { retention: { count: retentionDelta, examples: retention.examples } } : {}),
+        ...(retention ? { retentionDetector: 'accepted-admission' } : {}),
+        ...(beforeClear ? { cleared: { at: simulation.world.time, before: beforeClear,
+          after: { sequenceBytes: sequenceDiagnostics!.cacheBytes, work: simulation.actionPlans!.metrics() } } } : {}),
+      } } : {}),
     }) + '\n');
   };
   const diagnostics: EnduranceDiagnostics = {
@@ -169,8 +226,12 @@ export async function runPhase14(options: Options) {
       assert.equal(depth, config.actionPlanningLimit);
       assert.equal(sim.recovery.enabled, config.recovery);
       assert.equal(sim.causal, undefined);
+      sequenceDiagnostics = actionSequence ? sim.actionSequence : undefined;
+      if (actionSequence) assert.deepEqual(sequenceDiagnostics?.options, actionSequence, 'Requested action sequence did not initialize as configured');
       attemptId = context.attemptId;
       startTime = context.previous?.startTime ?? sim.world.time;
+      assert(clearCacheAt === undefined || clearCacheAt > startTime && clearCacheAt < startTime + context.config.durationMinutes
+        && (clearCacheAt - startTime) % hourMinutes === 0, 'Cache clear minute must be on the observed grid inside the run');
       attemptDir = join(auditDir, attemptId);
       await mkdir(attemptDir, { recursive: true });
       const last = context.previous?.boundary;
@@ -189,6 +250,21 @@ export async function runPhase14(options: Options) {
         const suffix = compact ? '.jsonl.gz' : '.jsonl';
         hourFile = await open(join(attemptDir, `hourly${suffix}`), 'wx');
         traceFile = await open(join(attemptDir, `events${suffix}`), 'wx');
+        if (actionSequence) {
+          detachRetention = sim.bus.on('world.changed', event => {
+            if (!event.commands.includes('action.queue')) return;
+            for (const actorId of event.actorIds ?? []) {
+              const queue = sim!.world.citizens[actorId]?.actionQueue;
+              if (!queue || queue.intents.length <= MAX_ACTION_QUEUE) continue;
+              const owned = new Set(Object.values(sim!.world.autonomy?.actors[actorId]?.goals ?? {})
+                .filter(goal => goal.status === 'active' || goal.status === 'suspended')
+                .map(goal => goal.plan[goal.step]?.referenceId));
+              const referenced = queue.intents.filter(intent => owned.has(intent.id) && actionTerminal(intent));
+              emit('queue-retention-pressure', { actorId, queueLength: queue.intents.length, nextSequence: queue.nextSequence,
+                referencedTerminalIds: referenced.map(intent => intent.id) });
+            }
+          });
+        }
       }
       await syncedJson(join(attemptDir, 'started.json'), {
         command: process.argv, attemptId, at: new Date().toISOString(), runtime: header, config,
@@ -214,6 +290,7 @@ export async function runPhase14(options: Options) {
         attemptId, boundary, previousCommitId, state: observer?.snapshot(),
         hourlyBytes: (await hourFile?.stat())?.size ?? 0,
         eventBytes: (await traceFile?.stat())?.size ?? 0,
+        ...(actionSequence && actionSequence.behavioralDepth > 1 ? { activeSequences: activeSequences(simulation) } : {}),
         freeBytes: free,
       });
       previousCommitId = boundary.commitId;
@@ -224,6 +301,7 @@ export async function runPhase14(options: Options) {
         arp?.dispose();
         foodTravel?.dispose();
         observer?.dispose();
+        detachRetention?.();
       } finally {
         await Promise.all([hourFile?.close(), traceFile?.close()]);
       }
@@ -233,6 +311,7 @@ export async function runPhase14(options: Options) {
     directory, resume: options.resume, workload: config.workload, diagnostics, alignBlocksToStart: true,
     seed: options.seed, population, durationMinutes, blockMinutes, turnMinutes: hourMinutes,
     recovery: config.recovery, checkpointEncoding: config.encoding, maxBlocks: options.maxBlocks, budgetMs: options.budgetMs,
+    actionSequence: config.actionSequence,
     signal: options.signal, interruptionEvidence: options.interruptionEvidence,
     onProgress: manifest => console.log(JSON.stringify({
       status: 'CONFIRMED', at: manifest.boundary.time, completedDays: manifest.completedDays,
@@ -256,6 +335,14 @@ async function cli() {
   };
   const days = number('days'), minutes = number('minutes');
   assert(days === undefined || minutes === undefined, 'Choose --days or --minutes');
+  const behavioralDepth = number('behavioral-depth'), computationalDepth = number('computational-depth'), cacheMode = args.get('sequence-cache');
+  let actionSequence: EnduranceActionSequence | undefined;
+  if (behavioralDepth !== undefined || computationalDepth !== undefined || cacheMode !== undefined) {
+    assert(behavioralDepth === 1 || behavioralDepth === 3 || behavioralDepth === 5, 'Choose --behavioral-depth 1|3|5');
+    assert(computationalDepth === 1 || computationalDepth === 3 || computationalDepth === 5, 'Choose --computational-depth 1|3|5');
+    assert(cacheMode === 'enabled' || cacheMode === 'disabled', 'Choose --sequence-cache enabled|disabled');
+    actionSequence = { behavioralDepth, computationalDepth, cacheMode };
+  }
   const controller = new AbortController();
   let interruption: { signal: string; receivedAt: string } | undefined;
   const stop = (signal: string) => {
@@ -271,6 +358,7 @@ async function cli() {
       durationMinutes: days === undefined ? minutes : days * dayMinutes, blockMinutes: number('block-minutes'),
       observe: toggle('observe'), resume: toggle('resume'), sampleSize: number('sample-size'), compact: toggle('compact'),
       maxBlocks: number('max-blocks'), budgetMs: number('budget-ms'),
+      actionSequence, clearCacheAt: number('clear-cache-at'),
       signal: controller.signal, interruptionEvidence: () => interruption,
     });
     console.log(JSON.stringify(result));
