@@ -30,4 +30,16 @@ Com 30 habitantes por três dias, o teste de cache sob política 3 confirmou adm
 
 Os três braços do piloto, com 20 habitantes durante dois dias, confirmaram as mesmas três fronteiras portáteis. Cada braço terminou com 323.239 bytes e SHA-256 `05839caa4062d45ee04e99314d3644327d360b01a1a32f0b2b946a7c6b7634df`. No braço de limpeza, o minuto 1.860 reduziu de 19.970 para zero os bytes estimados da cache de sequência e o processo seguinte retomou do checkpoint. [Piloto](pilot-evaluation.json) · [Comandos do piloto](pilot-controller.log)
 
-O preflight ligou os cinco controlos pequenos e o controlo urbano aos manifestos SHA-256 publicados pela 14.2. A configuração atual usa a mesma seed histórica e as quatro seeds suplementares da 14.2. Os resultados de 300 por seis dias e 3.000 por sete dias entram nesta revisão depois de confirmados. Até lá, a equivalência à 14.2 a essas escalas, a comparação das profundidades comportamentais e os custos comparáveis permanecem `NOT_VERIFIED`. [Preflight](archive-preflight.json) · [Reprodução](reproduce.md)
+O preflight ligou os cinco controlos pequenos e o controlo urbano aos manifestos SHA-256 publicados pela 14.2. Os 25 braços de 300 habitantes concluíram os seis dias. Até que os três braços urbanos terminem, a equivalência à 14.2 na escala de 3.000 habitantes, a comparação das profundidades comportamentais e os custos urbanos permanecem `NOT_VERIFIED`. [Preflight](archive-preflight.json) · [Reprodução](reproduce.md) · [Matriz de 300 e retoma](matrix-small-and-restart.json.gz)
+
+| Seed | Variantes iguais à 14.2 | Fronteiras comparadas | SHA-256 final partilhado | Bytes finais |
+| --- | ---: | ---: | --- | ---: |
+| `phase06-endurance-v1` | 5/5 | 35 | `d72f4c77a78f5e93b376040e3bbeba252ecdd52cd3bc95c2165fe11fe82ca04e` | 6.359.022 |
+| `phase13-coast` | 5/5 | 35 | `26b4ca46534d082f2c3949d796586beb0bc67d190a61c1803deb87d9cad7c8c3` | 5.998.443 |
+| `phase13-forest` | 5/5 | 35 | `b35f13b93ecdbf5fb388a057a478c323d36af1a0f70872559b942e207846cb10` | 6.212.875 |
+| `phase13-wetland` | 5/5 | 35 | `dba523323a46ed9487eb82b962b7d9b1c3cfc44ff763245b387cd5f97459685f` | 6.043.945 |
+| `phase13-island` | 5/5 | 35 | `a2b917744ac81ebc8f50729b0eb59003b19c581bbe1699af9211fb2b2a5ecc03` | 5.983.351 |
+
+As 175 comparações incluem relógio, revisão, tamanho e SHA-256 do save completo, que contém RNG e scheduler. Os 25 braços registaram zero admissões que acionassem a retenção de QUEUE-004. A retoma da política 3 entre os dias 3 e 6 reproduziu as sete fronteiras do controlo contínuo e os 6.453.854 bytes finais com SHA-256 `53f5082591618d5121b332939f058b95625988231cb7b51b1556f456d5b3f13b`. O checkpoint intermédio registou oito atores com ação ativa, turno pendente e aproximação ainda derivada. [Matriz de 300 e retoma](matrix-small-and-restart.json.gz)
+
+As medianas descritivas entre seeds para CPU de avanço foram 41,18 s na cache computacional 1, 41,83 s na 3 e 39,88 s na 5. A cache desligada marcou 41,08 s e a variante com limpeza marcou 43,96 s. Cada par seed e variante teve uma execução. Estes valores não estabelecem uma vantagem de CPU estável. [Medições da matriz](matrix-small-and-restart.json.gz)
