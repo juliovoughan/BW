@@ -45,6 +45,59 @@ Uma revisão independente do avaliador encontrou o rótulo de recuperação `eat
 
 `npm run check` terminou com código 0 na árvore publicada com runtime `c9aae26`. Passaram TypeScript, 775 testes em 121 ficheiros, validação de conteúdo e build. O Vite registou o aviso de tamanho de chunk. As tentativas anteriores de build que coincidiram com alterações não integradas a ferramentas de diagnóstico foram conservadas fora do Git. A execução final usou apenas as ferramentas integradas. [Verificação completa](checks.log)
 
+## Par histórico de 3.000 residentes, sete dias
+
+O controlo e a candidata concluíram 168 horas confirmadas cada. As contagens diárias e terminais da tabela coincidiram nos dois braços. As metas exatas na cidade e fora de Wetland passaram. [Fidelidade do controlo histórico](control-historical-equivalence.json) · [Fronteira intermédia emparelhada](historical-day5-interim.json)
+
+| Dia | Fome crítica por horas-residente | Residentes críticos no fim do dia |
+| --- | ---: | ---: |
+| 1 | 0 / 72.000 | 0 / 3.000 |
+| 2 | 0 / 72.000 | 0 / 3.000 |
+| 3 | 9.981 / 72.000 | 610 / 3.000 |
+| 4 | 16.077 / 72.000 | 907 / 3.000 |
+| 5 | 18.813 / 72.000 | 1.211 / 3.000 |
+| 6 | 14.894 / 72.000 | 638 / 3.000 |
+| 7 | 9.259 / 71.984 | 307 / 2.984 |
+
+No dia 4 houve 2.655 observações críticas em 57.720 fora de Wetland. No dia 7 a prevalência diária ainda era 12,86%, com 10,29% de residentes críticos no ponto terminal. A cidade, Coast e Wetland ficaram `NOT_REACHED` na janela pós-pico de 24 horas abaixo de 10%. Town, Forest e Island atingiram-na em 44, 48 e 42 horas, respetivamente, em ambos os braços.
+
+| Indicador confirmado | Dias 1–5, valor de cada braço | Dias 1–7, valor de cada braço |
+| --- | ---: | ---: |
+| Falhas ARP totais | 32.723 | 51.848 |
+| Falhas ARP repetidas | 23.287 | 38.253 |
+| Chamadas observadas de checkout | 51.691 | 98.438 |
+| Pernas físicas PNS | 18.512 | 29.790 |
+| Pernas PNS ligadas exatamente a compra | 10.621 | 16.909 |
+| Unidades adquiridas nas pernas PNS ligadas | 11.510 | 18.942 |
+| Unidades alimentares compradas na cidade | 15.677 | 27.583 |
+| Unidades alimentares consumidas na cidade | 24.419 | 36.334 |
+
+Os agregados de trabalho, obrigações, desperdício, horas de stock válido e concentração coincidiram. Nos sete dias, os 300 maiores compradores urbanos responderam por 3.305 de 27.583 unidades (11,98%). Em Wetland foram 555 de 3.596 (15,43%), entre os 60 maiores compradores regionais. Em Wetland, 30 amostras horárias estavam sem stock válido e a cobertura crítica agregou 37.545 de 99.960. Os números de viagens úteis usam ligação ao ID de intenção e à compra; as ligações apenas temporais estão separadas.
+
+A cobertura das 168 horas de CPU de avanço está completa e o CPU observado foi 28,34 min no controlo e 31,88 min na candidata. Ambos terminaram com 181.833.162 bytes portáteis. O pico RSS dos processos com recibo foi 2,57 GB no controlo e 2,29 GB na candidata. O primeiro processo da candidata só preservou recibos por turno e não tem pico integral disponível. Os braços atravessaram afinidades, sobreposições e restauros diferentes. Os tempos e RSS são observações, com comparabilidade de desempenho limitada.
+
+## Segunda seed de 3.000 residentes, cinco dias
+
+Em `phase13-wetland`, as contagens abaixo coincidiram por braço e os gates passaram. A janela de cinco dias não alcançou a definição de recuperação nas regiões ou na cidade. A cidade atingiu o pico de 1.234 de 3.000 no minuto 6.360 e teve 21 amostras subsequentes, menos do que as 24 exigidas. [Matriz final e desagregação regional](final-matrix.json.gz)
+
+| Dia | Fome crítica por horas-residente | Residentes críticos no fim do dia |
+| --- | ---: | ---: |
+| 1 | 0 / 72.000 | 0 / 3.000 |
+| 2 | 0 / 72.000 | 0 / 3.000 |
+| 3 | 39 / 72.000 | 23 / 3.000 |
+| 4 | 3.316 / 72.000 | 570 / 3.000 |
+| 5 | 19.324 / 72.000 | 864 / 3.000 |
+
+Cada braço confirmou 33.720 falhas ARP, 24.231 repetidas, em 55.133 chamadas observadas de checkout. Houve 19.994 pernas PNS, das quais 11.655 foram ligadas a compras pelo mesmo ID de intenção, num total de 12.728 unidades adquiridas nessas pernas. O conjunto da cidade comprou 17.572 unidades e consumiu 26.544. O decil superior comprou 2.106 unidades (11,98%). Em Wetland foram 422 de 3.505 (12,04%). A região teve 42 amostras sem stock válido e 4.600 de 71.400 observações críticas. Desperdício, trabalho, obrigações e indicadores de stock coincidiram por região.
+
+O CPU de avanço foi 16,84 min no controlo e 15,87 min na candidata. Os picos RSS de processo foram 2,12 e 1,86 GB e os saves finais tiveram 140.169.057 bytes por braço. Os testes tiveram sobreposições diferentes de execução e os números de desempenho mantêm alcance descritivo.
+
+## Aceitação quantitativa e limitações de medição
+
+As 14 execuções confirmaram 2.016 horas pós-origem. Todos os sete pares passaram no avaliador e as 124 verificações de gates tiveram estado `PASS`. Nenhuma exceção foi aplicada. Os invariantes de conservação e integridade passaram nas fronteiras de checkpoint, com hashes e proveniência no relatório estruturado. O efeito da correção FEFO foi demonstrado na regressão dirigida. Os ensaios da matriz não mostram uma redução agregada da fome ou das falhas ARP. [Estado por braço e gate](matrix-status.json) · [Séries horárias](final-matrix-hourly.jsonl.gz)
+
+Continuam `NOT_VERIFIED` a identidade física dos bloqueios ARP históricos sem rastreio, uma ligação individual de cada compra a uma refeição e o cumprimento de todos os segmentos de trabalho. O avaliador guarda separadamente as ligações que consegue comprovar. Os 10% de recuperação são uma métrica diagnóstica e nenhuma alteração à política foi aplicada para deslocar os resultados.
+
 ## Reprodução
 
 ```sh
