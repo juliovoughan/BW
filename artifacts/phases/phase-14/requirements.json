@@ -19,9 +19,9 @@
     "FAILED": 0,
     "NOT_RUN": 8,
     "NOT_VERIFIED": 15,
-    "PARTIAL": 12,
+    "PARTIAL": 11,
     "SUPERSEDED": 3,
-    "VERIFIED": 37
+    "VERIFIED": 38
   },
   "requirements": [
     {
@@ -830,17 +830,18 @@
       ],
       "mandatory": true,
       "acceptance": "Provar seleção comportamental separada da capacidade de cache e reinício sem perda de execução ou compromisso.",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence": [
         "14.0-audit/canonical-derived-audit.md",
         "14.3-action-queue/sequence-300-prepare.json",
         "14.3-action-queue/sequence-300-replay.json",
         "14.3-action-queue/sequence-directed.log",
         "14.3-action-queue/reproduce.md",
-        "14.3-action-queue/matrix-small-and-restart.json.gz"
+        "14.3-action-queue/matrix-small-and-restart.json.gz",
+        "14.3-action-queue/urban-b1-equivalence.json"
       ],
       "commit": "f3ef873d62b53a4abad587304451ba65291a0326",
-      "notes": "Os 25 braços de 300 habitantes e o par com retoma do dia 3 passaram com equivalência canónica. A verificação urbana de 3.000 habitantes segue em execução.",
+      "notes": "As cache computacionais preservaram os bytes sob política fixa. A referência 14.2 coincidiu em 175 fronteiras de 300 habitantes e oito fronteiras urbanas. A retoma do dia 3 sob política 3 também coincidiu.",
       "blockers": [],
       "history": [
         {
@@ -854,6 +855,12 @@
           "date": "2026-11-30",
           "referenceCommit": "f3ef873d62b53a4abad587304451ba65291a0326",
           "notes": "Bytes, RNG, scheduler e efeitos iguais em dois restauros e no ensaio dirigido B3 com a cache ativa, limpa ou desligada. Falta a matriz oficial de equivalência à 14.2."
+        },
+        {
+          "status": "PARTIAL",
+          "date": "2026-11-30",
+          "referenceCommit": "f3ef873d62b53a4abad587304451ba65291a0326",
+          "notes": "Os 25 braços de 300 habitantes e o par com retoma do dia 3 passaram com equivalência canónica. A verificação urbana de 3.000 habitantes segue em execução."
         }
       ]
     },

@@ -7,7 +7,7 @@
 | Requisito | Estado | Evidência |
 | --- | --- | --- |
 | BW14-QUEUE-001 | VERIFIED | A política existente gera um percurso autónomo de refeição, deslocação e trabalho. Há preparação e reutilização entre decisões do mesmo ator. |
-| BW14-QUEUE-002 | PARTIAL | Em 30 habitantes por três dias, a política 3 produziu bytes idênticos nas variantes computacionais 1, 3 e 5, com limpeza a meio e cache desligada. Dois restauros de sequência ativa passaram em processos novos. Falta a matriz de equivalência à 14.2. |
+| BW14-QUEUE-002 | VERIFIED | As variantes de cache e as retomas coincidiram sob política fixa. A matriz comprova a equivalência à 14.2 em cinco seeds de 300 habitantes e no braço urbano de profundidade 1. |
 | BW14-QUEUE-003 | VERIFIED em prova dirigida | Alterar a oferta PNS preserva ID, ordem e decisão dos passos de trabalho independentes. Os testes cobrem elegibilidade, prioridade, deduplicação, aquisição, suspensão e as ligações entre intenções pai e filha. |
 | BW14-QUEUE-004 | VERIFIED | Sob pressão de oito ações vivas, os dois restauros nas fronteiras de reconhecimento preservam o resultado da compra efetiva, com um débito e uma transferência. A poda restitui o hash de controlo. |
 
@@ -30,7 +30,7 @@ Com 30 habitantes por três dias, o teste de cache sob política 3 confirmou adm
 
 Os três braços do piloto, com 20 habitantes durante dois dias, confirmaram as mesmas três fronteiras portáteis. Cada braço terminou com 323.239 bytes e SHA-256 `05839caa4062d45ee04e99314d3644327d360b01a1a32f0b2b946a7c6b7634df`. No braço de limpeza, o minuto 1.860 reduziu de 19.970 para zero os bytes estimados da cache de sequência e o processo seguinte retomou do checkpoint. [Piloto](pilot-evaluation.json) · [Comandos do piloto](pilot-controller.log)
 
-O preflight ligou os cinco controlos pequenos e o controlo urbano aos manifestos SHA-256 publicados pela 14.2. Os 25 braços de 300 habitantes concluíram os seis dias. Até que os três braços urbanos terminem, a equivalência à 14.2 na escala de 3.000 habitantes, a comparação das profundidades comportamentais e os custos urbanos permanecem `NOT_VERIFIED`. [Preflight](archive-preflight.json) · [Reprodução](reproduce.md) · [Matriz de 300 e retoma](matrix-small-and-restart.json.gz)
+O preflight ligou os cinco controlos pequenos e o controlo urbano aos manifestos SHA-256 publicados pela 14.2. Os 25 braços de 300 habitantes concluíram os seis dias. O braço urbano de equivalência também passou. A comparação experimental das profundidades comportamentais e dos seus custos urbanos segue em execução. [Preflight](archive-preflight.json) · [Reprodução](reproduce.md) · [Matriz de 300 e retoma](matrix-small-and-restart.json.gz)
 
 | Seed | Variantes iguais à 14.2 | Fronteiras comparadas | SHA-256 final partilhado | Bytes finais |
 | --- | ---: | ---: | --- | ---: |
@@ -43,3 +43,5 @@ O preflight ligou os cinco controlos pequenos e o controlo urbano aos manifestos
 As 175 comparações incluem relógio, revisão, tamanho e SHA-256 do save completo, que contém RNG e scheduler. Os 25 braços registaram zero admissões que acionassem a retenção de QUEUE-004. A retoma da política 3 entre os dias 3 e 6 reproduziu as sete fronteiras do controlo contínuo e os 6.453.854 bytes finais com SHA-256 `53f5082591618d5121b332939f058b95625988231cb7b51b1556f456d5b3f13b`. O checkpoint intermédio registou oito atores com ação ativa, turno pendente e aproximação ainda derivada. [Matriz de 300 e retoma](matrix-small-and-restart.json.gz)
 
 As medianas descritivas entre seeds para CPU de avanço foram 41,18 s na cache computacional 1, 41,83 s na 3 e 39,88 s na 5. A cache desligada marcou 41,08 s e a variante com limpeza marcou 43,96 s. Cada par seed e variante teve uma execução. Estes valores não estabelecem uma vantagem de CPU estável. [Medições da matriz](matrix-small-and-restart.json.gz)
+
+A execução de 3.000 habitantes com profundidade comportamental 1 completou sete dias. As oito fronteiras, do minuto 420 ao 10.500, coincidiram com a 14.2 em relógio, revisão, tamanho e SHA-256 portátil. O save final tem 181.833.162 bytes e SHA-256 `c3c5eb72203e8050b01f0d60fdc5f91c2682321683d9960fff75be44797b9bd2`. O processo levou 31,49 minutos de parede, 34,45 minutos de CPU e registou máximo de RSS de 3.149.803.520 bytes. [Equivalência urbana](urban-b1-equivalence.json)
