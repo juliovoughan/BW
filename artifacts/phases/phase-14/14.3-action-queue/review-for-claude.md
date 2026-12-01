@@ -56,6 +56,8 @@ A execução de 3.000 habitantes com profundidade comportamental 1 completou set
 
 As duas experiências ficaram dentro dos limiares da revisão nos primeiros cinco dias e no período completo. Ao longo dos sete dias, as falhas ARP caíram 4,28% e 5,11% nas profundidades 3 e 5. As pernas PNS subiram 1,82% e 1,63%. Houve menos observações críticas no conjunto das 168 horas e mais casos críticos no ponto terminal nas duas variantes. Nenhuma admissão ativou a retenção corretiva nos três braços. A camada canónica e o diário reconciliaram todas as falhas ARP observadas. [Matriz completa](matrix-results.json.gz)
 
+A leitura dos diários confirmou 5.054, 5.216 e 5.178 falhas com prazos de retoma diferentes nas profundidades 1, 3 e 5. Todas são `SHOP_CLOSED`. A intenção espera pelo prazo mais tardio entre a abertura e o ARP. Em nenhum registo o prazo da intenção ficou aquém do ARP. A profundidade 1 reproduziu também os 5.054 casos da referência 14.2. [Reconciliação por motivo](arp-deadline-reconciliation.json)
+
 | Profundidade | Falhas ligadas por chamada de checkout | Pernas PNS por unidade comprada com ligação comprovada | Chegadas ao trabalho ligadas a folha de pagamento | Decisões que reutilizaram pedido condicional |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | 0,527 | 1,573 | 83 | 0 / 1.487.170 |

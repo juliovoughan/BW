@@ -36,3 +36,31 @@ node --import tsx tools/audit/phase143-matrix-report.ts \
 O comando da matriz retoma os braços interrompidos com manifesto compatível. O mesmo destino preserva os logs de tentativas. O controlador usa um lock comum e executa um braço por vez. Confirme que o controlador original terminou antes da retoma. Use um nome de saída novo para reavaliar uma matriz já inspecionada.
 
 O piloto usa 20 habitantes durante dois dias. A equivalência oficial usa 300 durante seis dias em cinco seeds, com profundidade comportamental 1 e cinco configurações de cache. Um par adicional testa retoma em processo separado no dia 3 sob política 3. Os três braços urbanos usam 3.000 habitantes durante sete dias e profundidades comportamentais 1, 3 e 5. A observação utiliza checkpoints comprimidos e blocos de 24 horas.
+
+## Auditoria dos prazos ARP
+
+O leitor confirmado filtra `arp-failure` com os dois prazos registados e agrupa diferenças por motivo e sentido. Execute a partir da raiz para obter as contagens dos quatro braços arquivados.
+
+```sh
+node --import tsx --input-type=module - <<'JS'
+import { confirmedPhase14Evidence } from './tools/audit/phase14-read.ts';
+const root = '/workspace/phase14-runs';
+const arms = [
+  ['baseline-14.2', `${root}/14.2/matrix-final/urban-historical-phase06-endurance-v1-candidate`],
+  ...['urban-b1', 'urban-b3', 'urban-b5'].map(arm => [arm, `${root}/14.3/matrix/${arm}`]),
+];
+for (const [arm, directory] of arms) {
+  const { rows } = await confirmedPhase14Evidence(directory);
+  const byReason = {};
+  let withTwoClocks = 0;
+  for await (const event of rows('events')) {
+    if (event.channel !== 'arp-failure' || event.arpRetryAt === undefined || event.intentRetryAt === undefined) continue;
+    withTwoClocks++;
+    if (event.intentRetryAt === event.arpRetryAt) continue;
+    const reason = byReason[event.reason ?? 'NOT_RECORDED'] ??= { intentEarlier: 0, intentLater: 0 };
+    reason[event.intentRetryAt < event.arpRetryAt ? 'intentEarlier' : 'intentLater']++;
+  }
+  console.log(JSON.stringify({ arm, withTwoClocks, byReason }));
+}
+JS
+```
