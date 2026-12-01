@@ -1,6 +1,6 @@
 # Revisão externa da Etapa 14.3
 
-**Estado em validação.** A referência da 14.2 é `c9aae2639fbb61797444c1e4bbf59358d93d3158`. O primeiro commit isolado é `722f08529dfa2dd493bc5f74abc8acd6e5b18ba6` e a candidata experimental é `f3ef873d62b53a4abad587304451ba65291a0326`. Cada braço novo grava a revisão, o hash do runtime, a configuração da sessão, o ambiente, a instrumentação, o CPU e os checkpoints confirmados. [Instruções](reproduce.md) · [Diretiva](../../../../Diretiva%20Claude%202)
+**14.3 COMPLETE tecnicamente em 30 de novembro de 2026.** A referência da 14.2 é `c9aae2639fbb61797444c1e4bbf59358d93d3158`. O primeiro commit isolado é `722f08529dfa2dd493bc5f74abc8acd6e5b18ba6` e a candidata experimental é `f3ef873d62b53a4abad587304451ba65291a0326`. Os 33 braços foram verificados, incluindo os três pilotos. Os 35 recibos de processo mostram execução sequencial. A seleção de uma nova profundidade padrão aguarda decisão do utilizador. [Instruções](reproduce.md) · [Diretiva](../../../../Diretiva%20Claude%202) · [Estado e proveniência](matrix-status.json)
 
 ## Resultados dirigidos
 
@@ -30,7 +30,7 @@ Com 30 habitantes por três dias, o teste de cache sob política 3 confirmou adm
 
 Os três braços do piloto, com 20 habitantes durante dois dias, confirmaram as mesmas três fronteiras portáteis. Cada braço terminou com 323.239 bytes e SHA-256 `05839caa4062d45ee04e99314d3644327d360b01a1a32f0b2b946a7c6b7634df`. No braço de limpeza, o minuto 1.860 reduziu de 19.970 para zero os bytes estimados da cache de sequência e o processo seguinte retomou do checkpoint. [Piloto](pilot-evaluation.json) · [Comandos do piloto](pilot-controller.log)
 
-O preflight ligou os cinco controlos pequenos e o controlo urbano aos manifestos SHA-256 publicados pela 14.2. Os 25 braços de 300 habitantes concluíram os seis dias. O braço urbano de equivalência também passou. A comparação experimental das profundidades comportamentais e dos seus custos urbanos segue em execução. [Preflight](archive-preflight.json) · [Reprodução](reproduce.md) · [Matriz de 300 e retoma](matrix-small-and-restart.json.gz)
+O preflight ligou os cinco controlos pequenos e o controlo urbano aos manifestos SHA-256 publicados pela 14.2. Os 25 braços de 300 habitantes concluíram os seis dias. Os três braços urbanos completaram sete dias com a mesma seed, estado inicial e profundidade computacional 3. [Preflight](archive-preflight.json) · [Reprodução](reproduce.md) · [Matriz de 300 e retoma](matrix-small-and-restart.json.gz)
 
 | Seed | Variantes iguais à 14.2 | Fronteiras comparadas | SHA-256 final partilhado | Bytes finais |
 | --- | ---: | ---: | --- | ---: |
@@ -45,3 +45,31 @@ As 175 comparações incluem relógio, revisão, tamanho e SHA-256 do save compl
 As medianas descritivas entre seeds para CPU de avanço foram 41,18 s na cache computacional 1, 41,83 s na 3 e 39,88 s na 5. A cache desligada marcou 41,08 s e a variante com limpeza marcou 43,96 s. Cada par seed e variante teve uma execução. Estes valores não estabelecem uma vantagem de CPU estável. [Medições da matriz](matrix-small-and-restart.json.gz)
 
 A execução de 3.000 habitantes com profundidade comportamental 1 completou sete dias. As oito fronteiras, do minuto 420 ao 10.500, coincidiram com a 14.2 em relógio, revisão, tamanho e SHA-256 portátil. O save final tem 181.833.162 bytes e SHA-256 `c3c5eb72203e8050b01f0d60fdc5f91c2682321683d9960fff75be44797b9bd2`. O processo levou 31,49 minutos de parede, 34,45 minutos de CPU e registou máximo de RSS de 3.149.803.520 bytes. [Equivalência urbana](urban-b1-equivalence.json)
+
+## Profundidade comportamental em 3.000 habitantes
+
+| Profundidade | Fome ≥90 em 503.984 observações | Fome ≥90 no fim, entre 2.984 residentes | Falhas ARP | Repetições ARP | Pernas físicas totais | Pernas de compras PNS | Pernas PNS ligadas a compra |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 69.024 · 13,70% | 307 | 51.848 | 38.253 | 68.773 | 29.790 | 16.909 |
+| 3 | 66.555 · 13,21% | 346 | 49.630 | 35.872 | 69.720 | 30.332 | 17.172 |
+| 5 | 66.835 · 13,26% | 319 | 49.198 | 35.498 | 69.640 | 30.277 | 17.187 |
+
+As duas experiências ficaram dentro dos limiares da revisão nos primeiros cinco dias e no período completo. Ao longo dos sete dias, as falhas ARP caíram 4,28% e 5,11% nas profundidades 3 e 5. As pernas PNS subiram 1,82% e 1,63%. Houve menos observações críticas no conjunto das 168 horas e mais casos críticos no ponto terminal nas duas variantes. Nenhuma admissão ativou a retenção corretiva nos três braços. A camada canónica e o diário reconciliaram todas as falhas ARP observadas. [Matriz completa](matrix-results.json.gz)
+
+| Profundidade | Falhas ligadas por chamada de checkout | Pernas PNS por unidade comprada com ligação comprovada | Chegadas ao trabalho ligadas a folha de pagamento | Decisões que reutilizaram pedido condicional |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0,527 | 1,573 | 83 | 0 / 1.487.170 |
+| 3 | 0,525 | 1,541 | 83 | 19.668 / 1.488.808 |
+| 5 | 0,529 | 1,539 | 83 | 19.632 / 1.488.781 |
+
+A ligação comprovada a compra ou folha de pagamento é uma medida parcial de utilidade. O total de falhas baixou na profundidade 5, enquanto o rácio por chamada de checkout subiu cerca de 0,50% em termos relativos. O rácio de pernas PNS por unidade com ligação comprovada baixou cerca de 2% nas duas variantes. Os denominadores, as regiões, as séries diárias e as ligações comprovadas constam do JSON. Nenhuma exceção quantitativa foi aplicada. [Resultados e denominadores](matrix-results.json.gz)
+
+| Profundidade | Parede total | CPU de avanço | CPU total | p95 por hora lógica | Pico de RSS | Save final |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 31,49 min | 31,72 min | 34,45 min | 31,80 s | 2,93 GiB | 181.833.162 B |
+| 3 | 31,51 min | 31,78 min | 34,46 min | 33,67 s | 3,00 GiB | 180.464.816 B |
+| 5 | 31,93 min | 31,89 min | 34,68 min | 32,84 s | 2,73 GiB | 180.036.562 B |
+
+As diferenças de CPU total ficaram abaixo de 1%. A profundidade 5 registou menor pico de RSS neste ensaio, com um p95 de avanço acima do controlo. Cada profundidade teve uma execução urbana e uma única seed. Alterar a política também altera a carga executada. Uma vantagem geral de CPU ou RAM, a reprodução destes efeitos urbanos em outras seeds e a cobertura integral da utilidade das viagens permanecem `NOT_VERIFIED`. Os recibos registam Node 24.19.0 e as janelas de execução sem sobreposição. [Medições completas](matrix-results.json.gz) · [Recibos e comandos](matrix-controller.log)
+
+Os quatro requisitos `BW14-QUEUE-001` a `004` estão verificados no inventário. A revisão externa e a autorização da 14.4 são os pontos seguintes. [Inventário](../REQUIREMENTS.md) · [Handoff](handoff-14.4.md)
