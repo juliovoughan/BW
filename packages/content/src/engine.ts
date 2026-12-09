@@ -74,9 +74,9 @@ export class NarrativeEngine {
     this.installed = false;
   }
 
-  trigger(eventId: string, actorId?: string): TriggerResult { return this.triggerInternal(eventId, actorId, 0); }
+  trigger(eventId: string, actorId?: string, action?: Extract<WorldCommand, { type: 'action.queue' }>): TriggerResult { return this.triggerInternal(eventId, actorId, 0, action); }
 
-  private triggerInternal(eventId: string, actorId: string | undefined, depth: number): TriggerResult {
+  private triggerInternal(eventId: string, actorId: string | undefined, depth: number, action?: Extract<WorldCommand, { type: 'action.queue' }>): TriggerResult {
     const { world, rng, resolver } = this.context;
     const event = this.events.get(eventId);
     if (!event) return { occurred: false, reason: `Unknown narrative event: ${eventId}` };
@@ -110,6 +110,7 @@ export class NarrativeEngine {
         ...plan.commands,
         { type: 'stats.add', key: 'events', value: 1 },
         { type: 'log.add', entry: { type: 'narrative', message: occurrence.text, entityIds: occurrence.actorIds, important: event.category === 'mystery' } },
+        ...(action ? [action] : []),
       ],
     }]);
     const rejection = result.rejected[0];
@@ -136,7 +137,7 @@ export class NarrativeEngine {
     return choices;
   }
 
-  choose(occurrenceId: string, choiceId: string): ChoiceResult {
+  choose(occurrenceId: string, choiceId: string, action?: Extract<WorldCommand, { type: 'action.queue' }>): ChoiceResult {
     const { world, resolver } = this.context;
     const occurrence = world.narrative.occurrences.find(candidate => candidate.id === occurrenceId);
     if (!occurrence || occurrence.resolved) return { ok: false, reason: 'Occurrence does not exist or is already resolved.' };
@@ -144,12 +145,19 @@ export class NarrativeEngine {
     const event = this.events.get(occurrence.eventId);
     if (!event) return { ok: false, reason: 'Event definition is missing.' };
     if (choiceId === skipChoice) {
-      const result = resolver.resolve([{ id: `skip:${occurrence.id}`, source: 'narrative', priority: 30, commands: [{ type: 'narrative.resolve', occurrenceId, choiceId }] }]);
+      const result = resolver.resolve([{ id: `skip:${occurrence.id}`, source: 'narrative', priority: 30, commands: [{ type: 'narrative.resolve', occurrenceId, choiceId }, ...(action ? [action] : [])] }]);
       return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
     }
     if (!this.preferences.allowedCategories.includes(event.category)) return { ok: false, reason: 'Content category is disabled.' };
     const actor = occurrence.actorIds.map(id => world.citizens[id]).find(candidate => candidate !== undefined);
     if (!actor || !actor.alive || !isUrbanResident(world, actor.id) || actor.age < 18 || world.player.age < 18) return { ok: false, reason: 'Participant is no longer an eligible adult.' };
+    const player = world.player;
+    const neighbourGreeting = event.id === 'neighbour-greeting';
+    const nearby = actor.position.regionId === player.position.regionId
+      && Math.hypot(actor.position.x - player.position.x, actor.position.y - player.position.y) <= 100;
+    if (world.simulationConfig?.deliberateActionQueue && !nearby) {
+      return { ok: false, reason: 'Aproxima-te do cidadão (até 100 m).' };
+    }
     const choice = event.choices.find(candidate => candidate.id === choiceId);
     const context: NarrativeContext = { world, actor };
     if (!choice || !matchesConditions(choice.conditions, context)) return { ok: false, reason: 'Choice requirements are no longer satisfied.' };
@@ -157,8 +165,7 @@ export class NarrativeEngine {
     if (event.category === 'intimacy' && !event.conditions.filter(condition => condition.type === 'consent').every(condition => matchesConditions([condition], context))) return { ok: false, reason: 'Consent is no longer present.' };
     const plan = this.planConsequences(choice.consequences, context, `${occurrenceId}:${choiceId}`);
     const development: WorldCommand[] = [];
-    const player = world.player;
-    if (world.life?.development && event.id === 'neighbour-greeting' && actor.position.regionId === player.position.regionId && Math.hypot(actor.position.x - player.position.x, actor.position.y - player.position.y) <= 100) {
+    if (world.life?.development && neighbourGreeting && nearby) {
       for (const participant of [actor, player]) {
         development.push(
           { type: 'development.record', evidence: { id: `${occurrenceId}:${choiceId}:${participant.id}:communication`, actorId: participant.id, at: world.time, kind: 'practice', targetId: 'communication', minutes: 1 } },
@@ -168,7 +175,7 @@ export class NarrativeEngine {
     }
     const result = resolver.resolve([{
       id: `choice:${occurrenceId}:${choiceId}`, source: 'narrative', priority: 30,
-      commands: [{ type: 'narrative.resolve', occurrenceId, choiceId }, ...plan.commands, ...development,
+      commands: [{ type: 'narrative.resolve', occurrenceId, choiceId }, ...plan.commands, ...development, ...(action ? [action] : []),
         { type: 'log.add', entry: { type: 'narrative.choice', message: `${actor.name}: ${this.choiceLabel(choice.labelId, context)}`, entityIds: occurrence.actorIds, important: true } }],
     }]);
     if (result.rejected.length > 0) return { ok: false, reason: result.rejected[0]!.reason };

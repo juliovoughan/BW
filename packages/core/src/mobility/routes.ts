@@ -2,6 +2,7 @@ import { industryStoredUnits, industryStorageEligible } from '../industry/select
 import { freshFoodQuantity } from '../food-shelf-life';
 import { hasHouseholdFoodPlanning } from '../household-food';
 import type { Citizen, Position, WorldState } from '../model';
+import type { ComputationalCacheRequest, ComputationalCacheSystem } from '../computational-cache';
 import type { FoodTripStop, JourneyPlan, JourneyPurpose, MobilityRoute, PersonJourney, RegionalShipment, RoadLink, ShipmentPlan, ShipmentQuote, ShipmentRequest } from './model';
 
 const lexical = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
@@ -31,37 +32,186 @@ export function remainingRoadCapacity(world: WorldState, linkId: string): number
   return Math.max(0, link.capacityUnits - (state.linkLoads[linkId] ?? 0));
 }
 
+type RoadTopology = { regionIds: string[]; linkIds: string[] };
+type TravelMode = 'person' | 'cargo';
+type RouteStorage = Pick<ComputationalCacheSystem, 'get' | 'put' | 'flush' | 'getCacheStats'>;
+export type PersonRouteEndpoints = { fromRegionId: string; toRegionId: string };
+const MAX_PERSON_ROUTES = 64;
+const roadMinutes = (link: RoadLink, mode: TravelMode) => link.distanceMeters /
+  (mode === 'person' ? link.personSpeedMetersPerMinute : link.cargoSpeedMetersPerMinute);
+
 /** Small region graph Dijkstra; ties use stable region/link identifiers and never consume RNG. */
-export function findMobilityRoute(world: WorldState, from: Position, to: Position, mode: 'person' | 'cargo', capacity = 1, options: { allowBlocked?: boolean; ignoreCapacity?: boolean } = {}): MobilityRoute | undefined {
+function selectRoadTopology(regions: readonly string[], links: readonly RoadLink[], from: string, to: string,
+  mode: TravelMode, canUse: (link: RoadLink) => boolean): RoadTopology | undefined {
+  const costs = new Map<string, number>([[from, 0]]), previous = new Map<string, { regionId: string; linkId: string }>();
+  const pending = new Set(regions);
+  while (pending.size) {
+    const current = [...pending].filter(id => costs.has(id)).sort((a, b) => costs.get(a)! - costs.get(b)! || lexical(a, b))[0];
+    if (!current) break;
+    pending.delete(current); if (current === to) break;
+    for (const link of links) {
+      const next = link.fromRegionId === current ? link.toRegionId : link.toRegionId === current ? link.fromRegionId : undefined;
+      if (!next || !pending.has(next) || !canUse(link)) continue;
+      const candidate = costs.get(current)! + roadMinutes(link, mode);
+      if (candidate < (costs.get(next) ?? Infinity)) { costs.set(next, candidate); previous.set(next, { regionId: current, linkId: link.id }); }
+    }
+  }
+  if (!costs.has(to)) return undefined;
+  const regionIds = [to], linkIds: string[] = [];
+  while (regionIds[0] !== from) {
+    const step = previous.get(regionIds[0]!); if (!step) return undefined;
+    linkIds.unshift(step.linkId); regionIds.unshift(step.regionId);
+  }
+  return { regionIds, linkIds };
+}
+
+function routeAddress(from: string, to: string): ComputationalCacheRequest {
+  return { operationId: 'person-road-topology', sourceVersion: 'path-v1', logicalAt: 0,
+    dependencies: [{ kind: 'derived', scope: 'person-route-origin', id: from, version: '1' },
+      { kind: 'derived', scope: 'person-route-destination', id: to, version: '1' }] };
+}
+
+/** Prove a one-link route is the unique winner without running a graph search. */
+function uniquelyShortestDirect(links: readonly RoadLink[], from: string, to: string, linkId: string): boolean {
+  const direct = links.find(link => link.id === linkId);
+  const otherEnd = (link: RoadLink, region: string) => link.fromRegionId === region ? link.toRegionId
+    : link.toRegionId === region ? link.fromRegionId : undefined;
+  if (!direct || otherEnd(direct, from) !== to) return false;
+  const best = roadMinutes(direct, 'person');
+  return Number.isFinite(best) && best > 0 && links.every(first => {
+    const intermediate = otherEnd(first, from);
+    if (!intermediate || first.id === linkId) return true;
+    const cost = roadMinutes(first, 'person');
+    if (intermediate === to) return cost > best;
+    // A shortest route is simple. Bound every possible second step from below.
+    return links.every(second => {
+      const onward = otherEnd(second, intermediate);
+      return !onward || onward === from || cost + roadMinutes(second, 'person') > best;
+    });
+  });
+}
+
+function sameIds(a: unknown, b: readonly string[]): boolean {
+  return Array.isArray(a) && a.length === b.length && b.every((id, index) => a[index] === id);
+}
+
+/** Physical topology only. The optional host-managed BCCS store never becomes a source of quotes. */
+export class PersonRouteMemo {
+  private graph: string | undefined;
+  private readonly paths = new Map<string, RoadTopology>();
+  private generation = 0;
+  private hits = 0;
+  private searches = 0;
+  private invalidations = 0;
+
+  get cacheBytes(): number {
+    let length = this.graph?.length ?? 0;
+    for (const [key, path] of this.paths) length += key.length
+      + path.linkIds.reduce((sum, id) => sum + id.length, 0) + path.regionIds.reduce((sum, id) => sum + id.length, 0);
+    return length * 2;
+  }
+
+  metrics() { return { hits: this.hits, searches: this.searches, invalidations: this.invalidations, entries: this.paths.size, cacheBytes: this.cacheBytes }; }
+
+  clearCache(): void { this.generation++; this.graph = undefined; this.paths.clear(); }
+
+  /** Persist successful paths already seen by the runtime. Entries are independently addressable. */
+  async persist(storage: RouteStorage) {
+    const before = storage.getCacheStats();
+    let admitted = 0;
+    for (const [key, path] of [...this.paths]) {
+      const [from, to] = JSON.parse(key) as [string, string];
+      if (await storage.put('world', routeAddress(from, to), path)) admitted++;
+    }
+    await storage.flush();
+    const after = storage.getCacheStats();
+    return { admitted, storageErrors: after.storageErrors - before.storageErrors, droppedEntries: after.droppedEntries - before.droppedEntries };
+  }
+
+  /** Read only requested pairs at an event boundary. Validate topology against the live graph before use. */
+  async hydrate(storage: RouteStorage, world: WorldState, pairs: readonly PersonRouteEndpoints[]) {
+    const generation = this.generation;
+    const entries = new Map<string, unknown>();
+    for (const { fromRegionId: from, toRegionId: to } of pairs.slice(0, MAX_PERSON_ROUTES)) {
+      if (from === to || !Object.hasOwn(world.regions, from) || !Object.hasOwn(world.regions, to)) continue;
+      const key = JSON.stringify([from, to]);
+      if (!entries.has(key)) entries.set(key, await storage.get('world', routeAddress(from, to)));
+    }
+    const result = { restored: 0, directProofs: 0, validationSearches: 0, rebuilt: 0, misses: 0 };
+    if (generation !== this.generation || !world.mobility || entries.size === 0) return result;
+    // Take the live view after asynchronous I/O. Use the same eligibility as ordinary pedestrian travel.
+    const regions = Object.keys(world.regions);
+    const links = Object.values(world.mobility.links).filter(link => !isRoadBlocked(world, link) && remainingRoadCapacity(world, link.id) >= 1)
+      .sort((a, b) => lexical(a.id, b.id));
+    this.useGraph(regions, links);
+    if (this.graph === undefined) return result;
+    for (const [key, stored] of entries) {
+      if (stored === undefined) { result.misses++; continue; }
+      const [from, to] = JSON.parse(key) as [string, string];
+      if (!Object.hasOwn(world.regions, from) || !Object.hasOwn(world.regions, to)) continue;
+      const path = stored as Partial<RoadTopology> | null;
+      if (sameIds(path?.regionIds, [from, to]) && Array.isArray(path?.linkIds) && path.linkIds.length === 1
+        && uniquelyShortestDirect(links, from, to, path.linkIds[0]!)) {
+        this.remember(key, { regionIds: [from, to], linkIds: [path.linkIds[0]!] });
+        result.directProofs++; result.restored++; continue;
+      }
+      // Reconstruct ambiguous, multi-link or stale entries with the normal tie-breaking rules.
+      result.validationSearches++;
+      const live = selectRoadTopology(regions, links, from, to, 'person', () => true);
+      if (!live || !sameIds(path?.regionIds, live.regionIds) || !sameIds(path?.linkIds, live.linkIds)) result.rebuilt++;
+      else result.restored++;
+      if (live) this.remember(key, live);
+    }
+    return result;
+  }
+
+  select(regions: string[], openLinks: RoadLink[], from: string, to: string): RoadTopology | undefined {
+    this.useGraph(regions, openLinks);
+    const key = JSON.stringify([from, to]);
+    const path = this.paths.get(key);
+    if (path) { this.hits++; return { regionIds: [...path.regionIds], linkIds: [...path.linkIds] }; }
+    this.searches++;
+    const selected = selectRoadTopology(regions, openLinks, from, to, 'person', () => true);
+    if (selected && this.graph !== undefined) this.remember(key, selected);
+    return selected;
+  }
+
+  private useGraph(regions: string[], openLinks: RoadLink[]): void {
+    const graph = JSON.stringify([regions.sort(lexical), openLinks.map(link => [link.id, link.fromRegionId, link.toRegionId, roadMinutes(link, 'person')])]);
+    if (this.graph !== graph) {
+      if (this.graph !== undefined) this.invalidations++;
+      this.clearCache();
+      if (graph.length <= 16_384) this.graph = graph;
+    }
+  }
+
+  private remember(key: string, path: RoadTopology): void {
+    if (!this.paths.has(key) && this.paths.size === MAX_PERSON_ROUTES) this.paths.delete(this.paths.keys().next().value!);
+    this.paths.set(key, { regionIds: [...path.regionIds], linkIds: [...path.linkIds] });
+  }
+}
+
+export function findMobilityRoute(world: WorldState, from: Position, to: Position, mode: TravelMode, capacity = 1,
+  options: { allowBlocked?: boolean; ignoreCapacity?: boolean; personMemo?: PersonRouteMemo } = {}): MobilityRoute | undefined {
   const state = world.mobility;
   if (!state || !world.regions[from.regionId] || !world.regions[to.regionId] || !Number.isSafeInteger(capacity) || capacity <= 0 || ![from.x, from.y, to.x, to.y].every(Number.isFinite)) return undefined;
   if (from.regionId === to.regionId) {
     const meters = distance(from, to);
     return { linkIds: [], regionIds: [from.regionId], path: [{ ...from }, { ...to }], distanceMeters: meters, durationMinutes: Math.max(1, Math.ceil(meters / (mode === 'person' ? 80 : 250))), feeCents: 0 };
   }
-  const costs = new Map<string, number>([[from.regionId, 0]]), previous = new Map<string, { regionId: string; linkId: string }>();
-  const pending = new Set(Object.keys(world.regions)), links = Object.values(state.links).sort((a, b) => lexical(a.id, b.id));
-  while (pending.size) {
-    const current = [...pending].filter(id => costs.has(id)).sort((a, b) => costs.get(a)! - costs.get(b)! || lexical(a, b))[0];
-    if (!current) break;
-    pending.delete(current); if (current === to.regionId) break;
-    for (const link of links) {
-      const next = link.fromRegionId === current ? link.toRegionId : link.toRegionId === current ? link.fromRegionId : undefined;
-      if (!next || !pending.has(next) || !options.allowBlocked && isRoadBlocked(world, link) || !options.ignoreCapacity && remainingRoadCapacity(world, link.id) < capacity) continue;
-      const candidate = costs.get(current)! + link.distanceMeters / (mode === 'person' ? link.personSpeedMetersPerMinute : link.cargoSpeedMetersPerMinute);
-      if (candidate < (costs.get(next) ?? Infinity)) { costs.set(next, candidate); previous.set(next, { regionId: current, linkId: link.id }); }
-    }
-  }
-  if (!costs.has(to.regionId)) return undefined;
-  const regionIds = [to.regionId], linkIds: string[] = [];
-  while (regionIds[0] !== from.regionId) {
-    const step = previous.get(regionIds[0]!); if (!step) return undefined;
-    linkIds.unshift(step.linkId); regionIds.unshift(step.regionId);
-  }
+  const regions = Object.keys(world.regions), links = Object.values(state.links).sort((a, b) => lexical(a.id, b.id));
+  const canUse = (link: RoadLink) => (options.allowBlocked || !isRoadBlocked(world, link))
+    && (options.ignoreCapacity || remainingRoadCapacity(world, link.id) >= capacity);
+  const topology = mode === 'person' && options.personMemo
+    ? options.personMemo.select(regions, links.filter(canUse), from.regionId, to.regionId)
+    : selectRoadTopology(regions, links, from.regionId, to.regionId, mode, canUse);
+  if (!topology) return undefined;
+  const { regionIds, linkIds } = topology;
   const path = [{ ...from }, ...regionIds.map(id => ({ ...world.regions[id]!.center })), { ...to }];
   const distanceMeters = distance(from, path[1]!) + linkIds.reduce((sum, id) => sum + state.links[id]!.distanceMeters, 0) + distance(path[path.length - 2]!, to);
   const localSpeed = mode === 'person' ? 80 : 250;
-  const durationMinutes = Math.max(1, Math.ceil(costs.get(to.regionId)! + (distance(from, path[1]!) + distance(path[path.length - 2]!, to)) / localSpeed));
+  const minutesOnRoad = linkIds.reduce((sum, id) => sum + roadMinutes(state.links[id]!, mode), 0);
+  const durationMinutes = Math.max(1, Math.ceil(minutesOnRoad + (distance(from, path[1]!) + distance(path[path.length - 2]!, to)) / localSpeed));
   return { linkIds, regionIds, path, distanceMeters, durationMinutes, feeCents: linkIds.reduce((sum, id) => sum + state.links[id]!.feeCents, 0) };
 }
 
@@ -123,12 +273,13 @@ function quoteFoodDetour(world: WorldState, citizen: Citizen, marketId: string, 
   return { stop: { destinationId: stop.destinationId, purpose: stop.purpose, latestArrivalAt }, extraMeters, extraMinutes };
 }
 
-export function planJourney(world: WorldState, actorId: string, destination: Position, purpose: JourneyPurpose, destinationId?: string, foodStop?: FoodTripStopRequest): JourneyPlan {
+export function planJourney(world: WorldState, actorId: string, destination: Position, purpose: JourneyPurpose, destinationId?: string,
+  foodStop?: FoodTripStopRequest, personMemo?: PersonRouteMemo): JourneyPlan {
   const fail = (reason: string): JourneyPlan => ({ ok: false, reason, commands: [], durationMinutes: 0 });
   const state = world.mobility, actor = actorId === world.player.id ? world.player : world.citizens[actorId];
   if (!state || !actor || 'alive' in actor && !actor.alive) return fail('Mobility or living actor missing');
   if (isInTransit(world, actorId) || world.life?.activeActions[actorId]) return fail('Actor is already travelling or using an object');
-  const route = findMobilityRoute(world, actor.position, destination, 'person');
+  const route = findMobilityRoute(world, actor.position, destination, 'person', 1, personMemo ? { personMemo } : undefined);
   if (!route || isMobilityRouteBlocked(world, route)) return fail('No accessible route');
   if ((world.accounts[actor.accountId]?.balanceCents ?? 0) < route.feeCents) return fail('Insufficient travel funds');
   let detour: ReturnType<typeof quoteFoodDetour>;

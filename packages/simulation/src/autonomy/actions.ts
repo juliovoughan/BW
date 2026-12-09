@@ -1,4 +1,4 @@
-import { actionTerminal, freshFoodQuantity, pantryInventoryId, planJourney, isUrbanResident, getActorSkillLevel, type ActionRequest, type Citizen, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
+import { actionTerminal, freshFoodQuantity, pantryInventoryId, planJourney, isUrbanResident, getActorSkillLevel, type ActionRequest, type Citizen, type IntentSource, type LifeResult, type PersonalGoal, type PlannedAction, type Position, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import type { ObjectEngine } from '../objects';
 import type { EconomyEngine, EmploymentEngine } from '../economy';
@@ -8,7 +8,7 @@ import type { ActorActionRequests } from '../actions/requests';
 
 export interface AutonomySocialPort {
   requestAdvice(actorId: string, sourceId: string, workplaceId?: string): LifeResult;
-  discoverJob(actorId: string, workplaceId: string): LifeResult;
+  discoverJob(actorId: string, workplaceId: string, source?: IntentSource): LifeResult;
   encounter(a: string, b: string, kind?: 'conversation' | 'career' | 'help' | 'conflict'): LifeResult;
   knowsJob(actorId: string, workplaceId: string): boolean;
   jobKnowledge(actorId: string, workplaceId: string): { factId: string; minimumLevel: number; roleId: string; certainty: number; sourceId?: string } | undefined;
@@ -126,7 +126,7 @@ export class AutonomyActions {
       if (!workplace || workplace.kind === 'home') return { nextAt: now + DAY, reason: 'The target workplace no longer exists.', outcome: 'invalid-target', failed: true };
       if (action.kind === 'visit-workplace') {
         if (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 60) return this.travel(actor, goal, action, workplace.position, workplace.id);
-        const found = this.services.society.discoverJob(actor.id, workplace.id);
+        const found = this.services.society.discoverJob(actor.id, workplace.id, 'personal-goal');
         if (!found.ok) return { nextAt: now + 60, reason: found.reason ?? 'No credible vacancy information was found.', outcome: 'discovery-blocked' };
         return this.complete(goal, action, 'Read a real local vacancy and its qualification requirement.');
       }
@@ -135,7 +135,7 @@ export class AutonomyActions {
         const mentor = this.mentor(actor, workplace.id);
         if (!mentor) return { nextAt: now % DAY < 480 || now % DAY >= 960 ? this.nextShift(actor) + 30 : now + 120, reason: 'Seeking a nearby available experienced citizen; no distant knowledge was assumed.', outcome: 'waiting-mentor' };
         // The adviser may read the same posting only when genuinely present at it.
-        if (!this.services.society.knowsJob(mentor.id, workplace.id)) this.services.society.discoverJob(mentor.id, workplace.id);
+        if (!this.services.society.knowsJob(mentor.id, workplace.id)) this.services.society.discoverJob(mentor.id, workplace.id, 'social');
         const meeting = this.services.society.requestAdvice(actor.id, mentor.id, workplace.id);
         if (!meeting.ok) return { nextAt: now + 60, reason: meeting.reason ?? 'The adviser is currently unavailable.', outcome: 'meeting-blocked' };
         action.referenceId = mentor.id;
@@ -151,7 +151,10 @@ export class AutonomyActions {
       if (action.kind === 'practice-service') {
         if (getActorSkillLevel(world, actor.id, 'service') >= knowledge.minimumLevel) return this.complete(goal, action, 'Actual service experience satisfies the known qualification requirement.');
         if (!world.life?.jobs[actor.id]) {
-          const hired = this.services.employment.apply(actor.id, workplace.id, 'entry-service');
+          if (world.simulationConfig?.deliberateActionQueue && (actor.position.regionId !== workplace.position.regionId || distance(actor.position, workplace.position) > 80)) {
+            return this.travel(actor, goal, action, workplace.position, workplace.id);
+          }
+          const hired = this.services.employment.apply(actor.id, workplace.id, 'entry-service', 'personal-goal');
           if (!hired.ok) return { nextAt: now + DAY, reason: hired.reason ?? 'An entry position is unavailable.', outcome: 'entry-blocked' };
           action.startedAt ??= now; action.status = 'running';
         }
@@ -176,8 +179,9 @@ export class AutonomyActions {
         const employedHere = world.life?.jobs[actor.id]?.workplaceId === workplace.id;
         const occupied = workplace.employees.length + (world.life?.jobs[world.player.id]?.workplaceId === workplace.id ? 1 : 0) - (employedHere ? 1 : 0);
         if (occupied >= workplace.jobs) return { nextAt: now + DAY, reason: 'The qualified vacancy is no longer available; preserving the current contract.', outcome: 'waiting-vacancy' };
-        if (world.life?.jobs[actor.id]) { const quit = this.services.employment.quit(actor.id); if (!quit.ok) return { nextAt: now + 60, reason: quit.reason!, outcome: 'contract-busy' }; }
-        const result = this.services.employment.apply(actor.id, workplace.id, 'qualified-service');
+        const atomic = world.simulationConfig?.deliberateActionQueue === true;
+        if (!atomic && world.life?.jobs[actor.id]) { const quit = this.services.employment.quit(actor.id); if (!quit.ok) return { nextAt: now + 60, reason: quit.reason!, outcome: 'contract-busy' }; }
+        const result = this.services.employment.apply(actor.id, workplace.id, 'qualified-service', 'personal-goal', atomic);
         if (!result.ok) return { nextAt: now + 60, reason: result.reason ?? 'Qualified application failed.', outcome: 'application-blocked' };
         return { ...this.complete(goal, action, 'Obtained qualified employment after meeting actual requirements.'), started: true };
       }

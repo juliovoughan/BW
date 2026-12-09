@@ -122,6 +122,10 @@ export function assertWorldIntegrity(world: WorldState): void {
   invariant(Object.hasOwn(world.accounts, world.player.accountId), 'Player account missing');
   invariant(world.accounts[world.player.accountId]!.ownerId === world.player.id, 'Player account owner mismatch');
   strings(world.player.inventory, 'player.inventory');
+  if (world.player.actionQueue) {
+    invariant(world.simulationConfig?.deliberateActionQueue, 'Player action queue requires deliberate action migration');
+    validateActionQueue(world.player.actionQueue, world.player.id, world);
+  }
   invariant(!Object.hasOwn(world.citizens, world.player.id), 'Player ID duplicates a citizen');
   const entityIds = new Set<string>([world.player.id]);
   for (const [id, region] of Object.entries(world.regions)) { invariant(id === region.id, `Region key mismatch ${id}`); validateRegion(region, world); }
@@ -217,6 +221,7 @@ export function assertWorldIntegrity(world: WorldState): void {
   if (world.simulationConfig) {
     invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11', 'phase12', 'phase13'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     const planningLimit = world.simulationConfig.actionPlanningLimit;
+    invariant(world.simulationConfig.deliberateActionQueue === undefined || world.simulationConfig.deliberateActionQueue === true && world.simulationConfig.workload === 'phase13', 'Deliberate action queues require Phase13');
     if (planningLimit !== undefined) invariant(world.simulationConfig.workload === 'phase12'
       && Number.isInteger(planningLimit) && planningLimit >= 1 && planningLimit <= 4, 'Invalid Phase12 action planning limit');
     invariant(world.society && world.autonomy && world.ecology && world.transport, 'Phase04 configuration requires all versioned extensions');

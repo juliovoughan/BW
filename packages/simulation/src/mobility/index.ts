@@ -1,6 +1,7 @@
-import { isUrbanResident, isMobilityRouteBlocked, planJourney, planShipment,
-  type JourneyPurpose, type LifeResult, type MobilityCommand, type PersonJourney, type Position, type RegionalShipment, type ShipmentRequest } from '@blackwater/core';
+import { isUrbanResident, isMobilityRouteBlocked, planJourney, planShipment, transitionAction,
+  type JourneyPurpose, type LifeResult, type MobilityCommand, type PersonJourney, type Position, type RegionalShipment, type ShipmentRequest, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
+import { admitDeliberate } from '../actions/deliberate';
 
 /** One logical scheduler owns progress/arrival for every persistent regional trip. */
 export class MobilityEngine {
@@ -60,7 +61,23 @@ export class MobilityEngine {
   closeLink(linkId: string, until: number): LifeResult { return this.command({ type: 'mobility.close', linkId, until }); }
   command(command: MobilityCommand): LifeResult {
     const { world, resolver } = this.ctx;
-    const result = resolver.resolve([{ id: `mobility:${world.time}:${world.revision}`, source: 'mobility', priority: 45, commands: [command] }]);
+    const commands: WorldCommand[] = [command];
+    const actorId = world.player.id;
+    if (world.simulationConfig?.deliberateActionQueue && command.type === 'mobility.travel' && command.journey.actorId === actorId) {
+      const admitted = admitDeliberate(world, { actorId, type: 'travel', source: 'player', priorityTier: 4, utilityScore: 0,
+        destination: command.journey.destination, purpose: command.journey.purpose });
+      if (!admitted) return { ok: false, reason: 'Another action owns this player’s queue.' };
+      commands.push(admitted.command(admitted.start(command.journey.eta)));
+    }
+    if ((command.type === 'mobility.arrive' || command.type === 'mobility.delay') && command.kind === 'person' && command.id === actorId ||
+      command.type === 'mobility.cancel' && command.actorId === actorId) {
+      const queue = world.player.actionQueue, journey = world.mobility?.journeys[actorId];
+      const intent = queue?.intents.find(value => value.state === 'active' && value.type === 'travel' && value.startedAt === journey?.startedAt);
+      if (queue && intent) commands.push({ type: 'action.queue', actorId,
+        queue: transitionAction(queue, intent.id, command.type === 'mobility.delay' ? { state: 'active', endsAt: command.until }
+          : { state: command.type === 'mobility.cancel' ? 'cancelled' : 'completed' }, world.time) });
+    }
+    const result = resolver.resolve([{ id: `mobility:${world.time}:${world.revision}`, source: 'mobility', priority: 45, commands }]);
     return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
   }
   private schedulePerson(journey: PersonJourney): void {

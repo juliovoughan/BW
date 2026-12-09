@@ -9,7 +9,7 @@ import type { ActorActionRequests } from '../actions/requests';
 
 export interface RecoveryActionServices {
   employment: Pick<EmploymentEngine, 'apply'>;
-  society?: { discoverJob(actorId: string, workplaceId: string): LifeResult };
+  society?: { discoverJob(actorId: string, workplaceId: string, source?: 'arp'): LifeResult };
   householdBudget?: HouseholdBudgetPlanner;
   actionRequests?: ActorActionRequests;
 }
@@ -128,8 +128,8 @@ export function executeRecoveryRoute(ctx: EngineContext, actorId: string, route:
       const travelling = approach(route.targetId, 'work'); if (travelling) return travelling;
       // Discovery is a physical inquiry, not access to a remote registry. It can
       // fail on its existing rules without invalidating the later application.
-      services.society?.discoverJob(actorId, route.targetId);
-      const hired = services.employment.apply(actorId, route.targetId, route.roleId ?? 'entry-service');
+      services.society?.discoverJob(actorId, route.targetId, 'arp');
+      const hired = services.employment.apply(actorId, route.targetId, route.roleId ?? 'entry-service', 'arp');
       if (!hired.ok) return fail(employmentFailure(hired.reason), hired.reason ?? 'The real employment application failed.');
       return { ok: true, state: 'completed', commands: [], nextAt: now + 1, reason: 'A real contract was signed. Hunger is unchanged until actual food is acquired and consumed.' };
     }

@@ -70,6 +70,8 @@ export interface ComputationalCacheCleanup {
   beforeLogicalAt?: number;
   /** Rebuildable dependency revisions supplied by the owner, not world observation. */
   dependencyIsObsolete?: (dependency: ComputationalDependency) => boolean;
+  /** Inspect a stored entry whose cleanup dependencies are part of the computed value. */
+  entryIsObsolete?: (request: Readonly<ComputationalCacheRequest>, value: unknown) => boolean;
 }
 export interface ComputationalCacheValidation {
   checkedSegments: number; validSegments: number; removedSegments: number;

@@ -95,9 +95,10 @@ class Draft {
     if (!result) { const original = this.world.narrative.occurrences.find(x => x.id === id); invariant(original, `Unknown occurrence ${id}`); result = structuredClone(original); this.occurrences.set(id, result); }
     return result;
   }
-  private setActionQueue(citizen: Citizen, queue: ActionQueue | null): void {
+  private setActionQueue(citizen: Citizen | Player, queue: ActionQueue | null): void {
     if (queue === null) { delete citizen.actionQueue; return; }
-    invariant(citizen.alive && this.isUrbanResident(citizen.id), 'Only a living resident can own new action work');
+    invariant('alive' in citizen ? citizen.alive && this.isUrbanResident(citizen.id) : this.world.simulationConfig?.deliberateActionQueue,
+      'Only a living resident or an enabled player can own new action work');
     validateActionQueue(queue, citizen.id, this.world);
     const canonical = this.world.simulationConfig?.workload === 'phase13' ? pruneActionHistory(this.world, citizen.id, queue) : queue;
     citizen.actionQueue = structuredClone(canonical);
@@ -135,7 +136,7 @@ class Draft {
         if (citizen.brain !== previousBrain) this.events.push({ type: 'brain.changed', payload: { citizenId: citizen.id, from: previousBrain, to: citizen.brain, at: now } });
         break;
       }
-      case 'action.queue': this.setActionQueue(this.citizen(command.actorId), command.queue); break;
+      case 'action.queue': this.setActionQueue(this.actor(command.actorId), command.queue); break;
       case 'region.update': {
         const region = this.region(command.regionId), previous = region.weather.condition;
         invariant(command.patch && typeof command.patch === 'object', 'Region patch missing');

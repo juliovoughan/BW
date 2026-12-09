@@ -1,9 +1,10 @@
 import {
   isUrbanResident, RandomStreams, jobFactId, getEffectivePersonality,
   type EncounterKind, type LifeResult, type ScheduledTask, type SocialActor,
-  type SocialTransmission, type SocietyCommand, type WorldCommand,
+  type SocialTransmission, type SocietyCommand, type WorldCommand, type IntentSource,
 } from '@blackwater/core';
 import type { EngineContext } from '../context';
+import { commitDeliberate } from '../actions/deliberate';
 import { employmentRoles } from '../economy/roles';
 import { CitizenSpatialIndex } from '../population/spatial-index';
 
@@ -40,12 +41,16 @@ export class SocialEngine {
   }
   dispose(): void { for (const unsubscribe of this.subscriptions.splice(0)) unsubscribe(); this.installed = false; }
 
-  discoverJob(actorId: string, workplaceId: string): LifeResult {
+  discoverJob(actorId: string, workplaceId: string, source?: IntentSource): LifeResult {
     const role = employmentRoles.find(entry => entry.id === 'qualified-service');
     if (!role) return failed('Qualified employment is not configured.');
     if (!this.ctx.world.society?.actors[actorId]) return failed('Unknown social actor.');
     if (this.knowsJob(actorId, workplaceId)) return { ok: true };
-    return this.commit(`discover:${actorId}:${workplaceId}`, [{ type: 'social.discover-job', actorId, workplaceId, roleId: role.id, skillId: role.skillId, minimumLevel: role.minimumLevel }]);
+    const commands: WorldCommand[] = [{ type: 'social.discover-job', actorId, workplaceId, roleId: role.id, skillId: role.skillId, minimumLevel: role.minimumLevel }];
+    return source && this.ctx.world.simulationConfig?.deliberateActionQueue
+      ? commitDeliberate(this.ctx, `queued-discover:${actorId}:${this.ctx.world.revision}`, 15,
+        [{ actorId, type: 'inspect-job', source, priorityTier: 4, utilityScore: 0, targetId: workplaceId }], commands)
+      : this.commit(`discover:${actorId}:${workplaceId}`, commands);
   }
   publishOpportunity(actorId: string, workplaceId: string, requiredLevel = 2): LifeResult {
     const role = employmentRoles.find(entry => entry.id === 'qualified-service');
@@ -63,14 +68,18 @@ export class SocialEngine {
     if (workplaceId && !this.knowsJob(sourceId, workplaceId)) return failed('The proposed source does not know those job requirements.');
     if (workplaceId && this.ctx.world.society) {
       const { world } = this.ctx, sequence = world.society!.nextEncounterSequence;
-      return this.commit(`advice:${sequence}`, [
+      const commands: WorldCommand[] = [
         { type: 'social.advice', sequence, learnerId: actorId, mentorId: sourceId, workplaceId },
         ...[actorId, sourceId].map(id => ({ type: 'development.record' as const, evidence: { id: `society:${sequence}:${id}:communication`, actorId: id, kind: 'practice' as const, targetId: 'communication', at: world.time, minutes: 1 } })),
-      ]);
+      ];
+      return world.simulationConfig?.deliberateActionQueue ? commitDeliberate(this.ctx, `queued-advice:${sequence}`, 15,
+        [{ actorId, type: 'seek-advice', source: 'personal-goal', priorityTier: 3, utilityScore: 0, targetId: sourceId, purpose: workplaceId },
+          { actorId: sourceId, type: 'meet', source: 'social', priorityTier: 3, utilityScore: 0, targetId: actorId, purpose: 'advice' }], commands)
+        : this.commit(`advice:${sequence}`, commands);
     }
     return this.encounter(actorId, sourceId, 'career', workplaceId);
   }
-  encounter(a: string, b: string, kind: EncounterKind = 'conversation', topicWorkplaceId?: string): LifeResult {
+  encounter(a: string, b: string, kind: EncounterKind = 'conversation', topicWorkplaceId?: string, autonomous = false): LifeResult {
     const { world, rng } = this.ctx, state = world.society;
     if (!state?.actors[a] || !state.actors[b] || a === b) return failed('Unknown or identical social participants.');
     if (!this.eligible(a) || !this.eligible(b)) return failed('A participant is unavailable or on social cooldown.');
@@ -82,7 +91,11 @@ export class SocialEngine {
     const sequence = state.nextEncounterSequence;
     const commands: WorldCommand[] = [{ type: 'social.encounter', sequence, a, b, kind, reason: kind === 'career' ? 'Discussed known employment requirements with a nearby adult.' : kind === 'help' ? 'Sought help from a trusted local contact.' : kind === 'conflict' ? 'A local disagreement changed this relationship.' : 'Shared location and compatible availability created a social opportunity.', transmissions }];
     if (world.life?.development) for (const id of [a, b]) commands.push({ type: 'development.record', evidence: { id: `society:${sequence}:${id}:communication`, actorId: id, kind: 'practice', targetId: 'communication', at: world.time, minutes: 1 } });
-    const result = this.commit(`encounter:${sequence}`, commands);
+    const result = autonomous && world.simulationConfig?.deliberateActionQueue
+      ? commitDeliberate(this.ctx, `queued-encounter:${sequence}`, 15,
+        [[a, b], [b, a]].map(([actorId, targetId]) => ({ actorId: actorId!, targetId: targetId!, type: 'meet', source: 'social',
+          priorityTier: kind === 'conversation' ? 2 : 3, utilityScore: 0, purpose: kind })), commands)
+      : this.commit(`encounter:${sequence}`, commands);
     if (result.ok) for (let i = 0; i < rolls; i++) rng.next('society:rumors');
     return result;
   }
@@ -178,7 +191,7 @@ export class SocialEngine {
         if (Math.abs(p.diligence - q.diligence) > 65 && p.courage > 65 && q.courage > 65) kind = 'conflict';
       }
       this.metrics.attempted++;
-      const result = this.encounter(id, otherId, kind);
+      const result = this.encounter(id, otherId, kind, undefined, true);
       if (result.ok) { completed++; this.metrics.completed++; used.add(id); used.add(otherId); }
       else this.metrics.rejected++;
     }

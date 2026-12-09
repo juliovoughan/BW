@@ -1,6 +1,7 @@
 import type { LifeResult, WorldCommand } from '@blackwater/core';
 import { hasActionFoundation } from '@blackwater/core';
 import type { EngineContext } from '../context';
+import { commitDeliberate } from '../actions/deliberate';
 import { economyCatalog } from './catalog';
 import { ProductionMarketEngine } from './live-market';
 import { actorFor, consumptionNeeds, isMarketOpen, needCommand, planPurchase, observePurchaseFailure } from './planning';
@@ -33,7 +34,11 @@ export class EconomyEngine {
       if (observed.length) this.commit('observed-stockout', observed);
       return { ok: false, reason: plan.reason };
     }
-    const result = this.commit('purchase', plan.commands);
+    const world = this.ctx.world;
+    const result = actorId === world.player.id && world.simulationConfig?.deliberateActionQueue
+      ? commitDeliberate(this.ctx, `player-purchase:${world.revision}`, 40,
+        [{ actorId, type: 'buy-food', source: 'player', priorityTier: 4, utilityScore: 0, targetId: buildingId, goodId, quantity }], plan.commands)
+      : this.commit('purchase', plan.commands);
     if (!result.ok) {
       const observed = observePurchaseFailure(this.ctx.world, actorId, buildingId, goodId);
       if (observed.length) this.commit('observed-stockout', observed);
@@ -48,11 +53,15 @@ export class EconomyEngine {
     const good = life.goods[goodId];
     if (!good || good.nutrition <= 0) return { ok: false, reason: 'This good is not edible.' };
     if ((life.inventories[actorId]?.[goodId] ?? 0) < quantity) return { ok: false, reason: 'Not enough food.' };
-    return this.commit('consume', [
+    const commands: WorldCommand[] = [
       ...(world.economics ? [{ type: 'economic.consume' as const, actorId, goodId, quantity }] : [{ type: 'goods.adjust' as const, ownerId: actorId, goodId, delta: -quantity, reason: 'food consumed' }]),
       needCommand(world, actorId, consumptionNeeds(actor.needs, good.nutrition * quantity)),
       ...(!world.economics ? [{ type: 'life.stats' as const, key: 'consumed' as const, delta: quantity }] : []),
-    ]);
+    ];
+    return actorId === world.player.id && world.simulationConfig?.deliberateActionQueue
+      ? commitDeliberate(this.ctx, `player-consume:${world.revision}`, 40,
+        [{ actorId, type: 'eat', source: 'player', priorityTier: 4, utilityScore: 0, goodId, quantity }], commands)
+      : this.commit('consume', commands);
   }
   private usesActionQueue(actorId: string): boolean {
     const { world } = this.ctx;

@@ -408,6 +408,59 @@ describe('Phase 12 action foundation in the live runtime', () => {
     } finally { sim.dispose(); }
   });
 
+  it('starts work by its deadline when considering a consolidated food stop', () => {
+    const workerId = 'npc-00026', shopId = 'work-town-0001';
+    const run = (offset: number, withBuy: boolean) => {
+      const sim = Simulation.create({ population: 30, seed: 'phase11-trips', workload: 'phase12', recovery: false });
+      try {
+        const worker = sim.world.citizens[workerId]!;
+        const shop = sim.world.buildings[shopId]!.position, farm = sim.world.buildings[farmId]!.position;
+        const origin = { ...shop, x: shop.x + (shop.x - farm.x) * .28, y: shop.y + (shop.y - farm.y) * .28 };
+        const now = sim.world.time, carried = freshFoodQuantity(sim.world, workerId, 'bread');
+        commit(sim, [move(workerId, origin),
+          { type: 'job.assign', actorId: workerId, contract: { actorId: workerId, workplaceId: farmId,
+            wageCentsPerMinute: 25, startMinute: now, endMinute: now + 120, experience: 0, roleId: 'entry-service' } },
+          { type: 'citizen.update', citizenId: workerId, patch: { nextDecisionAt: now + 90,
+            goals: [...worker.goals.filter(goal => goal.kind !== 'work'), { id: `${workerId}:work`, kind: 'work', targetId: farmId, priority: 50 }],
+            needs: { ...worker.needs, hunger: 50 } } },
+          ...(carried ? [transfer(workerId, 'world', carried)] : [])]);
+        const initialPurchases = worker.householdFood?.purchasedUnits ?? 0;
+        const requests: ActionRequest[] = [
+          { actorId: workerId, type: 'work', source: 'routine', targetId: farmId, priorityTier: 4, utilityScore: 120, deadline: now + offset },
+          ...(withBuy ? [{ actorId: workerId, type: 'buy-food' as const, source: 'pns' as const, targetId: shopId,
+            goodId: 'bread', quantity: 1, priorityTier: 4 as const, utilityScore: 115 }] : []),
+        ];
+        const submissions = sim.actions!.requestMany(workerId, requests);
+        expect(submissions.every(result => result.outcome === 'created')).toBe(true);
+        const legs: { destinationId?: string; consolidated: boolean }[] = [];
+        sim.bus.on('world.changed', event => {
+          if (event.actorIds?.includes(workerId) && event.commands.includes('mobility.travel')) {
+            const journey = sim.world.mobility!.journeys[workerId]!;
+            legs.push({ destinationId: journey.destinationId, consolidated: !!journey.foodStop });
+          }
+        });
+        const inspect = (id: string) => sim.actions!.inspect(workerId)?.intents.find(intent => intent.id === id);
+        for (let minute = 0; minute < 30 && inspect(submissions[0]!.intentId!)?.state !== 'active'; minute++) advance(sim, 1);
+        const work = inspect(submissions[0]!.intentId!);
+        const result = { state: work?.state, start: work?.startedAt, legs,
+          purchases: (sim.world.citizens[workerId]!.householdFood?.purchasedUnits ?? 0) - initialPurchases,
+          buyState: withBuy ? inspect(submissions[1]!.intentId!)?.state : undefined };
+        assertWorldIntegrity(sim.world);
+        expect(sim.bus.errors).toEqual([]);
+        return result;
+      } finally { sim.dispose(); }
+    };
+    const direct = run(13, false), tight = run(13, true), boundary = run(14, true), earlier = run(12, true);
+    expect(direct).toMatchObject({ state: 'active', start: 432, purchases: 0 });
+    expect(tight).toMatchObject({ state: 'active', start: 432, purchases: 0 });
+    expect(tight.legs.map(leg => leg.destinationId)).toEqual([farmId]);
+    expect(earlier).toMatchObject({ state: 'active', start: 432, purchases: 0 });
+    expect(earlier.legs.map(leg => leg.destinationId)).toEqual([farmId]);
+    expect(boundary).toMatchObject({ state: 'active', start: 434, purchases: 1, buyState: 'completed' });
+    expect(boundary.legs.map(leg => leg.destinationId)).toEqual([shopId, farmId]);
+    expect(boundary.legs[0]!.consolidated).toBe(true);
+  });
+
   it('retires a dependent without a deadline when its prerequisite has failed', () => {
     const sim = fixture(2);
     try {

@@ -1,7 +1,7 @@
 import {
   FOOD_STOP_REACH_METERS, isUrbanResident, planJourney,
   type ActionIntent, type ActionRequest, type Citizen, type FoodTripStopRequest,
-  type JourneyPlan, type JourneyPurpose, type Position, type WorldState,
+  type JourneyPlan, type JourneyPurpose, type PersonRouteMemo, type Position, type WorldState,
 } from '@blackwater/core';
 
 export const BUY_FOOD_RANGE_METRES = FOOD_STOP_REACH_METERS;
@@ -89,7 +89,7 @@ export function approachRequest(intent: ActionIntent, target: InteractionTarget)
 
 /** The mobility planner owns route, cost, availability and the resolver command. */
 export function planActionApproach(world: WorldState, citizen: Citizen, intent: Pick<ActionRequest, 'type' | 'purpose'>,
-  target: InteractionTarget, foodStop?: FoodTripStopRequest): JourneyPlan {
+  target: InteractionTarget, foodStop?: FoodTripStopRequest, routeMemo?: PersonRouteMemo): JourneyPlan {
   return planJourney(world, citizen.id, target.position,
-    intent.type === 'travel' ? actionTravelPurpose(intent) : target.purpose, target.destinationId, foodStop);
+    intent.type === 'travel' ? actionTravelPurpose(intent) : target.purpose, target.destinationId, foodStop, routeMemo);
 }

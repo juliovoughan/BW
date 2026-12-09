@@ -1,16 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '@blackwater/core';
-import { createSimulation, Simulation, type SimulationWorkload } from '@blackwater/simulation';
+import { createSimulation, isSimulationWorkload, Simulation } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from './arguments';
 
 const args = argumentsMap();
 const workload = args.get('workload');
 if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw new Error('--recovery must be true or false');
 const recovery = args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {};
-if (workload !== undefined && !['phase03','phase04','phase05','phase06','phase09','phase10','phase11'].includes(workload)) throw new Error('Unsupported workload');
+if (workload !== undefined && !isSimulationWorkload(workload)) throw new Error('Unsupported workload');
 const simulation = args.has('load')
-  ? Simulation.fromSave(parseSave(await readFile(args.get('load')!, 'utf8')), { workload: workload as SimulationWorkload | undefined, ...recovery })
-  : createSimulation({ population: integerArgument(args, 'population', 100), seed: args.get('seed') ?? 'blackwater-bay', workload: workload as SimulationWorkload | undefined, ...recovery });
+  ? Simulation.fromSave(parseSave(await readFile(args.get('load')!, 'utf8')), { workload, ...recovery })
+  : createSimulation({ population: integerArgument(args, 'population', 100), seed: args.get('seed') ?? 'blackwater-bay', workload, ...recovery });
 simulation.advance(integerArgument(args, 'minutes', 0), { interruptible: false });
 const id = args.get('id') ?? Object.keys(simulation.world.citizens)[0]!;
 const citizen = simulation.world.citizens[id];

@@ -56,7 +56,7 @@ export class PopulationEngine {
   private readonly householdFood = createHouseholdFoodMetrics();
   private readonly householdBudget?: HouseholdBudgetPlanner;
 
-  foodMetrics() { return { ...this.food, failureReasons: { ...this.food.failureReasons } }; }
+  foodMetrics() { return { ...this.food, storedUnits: this.food.storedUnits + (this.actions?.storedUnits ?? 0), failureReasons: { ...this.food.failureReasons } }; }
 
   householdFoodMetrics() { return { ...this.householdFood }; }
 
@@ -540,8 +540,10 @@ export class PopulationEngine {
         if (recovered.length) this.food.arpTriggers++;
         commands.push(...recovered);
       } else if (provisioning?.kind === 'store') {
-        commands.push(...provisioning.commands);
-        this.food.storedUnits += provisioning.quantity;
+        if (!world.simulationConfig?.deliberateActionQueue) {
+          commands.push(...provisioning.commands);
+          this.food.storedUnits += provisioning.quantity;
+        }
       }
     }
     this.profiling.finish('utility', utilityStart, brain);
@@ -663,6 +665,10 @@ export class PopulationEngine {
   private prepareActions(citizen: Citizen, intention: Intention, provision: ReturnType<typeof planProvisioning>, context: SharedContext): ActionRequest[] {
     const { world } = this.ctx, actorId = citizen.id;
     const requests: ActionRequest[] = [];
+    if (world.simulationConfig?.deliberateActionQueue && provision?.kind === 'store') {
+      for (const command of provision.commands) if (command.type === 'pantry.store') requests.push({ actorId, type: 'store-food',
+        source: 'pns', priorityTier: 4, utilityScore: 0, targetId: citizen.homeId, goodId: command.goodId, quantity: command.quantity });
+    }
     const workWindow = this.actionPlans ? this.scheduledWork(citizen) : undefined;
     if (intention.kind !== 'idle' && intention.kind !== 'explore' && (intention.kind !== 'socialize' || intention.targetId)) {
       requests.push({ actorId, type: intention.kind, source: 'routine',

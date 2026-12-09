@@ -186,7 +186,8 @@ export class ComputationalCacheSystem {
             const retained = segment.entries.filter(entry => {
               const discard = Date.now() - entry.createdAt > this.budget.maxAgeMs ||
                 options.beforeLogicalAt !== undefined && entry.request.logicalAt < options.beforeLogicalAt ||
-                options.dependencyIsObsolete !== undefined && entry.request.dependencies.some(options.dependencyIsObsolete);
+                options.dependencyIsObsolete !== undefined && entry.request.dependencies.some(options.dependencyIsObsolete) ||
+                options.entryIsObsolete?.(entry.request, JSON.parse(entry.value));
               if (discard) result.removedEntries++; return !discard;
             });
             if (!retained.length) { await this.storage.remove(file.key, options.signal); result.removedSegments++; }

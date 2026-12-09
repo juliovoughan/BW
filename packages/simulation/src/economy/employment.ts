@@ -1,4 +1,5 @@
-import { reservedImmigrationJobs, getSkillLevel, type LifeResult, type WorldCommand } from '@blackwater/core';
+import { reservedImmigrationJobs, getSkillLevel, type IntentSource, type LifeResult, type WorldCommand } from '@blackwater/core';
+import { commitDeliberate } from '../actions/deliberate';
 import type { EngineContext } from '../context';
 import { actorFor, planWorkPayment } from './planning';
 import { employmentRoles } from './roles';
@@ -55,7 +56,7 @@ export class EmploymentEngine {
     });
   }
   dispose(): void { this.unsubscribe?.(); this.unsubscribe = undefined; this.installed = false; }
-  apply(actorId: string, workplaceId: string, roleId = 'entry-service'): LifeResult {
+  apply(actorId: string, workplaceId: string, roleId = 'entry-service', source: IntentSource = actorId === this.ctx.world.player.id ? 'player' : 'employment', replace = false): LifeResult {
     const { world } = this.ctx, life = world.life, actor = actorFor(world, actorId), building = world.buildings[workplaceId];
     if (!life || !actor || actor.age < 18 || !building || building.kind === 'home') return { ok: false, reason: 'Unknown adult candidate or workplace.' };
     const role = employmentRoles.find(candidate => candidate.id === roleId);
@@ -63,8 +64,13 @@ export class EmploymentEngine {
     const skill = life.development?.actors[actorId]?.skills[role.skillId];
     if (role.minimumLevel > 0 && (!skill || getSkillLevel(skill, world.time) < role.minimumLevel)) return { ok: false, reason: `This role requires ${role.skillId} level ${role.minimumLevel}.` };
     if (life.activeActions[actorId]) return { ok: false, reason: 'Finish the current object action before applying.' };
-    if (life.jobs[actorId]) return { ok: false, reason: 'Quit the current contract before applying.' };
-    const occupied = reservedImmigrationJobs(world, building.id, actorId) + building.employees.length + (life.jobs[world.player.id]?.workplaceId === workplaceId ? 1 : 0);
+    const previous = life.jobs[actorId];
+    if (replace && previous?.workplaceId === workplaceId && previous.roleId === roleId) return { ok: false, reason: 'This employment contract already exists.' };
+    if (previous && (!replace || !world.simulationConfig?.deliberateActionQueue)) return { ok: false, reason: 'Quit the current contract before applying.' };
+    const activity = world.citizens[actorId]?.activity.kind;
+    if (previous && (activity === 'working' || activity === 'walking')) return { ok: false, reason: 'Finish the current shift or commute before changing contracts.' };
+    const occupied = reservedImmigrationJobs(world, building.id, actorId) + building.employees.length
+      + (life.jobs[world.player.id]?.workplaceId === workplaceId ? 1 : 0) - Number(previous?.workplaceId === workplaceId);
     if (occupied >= building.jobs) return { ok: false, reason: 'There are no vacancies.' };
     const business = world.economics?.businesses[workplaceId];
     if (business) {
@@ -73,7 +79,7 @@ export class EmploymentEngine {
       const required = Math.max(1,Math.ceil(Math.min(business.effectiveDemand,business.ovens*settings.machineBatchesPerHour*8*2)*settings.workerMinutesPerBatch/(480*2)));
       if (occupied >= required || world.accounts[building.accountId]!.balanceCents < settings.hiringReserveDays*(occupied+1)*480*role.wageCentsPerMinute) return { ok:false, reason:'No funded productive vacancy is currently needed.' };
     }
-    if (actorId === world.player.id) {
+    if (actorId === world.player.id || world.simulationConfig?.deliberateActionQueue) {
       const dx = Math.max(0, Math.abs(actor.position.x - building.position.x) - building.width / 2);
       const dy = Math.max(0, Math.abs(actor.position.y - building.position.y) - building.height / 2);
       if (actor.position.regionId !== building.position.regionId || Math.hypot(dx, dy) > 80) return { ok: false, reason: 'Approach the workplace to apply (80m).' };
@@ -86,7 +92,9 @@ export class EmploymentEngine {
       const citizen = world.citizens[actorId]!;
       commands.push({ type: 'citizen.update', citizenId: actorId, patch: { goals: [...citizen.goals.filter(g => g.kind !== 'work'), { id: `employment:${actorId}`, kind: 'work', targetId: workplaceId, priority: 50 }], nextDecisionAt: world.time } });
     }
-    return this.commit(`hire:${actorId}`, commands);
+    return world.simulationConfig?.deliberateActionQueue ? commitDeliberate(this.ctx, `hire:${actorId}:${world.revision}`, 45,
+      [{ actorId, type: 'apply-job', source, priorityTier: 4, utilityScore: 0, targetId: workplaceId, purpose: roleId }], commands)
+      : this.commit(`hire:${actorId}`, commands);
   }
   quit(actorId: string): LifeResult {
     const { world } = this.ctx, life = world.life, actor = actorFor(world, actorId);
@@ -125,7 +133,9 @@ export class EmploymentEngine {
       } });
     }
     commands.push({ type: 'job.assign', actorId, contract: null }, { type: 'log.add', entry: { type: 'employment.quit', message: `${actor.name} terminou o contrato de trabalho.`, entityIds: [actorId], important: true } });
-    return this.commit(`quit:${actorId}`, commands);
+    return world.simulationConfig?.deliberateActionQueue && actorId === world.player.id ? commitDeliberate(this.ctx, `quit:${actorId}:${world.revision}`, 45,
+      [{ actorId, type: 'quit-job', source: 'player', priorityTier: 4, utilityScore: 0, targetId: life.jobs[actorId]!.workplaceId }], commands)
+      : this.commit(`quit:${actorId}`, commands);
   }
   private commit(kind: string, commands: WorldCommand[]): LifeResult {
     const { world, resolver } = this.ctx;

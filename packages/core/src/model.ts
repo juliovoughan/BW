@@ -44,14 +44,14 @@ export interface UniqueItem { id: string; name: string; ownerId: EntityId }
 export interface Account { id: string; balanceCents: number; ownerId: EntityId }
 export interface Transaction { id: string; at: Tick; from: string; to: string; amountCents: number; reason: string }
 export interface WorldLogEntry { id: string; at: Tick; type: string; message: string; entityIds: string[]; important: boolean }
-export interface Player { id: string; name: string; age: number; position: Position; needs: Needs; accountId: string; inventory: string[] }
+export interface Player { id: string; name: string; age: number; position: Position; needs: Needs; accountId: string; inventory: string[]; actionQueue?: ActionQueue }
 export interface NarrativeOccurrence { id: string; eventId: string; at: Tick; actorIds: string[]; textId: string; text: string; choices: string[]; resolved: boolean; choiceId?: string }
 export interface WorldState {
   coldHistory?: ColdHistoryState; warmArchive?: WarmArchiveState;
   industry?: IndustryState; property?: PropertyState; mobility?: MobilityState;
   economics?: EconomicState; demography?: DemographyState;
   society?: SocietyState; autonomy?: AutonomyState; ecology?: EcologyState; transport?: TransportState;
-  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11' | 'phase12' | 'phase13'; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number };
+  simulationConfig?: { version: 1; workload: 'phase04' | 'phase05' | 'phase06' | 'phase09' | 'phase10' | 'phase11' | 'phase12' | 'phase13'; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; deliberateActionQueue?: true };
   recovery?: RecoveryState;
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;

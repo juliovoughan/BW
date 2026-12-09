@@ -128,6 +128,18 @@ export class AdaptiveRecoveryEngine {
       if (event.commands.includes('economic.payroll')) for (const id of event.actorIds ?? []) this.observePayroll(id);
       if (!event.commands.some(command => ['money.transfer', 'goods.adjust', 'pantry.store', 'economic.purchase', 'economic.payroll', 'economic.tick', 'job.assign', 'social.encounter', 'social.fact', 'social.discover-job', 'social.advice', 'action.finish', 'demography.arrive'].includes(command))) return;
       for (const id of event.actorIds ?? []) this.wake(id);
+      if (event.commands.includes('demography.arrive')) {
+        // An outbound trip can leave a cohort without any runnable members.
+        // On return, rearm the existing recovery even if its evidence did not
+        // change, so restoring a save does not introduce a new wake-up.
+        const returnedBuckets = new Set<number>();
+        for (const id of event.actorIds ?? []) {
+          const actor = world.recovery!.actors[id];
+          if (!actor || !active(actor) || !this.runnable(id) || world.demography?.residency[id]?.lastMoveAt !== world.time) continue;
+          returnedBuckets.add(bucket(id));
+        }
+        for (const key of returnedBuckets) this.schedule(key);
+      }
     }));
     this.subscriptions.push(bus.on('entity.moved', event => {
       const actor = world.recovery!.actors[event.actorId], objective = actor?.objective ?? actor?.failures.at(-1);

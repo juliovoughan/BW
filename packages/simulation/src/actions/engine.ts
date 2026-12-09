@@ -2,7 +2,7 @@ import {
   actionEligible, actionNeedsExpiry, actionTerminal, canInterruptAction, expireActions, findMobilityRoute, foodTripDestination, isInTransit, isUrbanResident, PANTRY_MIN_NUTRITION,
   requestAction, selectAction, transitionAction,
   type ActionDependency, type ActionFailure, type ActionIntent, type ActionQueue, type ActionRequest,
-  type ActionSuspensionReason, type Citizen, type JourneyPlan, type ScheduledTask, type TaskOutcome, type WorldCommand,
+  type ActionSuspensionReason, type Citizen, type JourneyPlan, type PersonRouteMemo, type ScheduledTask, type TaskOutcome, type WorldCommand,
 } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { observePurchaseFailure } from '../economy/planning';
@@ -20,6 +20,8 @@ import type { ActionSequencePlanner } from './sequence';
 
 const KIND = 'actions.cohort';
 const BUCKETS = 64;
+// A cohort dispatch processes one queue transition per actor.
+const QUEUE_DISPATCH_INTERVAL = 1;
 
 function deferredShift(intent: ActionIntent | undefined): intent is ActionIntent & { type: 'work'; earliestStart: number; deadline: number } {
   return intent?.type === 'work' && intent.source === 'routine' && intent.earliestStart !== undefined
@@ -39,6 +41,7 @@ export class ActionEngine implements ActorActionRequests {
   private readonly disposeCallbacks: (() => void)[] = [];
   private readonly processing = new Set<number>();
   private retentionAdmissions = 0;
+  storedUnits = 0;
   private readonly retainedExamples: { actorId: string; resultId: string; at: number }[] = [];
   private readonly tradeMetrics = createHouseholdFoodMetrics();
   private failureObserver?: (failure: ActionFailure) => void;
@@ -52,7 +55,7 @@ export class ActionEngine implements ActorActionRequests {
   };
 
   constructor(private readonly ctx: EngineContext, private readonly budget: HouseholdBudgetPlanner,
-    private readonly objects: ObjectEngine, private readonly sequence?: ActionSequencePlanner) {}
+    private readonly objects: ObjectEngine, private readonly sequence?: ActionSequencePlanner, private readonly routeMemo?: PersonRouteMemo) {}
 
   retentionMetrics() {
     return { admissions: this.retentionAdmissions, examples: structuredClone(this.retainedExamples) };
@@ -110,6 +113,10 @@ export class ActionEngine implements ActorActionRequests {
       this.checkEvidence(event.actorId);
       if (active) this.sync(event.actorId);
     }));
+    const sequence = this.sequence;
+    if (sequence?.options.computationalPolicy === 'lod') {
+      this.disposeCallbacks.push(bus.on('brain.changed', event => { sequence.invalidate(event.citizenId); }));
+    }
     this.disposeCallbacks.push(bus.on('citizen.died', event => this.removeInactive(event.citizenId)));
   }
 
@@ -117,6 +124,16 @@ export class ActionEngine implements ActorActionRequests {
 
   request(input: ActionRequest): SubmittedAction {
     return this.requestMany(input.actorId, [input])[0] ?? { outcome: 'rejected' };
+  }
+
+  cancelPending(actorId: string, intentId: string): boolean {
+    const { world } = this.ctx;
+    const queue = world.citizens[actorId]?.actionQueue;
+    const intent = queue?.intents.find(item => item.id === intentId);
+    if (!queue || !intent || intent.state === 'active' || actionTerminal(intent)) return false;
+    const cancelled = this.commit(actorId, transitionAction(queue, intentId, { state: 'cancelled' }, world.time));
+    if (cancelled) this.counters.intentsCancelled++;
+    return cancelled;
   }
 
   requestMany(actorId: string, inputs: readonly ActionRequest[]): SubmittedAction[] {
@@ -189,7 +206,7 @@ export class ActionEngine implements ActorActionRequests {
     if (live && !installing && !this.processing.has(group)) this.arm(group, this.nextAt(citizen));
   }
 
-  private arm(group: number, at: number, minimum = this.ctx.world.time + 1): void {
+  private arm(group: number, at: number, minimum = this.ctx.world.time + QUEUE_DISPATCH_INTERVAL): void {
     if (!Number.isFinite(at)) return;
     const { scheduler } = this.ctx, id = this.taskId(group), dueAt = Math.max(at, minimum);
     if (scheduler.hasTask(id)) {
@@ -234,7 +251,7 @@ export class ActionEngine implements ActorActionRequests {
       }
       let next = Infinity;
       for (const id of this.groups.get(group) ?? []) next = Math.min(next, this.nextAt(world.citizens[id]!));
-      if (Number.isFinite(next)) return { nextAt: Math.max(world.time + 1, next) };
+      if (Number.isFinite(next)) return { nextAt: Math.max(world.time + QUEUE_DISPATCH_INTERVAL, next) };
     } finally {
       this.processing.delete(group);
       this.counters.queueMs += performance.now() - start;
@@ -305,7 +322,7 @@ export class ActionEngine implements ActorActionRequests {
       if (!target) { this.fail(id, queue, intent); return; }
       if (withinInteractionRange(citizen.position, target)) { this.finish(id, queue, intent); return; }
       if (harmfulWeather(world, citizen) && intent.purpose === 'shop') { this.suspend(citizen, queue, intent, 'WEATHER_UNSAFE'); return; }
-      const started = performance.now(), journey = planActionApproach(world, citizen, intent, target);
+      const started = performance.now(), journey = planActionApproach(world, citizen, intent, target, undefined, this.routeMemo);
       this.counters.movementMs += performance.now() - started;
       this.counters.routesEvaluated++;
       if (!journey.ok || !journey.journey) {
@@ -339,6 +356,12 @@ export class ActionEngine implements ActorActionRequests {
       return;
     }
     if (intent.type === 'buy-food') { this.buy(citizen, queue, intent); return; }
+    if (intent.type === 'store-food') {
+      if (!world.simulationConfig?.deliberateActionQueue || intent.targetId !== citizen.homeId || !intent.goodId || !intent.quantity ||
+        !this.finish(id, queue, intent, [{ type: 'pantry.store', actorId: id, goodId: intent.goodId, quantity: intent.quantity }])) this.fail(id, queue, intent);
+      else this.storedUnits += intent.quantity;
+      return;
+    }
     if (intent.type === 'use-object') {
       if (!intent.targetId || !intent.affordanceId) { this.fail(id, queue, intent); return; }
       const result = this.objects.use(id, intent.targetId, intent.affordanceId, end => ({ type: 'action.queue', actorId: id,
@@ -428,6 +451,9 @@ export class ActionEngine implements ActorActionRequests {
     const onward = findMobilityRoute(world, detour.firstLeg.journey.destination, final.position, 'person');
     // The queue settles the first leg and checks out before dispatching the next leg.
     if (!onward || detour.firstLeg.journey.eta + 3 + onward.durationMinutes > detour.stop.latestArrivalAt) return false;
+    // On arrival, the travel intent settles in one dispatch; work starts in the next.
+    if (commitment.type === 'work' && commitment.deadline !== undefined
+      && detour.firstLeg.journey.eta + 3 + onward.durationMinutes + QUEUE_DISPATCH_INTERVAL > commitment.deadline) return false;
     const shop = selected.type === 'buy-food' ? target : interactionTarget(world, citizen, buy);
     if (!shop) return false;
     const approach = this.sequence?.approach(citizen, buy, shop, now) ?? approachRequest(buy, shop);

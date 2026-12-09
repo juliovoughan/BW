@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { assertWorldIntegrity, CheckpointStore, serializeSave, type ActionIntent, type ActionRequest,
+import { assertWorldIntegrity, CheckpointStore, ComputationalCacheSystem, JournalStore, serializeSave, type ActionIntent, type ActionRequest,
   type PersonJourney } from '@blackwater/core';
-import { Simulation, type ActionSequenceOptions } from '@blackwater/simulation';
+import { ActionCacheStore, ActionPlanCache, Simulation, type ActionSequenceOptions } from '@blackwater/simulation';
 import { argumentsMap } from '../../apps/tools/src/arguments';
 import { NodeCheckpointStorage, nodeSha256 } from '../storage/node';
+import { NodeComputationalCacheStorage } from '../storage/cache-node';
 
 const seed = 'phase06-endurance-v1';
 const policy: ActionSequenceOptions = { behavioralDepth: 3, computationalDepth: 3, cacheMode: 'enabled' };
@@ -249,6 +250,66 @@ async function runCheckpoint(directory: string, action: string, population: numb
   } finally { sim.dispose(); }
 }
 
+async function runJournal(directory: string, action: string, population: number) {
+  const checkpoint = new CheckpointStore(new NodeCheckpointStorage(join(directory, 'journal')), nodeSha256, { cacheBytes: 0 });
+  const journal = new JournalStore(checkpoint, nodeSha256, { checkpointEvery: 64 });
+  const transactionId = 'paid-journey-in-progress', slot = 'paid-travel';
+  const manifest = join(directory, 'journal-continuity.json');
+  const backend = new ComputationalCacheSystem(new NodeComputationalCacheStorage(directory), {
+    worldId: 'phase144-journal', branchId: 'paid-travel', schemaVersion: 1, rulesVersion: 'phase144', configurationHash: `phase13-${population}`,
+  });
+  const options = { actionSequence: policy, actionPlanCache: new ActionPlanCache({ turnCache: backend }) };
+  if (action === 'journal-prepare') {
+    const sim = Simulation.create({ ...options, workload: 'phase13', population, seed });
+    try {
+      await sim.initializeJournal(journal, slot);
+      const boundary = findBoundary(sim, 2_880, true);
+      const restored = capture(sim, boundary.actorId, boundary.journey.id);
+      assert.equal(restored.fees.length, 1);
+      const committed = await sim.commitJournal(journal, slot, transactionId);
+      const head = await journal.inspect(slot);
+      assert.equal(committed.checkpointed, false);
+      assert(committed.recordId && head?.replayRecords === 1);
+      assert.equal(await checkpoint.storage.active(slot), undefined, 'The fixture must have no manual recovery slot');
+      const cache = await new ActionCacheStore(backend).persist(sim, restored.sha256);
+      assert(cache.durable && cache.sequences > 0);
+      assert(backend.getCacheStats().diskBytes.turn > 0);
+      const target = Math.max(sim.world.time + 120, boundary.journey.eta + 100);
+      const evidence = { boundary, restored, committed, cache, head, target, result: continueJourney(sim, boundary, target) };
+      await writeFile(manifest, JSON.stringify(evidence), { flag: 'wx' });
+      return evidence;
+    } finally { sim.dispose(); await backend.close(); }
+  }
+  assert.equal(action, 'journal-replay');
+  try {
+    const expected = JSON.parse(await readFile(manifest, 'utf8')) as CheckpointEvidence & {
+      committed: Awaited<ReturnType<JournalStore['append']>>; head: Awaited<ReturnType<JournalStore['inspect']>>;
+    };
+    await backend.validateCache();
+    const before = backend.getCacheStats().diskBytes.turn;
+    assert(before > 0, 'Reopened process must see the stored cache before clearing');
+    await backend.clearAllComputationalCaches();
+    assert.equal(backend.getCacheStats().diskBytes.turn, 0);
+    assert.equal(await checkpoint.storage.active(slot), undefined);
+    assert.deepEqual(await journal.inspect(slot), expected.head);
+    const sim = await Simulation.fromJournal(journal, slot, options);
+    assert(sim?.actionSequence);
+    try {
+      const { boundary } = expected, restored = capture(sim, boundary.actorId, boundary.journey.id);
+      assert.equal(sim.actionSequence.metrics().residentPlans, 0);
+      assert.deepEqual(restored, expected.restored);
+      const duplicate = await sim.commitJournal(journal, slot, transactionId);
+      assert(duplicate.duplicate);
+      assert.equal(duplicate.headId, expected.committed.headId);
+      assert.deepEqual(await journal.inspect(slot), expected.head);
+      assert.deepEqual(capture(sim, boundary.actorId, boundary.journey.id), restored);
+      const result = continueJourney(sim, boundary, expected.target);
+      assert.deepEqual(result, expected.result);
+      return { ...expected, cacheBytesBeforeClear: before, duplicate, result };
+    } finally { sim.dispose(); }
+  } finally { await backend.close(); }
+}
+
 const args = argumentsMap(), action = args.get('action') ?? 'trace';
 const population = Number(args.get('population') ?? (action === 'trace' ? 30 : 300));
 assert(Number.isSafeInteger(population) && population > 0);
@@ -266,9 +327,11 @@ if (action === 'trace') {
   } finally { sim.dispose(); }
 } else {
   const output = args.get('directory');
-  assert(output, 'Use --action prepare|replay --directory PATH [--population 300] [--require-paid false]');
+  assert(output, 'Use --action prepare|replay|journal-prepare|journal-replay --directory PATH [--population 300] [--require-paid false]');
   const paid = args.get('require-paid') ?? 'true';
   assert(paid === 'true' || paid === 'false');
-  const evidence = await runCheckpoint(resolve(output), action, population, paid === 'true');
+  const evidence = action === 'journal-prepare' || action === 'journal-replay'
+    ? await runJournal(resolve(output), action, population)
+    : await runCheckpoint(resolve(output), action, population, paid === 'true');
   console.log(JSON.stringify({ status: 'PASSED', action, processId: process.pid, seed, population, policy, ...evidence }, null, 2));
 }

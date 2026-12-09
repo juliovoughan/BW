@@ -3,14 +3,14 @@ import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { assertWorldIntegrity, ColdHistoryStore, WarmArchiveStore, JournalStore, CheckpointStore, isPredictiveFoodWorkload, jsonChunks, parseSave, serializeSave, type SaveSnapshot } from '@blackwater/core';
 import { NodeCheckpointStorage, nodeSha256, writeSaveFile, writePortableFile } from '../../../tools/storage/node';
-import { createSimulation, Simulation, calendarAt, DEFAULT_CREATION_OPTIONS, creationOptionsSchema } from '@blackwater/simulation';
+import { createSimulation, isSimulationWorkload, Simulation, calendarAt, DEFAULT_CREATION_OPTIONS, creationOptionsSchema } from '@blackwater/simulation';
 import { argumentsMap, integerArgument } from './arguments';
 
 const args = argumentsMap();
 const workload = args.get('workload');
 if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw new Error('--recovery must be true or false');
 const recovery = args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {};
-if (workload !== undefined && workload !== 'phase03' && workload !== 'phase04' && workload !== 'phase05' && workload !== 'phase06' && workload !== 'phase09' && workload !== 'phase10' && workload !== 'phase11' && workload !== 'phase12' && workload !== 'phase13') throw new Error('--workload must be phase03, phase04, phase05, phase06, phase09, phase10, phase11, phase12 or phase13.');
+if (workload !== undefined && !isSimulationWorkload(workload)) throw new Error('--workload must be phase03, phase04, phase05, phase06, phase09, phase10, phase11, phase12 or phase13.');
 if ((args.has('load') || args.has('load-checkpoint') || args.has('load-journal')) && (args.has('scenario') || args.has('challenge'))) throw new Error('A loaded character cannot be recreated.');
 const creation = args.has('challenge') ? creationOptionsSchema.parse({ mode: 'challenge', challengeId: args.get('challenge') })
   : ['scenario', 'name', 'trait', 'gender'].some(key => args.has(key)) ? creationOptionsSchema.parse({

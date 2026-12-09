@@ -1,5 +1,6 @@
 import { actionLevel, isUrbanResident, transitionAction, type ActionLevel, type Citizen, type LifeAction, type LifeResult, type Needs, type ObjectAffordance, type UsableObject, type WorldCommand, type DevelopmentEvidence, type InterruptionCause } from '@blackwater/core';
 import type { EngineContext } from '../context';
+import { admitDeliberate } from '../actions/deliberate';
 import { planWorkPayment } from '../economy';
 import { settlePlayerNeeds } from '../player-needs';
 import { foodShelfLifeMinutes, freshFoodQuantity, heldFoodIsFresh } from '@blackwater/core';
@@ -78,6 +79,12 @@ export class ObjectEngine {
     if (!life || !object || !affordance) return fail('Objeto ou ação desconhecidos.');
     const reason = this.unavailableReason(actorId, object, affordance);
     if (reason) return fail(reason);
+    if (actorId === world.player.id && world.simulationConfig?.deliberateActionQueue) {
+      const admitted = admitDeliberate(world, { actorId, type: 'use-object', source: 'player', priorityTier: actionLevel(affordance.kind),
+        utilityScore: 0, targetId: objectId, affordanceId });
+      if (!admitted) return fail('Another action owns this player’s queue.');
+      queueStart = end => admitted.command(admitted.start(end));
+    }
     if (actorId === world.player.id) settlePlayerNeeds(this.ctx);
     const duration = affordance.kind === 'work' ? Math.min(affordance.durationMinutes, this.remainingShift(actorId)) : affordance.durationMinutes;
     const action: LifeAction = { id: `action:${actorId}:${world.time}:${world.nextId}`, actorId, objectId, affordanceId, kind: affordance.kind, startedAt: world.time, endsAt: world.time + duration };
@@ -155,7 +162,7 @@ export class ObjectEngine {
     }
     if (action.actorId === world.player.id) commands.push({ type: 'player.needs', needs });
     else commands.push({ type: 'citizen.update', citizenId: action.actorId, patch: { needs, lastUpdateAt: world.time, nextDecisionAt: world.time, activity: { kind: 'idle', startedAt: world.time, until: world.time } } });
-    const queue = world.citizens[action.actorId]?.actionQueue;
+    const queue = action.actorId === world.player.id ? world.player.actionQueue : world.citizens[action.actorId]?.actionQueue;
     const intent = queue?.intents.find(intent => intent.state === 'active' && intent.type === 'use-object' && intent.startedAt === action.startedAt);
     if (queue && intent) commands.push({ type: 'action.queue', actorId: action.actorId,
       queue: transitionAction(queue, intent.id, { state: interrupted ? 'cancelled' : 'completed' }, world.time) });

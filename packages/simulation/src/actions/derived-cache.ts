@@ -4,7 +4,8 @@ import {
 } from '@blackwater/core';
 import { causalLocator } from '../causal/fingerprint';
 
-type TurnPlanStorage = Pick<ComputationalCacheSystem, 'get' | 'put' | 'flush' | 'clearTurnCache' | 'getCacheStats'>;
+type TurnPlanStorage = Pick<ComputationalCacheSystem, 'get' | 'put' | 'flush' | 'clearTurnCache' | 'getCacheStats'>
+  & Partial<Pick<ComputationalCacheSystem, 'cacheBytes' | 'clearCache'>>;
 
 export interface ActionPlanCacheOptions {
   /** Maximum encoded bytes for the resident requests and their input proofs. */
@@ -45,7 +46,8 @@ function at(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function isActionRequest(value: unknown, actorId: string): value is ActionRequest {
+/** Shape and range checks shared by every disposable action memo read from storage. */
+export function isCachedActionRequest(value: unknown, actorId: string): value is ActionRequest {
   if (!record(value) || !Object.keys(value).every(field => REQUEST_FIELDS.has(field))) return false;
   const row = value as Partial<ActionRequest>;
   if (row.actorId !== actorId || row.type === undefined || !ACTION_TYPES.includes(row.type)
@@ -65,7 +67,7 @@ function isActionRequest(value: unknown, actorId: string): value is ActionReques
 
 function isPlan(value: unknown, actorId: string): value is ActionRequest[] {
   if (!Array.isArray(value) || value.length > MAX_ACTION_QUEUE) return false;
-  for (const row of value) if (!isActionRequest(row, actorId)) return false;
+  for (const row of value) if (!isCachedActionRequest(row, actorId)) return false;
   return true;
 }
 
@@ -89,6 +91,11 @@ export class ActionPlanCache {
   }
 
   get cacheBytes(): number { return this.residentBytes; }
+
+  /** The BCCS hot/pending bytes this memo keeps alive, for the host memory budget. */
+  storageResidency(): { readonly cacheBytes?: number; clearCache?(): void } | undefined {
+    return this.options.turnCache;
+  }
 
   metrics() {
     return { ...this.stats, entries: this.hot.size, residentBytes: this.residentBytes,
@@ -179,16 +186,27 @@ export class ActionPlanCache {
     }
   }
 
+  /** True only when the backend reported no storage error during this flush. */
   async flush(): Promise<boolean> {
-    try { await this.options.turnCache?.flush(); return true; }
-    catch { this.stats.storageErrors++; return false; }
+    return this.storageCall(backend => backend.flush());
   }
 
-  /** Clear resident plans immediately and request deletion of this BCCS Turn namespace. */
+  /** Clear resident plans immediately and request deletion of this BCCS Turn namespace.
+   * True only when the backend reported no storage error during the removal. */
   async reset(): Promise<boolean> {
     this.clearCache();
-    try { await this.options.turnCache?.clearTurnCache(); return true; }
+    return this.storageCall(backend => backend.clearTurnCache());
+  }
+
+  private async storageCall(operation: (backend: TurnPlanStorage) => Promise<void>): Promise<boolean> {
+    const backend = this.options.turnCache;
+    if (!backend) return true;
+    const before = backend.getCacheStats().storageErrors;
+    try { await operation(backend); }
     catch { this.stats.storageErrors++; return false; }
+    if (backend.getCacheStats().storageErrors === before) return true;
+    this.stats.storageErrors++;
+    return false;
   }
 
   private address(actorId: string, key: string, planningEpoch: number): ComputationalCacheRequest {
