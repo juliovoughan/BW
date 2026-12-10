@@ -173,7 +173,7 @@ describe('Phase 15.0 logical spaces — admission and refusal at real entrances'
     const { store, door } = layout(sim.world);
     const [actor] = visitors(sim.world, store, 1);
     place(sim, actor!, sim.world.buildings[store]!.position);
-    expect(commit(sim, [{ type: 'space.refuse', actorId: actor!, entranceId: door, reason: 'capacity' }]).rejected).toHaveLength(1);
+    expect(commit(sim, [{ type: 'space.refuse', actorId: actor!, entranceId: door, reason: 'capacity' } as unknown as WorldCommand]).rejected).toHaveLength(1);
     expect(sim.spaces!.request([{ actorId: actor!, entranceId: door }])[0]!.ok).toBe(true);
     expect(commit(sim, [{ type: 'space.release', actorId: actor!, reason: 'departure' }]).rejected).toHaveLength(1);
     expect(sim.world.spaces!.stats.refusals.capacity).toBe(0);

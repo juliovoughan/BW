@@ -26,9 +26,20 @@ export interface SpaceState {
   occupants: Record<string, string>;
   stats: SpaceStats;
 }
+/**
+ * `space.pass` is strict: a refused passage rejects its whole proposal and counts nothing.
+ * `space.attempt` must be the only command of its proposal: the resolver either applies the
+ * passage or, at that same decision point, counts the canonical refusal reason once.
+ * `space.exit` is explicit egress: a current occupant leaves the building in one step along the
+ * deterministic egress route; it never admits anyone or occupies the spaces it crosses.
+ */
 export type SpaceCommand =
   | { type: 'space.pass'; actorId: string; entranceId: string }
-  | { type: 'space.refuse'; actorId: string; entranceId: string; reason: SpaceRefusal }
+  | { type: 'space.attempt'; actorId: string; entranceId: string }
+  | { type: 'space.exit'; actorId: string }
   | { type: 'space.door'; entranceId: string; open: boolean }
   | { type: 'space.release'; actorId: string; reason: SpaceRelease };
 export type SpacePassage = { ok: true; from: string | null; to: string | null } | { ok: false; reason: SpaceRefusal };
+export type SpaceEgress = { ok: true; from: string; route: string[] } | { ok: false; reason: SpaceRefusal };
+/** Emitted only when a `space.attempt` refusal is committed. */
+export interface SpaceRefusalEvent { actorId: string; entranceId: string; reason: SpaceRefusal; at: number }

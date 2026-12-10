@@ -40,6 +40,8 @@ export class LifeDraft {
     if (changes?.has(id)) return old;
     const copy = structuredClone(old); this.set(key, id, copy); return copy;
   }
+  /** Staged-or-committed employment contract, for rules that must see this transaction's job changes. */
+  job(actorId: string): LifeState['jobs'][string] | undefined { return this.host.world.life ? this.get('jobs', actorId) : undefined; }
   changedInventoryOwners(): Iterable<string> { return this.changes.get('inventories')?.keys() ?? []; }
   inventory(id: string): Readonly<Record<string, number>> | undefined { return this.get('inventories', id); }
   private changeQuantity(ownerId: string, goodId: string, delta: number): void {

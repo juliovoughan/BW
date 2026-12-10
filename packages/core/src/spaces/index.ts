@@ -2,7 +2,8 @@ import type { Building, Citizen, Player, WorldState } from '../model';
 import { invariant } from '../validation';
 import { isUrbanResident } from '../demography/selectors';
 import { isInTransit } from '../mobility/routes';
-import type { SpaceAccess, SpaceCommand, SpaceDefinition, SpaceEntrance, SpacePassage, SpaceRefusal, SpaceRelease, SpaceState, SpaceStats } from './model';
+import type { EmploymentContract } from '../life-model';
+import type { SpaceAccess, SpaceCommand, SpaceDefinition, SpaceEgress, SpaceEntrance, SpacePassage, SpaceRefusal, SpaceRefusalEvent, SpaceRelease, SpaceState, SpaceStats } from './model';
 export * from './model';
 
 /** An actor is at a building's entrances when standing within this distance of the building anchor. */
@@ -21,6 +22,10 @@ export interface SpaceReader {
   actor(id: string): Player | Citizen | undefined;
   travelling(id: string): boolean;
   urbanResident(id: string): boolean;
+  /** Home and employment links as seen by the same transaction as the passage. */
+  building(id: string): Building | undefined;
+  job(actorId: string): EmploymentContract | undefined;
+  playerHome(): string | undefined;
 }
 
 function countOccupancy(occupants: Readonly<Record<string, string>>, spaceId: string): number {
@@ -39,6 +44,9 @@ export function worldSpaceReader(world: WorldState): SpaceReader {
     actor: id => id === world.player.id ? world.player : own(world.citizens, id),
     travelling: id => isInTransit(world, id),
     urbanResident: id => isUrbanResident(world, id),
+    building: id => own(world.buildings, id),
+    job: id => world.life ? own(world.life.jobs, id) : undefined,
+    playerHome: () => world.life?.profiles[world.player.id]?.homeId,
   };
 }
 
@@ -47,17 +55,22 @@ export function isAtBuilding(actor: Player | Citizen, building: Building, travel
     && Math.hypot(actor.position.x - building.position.x, actor.position.y - building.position.y) <= SPACE_PRESENCE_METERS;
 }
 
-/** Residence and work bonds come from the existing home/employment links; no new identity model. */
-export function hasSpaceAccess(world: WorldState, space: SpaceDefinition, actorId: string): boolean {
+/**
+ * Residence and work bonds come from the existing home/employment links; no new identity model.
+ * Every link is read through `reader`, so inside the resolver a passage sees the job, workplace
+ * and staff list staged earlier in the same proposal (and never a later or rolled-back change).
+ */
+export function hasSpaceAccess(reader: SpaceReader, space: SpaceDefinition, actorId: string): boolean {
   if (space.access.includes('public')) return true;
-  const building = world.buildings[space.buildingId]!, player = actorId === world.player.id;
-  const citizen = player ? undefined : own(world.citizens, actorId);
+  const building = reader.building(space.buildingId)!, player = actorId === reader.world.player.id;
+  const actor = reader.actor(actorId), citizen = !player && actor && 'homeId' in actor ? actor : undefined;
   if (space.access.includes('resident')) {
-    if (player ? world.life?.profiles[actorId]?.homeId === building.id
+    if (player ? reader.playerHome() === building.id
       : citizen?.homeId === building.id && building.residents.includes(actorId)) return true;
   }
   if (space.access.includes('worker')) {
-    if (world.life?.jobs[actorId]?.workplaceId === building.id) return true;
+    if (reader.job(actorId)?.workplaceId === building.id) return true;
+    // Employment fallback for citizens without a life contract.
     if (citizen?.workplaceId === building.id && building.employees.includes(actorId)) return true;
   }
   return false;
@@ -65,9 +78,9 @@ export function hasSpaceAccess(world: WorldState, space: SpaceDefinition, actorI
 
 /** The single admission rule used by both runtime pre-checks and the atomic resolver. */
 export function evaluatePassage(reader: SpaceReader, actorId: string, entranceId: string): SpacePassage {
-  const { world } = reader, entrance = reader.entrance(entranceId);
+  const entrance = reader.entrance(entranceId);
   if (!entrance) return { ok: false, reason: 'unknown' };
-  const actor = reader.actor(actorId), building = world.buildings[entrance.buildingId];
+  const actor = reader.actor(actorId), building = reader.building(entrance.buildingId);
   if (!actor || !building || ('alive' in actor && !actor.alive) || !reader.urbanResident(actorId)) return { ok: false, reason: 'unknown' };
   if (!isAtBuilding(actor, building, reader.travelling(actorId))) return { ok: false, reason: 'absent' };
   const current = reader.occupant(actorId) ?? null;
@@ -80,9 +93,48 @@ export function evaluatePassage(reader: SpaceReader, actorId: string, entranceId
   if (target === null) return { ok: true, from: current, to: null };
   const space = reader.space(target)!;
   if (!entrance.open) return { ok: false, reason: 'closed' };
-  if (!hasSpaceAccess(world, space, actorId)) return { ok: false, reason: 'access' };
+  if (!hasSpaceAccess(reader, space, actorId)) return { ok: false, reason: 'access' };
   if (reader.occupancy(target) >= space.capacity) return { ok: false, reason: 'capacity' };
   return { ok: true, from: current, to: target };
+}
+
+/**
+ * Deterministic egress route from `spaceId` to the building exterior: breadth-first over the
+ * building's entrances (each usable in either direction), neighbours in entrance-ID order, so the
+ * result is the shortest route with the lexicographically first entrance sequence. Door state and
+ * capacity are deliberately not inputs: the route is only ever used to leave, in one step.
+ */
+export function egressRoute(entrances: Readonly<Record<string, SpaceEntrance>>, buildingId: string, spaceId: string): string[] | undefined {
+  const edges = Object.values(entrances).filter(e => e.buildingId === buildingId).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const via = new Map<string, string[]>([[spaceId, []]]), queue = [spaceId];
+  for (let i = 0; i < queue.length; i++) {
+    const at = queue[i]!, path = via.get(at)!;
+    for (const edge of edges) {
+      if (edge.to !== at && edge.from !== at) continue;
+      const next = edge.to === at ? edge.from : edge.to;
+      if (next === null) return [...path, edge.id];
+      if (!via.has(next)) { via.set(next, [...path, edge.id]); queue.push(next); }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Explicit egress. Only a current occupant, alive, resident and at the building, may leave; the
+ * whole route is taken in a single transition to the exterior, so no crossed space is occupied,
+ * even transiently, and closed interior doors or full rooms do not trap anyone. Nobody outside
+ * can use this to enter: it only ever removes occupancy.
+ */
+export function evaluateEgress(reader: SpaceReader, actorId: string): SpaceEgress {
+  const actor = reader.actor(actorId);
+  if (!actor || ('alive' in actor && !actor.alive) || !reader.urbanResident(actorId)) return { ok: false, reason: 'unknown' };
+  const current = reader.occupant(actorId), space = current === undefined ? undefined : reader.space(current);
+  const building = space && reader.building(space.buildingId);
+  if (!space || !building || !isAtBuilding(actor, building, reader.travelling(actorId))) return { ok: false, reason: 'absent' };
+  // The entrance graph is fixed by the layout; transactions only toggle `open`, which egress ignores.
+  const route = egressRoute(reader.world.spaces!.entrances, building.id, space.id);
+  invariant(route, `Space ${space.id} has no egress route`);
+  return { ok: true, from: space.id, route };
 }
 
 /** Why a current occupant can no longer be inside; undefined means the occupancy is valid. */
@@ -91,7 +143,7 @@ export function spaceReleaseReason(reader: SpaceReader, actorId: string): SpaceR
   const actor = reader.actor(actorId), space = reader.space(spaceId);
   if (!actor || ('alive' in actor && !actor.alive)) return 'death';
   if (!reader.urbanResident(actorId)) return 'residency';
-  const building = space ? reader.world.buildings[space.buildingId] : undefined;
+  const building = space ? reader.building(space.buildingId) : undefined;
   if (!building || !isAtBuilding(actor, building, reader.travelling(actorId))) return 'departure';
   return undefined;
 }
@@ -122,7 +174,10 @@ function validateLayout(world: WorldState, state: SpaceState): void {
       invariant(from && from.buildingId === entrance.buildingId && entrance.from !== entrance.to, `Entrance ${id} must connect two distinct spaces of one building`);
     }
   }
-  for (const space of Object.values(state.spaces)) invariant(exterior.has(space.buildingId), `Building ${space.buildingId} has spaces but no exterior entrance`);
+  for (const space of Object.values(state.spaces)) {
+    invariant(exterior.has(space.buildingId), `Building ${space.buildingId} has spaces but no exterior entrance`);
+    invariant(egressRoute(state.entrances, space.buildingId, space.id), `Space ${space.id} has no egress route to the exterior`);
+  }
 }
 
 export function assertSpaceIntegrity(world: WorldState): void {
@@ -159,6 +214,11 @@ interface Host {
   peekActor(id: string): Player | Citizen | undefined;
   isTravelling(id: string): boolean;
   isUrbanResident(id: string): boolean;
+  peekBuilding(id: string): Building | undefined;
+  peekJob(actorId: string): EmploymentContract | undefined;
+  peekPlayerHome(): string | undefined;
+  /** Queues a post-commit event; dropped with the transaction on rollback. */
+  refused(event: SpaceRefusalEvent): void;
 }
 /** Copy-on-write participant in the existing atomic resolver; nothing escapes before commit. */
 export class SpaceDraft implements SpaceReader {
@@ -179,23 +239,36 @@ export class SpaceDraft implements SpaceReader {
   actor(id: string) { return this.host.peekActor(id); }
   travelling(id: string) { return this.host.isTravelling(id); }
   urbanResident(id: string) { return this.host.isUrbanResident(id); }
+  building(id: string) { return this.host.peekBuilding(id); }
+  job(actorId: string) { return this.host.peekJob(actorId); }
+  playerHome() { return this.host.peekPlayerHome(); }
   /** Staged location: undefined when this transaction never touched spaces. */
   stagedOccupant(actorId: string): string | null | undefined { return this.next ? own(this.next.occupants, actorId) ?? null : undefined; }
+  private pass(actorId: string, passage: Extract<SpacePassage, { ok: true }>): void {
+    const state = this.edit();
+    if (passage.to === null) { delete state.occupants[actorId]; state.stats.exits++; }
+    else { state.occupants[actorId] = passage.to; state.stats.admissions++; this.touched.add(passage.to); }
+  }
   apply(command: SpaceCommand): void {
     switch (command.type) {
       case 'space.pass': {
         const passage = evaluatePassage(this, command.actorId, command.entranceId);
         invariant(passage.ok, `Space passage refused: ${passage.ok ? '' : passage.reason}`);
-        const state = this.edit();
-        if (passage.to === null) { delete state.occupants[command.actorId]; state.stats.exits++; }
-        else { state.occupants[command.actorId] = passage.to; state.stats.admissions++; this.touched.add(passage.to); }
+        this.pass(command.actorId, passage);
         break;
       }
-      case 'space.refuse': {
-        invariant(SPACE_REFUSALS.includes(command.reason), 'Unknown space refusal');
+      case 'space.attempt': {
+        // The refusal is counted where it is decided; it commits or rolls back with this proposal.
         const passage = evaluatePassage(this, command.actorId, command.entranceId);
-        invariant(!passage.ok && passage.reason === command.reason, 'Space refusal does not match the canonical evaluation');
-        this.edit().stats.refusals[command.reason]++;
+        if (passage.ok) { this.pass(command.actorId, passage); break; }
+        this.edit().stats.refusals[passage.reason]++;
+        this.host.refused({ actorId: command.actorId, entranceId: command.entranceId, reason: passage.reason, at: this.world.time });
+        break;
+      }
+      case 'space.exit': {
+        const egress = evaluateEgress(this, command.actorId);
+        invariant(egress.ok, `Space egress refused: ${egress.ok ? '' : egress.reason}`);
+        const state = this.edit(); delete state.occupants[command.actorId]; state.stats.exits++;
         break;
       }
       case 'space.door': {
@@ -210,6 +283,7 @@ export class SpaceDraft implements SpaceReader {
         const state = this.edit(); delete state.occupants[command.actorId]; state.stats.releases[command.reason]++;
         break;
       }
+      default: invariant(false, `Unknown space command ${(command as { type: string }).type}`);
     }
   }
   prepare(): void {
@@ -223,7 +297,8 @@ export class SpaceDraft implements SpaceReader {
 }
 export function spaceResources(command: SpaceCommand): string[] {
   switch (command.type) {
-    case 'space.pass': case 'space.refuse': case 'space.release': return [`space:occupant:${command.actorId}`];
+    case 'space.pass': case 'space.attempt': case 'space.exit': case 'space.release': return [`space:occupant:${command.actorId}`];
     case 'space.door': return [`space:entrance:${command.entranceId}`];
+    default: return [];
   }
 }

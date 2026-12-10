@@ -77,6 +77,13 @@ class Draft {
     if (id === this.world.player.id) return this.player ?? this.world.player;
     return this.citizens.get(id) ?? (Object.hasOwn(this.world.citizens, id) ? this.world.citizens[id] : undefined);
   }
+  /** Phase 15.0 space rules read home/employment links from this same transaction. */
+  peekBuilding(id: string): Building | undefined { return this.buildings.get(id) ?? (Object.hasOwn(this.world.buildings, id) ? this.world.buildings[id] : undefined); }
+  peekJob(id: string) { return this.lifeDraft.job(id); }
+  peekPlayerHome(): string | undefined { return this.world.life?.profiles[this.world.player.id]?.homeId; }
+  /** Receipt of the refusal decided in this transaction; the resolver publishes it only after commit. */
+  spaceRefusal?: WorldEventMap['space.refused'];
+  spaceRefused(payload: WorldEventMap['space.refused']): void { this.spaceRefusal = payload; this.events.push({ type: 'space.refused', payload }); }
   /**
    * Opt-in Phase 15.0: any transaction that moves, kills, dispatches or
    * de-registers an occupant also releases its place, so occupancy never
@@ -354,6 +361,8 @@ export class StateResolver {
           finite(proposal.priority, 'proposal.priority'); invariant(Array.isArray(proposal.commands), 'Proposal commands missing');
           const writes = proposal.commands.flatMap(command => resources(command, this.world));
           const conflict = writes.find(key => conflicts(key, claimed)); invariant(!conflict, `Conflicting resource ${conflict}`);
+          // A counted space refusal must not ride along with, or be rolled back by, unrelated effects.
+          if (this.world.spaces && proposal.commands.length > 1) invariant(!proposal.commands.some(command => command.type === 'space.attempt'), 'space.attempt must be a standalone proposal');
           const draft = new Draft(this.world);
           for (const command of proposal.commands) draft.apply(command);
           draft.commit();
@@ -363,7 +372,9 @@ export class StateResolver {
             regionIds: [...new Set(proposal.commands.flatMap(command => command.type === 'region.update' ? [command.regionId] : []))].sort(),
           } : {};
           const inventoryOwners = this.world.life?.foodShelfLife ? [...draft.changedInventoryOwners()] : undefined;
-          resolution.accepted.push(proposal.id); events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected,
+          resolution.accepted.push(proposal.id);
+          if (draft.spaceRefusal) (resolution.spaceRefusals ??= {})[proposal.id] = draft.spaceRefusal;
+          events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected,
             ...(inventoryOwners?.length ? { inventoryOwners } : {}),
           } });
         } catch (error) { resolution.rejected.push({ id: proposal.id, reason: error instanceof Error ? error.message : String(error) }); }

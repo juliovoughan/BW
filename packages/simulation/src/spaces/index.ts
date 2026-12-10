@@ -1,4 +1,4 @@
-import { evaluatePassage, worldSpaceReader, type CommandProposal, type SpaceLayout, type SpaceRefusal, type WorldState } from '@blackwater/core';
+import { evaluateEgress, worldSpaceReader, type CommandProposal, type SpaceLayout, type SpaceRefusal, type WorldState } from '@blackwater/core';
 import type { EngineContext } from '../context';
 
 export interface SpaceLayoutOptions {
@@ -11,6 +11,7 @@ export interface SpaceLayoutOptions {
 }
 export interface SpaceRequest { actorId: string; entranceId: string }
 export interface SpaceResult extends SpaceRequest { ok: boolean; reason?: SpaceRefusal; spaceId: string | null }
+export type SpaceExitResult = { ok: true; actorId: string; route: string[] } | { ok: false; actorId: string; reason: SpaceRefusal };
 
 const byId = <T extends { id: string }>(a: T, b: T): number => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
@@ -39,9 +40,8 @@ export function defaultSpaceLayout(world: WorldState, options: SpaceLayoutOption
 }
 
 /**
- * Runtime adapter for logical spaces. Every passage is a `space.pass` proposal
- * through the shared StateResolver; refusals are recorded only through
- * `space.refuse`, which the resolver re-validates against the same rule.
+ * Runtime adapter for logical spaces. Every passage is a standalone `space.attempt`
+ * proposal through the shared StateResolver, which also counts the refusals it decides.
  */
 export class SpaceEngine {
   private readonly off: (() => void)[] = [];
@@ -75,35 +75,37 @@ export class SpaceEngine {
     const state = this.ctx.world.spaces!;
     return Object.values(state.entrances).sort(byId).find(e => e.from === spaceId && state.spaces[e.to]!.access.includes('worker'))?.id;
   }
-  /** Same-instant requests resolve in one batch; the resolver's order (priority, then proposal ID) picks the winner. */
+  /**
+   * Same-instant requests resolve in one batch; the resolver's order (priority, then proposal ID) picks the winner.
+   * Each request is a standalone `space.attempt`: the resolver either admits/exits the actor or counts the
+   * refusal at that decision point; the reason reported here is the committed receipt in the resolution.
+   */
   request(requests: readonly SpaceRequest[]): SpaceResult[] {
     const { world, resolver } = this.ctx;
     if (!world.spaces) throw new Error('Logical spaces are not enabled for this world.');
     if (new Set(requests.map(r => r.actorId)).size !== requests.length) throw new Error('One passage request per actor per batch.');
     const id = (r: SpaceRequest) => `space:${world.time}:${world.revision}:${r.actorId}:${r.entranceId}`;
-    const proposals: CommandProposal[] = requests.map(r => ({ id: id(r), source: 'spaces', priority: 40, commands: [{ type: 'space.pass', actorId: r.actorId, entranceId: r.entranceId }] }));
+    const proposals: CommandProposal[] = requests.map(r => ({ id: id(r), source: 'spaces', priority: 40, commands: [{ type: 'space.attempt', actorId: r.actorId, entranceId: r.entranceId }] }));
+    // The per-proposal receipt comes back with the resolution itself, so the outcome does not depend on
+    // event delivery (nested emits are deferred when this runs inside a bus listener).
     const resolution = resolver.resolve(proposals);
-    const accepted = new Set(resolution.accepted), reader = worldSpaceReader(world), refusals: SpaceResult[] = [];
-    const results: SpaceResult[] = requests.map((r, index) => {
-      if (accepted.has(proposals[index]!.id)) return { ...r, ok: true, spaceId: world.spaces!.occupants[r.actorId] ?? null };
-      // Re-evaluate on the committed state with the same rule the resolver applied.
-      const passage = evaluatePassage(reader, r.actorId, r.entranceId), spaceId = world.spaces!.occupants[r.actorId] ?? null;
-      if (passage.ok) {
-        // A later proposal in this batch changed the outcome (e.g. a place was freed after this request).
-        // Report the resolver's reason; no counter, because the canonical rule no longer refuses it.
-        const message = resolution.rejected.find(x => x.id === proposals[index]!.id)?.reason ?? '';
-        const reason = /^Space passage refused: (\w+)$/.exec(message)?.[1] as SpaceRefusal | undefined;
-        return { ...r, ok: false, reason: reason ?? 'unknown', spaceId };
-      }
-      const result: SpaceResult = { ...r, ok: false, reason: passage.reason, spaceId };
-      refusals.push(result); return result;
+    if (resolution.rejected.length) throw new Error(`Space passage could not be resolved: ${resolution.rejected[0]!.reason}`);
+    return requests.map((r, index) => {
+      const spaceId = world.spaces!.occupants[r.actorId] ?? null, receipt = resolution.spaceRefusals?.[proposals[index]!.id];
+      return receipt ? { ...r, ok: false, reason: receipt.reason, spaceId } : { ...r, ok: true, spaceId };
     });
-    if (refusals.length) {
-      const recorded = resolver.resolve(refusals.map(r => ({ id: `space-refusal:${world.time}:${world.revision}:${r.actorId}`, source: 'spaces', priority: 40,
-        commands: [{ type: 'space.refuse', actorId: r.actorId, entranceId: r.entranceId, reason: r.reason! }] })));
-      if (recorded.rejected.length) throw new Error(`Space refusal could not be recorded: ${recorded.rejected[0]!.reason}`);
-    }
-    return results;
+  }
+  /** Explicit egress of a current occupant along the building's deterministic route; see `evaluateEgress`. */
+  exit(actorId: string): SpaceExitResult {
+    const { world, resolver } = this.ctx;
+    if (!world.spaces) throw new Error('Logical spaces are not enabled for this world.');
+    // Pre-check with the same rule only to report the route and reason; the resolver re-evaluates and decides.
+    const egress = evaluateEgress(worldSpaceReader(world), actorId);
+    if (!egress.ok) return { ok: false, actorId, reason: egress.reason };
+    const proposalId = `space-exit:${world.time}:${world.revision}:${actorId}`;
+    const resolution = resolver.resolve([{ id: proposalId, source: 'spaces', priority: 40, commands: [{ type: 'space.exit', actorId }] }]);
+    if (!resolution.accepted.includes(proposalId)) throw new Error(`Space egress could not be resolved: ${resolution.rejected[0]?.reason}`);
+    return { ok: true, actorId, route: egress.route };
   }
   setDoor(entranceId: string, open: boolean): { ok: boolean; reason?: string } {
     const { world, resolver } = this.ctx;

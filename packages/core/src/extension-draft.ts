@@ -9,9 +9,10 @@ import { SocietyDraft, societyResources, type SocietyCommand } from './society';
 import { AutonomyDraft, autonomyResources, type AutonomyCommand } from './autonomy';
 import { EcologyDraft, ecologyResources, type EcologyCommand } from './ecology';
 import { TransportDraft, transportResources, type TransportCommand } from './transport';
-import { SpaceDraft, spaceResources, type SpaceCommand } from './spaces';
+import { SpaceDraft, spaceResources, type SpaceCommand, type SpaceRefusalEvent } from './spaces';
+import type { EmploymentContract } from './life-model';
 
-interface Host { peekActor?(id: string): Player | Citizen | undefined; isTravelling?(id: string): boolean; inventory?(id: string): Readonly<Record<string, number>> | undefined; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void; deliverFoodCargo(toId: string, holdId: string, goodId: string): number; stageBuilding(building: Building, account: Account): void; stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean; housingReservations?(id: string): readonly string[] }
+interface Host { peekActor?(id: string): Player | Citizen | undefined; isTravelling?(id: string): boolean; peekBuilding?(id: string): Building | undefined; peekJob?(id: string): EmploymentContract | undefined; peekPlayerHome?(): string | undefined; spaceRefused?(event: SpaceRefusalEvent): void; inventory?(id: string): Readonly<Record<string, number>> | undefined; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void; deliverFoodCargo(toId: string, holdId: string, goodId: string): number; stageBuilding(building: Building, account: Account): void; stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean; housingReservations?(id: string): readonly string[] }
 export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('recovery.') || command.type.startsWith('industry.') || command.type.startsWith('property.') || command.type.startsWith('mobility.') || command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.') || command.type.startsWith('space.'); }
 /** Lazy adapters retain the existing atomic resolver and avoid allocations in legacy hot paths. */
 export class ExtensionDraft {
@@ -45,7 +46,10 @@ export class ExtensionDraft {
     if (command.type.startsWith('transport.')) { (this.transport ??= new TransportDraft(this.host)).apply(command as TransportCommand); return true; }
     if (command.type.startsWith('space.')) {
       const host = this.host;
-      (this.spaces ??= new SpaceDraft({ world: host.world, peekActor: id => host.peekActor!(id), isTravelling: id => host.isTravelling!(id), isUrbanResident: id => host.isUrbanResident!(id) })).apply(command as SpaceCommand);
+      (this.spaces ??= new SpaceDraft({ world: host.world, peekActor: id => host.peekActor!(id), isTravelling: id => host.isTravelling!(id), isUrbanResident: id => host.isUrbanResident!(id),
+        peekBuilding: id => host.peekBuilding!(id), peekJob: id => host.peekJob!(id),
+        // A player home staged by property in this same transaction wins over the committed profile.
+        peekPlayerHome: () => this.property?.profileHome(host.world.player.id) ?? host.peekPlayerHome!(), refused: event => host.spaceRefused!(event) })).apply(command as SpaceCommand);
       return true;
     }
     return false;

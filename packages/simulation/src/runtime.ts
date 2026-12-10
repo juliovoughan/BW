@@ -40,7 +40,7 @@ import { ActionEngine } from './actions/engine';
 import { migrateActionQueues } from './actions/migration';
 import { ActionPlanCache } from './actions/derived-cache';
 import { ActionSequencePlanner, type ActionSequenceOptions } from './actions/sequence';
-import { SpaceEngine, defaultSpaceLayout, type SpaceLayoutOptions, type SpaceResult } from './spaces';
+import { SpaceEngine, defaultSpaceLayout, type SpaceExitResult, type SpaceLayoutOptions, type SpaceResult } from './spaces';
 import { initializeSpaces } from '@blackwater/core';
 
 export type SimulationWorkload = 'phase03' | NonNullable<WorldState['simulationConfig']>['workload'];
@@ -460,6 +460,13 @@ export class Simulation {
     this.ensureActive();
     if (!this.spaces) throw new Error('Logical spaces are not enabled for this world.');
     return this.spaces.request([{ actorId: this.world.player.id, entranceId }])[0]!;
+  }
+
+  /** Player egress from inside a building to its exterior along the deterministic route, even past closed inner doors or full rooms. */
+  exitSpace(): SpaceExitResult {
+    this.ensureActive();
+    if (!this.spaces) throw new Error('Logical spaces are not enabled for this world.');
+    return this.spaces.exit(this.world.player.id);
   }
 
   setSpaceDoor(entranceId: string, open: boolean): { ok: boolean; reason?: string } {

@@ -13,7 +13,7 @@ import type { AutonomyCommand, AutonomyState } from './autonomy/model';
 import type { EcologyCommand, EcologyState } from './ecology/model';
 import type { TransportCommand, TransportState } from './transport/model';
 import type { ActionQueue } from './actions/model';
-import type { SpaceCommand, SpaceState } from './spaces/model';
+import type { SpaceCommand, SpaceRefusalEvent, SpaceState } from './spaces/model';
 /** All coordinates are metres; time is integer minutes since 2026-09-01 00:00 UTC. */
 export type EntityId = string;
 export type Tick = number;
@@ -85,7 +85,9 @@ export type WorldCommand =
   | { type: 'log.add'; entry: Omit<WorldLogEntry, 'id' | 'at'> }
   | { type: 'stats.add'; key: keyof WorldState['stats']; value: number };
 export interface CommandProposal { id: string; source: string; priority: number; commands: WorldCommand[] }
-export interface Resolution { accepted: string[]; rejected: { id: string; reason: string }[] }
+export interface Resolution { accepted: string[]; rejected: { id: string; reason: string }[];
+  /** Refusals counted by committed `space.attempt` proposals, keyed by proposal ID; absent when none. */
+  spaceRefusals?: Record<string, SpaceRefusalEvent> }
 export interface WorldEventMap {
   'world.changed': { at: Tick; revision: number; source: string; commands: WorldCommand['type'][]; actorIds?: string[]; regionIds?: string[]; inventoryOwners?: string[] };
   'entity.moved': { actorId: string; from: Position; to: Position; at: Tick };
@@ -94,4 +96,5 @@ export interface WorldEventMap {
   'brain.changed': { citizenId: string; from: BrainTier; to: BrainTier; at: Tick };
   'narrative.triggered': { occurrenceId: string; eventId: string; at: Tick };
   'simulation.interrupt': { reason: string; at: Tick; entityId?: string };
+  'space.refused': SpaceRefusalEvent;
 }
