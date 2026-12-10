@@ -40,6 +40,8 @@ import { ActionEngine } from './actions/engine';
 import { migrateActionQueues } from './actions/migration';
 import { ActionPlanCache } from './actions/derived-cache';
 import { ActionSequencePlanner, type ActionSequenceOptions } from './actions/sequence';
+import { SpaceEngine, defaultSpaceLayout, type SpaceLayoutOptions, type SpaceResult } from './spaces';
+import { initializeSpaces } from '@blackwater/core';
 
 export type SimulationWorkload = 'phase03' | NonNullable<WorldState['simulationConfig']>['workload'];
 export const DEFAULT_SIMULATION_WORKLOAD = 'phase04' satisfies SimulationWorkload;
@@ -47,8 +49,16 @@ const workloadRank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 
 export function isSimulationWorkload(value: unknown): value is SimulationWorkload {
   return typeof value === 'string' && Object.hasOwn(workloadRank, value);
 }
-export interface SimulationOptions { deliberateActionQueue?: true; recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo }
-export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo }
+export interface SimulationOptions { deliberateActionQueue?: true; recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
+  /** Phase 15.0 opt-in logical spaces (requires a workload with persistent mobility). */
+  spaces?: true | SpaceLayoutOptions }
+export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
+  /** Explicitly adds logical spaces to a save that has none; saves that already have them keep theirs. */
+  spaces?: true | SpaceLayoutOptions }
+function enableSpaces(world: WorldState, option: true | SpaceLayoutOptions): void {
+  if (!world.mobility) throw new Error('Logical spaces require a workload with persistent mobility (phase06 or newer).');
+  initializeSpaces(world, defaultSpaceLayout(world, option === true ? {} : option));
+}
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
   world.simulationConfig = { version: 1, workload: 'phase04', ...(brainDistances ? { brainDistances: { ...brainDistances } } : {}) };
@@ -75,6 +85,7 @@ export class Simulation {
   readonly industry?: IndustryEngine;
   readonly property?: PropertyEngine;
   readonly mobility?: MobilityEngine;
+  readonly spaces?: SpaceEngine;
   warmArchive?: WarmArchiveStore;
   private readonly cacheReleases = new Map<object, () => void>();
   private operationSequence = 0;
@@ -126,6 +137,7 @@ export class Simulation {
       this.foodExpiry = new FoodExpiryEngine(context);
     }
     if (world.mobility) this.mobility = new MobilityEngine(context);
+    if (world.spaces) this.spaces = new SpaceEngine(context);
     if (world.industry) this.industry = new IndustryEngine(context);
     if (world.property) this.property = new PropertyEngine(context, {
       procure: (owner, good, quantity) => this.industry!.procure(owner, good, quantity),
@@ -173,6 +185,7 @@ export class Simulation {
     if (world.demography) this.demography = new DemographyEngine(context);
     this.bus.on('simulation.interrupt', event => { if (this.advancing) this.interruptReason = event.reason; });
     this.mobility?.install();
+    this.spaces?.install();
     this.foodExpiry?.install();
     this.environment.install();
     this.population.install();
@@ -220,6 +233,7 @@ export class Simulation {
       if (workload !== 'phase12' && workload !== 'phase13') throw new Error('Action planning limits require Phase12 or Phase13.');
       if (workload === 'phase12') world.simulationConfig!.actionPlanningLimit = options.actionPlanningLimit;
     }
+    if (options.spaces) enableSpaces(world, options.spaces);
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal,
       options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);
@@ -260,7 +274,9 @@ export class Simulation {
       copy.world.recovery ??= createRecoveryState(copy.world.time);
       copy.world.recovery.settings.enabled = options.recovery;
     }
-    if (needsLifeMigration || target !== current || options.recovery !== undefined) validateSave(copy);
+    const addSpaces = !!options.spaces && !copy.world.spaces;
+    if (addSpaces) enableSpaces(copy.world, options.spaces!);
+    if (needsLifeMigration || target !== current || options.recovery !== undefined || addSpaces) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
     return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler),
       bootstrapSocial, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);
@@ -439,6 +455,19 @@ export class Simulation {
     return this.mobility.travel(this.world.player.id, to);
   }
 
+  /** Player passage through a logical-space entrance, via the same resolver rule as NPCs. No movement or UI. */
+  passSpace(entranceId: string): SpaceResult {
+    this.ensureActive();
+    if (!this.spaces) throw new Error('Logical spaces are not enabled for this world.');
+    return this.spaces.request([{ actorId: this.world.player.id, entranceId }])[0]!;
+  }
+
+  setSpaceDoor(entranceId: string, open: boolean): { ok: boolean; reason?: string } {
+    this.ensureActive();
+    if (!this.spaces) throw new Error('Logical spaces are not enabled for this world.');
+    return this.spaces.setDoor(entranceId, open);
+  }
+
   interact(citizenId: string): { ok: boolean; occurrenceId?: string; reason?: string } {
     this.ensureActive();
     const npc = this.world.citizens[citizenId];
@@ -516,7 +545,7 @@ export class Simulation {
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();
-    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose(); this.demography?.dispose(); this.urban?.dispose(); this.industry?.dispose(); this.property?.dispose(); this.mobility?.dispose();
+    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose(); this.demography?.dispose(); this.urban?.dispose(); this.industry?.dispose(); this.property?.dispose(); this.mobility?.dispose(); this.spaces?.dispose();
     for (const release of this.cacheReleases.values()) release(); this.cacheReleases.clear();
     this.disposed = true;
   }

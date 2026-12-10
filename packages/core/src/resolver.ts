@@ -12,6 +12,7 @@ import { isUrbanResident } from './demography/selectors';
 import { validateActionQueue } from './actions/validation';
 import { pruneActionHistory } from './actions/queue';
 import type { ActionQueue } from './actions/model';
+import { isAtBuilding } from './spaces';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
 const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood', 'foodPurchaseRetry', 'actionQueue']);
@@ -70,6 +71,29 @@ class Draft {
     }
     invariant(!requireAlive || result.alive, `Citizen ${id} is dead`);
     return result;
+  }
+  /** Staged-or-committed read without copying the record into this transaction. */
+  peekActor(id: string): Player | Citizen | undefined {
+    if (id === this.world.player.id) return this.player ?? this.world.player;
+    return this.citizens.get(id) ?? (Object.hasOwn(this.world.citizens, id) ? this.world.citizens[id] : undefined);
+  }
+  /**
+   * Opt-in Phase 15.0: any transaction that moves, kills, dispatches or
+   * de-registers an occupant also releases its place, so occupancy never
+   * outlives the actor's presence at the building.
+   */
+  private reconcileSpaces(): void {
+    const state = this.world.spaces; if (!state) return;
+    const ids = this.player ? [...this.citizens.keys(), this.player.id] : [...this.citizens.keys()];
+    for (const id of ids) {
+      const staged = this.extensionDraft?.spaceOccupant(id);
+      if (staged === null || staged === undefined && !Object.hasOwn(state.occupants, id)) continue;
+      const actor = this.peekActor(id), spaceId = staged ?? state.occupants[id]!;
+      const building = this.world.buildings[state.spaces[spaceId]!.buildingId]!;
+      const reason = !actor || 'alive' in actor && !actor.alive ? 'death' as const : !this.isUrbanResident(id) ? 'residency' as const
+        : !isAtBuilding(actor, building, this.isTravelling(id)) ? 'departure' as const : undefined;
+      if (reason) this.apply({ type: 'space.release', actorId: id, reason });
+    }
   }
   actor(id: string, requireAlive = true): Player | Citizen {
     if (id === this.world.player.id) return this.player ??= structuredClone(this.world.player);
@@ -247,6 +271,7 @@ class Draft {
         && building.residents.every(id => !reserved.includes(id)), 'Housing occupancy/reservations must be unique');
       invariant(building.residents.length + Number(playerHome === building.id) + reserved.length <= building.capacity, 'Staged housing capacity exceeded');
     }
+    this.reconcileSpaces();
     this.lifeDraft.prepare();
     this.extensionDraft?.prepare();
     const world = this.world;

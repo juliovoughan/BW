@@ -9,9 +9,10 @@ import { SocietyDraft, societyResources, type SocietyCommand } from './society';
 import { AutonomyDraft, autonomyResources, type AutonomyCommand } from './autonomy';
 import { EcologyDraft, ecologyResources, type EcologyCommand } from './ecology';
 import { TransportDraft, transportResources, type TransportCommand } from './transport';
+import { SpaceDraft, spaceResources, type SpaceCommand } from './spaces';
 
-interface Host { inventory?(id: string): Readonly<Record<string, number>> | undefined; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void; deliverFoodCargo(toId: string, holdId: string, goodId: string): number; stageBuilding(building: Building, account: Account): void; stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean; housingReservations?(id: string): readonly string[] }
-export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('recovery.') || command.type.startsWith('industry.') || command.type.startsWith('property.') || command.type.startsWith('mobility.') || command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.'); }
+interface Host { peekActor?(id: string): Player | Citizen | undefined; isTravelling?(id: string): boolean; inventory?(id: string): Readonly<Record<string, number>> | undefined; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void; deliverFoodCargo(toId: string, holdId: string, goodId: string): number; stageBuilding(building: Building, account: Account): void; stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean; housingReservations?(id: string): readonly string[] }
+export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('recovery.') || command.type.startsWith('industry.') || command.type.startsWith('property.') || command.type.startsWith('mobility.') || command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.') || command.type.startsWith('space.'); }
 /** Lazy adapters retain the existing atomic resolver and avoid allocations in legacy hot paths. */
 export class ExtensionDraft {
   private recovery?: RecoveryDraft;
@@ -24,7 +25,9 @@ export class ExtensionDraft {
   private autonomy?: AutonomyDraft;
   private ecology?: EcologyDraft;
   private transport?: TransportDraft;
+  private spaces?: SpaceDraft;
   constructor(private readonly host: Host) {}
+  spaceOccupant(id: string): string | null | undefined { return this.spaces?.stagedOccupant(id); }
   housingReservations(id: string): readonly string[] | undefined { return this.demography?.housingReservations(id); }
   profileHome(id: string): string | undefined { return this.property?.profileHome(id); }
   urbanResident(id: string): boolean | undefined { return this.demography?.urbanResident(id); }
@@ -40,10 +43,15 @@ export class ExtensionDraft {
     if (command.type.startsWith('autonomy.')) { (this.autonomy ??= new AutonomyDraft(this.host)).apply(command as AutonomyCommand); return true; }
     if (command.type.startsWith('ecology.')) { (this.ecology ??= new EcologyDraft(this.host)).apply(command as EcologyCommand); return true; }
     if (command.type.startsWith('transport.')) { (this.transport ??= new TransportDraft(this.host)).apply(command as TransportCommand); return true; }
+    if (command.type.startsWith('space.')) {
+      const host = this.host;
+      (this.spaces ??= new SpaceDraft({ world: host.world, peekActor: id => host.peekActor!(id), isTravelling: id => host.isTravelling!(id), isUrbanResident: id => host.isUrbanResident!(id) })).apply(command as SpaceCommand);
+      return true;
+    }
     return false;
   }
-  prepare(): void { this.recovery?.prepare(); this.economics?.prepare(); this.demography?.prepare(); this.society?.prepare(); this.autonomy?.prepare(); this.ecology?.prepare(); this.transport?.prepare(); this.industry?.prepare(); this.property?.prepare(); this.mobility?.prepare(); }
-  commit(): void { this.recovery?.commit(); this.economics?.commit(); this.demography?.commit(); this.society?.commit(); this.autonomy?.commit(); this.ecology?.commit(); this.transport?.commit(); this.industry?.commit(); this.property?.commit(); this.mobility?.commit(); }
+  prepare(): void { this.recovery?.prepare(); this.economics?.prepare(); this.demography?.prepare(); this.society?.prepare(); this.autonomy?.prepare(); this.ecology?.prepare(); this.transport?.prepare(); this.industry?.prepare(); this.property?.prepare(); this.mobility?.prepare(); this.spaces?.prepare(); }
+  commit(): void { this.recovery?.commit(); this.economics?.commit(); this.demography?.commit(); this.society?.commit(); this.autonomy?.commit(); this.ecology?.commit(); this.transport?.commit(); this.industry?.commit(); this.property?.commit(); this.mobility?.commit(); this.spaces?.commit(); }
 }
 export function extensionResources(command: WorldCommand): string[] | undefined {
   if (command.type.startsWith('recovery.')) return recoveryResources(command as RecoveryCommand);
@@ -56,5 +64,6 @@ export function extensionResources(command: WorldCommand): string[] | undefined 
   if (command.type.startsWith('autonomy.')) return autonomyResources(command as AutonomyCommand);
   if (command.type.startsWith('ecology.')) return ecologyResources(command as EcologyCommand);
   if (command.type.startsWith('transport.')) return transportResources(command as TransportCommand);
+  if (command.type.startsWith('space.')) return spaceResources(command as SpaceCommand);
   return undefined;
 }
