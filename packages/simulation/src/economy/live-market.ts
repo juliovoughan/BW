@@ -1,4 +1,4 @@
-import { isUrbanResident, type BusinessState, type EconomicCommand, type LifeResult } from '@blackwater/core';
+import { isInTransit, isUrbanResident, type BusinessState, type EconomicCommand, type LifeResult } from '@blackwater/core';
 import type { EngineContext } from '../context';
 
 /** Operational layer of the existing EconomyEngine. Every mutation is a normal resolver proposal. */
@@ -21,7 +21,11 @@ export class ProductionMarketEngine {
       if (opportunity && world.economics!.settings.enableEntry) {
         const region = world.buildings[opportunity.id]!.position.regionId;
         const premises = Object.values(world.buildings).find(b => b.kind === 'workplace' && !b.ownerId && !b.employees.length && b.position.regionId === region && !world.economics!.businesses[b.id] && world.accounts[b.accountId]?.balanceCents === 0 && Object.values(world.life!.inventories[b.id] ?? {}).every(n => n === 0));
-        const investors = Object.values(world.citizens).filter(c => c.alive && isUrbanResident(world, c.id) && !world.life!.jobs[c.id] && c.position.regionId === region).sort((a,b) => world.accounts[b.accountId]!.balanceCents - world.accounts[a.accountId]!.balanceCents || (a.id < b.id ? -1 : 1));
+        const investors = Object.values(world.citizens)
+          .filter(c => c.alive && isUrbanResident(world, c.id) && !world.life!.jobs[c.id] && c.position.regionId === region
+            && !isInTransit(world, c.id) && !(!world.mobility && c.activity.kind === 'walking' && c.activity.until > world.time)
+            && !world.life!.activeActions[c.id] && !c.actionQueue?.intents.some(intent => intent.state === 'active'))
+          .sort((a,b) => world.accounts[b.accountId]!.balanceCents - world.accounts[a.accountId]!.balanceCents || (a.id < b.id ? -1 : 1));
         if (premises) for (const investor of investors) if (this.command({ type: 'economic.open', premisesId: premises.id, investorId: investor.id }).ok) break;
       }
       const nextAt = world.time + 1440; this.must([{ type: 'economic.entry-check', nextAt }]); this.sync(); return { nextAt };

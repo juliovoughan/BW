@@ -111,7 +111,10 @@ export class PropertyEngine {
       return annualRent >= state.settings.projectBudgetCents + p.priceCents;
     });
     if (plot) {
-      const investors = Object.values(world.citizens).filter(c => c.alive && isUrbanResident(world, c.id) && world.accounts[c.accountId]!.balanceCents >= state.settings.projectBudgetCents + plot.priceCents)
+      const investors = Object.values(world.citizens)
+        .filter(c => c.alive && isUrbanResident(world, c.id) && !isInTransit(world, c.id)
+          && !world.life?.activeActions[c.id] && !c.actionQueue?.intents.some(intent => intent.state === 'active')
+          && world.accounts[c.accountId]!.balanceCents >= state.settings.projectBudgetCents + plot.priceCents)
         .sort((a, b) => world.accounts[b.accountId]!.balanceCents - world.accounts[a.accountId]!.balanceCents || (a.id < b.id ? -1 : 1));
       // Explicit municipal housing investor uses the same finite treasury and project rules.
       this.command({ type: 'property.start', kind: 'housing', investorId: investors[0]?.id ?? 'world', plotId: plot.id }); return;
