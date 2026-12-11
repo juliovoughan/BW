@@ -1,4 +1,5 @@
 import type { WorldState } from '../model';
+import { lifeCycleHousing } from '../lifecycle/selectors';
 
 /** Urban eligibility never changes identity, biological life or the selected brain. */
 export function isUrbanResident(world: WorldState, actorId: string): boolean {
@@ -14,7 +15,7 @@ export function availableHousingCapacity(world: WorldState, homeId: string): num
   const home = world.buildings[homeId];
   if (home?.kind !== 'home') return 0;
   const playerOccupancy = Number(world.life?.profiles[world.player.id]?.homeId === homeId);
-  return Math.max(0, home.capacity - home.residents.length - playerOccupancy - (world.demography?.housingReservations[homeId]?.length ?? 0));
+  return Math.max(0, home.capacity - home.residents.length - playerOccupancy - (world.demography?.housingReservations[homeId]?.length ?? 0) - lifeCycleHousing(world.lifeCycle, homeId));
 }
 
 /** Incoming adults reserve real vacancies but do not work or earn wages in transit. */

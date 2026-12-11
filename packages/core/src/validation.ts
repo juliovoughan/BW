@@ -15,6 +15,7 @@ import { assertSocietyIntegrity } from './society';
 import { assertAutonomyIntegrity } from './autonomy';
 import { assertEcologyIntegrity } from './ecology';
 import { assertTransportIntegrity } from './transport';
+import { assertLifeCycleIntegrity } from './lifecycle/validation';
 
 export function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -219,6 +220,7 @@ export function assertWorldIntegrity(world: WorldState): void {
   assertLifeIntegrity(world);
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
+  assertLifeCycleIntegrity(world);
   if (world.simulationConfig) {
     invariant(world.simulationConfig.version === 1 && ['phase04', 'phase05', 'phase06', 'phase09', 'phase10', 'phase11', 'phase12', 'phase13'].includes(world.simulationConfig.workload), 'Unsupported simulation configuration');
     const planningLimit = world.simulationConfig.actionPlanningLimit;

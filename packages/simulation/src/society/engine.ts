@@ -1,5 +1,5 @@
 import {
-  isUrbanResident, RandomStreams, jobFactId, getEffectivePersonality,
+  isUrbanResident, changesUrbanMembership, RandomStreams, jobFactId, getEffectivePersonality,
   type EncounterKind, type LifeResult, type ScheduledTask, type SocialActor,
   type SocialTransmission, type SocietyCommand, type WorldCommand, type IntentSource,
 } from '@blackwater/core';
@@ -31,7 +31,7 @@ export class SocialEngine {
       const citizen = world.citizens[event.actorId]; if (citizen && isUrbanResident(world, citizen.id)) this.index.upsert(citizen); else this.index.remove(event.actorId);
     }));
     this.subscriptions.push(bus.on('world.changed', event => {
-      if (!event.commands.some(command => command.startsWith('demography.'))) return;
+      if (!event.commands.some(changesUrbanMembership)) return;
       for (const id of event.actorIds ?? []) { const citizen = world.citizens[id]; if (citizen && isUrbanResident(world, id)) this.index.upsert(citizen); else this.index.remove(id); }
     }));
     this.subscriptions.push(bus.on('citizen.died', event => this.index.remove(event.citizenId)));

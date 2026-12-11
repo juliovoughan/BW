@@ -1,11 +1,12 @@
 import type { WorldState } from '../model';
 import { isUrbanResident } from '../demography/selectors';
 import { isInTransit } from '../mobility/routes';
+import { lifeCycleHousing } from '../lifecycle/selectors';
 
 export function propertyOccupancy(world: WorldState, buildingId: string): number {
   const b = world.buildings[buildingId];
   return b ? b.residents.length + Number(world.life?.profiles[world.player.id]?.homeId === buildingId)
-    + (world.demography?.housingReservations[buildingId]?.length ?? 0) : 0;
+    + (world.demography?.housingReservations[buildingId]?.length ?? 0) + lifeCycleHousing(world.lifeCycle, buildingId) : 0;
 }
 export function housingPressure(world: WorldState, regionId?: string): number {
   let capacity = 0, occupied = 0;
