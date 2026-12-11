@@ -146,6 +146,16 @@ export class HouseholdDraft {
     return { id: householdPantryId(group.id), home };
   }
 
+  /** Empty groups still use physical space while their stock remains at the house. */
+  *pantriesAt(homeId: string): IterableIterator<string> {
+    for (const group of Object.values(this.state.groups)) {
+      if (group.homeId === homeId) yield householdPantryId(group.id);
+    }
+    for (const group of this.groups.values()) {
+      if (group.homeId === homeId) yield householdPantryId(group.id);
+    }
+  }
+
   reconcile(actorIds: Iterable<string>): void {
     for (const id of actorIds) {
       const membership = this.member(id);

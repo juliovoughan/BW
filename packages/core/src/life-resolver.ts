@@ -139,13 +139,20 @@ export class LifeDraft {
         break;
       case 'household.store': case 'household.withdraw': {
         const { actorId, goodId, quantity } = command;
-        const { id, home } = this.household().pantry(actorId), actor = this.actor(actorId);
+        const household = this.household();
+        const { id, home } = household.pantry(actorId), actor = this.actor(actorId);
         integer(quantity, 'common pantry quantity', 1);
         invariant(actor.age >= 18 && !this.host.isTravelling!(actorId) && !this.get('activeActions', actorId)
           && isAtSafePantry(world, actor.position, home, actorId === world.player.id ? SPACE_PRESENCE_METERS : undefined), 'Common pantry requires safe physical access by an available adult member');
         invariant(Object.hasOwn(this.life.goods, goodId) && this.life.goods[goodId]!.nutrition >= PANTRY_MIN_NUTRITION, 'Pantry may contain only food');
         const storing = command.type === 'household.store';
-        invariant(!storing || pantryUnits(this.get('inventories', id)) + quantity <= PANTRY_CAPACITY, 'Common pantry capacity exceeded');
+        if (storing) {
+          // Measure the physical house against staged stock. Only new deposits are capped,
+          // so old over-capacity houses can load and their owners can withdraw as usual.
+          let occupied = 0;
+          for (const pantryId of household.pantriesAt(home.id)) occupied += pantryUnits(this.get('inventories', pantryId));
+          invariant(occupied + quantity <= PANTRY_CAPACITY, 'Common pantry capacity exceeded');
+        }
         const from = storing ? actorId : id, to = storing ? id : actorId;
         invariant((this.get('inventories', from)?.[goodId] ?? 0) >= quantity, 'Insufficient pantry transfer stock');
         if (this.perishable(goodId)) this.shelfLife().transfer(from, to, goodId, quantity);

@@ -80,6 +80,73 @@ describe('15.1 households through the shared runtime', () => {
     assertWorldIntegrity(s.world);
   });
 
+  it('shares four physical units between distinct groups at one house, including empty groups', () => {
+    const s = create(), groupA = found(s, first), groupB = found(s, second);
+    const commonA = householdPantryId(groupA), commonB = householdPantryId(groupB);
+    const home = s.world.citizens[first]!.homeId;
+    expect(s.world.citizens[second]!.homeId).toBe(home);
+    expect(groupA).not.toBe(groupB);
+    for (const actor of [first, second]) atHome(s, actor);
+    expect(stage(s, ...[first, second].map(ownerId => ({
+      type: 'goods.adjust' as const, ownerId, goodId: 'bread', delta: 4, reason: 'Stock for capacity fixture',
+    }))).rejected).toEqual([]);
+    const personal = pantryInventoryId(first, home);
+    expect(stage(s, { type: 'pantry.store', actorId: first, goodId: 'bread', quantity: 1 }).rejected).toEqual([]);
+    const total = () => [first, second, commonA, commonB, personal].reduce((n, owner) => n + stock(s, owner), 0);
+    const initialTotal = total(), empty = bytes(s);
+    const batch = stage(s, transfer('household.store', first, 3), transfer('household.store', second, 2));
+    expect(batch.rejected[0]).toMatchObject({ reason: expect.stringMatching(/capacity/i) });
+    expect(bytes(s) === empty).toBe(true);
+
+    command(s, transfer('household.store', first, 3));
+    const before = bytes(s);
+    expect(s.household(transfer('household.store', second, 2))).toMatchObject({ ok: false, reason: expect.stringMatching(/capacity/i) });
+    expect(bytes(s) === before).toBe(true);
+    command(s, transfer('household.store', second));
+    expect([stock(s, commonA), stock(s, commonB)]).toEqual([3, 1]);
+    expect(s.household(transfer('household.withdraw', second, 2)).reason).toMatch(/insufficient/i);
+    command(s, { type: 'household.leave', actorId: first });
+    const full = bytes(s);
+    expect(s.household(transfer('household.store', second)).reason).toMatch(/capacity/i);
+    expect(bytes(s) === full).toBe(true);
+    command(s, { type: 'household.join', actorId: first, householdId: groupA });
+    expect(stage(s, transfer('household.withdraw', first), transfer('household.store', second)).rejected).toEqual([]);
+    expect([stock(s, commonA), stock(s, commonB), stock(s, personal)]).toEqual([2, 2, 1]);
+    expect(total()).toBe(initialTotal);
+    expect(bytes(keep(Simulation.fromSave(parseSave(bytes(s))))) === bytes(s)).toBe(true);
+  });
+
+  it('loads an old over-capacity house intact and accepts deposits only when there is space', () => {
+    const s = create(), home = s.world.citizens[first]!.homeId;
+    const other = Object.values(s.world.citizens).find(c => c.homeId !== home)!.id;
+    const groupA = found(s), groupB = found(s, other);
+    const commonA = householdPantryId(groupA), commonB = householdPantryId(groupB);
+    for (const actor of [first, other]) {
+      atHome(s, actor);
+      expect(stage(s, { type: 'goods.adjust', ownerId: actor, goodId: 'bread', delta: 4, reason: 'Stock for legacy fixture' }).rejected).toEqual([]);
+    }
+    command(s, transfer('household.store', first, 3));
+    command(s, transfer('household.store', other, 2));
+    command(s, { type: 'household.leave', actorId: other });
+    const legacy = s.snapshot();
+    // Recreate two old, independently capped compartments at one address.
+    legacy.world.households!.groups[groupB]!.homeId = home;
+    const canonical = serializeSave(legacy), restored = keep(Simulation.fromSave(parseSave(canonical)));
+    expect(bytes(restored) === canonical).toBe(true);
+    expect([stock(restored, commonA), stock(restored, commonB)]).toEqual([3, 2]);
+    expect(restored.household(transfer('household.store', first))).toMatchObject({ ok: false, reason: expect.stringMatching(/capacity/i) });
+    expect(bytes(restored) === canonical).toBe(true);
+    command(restored, transfer('household.withdraw', first));
+    const four = bytes(restored);
+    expect(restored.household(transfer('household.store', first))).toMatchObject({ ok: false, reason: expect.stringMatching(/capacity/i) });
+    expect(bytes(restored) === four).toBe(true);
+    command(restored, transfer('household.withdraw', first));
+    command(restored, transfer('household.store', first));
+    expect([stock(restored, commonA), stock(restored, commonB)]).toEqual([2, 2]);
+    expect(restored.world.life!.foodShelfLife!.lots[commonB]).toEqual(legacy.world.life!.foodShelfLife!.lots[commonB]);
+    assertWorldIntegrity(restored.world);
+  });
+
   it('lets the player use the pantry from the home entrance after a real walking order', () => {
     const s = create(), actor = s.world.player, group = found(s, actor.id);
     const home = s.world.buildings[s.world.life!.profiles[actor.id]!.homeId!]!;
