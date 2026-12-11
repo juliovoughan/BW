@@ -32,3 +32,4 @@ export * from './recovery';
 export * from './pantry';
 export * from './household-food';
 export * from './food-shelf-life';
+export { initializeOrganizations, organizationById, type Organization, type OrganizationCommand } from './organizations';

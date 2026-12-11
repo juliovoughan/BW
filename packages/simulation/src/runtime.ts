@@ -41,7 +41,7 @@ import { migrateActionQueues } from './actions/migration';
 import { ActionPlanCache } from './actions/derived-cache';
 import { ActionSequencePlanner, type ActionSequenceOptions } from './actions/sequence';
 import { SpaceEngine, defaultSpaceLayout, type SpaceExitResult, type SpaceLayoutOptions, type SpaceResult } from './spaces';
-import { initializeSpaces } from '@blackwater/core';
+import { initializeOrganizations, initializeSpaces, type OrganizationCommand } from '@blackwater/core';
 
 export type SimulationWorkload = 'phase03' | NonNullable<WorldState['simulationConfig']>['workload'];
 export const DEFAULT_SIMULATION_WORKLOAD = 'phase04' satisfies SimulationWorkload;
@@ -51,10 +51,12 @@ export function isSimulationWorkload(value: unknown): value is SimulationWorkloa
 }
 export interface SimulationOptions { deliberateActionQueue?: true; recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Phase 15.0 opt-in logical spaces (requires a workload with persistent mobility). */
-  spaces?: true | SpaceLayoutOptions }
+  spaces?: true | SpaceLayoutOptions;
+  organizations?: true }
 export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Explicitly adds logical spaces to a save that has none; saves that already have them keep theirs. */
-  spaces?: true | SpaceLayoutOptions }
+  spaces?: true | SpaceLayoutOptions;
+  organizations?: true }
 function enableSpaces(world: WorldState, option: true | SpaceLayoutOptions): void {
   if (!world.mobility) throw new Error('Logical spaces require a workload with persistent mobility (phase06 or newer).');
   initializeSpaces(world, defaultSpaceLayout(world, option === true ? {} : option));
@@ -234,6 +236,7 @@ export class Simulation {
       if (workload === 'phase12') world.simulationConfig!.actionPlanningLimit = options.actionPlanningLimit;
     }
     if (options.spaces) enableSpaces(world, options.spaces);
+    if (options.organizations) initializeOrganizations(world);
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal,
       options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);
@@ -276,7 +279,9 @@ export class Simulation {
     }
     const addSpaces = !!options.spaces && !copy.world.spaces;
     if (addSpaces) enableSpaces(copy.world, options.spaces!);
-    if (needsLifeMigration || target !== current || options.recovery !== undefined || addSpaces) validateSave(copy);
+    const addOrganizations = !!options.organizations && !copy.world.organizations;
+    if (addOrganizations) initializeOrganizations(copy.world);
+    if (needsLifeMigration || target !== current || options.recovery !== undefined || addSpaces || addOrganizations) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
     return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler),
       bootstrapSocial, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);
@@ -516,6 +521,17 @@ export class Simulation {
     if (this.world.coldHistory || this.world.warmArchive) throw new Error('Cold history requires await snapshotAsync() for a portable complete save');
     const save = createSave(this.world, this.rng, this.scheduler);
     return options.compact ? compactSave(save).save : save;
+  }
+
+  organization(command: OrganizationCommand): LifeResult & { organizationId?: string; expenseId?: string } {
+    this.ensureActive();
+    const sequence = this.world.nextId;
+    const result = this.resolver.resolve([{ id: `organization:${this.world.revision}`, source: 'organization', priority: 50, commands: [command] }]);
+    const rejection = result.rejected[0];
+    if (rejection) return { ok: false, reason: rejection.reason };
+    if (command.type === 'organization.create') return { ok: true, organizationId: `organization:${sequence}` };
+    if (command.type === 'organization.register-expense') return { ok: true, expenseId: `organization-expense:${sequence}` };
+    return { ok: true };
   }
 
   useObject(objectId: string, affordanceId: string): LifeResult {

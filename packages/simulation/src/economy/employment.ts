@@ -1,4 +1,4 @@
-import { reservedImmigrationJobs, getSkillLevel, type IntentSource, type LifeResult, type WorldCommand } from '@blackwater/core';
+import { organizationById, reservedImmigrationJobs, getSkillLevel, type IntentSource, type LifeResult, type WorldCommand } from '@blackwater/core';
 import { commitDeliberate } from '../actions/deliberate';
 import type { EngineContext } from '../context';
 import { actorFor, planWorkPayment } from './planning';
@@ -16,7 +16,7 @@ export class EmploymentEngine {
     scheduler.register('economy.expense', task => {
       if (typeof task.payload !== 'string') throw new Error('Invalid expense task.');
       const expense = world.life?.expenses[task.payload];
-      if (!expense) return;
+      if (!expense || organizationById(world, expense.actorId)) return;
       if (expense.nextDueAt > world.time) return { nextAt: expense.nextDueAt };
       const actor = actorFor(world, expense.actorId);
       // A dead actor's obligation is retained for inheritance but not silently charged.
@@ -42,6 +42,7 @@ export class EmploymentEngine {
     });
     const pending = new Set(scheduler.pending.map(t => t.id));
     for (const expense of Object.values(life.expenses).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
+      if (organizationById(world, expense.actorId)) continue;
       const id = `expense:${expense.id}`;
       if (!pending.has(id)) scheduler.schedule({ id, kind: 'economy.expense', dueAt: Math.max(world.time, expense.nextDueAt), priority: 20, payload: expense.id, maxInterval: expense.periodMinutes });
     }
@@ -49,6 +50,7 @@ export class EmploymentEngine {
       if (event.source === 'employment' || !event.commands.includes('expense.update')) return;
       const tasks = new Map(scheduler.pending.map(task => [task.id, task]));
       for (const expense of Object.values(world.life?.expenses ?? {})) {
+        if (organizationById(world, expense.actorId)) continue;
         const id = `expense:${expense.id}`, task = tasks.get(id), dueAt = Math.max(world.time, expense.nextDueAt);
         if (task?.dueAt === dueAt && task.maxInterval === expense.periodMinutes) continue;
         scheduler.schedule({ id, kind: 'economy.expense', dueAt, priority: 20, payload: expense.id, maxInterval: expense.periodMinutes });

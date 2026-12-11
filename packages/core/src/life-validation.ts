@@ -3,7 +3,8 @@ import type { WorldState } from './model';
 import { invariant, range, tick, validatePosition } from './validation';
 import { assertDevelopmentIntegrity } from './development/validation';
 import { isPantryInventoryId, pantryOwner, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
-import { assertFoodShelfLifeIntegrity } from './food-shelf-life';
+import { assertFoodShelfLifeIntegrity, foodShelfLifeMinutes } from './food-shelf-life';
+import { organizationById } from './organizations';
 import { isPredictiveFoodWorkload } from './household-food';
 
 export function lifeId(value: unknown, label: string): asserts value is string {
@@ -67,10 +68,13 @@ export function validateContract(contract: EmploymentContract, world: WorldState
   integer(contract.experience, 'job experience');
   if (contract.roleId !== undefined) invariant(['entry-service', 'qualified-service'].includes(contract.roleId), 'Unknown employment role');
 }
-export function validateExpense(expense: RecurringExpense, world: WorldState): void {
-  lifeId(expense.id, 'expense'); knownActor(world, expense.actorId);
+export function validateExpense(expense: RecurringExpense, world: WorldState, stagedTreasury?: string): void {
+  lifeId(expense.id, 'expense');
+  const treasury = stagedTreasury ?? organizationById(world, expense.actorId)?.accountId;
+  if (!treasury) knownActor(world, expense.actorId);
   invariant(Object.hasOwn(world.accounts, expense.payeeAccountId), 'Expense payee missing');
-  const account = expense.actorId === world.player.id ? world.player.accountId : world.citizens[expense.actorId]!.accountId;
+  invariant(!organizationById(world, world.accounts[expense.payeeAccountId]!.ownerId), 'Organization treasury cannot receive a recurring expense');
+  const account = treasury ?? (expense.actorId === world.player.id ? world.player.accountId : world.citizens[expense.actorId]!.accountId);
   invariant(expense.payeeAccountId !== account, 'Expense cannot pay itself');
   integer(expense.amountCents, 'expense amount', 1); integer(expense.periodMinutes, 'expense period', 1);
   tick(expense.nextDueAt, 'expense dueAt'); integer(expense.arrearsCents, 'expense arrears');
@@ -107,11 +111,12 @@ export function assertLifeIntegrity(world: WorldState): void {
       const identity = pantryOwner(owner);
       invariant(identity && Object.hasOwn(world.citizens, identity.actorId)
         && Object.hasOwn(world.buildings, identity.homeId) && world.buildings[identity.homeId]!.kind === 'home', 'Invalid pantry owner or residence');
-    } else inventoryOwner(world, owner);
+    } else if (!organizationById(world, owner)) inventoryOwner(world, owner);
     record(inventory, 'inventory');
     for (const [good, count] of Object.entries(inventory)) {
       invariant(Object.hasOwn(life.goods, good), `Unknown inventory good ${good}`);
       integer(count, 'inventory quantity');
+      if (organizationById(world, owner)) invariant(!foodShelfLifeMinutes(world, good), 'Organization stock must be non-perishable');
       if (pantry) invariant(life.goods[good]!.nutrition >= PANTRY_MIN_NUTRITION, 'Pantry may contain only food');
     }
     if (pantry) invariant(pantryUnits(inventory) <= PANTRY_CAPACITY, 'Pantry capacity exceeded');
