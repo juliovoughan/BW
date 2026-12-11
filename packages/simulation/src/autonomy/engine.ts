@@ -1,4 +1,4 @@
-import { actionLevel, freshFoodQuantity, isUrbanResident, getEffectivePersonality, pantryInventoryId, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
+import { actionLevel, changesUrbanMembership, freshFoodQuantity, isUrbanResident, getEffectivePersonality, pantryInventoryId, validateActorAutonomy, type ActorAutonomy, type AutonomyCommand, type LifeResult, type PersonalGoal, type PersonalGoalKind, type ScheduledTask, type TaskOutcome, type WorldCommand } from '@blackwater/core';
 import type { EngineContext } from '../context';
 import { AutonomyActions, type AutonomyServices } from './actions';
 import { bucketFor, emptyActorAutonomy, personalGoal, type GoalOptions } from './goals';
@@ -37,7 +37,7 @@ export class AutonomyEngine {
     }));
     this.subscriptions.push(bus.on('world.changed', event => {
       if (world.economics && event.commands.includes('economic.open')) this.actionExecutor.refreshWorkplaces();
-      if (event.commands.some(command => command.startsWith('demography.'))) for (const id of event.actorIds ?? []) {
+      if (event.commands.some(changesUrbanMembership)) for (const id of event.actorIds ?? []) {
         this.actionExecutor.moved(id);
         if(world.autonomy?.actors[id])this.join(id);
         if (isUrbanResident(world, id)) this.wake(id);

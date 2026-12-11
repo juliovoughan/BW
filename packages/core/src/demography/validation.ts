@@ -54,6 +54,7 @@ export function validateDemographyState(state: DemographyState, world: WorldStat
     invariant(admission.capitalCents > admission.fareCents, 'Admission has no settlement reserve');
     invariant(world.buildings[admission.homeId]?.kind === 'home' && world.buildings[admission.workplaceId]?.kind !== 'home' && !!world.buildings[admission.workplaceId], 'Admission housing/employer missing');
     tick(admission.admittedAt, 'admission time'); invariant(admission.admittedAt <= world.time, 'Admission in future');
+    if (admission.memberRevision !== undefined) invariant(Number.isSafeInteger(admission.memberRevision) && admission.memberRevision >= 0 && admission.memberRevision <= world.revision, 'Invalid admission member revision');
     if (admission.cancelledAt !== undefined) { tick(admission.cancelledAt, 'admission cancellation'); invariant(!world.citizens[id]!.alive && admission.cancelledAt >= admission.admittedAt && admission.cancelledAt <= world.time && admission.arrivedAt === undefined, 'Invalid cancelled admission'); }
     if (admission.arrivedAt !== undefined) { tick(admission.arrivedAt, 'immigration arrival'); invariant(admission.arrivedAt >= admission.admittedAt && admission.arrivedAt <= world.time, 'Invalid immigration arrival time'); }
   }

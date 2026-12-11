@@ -1,7 +1,7 @@
 import type { AdaptiveRecoveryEngine } from '../recovery/engine';
 import { mealFailure } from '../recovery/failures';
 import { actionLevel, compareActionPriority, pantryAtHome, pantryInventoryId, isInTransit, isPredictiveFoodWorkload, findMobilityRoute, foodTripDestination,
-  FOOD_STOP_SERVICE_MINUTES, planJourney, type JourneyPurpose, isUrbanResident, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
+  FOOD_STOP_SERVICE_MINUTES, planJourney, type JourneyPurpose, isUrbanResident, memberOrder, changesUrbanMembership, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type ActionRequest, type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
   type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
@@ -93,7 +93,7 @@ export class PopulationEngine {
     this.causal = options.causal;
     this.householdBudget = options.householdBudget;
     validateBrainDistances(this.brainDistances);
-    this.ids = Object.keys(ctx.world.citizens).sort((a,b) => Number(!!ctx.world.demography?.admissions?.[a]) - Number(!!ctx.world.demography?.admissions?.[b]) || (a < b ? -1 : a > b ? 1 : 0));
+    this.ids = Object.keys(ctx.world.citizens).sort(memberOrder(ctx.world));
     for (const [index, id] of this.ids.entries()) {
       const citizen = ctx.world.citizens[id]!;
       this.cohortByActor.set(id, `population:${String(Math.floor(index / COHORT_SIZE)).padStart(5, '0')}`);
@@ -144,7 +144,7 @@ export class PopulationEngine {
         this.marketIdsByRegion.clear();
         for (const id of Object.keys(world.life?.markets ?? {}).sort()) { const region = world.buildings[id]!.position.regionId; const ids = this.marketIdsByRegion.get(region) ?? []; ids.push(id); this.marketIdsByRegion.set(region, ids); }
       }
-      if (world.demography && event.commands.some(command => command.startsWith('demography.'))) {
+      if ((world.demography || world.lifeCycle) && event.commands.some(changesUrbanMembership)) {
         for (const id of event.actorIds ?? []) this.refreshResidency(id);
       }
       // Narrative promotions or external need changes must not wait for a distant routine interval.

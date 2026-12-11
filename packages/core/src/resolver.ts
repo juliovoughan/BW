@@ -13,6 +13,7 @@ import { validateActionQueue } from './actions/validation';
 import { pruneActionHistory } from './actions/queue';
 import type { ActionQueue } from './actions/model';
 import { isAtBuilding } from './spaces';
+import { dependentsOf, lifeCycleHousing } from './lifecycle/selectors';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
 const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood', 'foodPurchaseRetry', 'actionQueue']);
@@ -107,6 +108,30 @@ class Draft {
       const reason = !actor || 'alive' in actor && !actor.alive ? 'death' as const : !this.isUrbanResident(id) ? 'residency' as const
         : !isAtBuilding(actor, building, this.isTravelling(id)) ? 'departure' as const : undefined;
       if (reason) this.apply({ type: 'space.release', actorId: id, reason });
+    }
+  }
+  /** The existing death archive records what happened to the deceased's dependents. */
+  noteArchiveConsequence(actorId: string, text: string): void {
+    const archive = this.archives.get(actorId); invariant(archive, 'Archive consequence requires a death in this transaction');
+    archive.pendingConsequences.push(text);
+  }
+  /**
+   * Opt-in Phase 15.2: a guardian's death in any transaction hands responsibility on
+   * atomically (or marks the dependent unattended, counted); a living guardian cannot
+   * leave the household (move, depart, lose residency) while responsible for a minor.
+   */
+  private reconcileLifeCycle(): void {
+    if (!this.world.lifeCycle) return;
+    const state = this.extensionDraft?.lifeCycleState() ?? this.world.lifeCycle;
+    for (const id of [...this.citizens.keys()].sort()) {
+      const dependents = dependentsOf(state, id); if (!dependents.length) continue;
+      const citizen = this.citizens.get(id)!;
+      if (!citizen.alive) { this.apply({ type: 'lifecycle.guardian-lost', actorId: id }); continue; }
+      const current = this.extensionDraft?.lifeCycleState() ?? this.world.lifeCycle;
+      for (const dependentId of dependents) {
+        const home = current.dependents[dependentId]!.homeId;
+        invariant(this.isUrbanResident(id) && citizen.homeId === home && this.peekBuilding(home)!.residents.includes(id), 'A guardian cannot leave a dependent minor behind');
+      }
     }
   }
   actor(id: string, requireAlive = true): Player | Citizen {
@@ -277,13 +302,16 @@ class Draft {
     }
   }
   commit(): void {
-    if (this.world.property) for (const building of this.buildings.values()) {
+    this.reconcileLifeCycle();
+    // Life-cycle places (dependents, pending births) share the same household capacity; zero when disabled.
+    const lifeCycle = this.world.lifeCycle ? this.extensionDraft?.lifeCycleState() ?? this.world.lifeCycle : undefined;
+    if (this.world.property || lifeCycle) for (const building of this.buildings.values()) {
       if (building.kind !== 'home') continue;
       const playerHome = this.extensionDraft?.profileHome(this.world.player.id) ?? this.world.life?.profiles[this.world.player.id]?.homeId;
       const reserved = this.housingReservations(building.id);
       invariant(new Set(building.residents).size === building.residents.length && new Set(reserved).size === reserved.length
         && building.residents.every(id => !reserved.includes(id)), 'Housing occupancy/reservations must be unique');
-      invariant(building.residents.length + Number(playerHome === building.id) + reserved.length <= building.capacity, 'Staged housing capacity exceeded');
+      invariant(building.residents.length + Number(playerHome === building.id) + reserved.length + lifeCycleHousing(lifeCycle, building.id) <= building.capacity, 'Staged housing capacity exceeded');
     }
     this.reconcileSpaces();
     if (this.world.households) this.lifeDraft.reconcileHouseholds(this.player ? [...this.citizens.keys(), this.player.id] : this.citizens.keys());

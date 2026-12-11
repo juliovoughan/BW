@@ -1,5 +1,5 @@
 import {
-  developmentCatalog, getSkillLevel, getSkillNextDecayAt, settleSkill, skillDefinition, xpForLevel,
+  developmentCatalog, getSkillLevel, memberOrder, changesUrbanMembership, getSkillNextDecayAt, settleSkill, skillDefinition, xpForLevel,
   type ActorDevelopment, type DevelopmentEvidence, type LifeResult, type PersonalityState,
   type ScheduledTask, type SkillState, type SocialState, type TaskOutcome, type WorldCommand,
 } from '@blackwater/core';
@@ -21,7 +21,7 @@ export class CharacterDevelopmentEngine {
   private readonly cohorts: string[][] = [];
 
   constructor(private readonly ctx: EngineContext) {
-    this.ids = Object.keys(ctx.world.life?.development?.actors ?? {}).sort((a,b)=>Number(!!ctx.world.demography?.admissions?.[a])-Number(!!ctx.world.demography?.admissions?.[b])||(a<b?-1:a>b?1:0));
+    this.ids = Object.keys(ctx.world.life?.development?.actors ?? {}).sort(memberOrder(ctx.world));
     for (let offset = 0; offset < this.ids.length; offset += BATCH) {
       const ids = this.ids.slice(offset, offset + BATCH), index = this.cohorts.length;
       this.cohorts.push(ids);
@@ -39,7 +39,7 @@ export class CharacterDevelopmentEngine {
     const pending = new Set(scheduler.pending.map(t => t.id));
     for (let index = 0; index < this.cohorts.length; index++) if (!pending.has(this.decayId(index))) this.ensureDecay(index);
     this.subscriptions.push(bus.on('world.changed', event => {
-      if (event.commands.some(command=>command.startsWith('demography.'))) for (const id of event.actorIds??[]) {
+      if (event.commands.some(changesUrbanMembership)) for (const id of event.actorIds??[]) {
         if (!this.cohortByActor.has(id) && this.ctx.world.life?.development?.actors[id]) {
           const index=Math.floor(this.ids.length/BATCH);this.ids.push(id);
           (this.cohorts[index]??= []).push(id);this.cohortByActor.set(id,index);

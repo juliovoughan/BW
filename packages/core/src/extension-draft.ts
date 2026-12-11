@@ -11,9 +11,11 @@ import { EcologyDraft, ecologyResources, type EcologyCommand } from './ecology';
 import { TransportDraft, transportResources, type TransportCommand } from './transport';
 import { SpaceDraft, spaceResources, type SpaceCommand, type SpaceRefusalEvent } from './spaces';
 import type { EmploymentContract } from './life-model';
+import { LifeCycleDraft, lifeCycleResources } from './lifecycle/resolver';
+import type { LifeCycleCommand, LifeCycleState } from './lifecycle/model';
 
-interface Host { peekActor?(id: string): Player | Citizen | undefined; isTravelling?(id: string): boolean; peekBuilding?(id: string): Building | undefined; peekJob?(id: string): EmploymentContract | undefined; peekPlayerHome?(): string | undefined; spaceRefused?(event: SpaceRefusalEvent): void; inventory?(id: string): Readonly<Record<string, number>> | undefined; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void; deliverFoodCargo(toId: string, holdId: string, goodId: string): number; stageBuilding(building: Building, account: Account): void; stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean; housingReservations?(id: string): readonly string[] }
-export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('recovery.') || command.type.startsWith('industry.') || command.type.startsWith('property.') || command.type.startsWith('mobility.') || command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.') || command.type.startsWith('space.'); }
+interface Host { noteArchiveConsequence?(actorId: string, text: string): void; peekActor?(id: string): Player | Citizen | undefined; isTravelling?(id: string): boolean; peekBuilding?(id: string): Building | undefined; peekJob?(id: string): EmploymentContract | undefined; peekPlayerHome?(): string | undefined; spaceRefused?(event: SpaceRefusalEvent): void; inventory?(id: string): Readonly<Record<string, number>> | undefined; consumePantry(actorId: string, goodId: string, quantity: number): void; consumeFood(actorId: string, goodId: string, quantity: number): void; loadFoodCargo(fromId: string, holdId: string, goodId: string, quantity: number, priceCents: number): void; deliverFoodCargo(toId: string, holdId: string, goodId: string): number; stageBuilding(building: Building, account: Account): void; stageCitizen(citizen: Citizen, account: Account): void; account(id: string): Account; building(id: string): Building; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; apply(command: WorldCommand): void; isUrbanResident?(id: string): boolean; housingReservations?(id: string): readonly string[] }
+export function isExtensionCommand(command: WorldCommand): boolean { return command.type.startsWith('recovery.') || command.type.startsWith('industry.') || command.type.startsWith('property.') || command.type.startsWith('mobility.') || command.type.startsWith('economic.') || command.type.startsWith('demography.') || command.type.startsWith('social.') || command.type.startsWith('autonomy.') || command.type.startsWith('ecology.') || command.type.startsWith('transport.') || command.type.startsWith('space.') || command.type.startsWith('lifecycle.'); }
 /** Lazy adapters retain the existing atomic resolver and avoid allocations in legacy hot paths. */
 export class ExtensionDraft {
   private recovery?: RecoveryDraft;
@@ -27,7 +29,10 @@ export class ExtensionDraft {
   private ecology?: EcologyDraft;
   private transport?: TransportDraft;
   private spaces?: SpaceDraft;
+  private lifeCycle?: LifeCycleDraft;
   constructor(private readonly host: Host) {}
+  /** Life-cycle state as staged by this transaction (committed state when untouched). */
+  lifeCycleState(): LifeCycleState | undefined { return this.lifeCycle?.staged(); }
   spaceOccupant(id: string): string | null | undefined { return this.spaces?.stagedOccupant(id); }
   housingReservations(id: string): readonly string[] | undefined { return this.demography?.housingReservations(id); }
   profileHome(id: string): string | undefined { return this.property?.profileHome(id); }
@@ -52,10 +57,11 @@ export class ExtensionDraft {
         peekPlayerHome: () => this.property?.profileHome(host.world.player.id) ?? host.peekPlayerHome!(), refused: event => host.spaceRefused!(event) })).apply(command as SpaceCommand);
       return true;
     }
+    if (command.type.startsWith('lifecycle.')) { (this.lifeCycle ??= new LifeCycleDraft(this.host)).apply(command as LifeCycleCommand); return true; }
     return false;
   }
-  prepare(): void { this.recovery?.prepare(); this.economics?.prepare(); this.demography?.prepare(); this.society?.prepare(); this.autonomy?.prepare(); this.ecology?.prepare(); this.transport?.prepare(); this.industry?.prepare(); this.property?.prepare(); this.mobility?.prepare(); this.spaces?.prepare(); }
-  commit(): void { this.recovery?.commit(); this.economics?.commit(); this.demography?.commit(); this.society?.commit(); this.autonomy?.commit(); this.ecology?.commit(); this.transport?.commit(); this.industry?.commit(); this.property?.commit(); this.mobility?.commit(); this.spaces?.commit(); }
+  prepare(): void { this.recovery?.prepare(); this.economics?.prepare(); this.demography?.prepare(); this.society?.prepare(); this.autonomy?.prepare(); this.ecology?.prepare(); this.transport?.prepare(); this.industry?.prepare(); this.property?.prepare(); this.mobility?.prepare(); this.spaces?.prepare(); this.lifeCycle?.prepare(); }
+  commit(): void { this.recovery?.commit(); this.economics?.commit(); this.demography?.commit(); this.society?.commit(); this.autonomy?.commit(); this.ecology?.commit(); this.transport?.commit(); this.industry?.commit(); this.property?.commit(); this.mobility?.commit(); this.spaces?.commit(); this.lifeCycle?.commit(); }
 }
 export function extensionResources(command: WorldCommand): string[] | undefined {
   if (command.type.startsWith('recovery.')) return recoveryResources(command as RecoveryCommand);
@@ -69,5 +75,6 @@ export function extensionResources(command: WorldCommand): string[] | undefined 
   if (command.type.startsWith('ecology.')) return ecologyResources(command as EcologyCommand);
   if (command.type.startsWith('transport.')) return transportResources(command as TransportCommand);
   if (command.type.startsWith('space.')) return spaceResources(command as SpaceCommand);
+  if (command.type.startsWith('lifecycle.')) return lifeCycleResources(command as LifeCycleCommand);
   return undefined;
 }
