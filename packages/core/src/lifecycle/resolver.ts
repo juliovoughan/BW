@@ -164,7 +164,7 @@ export class LifeCycleDraft {
         for (const other of ties) { const c = this.host.citizen(other); c.relationships[id] = { ...relationships[other]! }; }
         home.residents = [...home.residents, id];
         this.adults.set(id, { citizen: staged, components: admissionComponents(world, staged) });
-        state.dependents[id] = { ...old, guardianIds: [], status: 'adult', becameAdultAt: now }; delete state.dependents[id]!.unattendedSince;
+        state.dependents[id] = { ...old, guardianIds: [], status: 'adult', becameAdultAt: now, memberRevision: world.revision }; delete state.dependents[id]!.unattendedSince;
         state.stats.adultTransitions++;
         this.log('lifecycle.adult', `${old.name} fez 18 anos e é agora residente adulto de ${home.name}.`, [id, ...ties, home.id]);
         return;

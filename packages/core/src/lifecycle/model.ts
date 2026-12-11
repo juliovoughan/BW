@@ -56,6 +56,7 @@ export interface DependentRecord {
   adultAt: Tick;
   status: 'dependent' | 'adult';
   becameAdultAt?: Tick;
+  memberRevision?: number;
   unattendedSince?: Tick;
 }
 export interface LifeCycleStats {

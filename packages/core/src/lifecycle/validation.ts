@@ -74,13 +74,17 @@ export function validateLifeCycleState(state: LifeCycleState, world: WorldState,
     else invariant(d.origin === 'scenario' && d.birthId === undefined, `Dependent ${id} origin invalid`);
     if (d.status === 'dependent') {
       invariant(!read.citizen(id) && !Object.hasOwn(world.archives, id) && !Object.hasOwn(world.accounts, `citizen:${id}`), `Dependent ${id} already has adult components`);
-      invariant(d.becameAdultAt === undefined, `Dependent ${id} has an adult timestamp`);
+      invariant(d.becameAdultAt === undefined && d.memberRevision === undefined, `Dependent ${id} has an adult timestamp`);
       invariant((d.guardianIds.length === 0) === (d.unattendedSince !== undefined), `Dependent ${id} attendance flag mismatch`);
       if (d.unattendedSince !== undefined) { tick(d.unattendedSince, 'unattended time'); invariant(d.unattendedSince <= world.time, `Dependent ${id} unattended in the future`); }
       for (const g of d.guardianIds) invariant(isEligibleGuardian(read, g, d.homeId), `Dependent ${id} guardian ${g} is not a living co-resident adult`);
     } else {
       invariant(d.status === 'adult', `Dependent ${id} has invalid status`);
       tick(d.becameAdultAt, 'adult transition'); invariant(d.becameAdultAt! >= d.adultAt && d.becameAdultAt! <= world.time, `Adult ${id} transition time invalid`);
+      if (d.memberRevision !== undefined) {
+        integer(d.memberRevision, 'adult member revision');
+        invariant(d.memberRevision <= world.revision, `Adult ${id} member revision is in the future`);
+      }
       const c = read.citizen(id);
       invariant(c && c.bornAt === d.bornAt && c.name === d.name, `Adult ${id} lost its citizen identity`);
       invariant(d.guardianIds.length === 0 && d.unattendedSince === undefined, `Adult ${id} still has guardianship`);

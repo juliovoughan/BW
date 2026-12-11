@@ -16,7 +16,7 @@ export interface ImmigrationSettings {
 }
 export interface ImmigrationAdmission {
   actorId: string; sequence: number; homeId: string; workplaceId: string;
-  capitalCents: number; fareCents: number; admittedAt: Tick; arrivedAt?: Tick; cancelledAt?: Tick;
+  capitalCents: number; fareCents: number; admittedAt: Tick; memberRevision?: number; arrivedAt?: Tick; cancelledAt?: Tick;
 }
 export interface DemographySettings {
   immigration?: ImmigrationSettings;

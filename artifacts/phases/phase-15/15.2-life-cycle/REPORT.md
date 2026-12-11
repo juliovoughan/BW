@@ -29,7 +29,7 @@ Estado `world.lifeCycle` (v1), ausente por omissão. Ativação: `Simulation.cre
 | Responsabilidade | Um responsável vivo não pode sair da casa (migração, mudança, perda de residência): a proposta inteira é rejeitada, sem tarifa nem efeitos parciais. |
 | Capacidade | `lifeCycleHousing` (dependentes + nascimentos pendentes) soma-se em `availableHousingCapacity`, `propertyOccupancy`, no controlo de capacidade do `Draft.commit` (agora também ativo quando há ciclo de vida) e na auditoria. Vale 0 com a funcionalidade desligada. |
 | Atomicidade/replay | Todos os comandos passam pelo `ExtensionDraft`/`StateResolver` (cópia em escrita, `prepare`/`commit`). Repetir `lifecycle.birth`/`lifecycle.adult` é rejeitado sem efeitos. Uma única tarefa persistida `lifecycle:due` (prioridade 1000, corre primeiro no seu minuto); cada item é uma proposta própria; uma recusa inesperada lança erro (não é ignorada). |
-| Retoma determinística | `memberOrder` ordena membros tardios por minuto de entrada (transições antes de admissões no mesmo minuto, depois ID); sem ciclo de vida reduz-se exatamente à ordem histórica. Os 4 motores reagem a `lifecycle.adult` como a `demography.*` (`changesUrbanMembership`). |
+| Retoma determinística | `memberOrder` ordena membros tardios por minuto e revisão da proposta, com desempate por ID dentro da mesma proposta. Registos antigos sem revisão conservam a ordem histórica. Os 4 motores reagem a `lifecycle.adult` como a `demography.*` (`changesUrbanMembership`). |
 | Corrupção | `assertLifeCycleIntegrity` (em `assertWorldIntegrity`/`validateSave`): sequências, recibos nascimento↔dependente, idade/`adultAt`, responsáveis elegíveis, estatísticas derivadas, capacidade por casa. Saves adulterados são rejeitados, não reparados (testado). |
 
 ## Ficheiros
@@ -78,7 +78,7 @@ Sem fertilidade autónoma, gravidez, escola, rotina/UI infantil, presença físi
 
 - Um agregado com responsável não pode emigrar nem mudar de casa (a proposta inteira é rejeitada, incluindo os outros adultos do mesmo grupo de partida). O motor de demografia já existente descarta propostas recusadas sem as registar, por isso esta recusa não aparece em contadores. Não há emigração familiar com menores.
 - Relações criadas na transição são diretas (`Citizen.relationships`), sem contactos sociais novos — igual ao que a geração faz para colegas de casa.
-- Empate no mesmo minuto entre admissão por API direta e transição pode divergir da ordem de retoma (as revisões automáticas correm sempre depois, por prioridade).
+- Saves anteriores à correção de coortes não guardam a ordem dos commits no mesmo minuto. Mantêm o desempate histórico (transição antes de admissão) para esses registos. Novas entradas em saves opt-in guardam a revisão; saves sem opt-in mantêm o formato anterior.
 - Quando ligado, `housingPressure` passa a contar lugares de menores (intencional: ocupam casa), o que pode mudar decisões de construção nesses mundos.
 
 ## Acoplamento com a 15.1 (para validação cruzada posterior)

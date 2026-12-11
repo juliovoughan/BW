@@ -66,8 +66,8 @@ export function changesUrbanMembership(command: string): boolean {
 
 /**
  * Deterministic order for engines that cache member lists at construction: authored or
- * generated citizens first, then late joiners by the minute they joined; at the same minute
- * adult transitions (higher scheduler priority) precede admissions; then by ID.
+ * generated citizens first, then late joiners in the order their proposals committed.
+ * Old records without a revision retain the historical minute, kind and ID order.
  * Without a life cycle this reduces to the historical admissions-last order.
  */
 export function memberOrder(world: WorldState): (a: string, b: string) => number {
@@ -75,12 +75,16 @@ export function memberOrder(world: WorldState): (a: string, b: string) => number
   const admissions = world.demography?.admissions;
   const life = world.lifeCycle;
   if (!life) return (a, b) => Number(!!admissions?.[a]) - Number(!!admissions?.[b]) || lex(a, b);
-  const key = (id: string): [number, number, number] => {
+  // An unstamped join at the same minute predates any join recorded after upgrade.
+  const key = (id: string): [group: number, at: number, revision: number, legacyKind: number] => {
     const adult = life.dependents[id];
-    if (adult?.status === 'adult') return [1, adult.becameAdultAt!, 0];
+    if (adult?.status === 'adult') return [1, adult.becameAdultAt!, adult.memberRevision ?? -1, 0];
     const admission = admissions?.[id];
-    if (admission) return [1, admission.admittedAt, 1];
-    return [0, 0, 0];
+    if (admission) return [1, admission.admittedAt, admission.memberRevision ?? -1, admission.memberRevision === undefined ? 1 : 0];
+    return [0, 0, -1, 0];
   };
-  return (a, b) => { const ka = key(a), kb = key(b); return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || lex(a, b); };
+  return (a, b) => {
+    const ka = key(a), kb = key(b);
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || ka[3] - kb[3] || lex(a, b);
+  };
 }
