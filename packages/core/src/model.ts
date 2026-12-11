@@ -86,7 +86,10 @@ export type WorldCommand =
   | { type: 'stats.add'; key: keyof WorldState['stats']; value: number };
 export interface CommandProposal { id: string; source: string; priority: number; commands: WorldCommand[] }
 export interface Resolution { accepted: string[]; rejected: { id: string; reason: string }[];
-  /** Refusals counted by committed `space.attempt` proposals, keyed by proposal ID; absent when none. */
+  /**
+   * Refusals counted by committed `space.attempt` proposals, keyed by proposal ID; absent when none.
+   * Prototype-free record: every key is an own enumerable property (same JSON shape as a plain object).
+   */
   spaceRefusals?: Record<string, SpaceRefusalEvent> }
 export interface WorldEventMap {
   'world.changed': { at: Tick; revision: number; source: string; commands: WorldCommand['type'][]; actorIds?: string[]; regionIds?: string[]; inventoryOwners?: string[] };

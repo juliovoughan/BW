@@ -154,7 +154,14 @@ export function emptySpaceStats(): SpaceStats {
     releases: { departure: 0, death: 0, residency: 0 } };
 }
 
-function validateLayout(world: WorldState, state: SpaceState): void {
+/**
+ * `requireEgress` separates the two domains of the version-1 contract:
+ * - new layouts (`initializeSpaces`) must give every space a route to the exterior;
+ * - persisted v1 states keep the historical domain of the first 15.0 candidate, which only required
+ *   an exterior entrance per building with spaces, so an empty room unreachable from the exterior
+ *   still loads unchanged. No route is invented for it; it simply can never be entered.
+ */
+function validateLayout(world: WorldState, state: SpaceState, requireEgress: boolean): void {
   invariant(world.mobility, 'Logical spaces require the Phase06+ mobility extension');
   const exterior = new Set<string>();
   for (const [id, space] of Object.entries(state.spaces)) {
@@ -176,18 +183,24 @@ function validateLayout(world: WorldState, state: SpaceState): void {
   }
   for (const space of Object.values(state.spaces)) {
     invariant(exterior.has(space.buildingId), `Building ${space.buildingId} has spaces but no exterior entrance`);
-    invariant(egressRoute(state.entrances, space.buildingId, space.id), `Space ${space.id} has no egress route to the exterior`);
+    if (requireEgress) invariant(egressRoute(state.entrances, space.buildingId, space.id), `Space ${space.id} has no egress route to the exterior`);
   }
 }
 
 export function assertSpaceIntegrity(world: WorldState): void {
   const state = world.spaces; if (!state) return;
   invariant(state.version === 1 && state.spaces && state.entrances && state.occupants && state.stats, 'Unsupported spaces state');
-  validateLayout(world, state);
-  const reader = worldSpaceReader(world), counts = new Map<string, number>();
+  validateLayout(world, state, false);
+  const reader = worldSpaceReader(world), counts = new Map<string, number>(), reachable = new Map<string, boolean>();
   for (const [actorId, spaceId] of Object.entries(state.occupants)) {
     invariant(actorId === world.player.id || Object.hasOwn(world.citizens, actorId), `Unknown space occupant ${actorId}`);
     invariant(Object.hasOwn(state.spaces, spaceId), `Occupant ${actorId} is in an unknown space`);
+    // Legacy occupancy decision: passages only ever chain from an exterior entrance, so no v1 runtime
+    // could place anyone in a room without a route out. Such occupancy is rejected rather than
+    // accepted, which also guarantees `space.exit` always finds a route in any state that loads.
+    let routed = reachable.get(spaceId);
+    if (routed === undefined) { routed = !!egressRoute(state.entrances, state.spaces[spaceId]!.buildingId, spaceId); reachable.set(spaceId, routed); }
+    invariant(routed, `Occupant ${actorId} is in space ${spaceId}, which has no egress route`);
     const ghost = spaceReleaseReason(reader, actorId);
     invariant(ghost === undefined, `Ghost occupancy for ${actorId} (${ghost})`);
     counts.set(spaceId, (counts.get(spaceId) ?? 0) + 1);
@@ -205,7 +218,7 @@ export function initializeSpaces(world: WorldState, layout: SpaceLayout): void {
   const state: SpaceState = { version: 1, spaces: {}, entrances: {}, occupants: {}, stats: emptySpaceStats() };
   for (const space of layout.spaces) { invariant(!Object.hasOwn(state.spaces, space.id), `Duplicate space ${space.id}`); state.spaces[space.id] = structuredClone(space); }
   for (const entrance of layout.entrances) { invariant(!Object.hasOwn(state.entrances, entrance.id), `Duplicate entrance ${entrance.id}`); state.entrances[entrance.id] = structuredClone(entrance); }
-  validateLayout(world, state);
+  validateLayout(world, state, true);
   world.spaces = state;
 }
 

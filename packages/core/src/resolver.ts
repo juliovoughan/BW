@@ -83,7 +83,14 @@ class Draft {
   peekPlayerHome(): string | undefined { return this.world.life?.profiles[this.world.player.id]?.homeId; }
   /** Receipt of the refusal decided in this transaction; the resolver publishes it only after commit. */
   spaceRefusal?: WorldEventMap['space.refused'];
-  spaceRefused(payload: WorldEventMap['space.refused']): void { this.spaceRefusal = payload; this.events.push({ type: 'space.refused', payload }); }
+  /**
+   * The receipt and the published notification are distinct copies: a `space.refused` consumer
+   * that edits its payload cannot change the reason already counted and returned in the resolution.
+   */
+  spaceRefused(payload: WorldEventMap['space.refused']): void {
+    this.spaceRefusal = { ...payload };
+    this.events.push({ type: 'space.refused', payload: { ...payload } });
+  }
   /**
    * Opt-in Phase 15.0: any transaction that moves, kills, dispatches or
    * de-registers an occupant also releases its place, so occupancy never
@@ -373,7 +380,9 @@ export class StateResolver {
           } : {};
           const inventoryOwners = this.world.life?.foodShelfLife ? [...draft.changedInventoryOwners()] : undefined;
           resolution.accepted.push(proposal.id);
-          if (draft.spaceRefusal) (resolution.spaceRefusals ??= {})[proposal.id] = draft.spaceRefusal;
+          // Prototype-free map: every accepted proposal ID (e.g. `constructor`, `__proto__`) is an own,
+          // enumerable, JSON-serialized key, and absent IDs never resolve to inherited members.
+          if (draft.spaceRefusal) (resolution.spaceRefusals ??= Object.create(null) as NonNullable<Resolution['spaceRefusals']>)[proposal.id] = draft.spaceRefusal;
           events.push(...draft.events, { type: 'world.changed', payload: { at: this.world.time, revision: this.world.revision, source: proposal.source, commands: proposal.commands.map(c => c.type), ...affected,
             ...(inventoryOwners?.length ? { inventoryOwners } : {}),
           } });

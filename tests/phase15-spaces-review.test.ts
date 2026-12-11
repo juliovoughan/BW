@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertWorldIntegrity, validateSave, type Position, type SaveSnapshot, type WorldCommand, type WorldState } from '@blackwater/core';
+import { assertWorldIntegrity, initializeSpaces, type Position, type WorldCommand, type WorldState } from '@blackwater/core';
 import { Simulation, type SpaceLayoutOptions } from '@blackwater/simulation';
 
 /** Directed regressions for the three review findings on the 15.0 candidate. */
@@ -133,12 +133,15 @@ describe('15.0 review — explicit egress from internal rooms', () => {
     expect(JSON.stringify(restored.snapshot())).toBe(JSON.stringify(sim.snapshot()));
   });
 
-  it('rejects layouts where an interior space has no egress route to the exterior', () => {
+  it('rejects new layouts where an interior space has no egress route to the exterior', () => {
     const sim = create();
     const { inner } = layout(sim.world);
-    const save = structuredClone(sim.snapshot()) as SaveSnapshot;
-    delete save.world.spaces!.entrances[inner];
-    expect(() => validateSave(save)).toThrow(/egress/);
+    const world = structuredClone(sim.world) as WorldState, state = world.spaces!;
+    delete world.spaces;
+    const entrances = Object.values(state.entrances).filter(e => e.id !== inner);
+    expect(() => initializeSpaces(world, { spaces: Object.values(state.spaces), entrances })).toThrow(/egress route/);
+    expect(world.spaces).toBeUndefined();
+    // Loading a historical v1 save with that same empty, unreachable room is covered in phase15-spaces-final.
   });
 });
 
