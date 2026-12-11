@@ -2,6 +2,7 @@ import type { ChallengeState, EmploymentContract, LifeAction, ObjectDefinition, 
 import type { WorldState } from './model';
 import { invariant, range, tick, validatePosition } from './validation';
 import { assertDevelopmentIntegrity } from './development/validation';
+import { householdPantryOwner } from './households';
 import { isPantryInventoryId, pantryOwner, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
 import { assertFoodShelfLifeIntegrity } from './food-shelf-life';
 import { isPredictiveFoodWorkload } from './household-food';
@@ -105,7 +106,7 @@ export function assertLifeIntegrity(world: WorldState): void {
     const pantry = hasPantries && isPantryInventoryId(owner);
     if (pantry) {
       const identity = pantryOwner(owner);
-      invariant(identity && Object.hasOwn(world.citizens, identity.actorId)
+      invariant(householdPantryOwner(world, owner) || identity && Object.hasOwn(world.citizens, identity.actorId)
         && Object.hasOwn(world.buildings, identity.homeId) && world.buildings[identity.homeId]!.kind === 'home', 'Invalid pantry owner or residence');
     } else inventoryOwner(world, owner);
     record(inventory, 'inventory');

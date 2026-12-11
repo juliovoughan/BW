@@ -1,4 +1,5 @@
 import { isInTransit } from './mobility';
+import { SPACE_PRESENCE_METERS } from './spaces';
 import type { Building, Citizen, Player, WorldState } from './model';
 import type { LifeCommand, LifeState, ObjectActionKind } from './life-model';
 import { invariant, tick, validateNeeds } from './validation';
@@ -6,11 +7,12 @@ import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, v
 import { DevelopmentDraft } from './development/resolver';
 import type { DevelopmentCommand } from './development-model';
 import { isUrbanResident, reservedImmigrationJobs } from './demography/selectors';
-import { hasPantryAccess, isPantryInventoryId, pantryInventoryId, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
+import { HouseholdDraft } from './households';
+import { hasPantryAccess, isAtSafePantry, isPantryInventoryId, pantryInventoryId, pantryUnits, PANTRY_CAPACITY, PANTRY_MIN_NUTRITION } from './pantry';
 import { foodActionHold, foodShelfLifeMinutes, FOOD_STRATEGIES, type FoodStrategyLabel } from './food-shelf-life';
 import { FoodShelfLifeDraft } from './food-shelf-life-draft';
 
-interface Host { world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean; isTravelling?(id: string): boolean }
+interface Host { world: WorldState; peekActor?(id: string): Player | Citizen | undefined; peekBuilding?(id: string): Building | undefined; peekPlayerHome?(): string | undefined; id?(prefix: string): string; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen; building(id: string): Building; isUrbanResident?(id: string): boolean; isTravelling?(id: string): boolean }
 type Collections = Pick<LifeState, 'inventories' | 'markets' | 'objects' | 'activeActions' | 'jobs' | 'expenses' | 'profiles'>;
 type Collection = keyof Collections;
 type Entry<K extends Collection> = Collections[K][string];
@@ -24,6 +26,7 @@ export class LifeDraft {
   private readonly actionCounts = new Map<string, Partial<Record<ObjectActionKind, number>>>();
   private readonly development: DevelopmentDraft;
   private food?: FoodShelfLifeDraft;
+  private households?: HouseholdDraft;
   constructor(private readonly host: Host) { this.development = new DevelopmentDraft(host); }
   private get life(): LifeState { invariant(this.host.world.life, 'Life extension is not initialized'); return this.host.world.life; }
   private get<K extends Collection>(key: K, id: string): Entry<K> | undefined {
@@ -110,9 +113,46 @@ export class LifeDraft {
     else this.changeQuantity(key, goodId, -quantity);
     this.clearEmptyPantryStock(key, goodId);
   }
+  private household(): HouseholdDraft {
+    const host = this.host;
+    invariant(host.world.households, 'Households are not enabled');
+    return this.households ??= new HouseholdDraft(host.world.households, {
+      actor: id => host.peekActor!(id),
+      building: id => host.peekBuilding!(id),
+      playerHome: () => host.peekPlayerHome!(),
+      resident: id => host.isUrbanResident!(id),
+    }, () => host.id!('household'));
+  }
+
+  reconcileHouseholds(actorIds: Iterable<string>): void {
+    const state = this.host.world.households;
+    if (!state) return;
+    const affected = [...actorIds];
+    if (this.households || affected.some(id => Object.hasOwn(state.membership, id))) this.household().reconcile(affected);
+  }
+
   apply(command: LifeCommand): void {
     const world = this.host.world, now = world.time;
     switch (command.type) {
+      case 'household.create': case 'household.invite': case 'household.join': case 'household.leave':
+        this.household().change(command);
+        break;
+      case 'household.store': case 'household.withdraw': {
+        const { actorId, goodId, quantity } = command;
+        const { id, home } = this.household().pantry(actorId), actor = this.actor(actorId);
+        integer(quantity, 'common pantry quantity', 1);
+        invariant(actor.age >= 18 && !this.host.isTravelling!(actorId) && !this.get('activeActions', actorId)
+          && isAtSafePantry(world, actor.position, home, actorId === world.player.id ? SPACE_PRESENCE_METERS : undefined), 'Common pantry requires safe physical access by an available adult member');
+        invariant(Object.hasOwn(this.life.goods, goodId) && this.life.goods[goodId]!.nutrition >= PANTRY_MIN_NUTRITION, 'Pantry may contain only food');
+        const storing = command.type === 'household.store';
+        invariant(!storing || pantryUnits(this.get('inventories', id)) + quantity <= PANTRY_CAPACITY, 'Common pantry capacity exceeded');
+        const from = storing ? actorId : id, to = storing ? id : actorId;
+        invariant((this.get('inventories', from)?.[goodId] ?? 0) >= quantity, 'Insufficient pantry transfer stock');
+        if (this.perishable(goodId)) this.shelfLife().transfer(from, to, goodId, quantity);
+        else { this.changeQuantity(from, goodId, -quantity); this.changeQuantity(to, goodId, quantity); }
+        if (!storing) this.clearEmptyPantryStock(id, goodId);
+        break;
+      }
       case 'goods.adjust': {
         inventoryOwner(world, command.ownerId); lifeId(command.goodId, 'good');
         invariant(Object.hasOwn(this.life.goods, command.goodId), `Unknown good ${command.goodId}`);
@@ -300,6 +340,7 @@ export class LifeDraft {
     }
     for (const [key, value] of this.stats) this.life.stats[key] = value;
     this.food?.commit();
+    this.households?.commit();
     if (this.needsAt !== undefined) this.life.lastNeedsAt = this.needsAt;
     if (this.challenge !== undefined) this.life.challenge = this.challenge;
     if (this.actionCounts.size) {
@@ -313,6 +354,9 @@ export class LifeDraft {
 export function lifeResources(command: LifeCommand): string[] {
   switch (command.type) {
     case 'goods.adjust': case 'life.stats': case 'food.transfer': case 'food.expire': return [];
+    case 'household.invite': return [`citizen:${command.actorId}:household`, `citizen:${command.guestId}:household`];
+    case 'household.create': case 'household.leave': case 'household.join':
+    case 'household.store': case 'household.withdraw': return [`citizen:${command.actorId}:household`];
     case 'pantry.store': case 'pantry.withdraw': return [`citizen:${command.actorId}:pantry`];
     case 'market.price': return [`market:${command.buildingId}:${command.goodId}`];
     case 'object.reserve': case 'object.release': return [`object:${command.objectId}`];

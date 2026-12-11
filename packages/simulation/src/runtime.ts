@@ -41,7 +41,7 @@ import { migrateActionQueues } from './actions/migration';
 import { ActionPlanCache } from './actions/derived-cache';
 import { ActionSequencePlanner, type ActionSequenceOptions } from './actions/sequence';
 import { SpaceEngine, defaultSpaceLayout, type SpaceExitResult, type SpaceLayoutOptions, type SpaceResult } from './spaces';
-import { initializeSpaces } from '@blackwater/core';
+import { initializeSpaces, initializeHouseholds, type HouseholdCommand } from '@blackwater/core';
 
 export type SimulationWorkload = 'phase03' | NonNullable<WorldState['simulationConfig']>['workload'];
 export const DEFAULT_SIMULATION_WORKLOAD = 'phase04' satisfies SimulationWorkload;
@@ -51,10 +51,10 @@ export function isSimulationWorkload(value: unknown): value is SimulationWorkloa
 }
 export interface SimulationOptions { deliberateActionQueue?: true; recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Phase 15.0 opt-in logical spaces (requires a workload with persistent mobility). */
-  spaces?: true | SpaceLayoutOptions }
+  spaces?: true | SpaceLayoutOptions; households?: true }
 export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Explicitly adds logical spaces to a save that has none; saves that already have them keep theirs. */
-  spaces?: true | SpaceLayoutOptions }
+  spaces?: true | SpaceLayoutOptions; households?: true }
 function enableSpaces(world: WorldState, option: true | SpaceLayoutOptions): void {
   if (!world.mobility) throw new Error('Logical spaces require a workload with persistent mobility (phase06 or newer).');
   initializeSpaces(world, defaultSpaceLayout(world, option === true ? {} : option));
@@ -209,6 +209,14 @@ export class Simulation {
 
   foodExpiryMetrics() { return this.foodExpiry?.metrics(); }
 
+  /** Explicit household commands share the ordinary atomic proposal path. */
+  household(command: HouseholdCommand): LifeResult {
+    this.ensureActive();
+    if (!this.world.households) return { ok: false, reason: 'Households are not enabled' };
+    const result = this.resolver.resolve([{ id: `household:${this.world.revision}`, source: 'households', priority: 40, commands: [command] }]);
+    return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
+  }
+
   static create(options: SimulationOptions = {}): Simulation {
     const workload = options.workload === undefined ? DEFAULT_SIMULATION_WORKLOAD : options.workload;
     if (!isSimulationWorkload(workload)) throw new Error(`Unsupported workload: ${String(workload)}`);
@@ -234,6 +242,7 @@ export class Simulation {
       if (workload === 'phase12') world.simulationConfig!.actionPlanningLimit = options.actionPlanningLimit;
     }
     if (options.spaces) enableSpaces(world, options.spaces);
+    if (options.households) initializeHouseholds(world);
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal,
       options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);
@@ -276,7 +285,9 @@ export class Simulation {
     }
     const addSpaces = !!options.spaces && !copy.world.spaces;
     if (addSpaces) enableSpaces(copy.world, options.spaces!);
-    if (needsLifeMigration || target !== current || options.recovery !== undefined || addSpaces) validateSave(copy);
+    const addHouseholds = !!options.households && !copy.world.households;
+    if (addHouseholds) initializeHouseholds(copy.world);
+    if (needsLifeMigration || target !== current || options.recovery !== undefined || addSpaces || addHouseholds) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
     return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler),
       bootstrapSocial, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);

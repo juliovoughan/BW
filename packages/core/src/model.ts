@@ -6,6 +6,7 @@ import type { MobilityCommand, MobilityState } from './mobility/model';
 import type { ColdHistoryState } from './storage/cold-history';
 import type { EconomicCommand, EconomicState } from './economics/model';
 import type { DemographyCommand, DemographyState } from './demography/model';
+import type { HouseholdState } from './households';
 import type { LifeCommand, LifeState } from './life-model';
 import type { FoodPurchaseRetry, HouseholdFoodRecord } from './household-food';
 import type { SocietyCommand, SocietyState } from './society/model';
@@ -56,6 +57,7 @@ export interface WorldState {
   recovery?: RecoveryState;
   /** Phase 15.0 opt-in logical spaces; absent in every default or historical world. */
   spaces?: SpaceState;
+  households?: HouseholdState;
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;
   citizens: Record<EntityId, Citizen>; archives: Record<EntityId, CitizenArchive>; buildings: Record<EntityId, Building>;

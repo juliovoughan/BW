@@ -80,7 +80,7 @@ class Draft {
   /** Phase 15.0 space rules read home/employment links from this same transaction. */
   peekBuilding(id: string): Building | undefined { return this.buildings.get(id) ?? (Object.hasOwn(this.world.buildings, id) ? this.world.buildings[id] : undefined); }
   peekJob(id: string) { return this.lifeDraft.job(id); }
-  peekPlayerHome(): string | undefined { return this.world.life?.profiles[this.world.player.id]?.homeId; }
+  peekPlayerHome(): string | undefined { return this.extensionDraft?.profileHome(this.world.player.id) ?? this.world.life?.profiles[this.world.player.id]?.homeId; }
   /** Receipt of the refusal decided in this transaction; the resolver publishes it only after commit. */
   spaceRefusal?: WorldEventMap['space.refused'];
   /**
@@ -286,6 +286,7 @@ class Draft {
       invariant(building.residents.length + Number(playerHome === building.id) + reserved.length <= building.capacity, 'Staged housing capacity exceeded');
     }
     this.reconcileSpaces();
+    if (this.world.households) this.lifeDraft.reconcileHouseholds(this.player ? [...this.citizens.keys(), this.player.id] : this.citizens.keys());
     this.lifeDraft.prepare();
     this.extensionDraft?.prepare();
     const world = this.world;

@@ -1,4 +1,5 @@
 import type { Tick, WorldState } from './model';
+import { householdPantryOwner } from './households';
 import { pantryOwner } from './pantry';
 import { invariant } from './validation';
 
@@ -212,6 +213,8 @@ export function assertFoodShelfLifeIntegrity(world: WorldState): void {
 }
 
 export function foodWasteOwner(world: WorldState, ownerId: string): { actor?: string; region?: string } {
+  const common = householdPantryOwner(world, ownerId);
+  if (common) return { region: world.buildings[common.homeId]?.position.regionId };
   const pantry = pantryOwner(ownerId);
   if (pantry) return { actor: pantry.actorId, region: world.buildings[pantry.homeId]?.position.regionId };
   const actor = world.citizens[ownerId] ?? (ownerId === world.player.id ? world.player : undefined);

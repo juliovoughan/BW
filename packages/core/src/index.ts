@@ -24,6 +24,7 @@ export * from './industry';
 export * from './property';
 export * from './mobility';
 export * from './spaces';
+export * from './households';
 export * from './memory/budget';
 export * from './storage/warm-archive';
 export * from './computational-cache';

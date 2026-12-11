@@ -8,6 +8,8 @@ import { argumentsMap, integerArgument } from './arguments';
 
 const args = argumentsMap();
 const workload = args.get('workload');
+if (args.has('households') && args.get('households') !== 'true') throw new Error('--households must be true');
+const households = args.has('households') ? { households: true as const } : {};
 if (args.has('recovery') && !['true', 'false'].includes(args.get('recovery')!)) throw new Error('--recovery must be true or false');
 const recovery = args.has('recovery') ? { recovery: args.get('recovery') === 'true' } : {};
 if (workload !== undefined && !isSimulationWorkload(workload)) throw new Error('--workload must be phase03, phase04, phase05, phase06, phase09, phase10, phase11, phase12 or phase13.');
@@ -27,10 +29,10 @@ const journalStore = args.has('journal-store') ? journalAt(args.get('journal-sto
 const loadJournal = args.has('load-journal') ? journalAt(args.get('load-journal')!) : undefined;
 const slot=args.get('slot')??'main';
 const memoryBudget = args.has('memory-budget-mb') ? { maxBytes: integerArgument(args,'memory-budget-mb',1024) * 1024 * 1024 } : undefined;
-const simulation = loadJournal ? await Simulation.fromJournal(loadJournal,slot,{workload,memoryBudget,...recovery})
-  : loadCheckpoint ? await Simulation.fromCheckpoint(loadCheckpoint,slot,{workload,memoryBudget,...recovery})
-  : args.has('load') ? Simulation.fromSave(parseSave(await readFile(args.get('load')!,'utf8')),{workload,memoryBudget,...recovery})
-  : createSimulation({seed:args.get('seed')??'blackwater-headless',population:integerArgument(args,'population',100),creation,workload,memoryBudget,...recovery});
+const simulation = loadJournal ? await Simulation.fromJournal(loadJournal,slot,{workload,memoryBudget,...recovery,...households})
+  : loadCheckpoint ? await Simulation.fromCheckpoint(loadCheckpoint,slot,{workload,memoryBudget,...recovery,...households})
+  : args.has('load') ? Simulation.fromSave(parseSave(await readFile(args.get('load')!,'utf8')),{workload,memoryBudget,...recovery,...households})
+  : createSimulation({seed:args.get('seed')??'blackwater-headless',population:integerArgument(args,'population',100),creation,workload,memoryBudget,...recovery,...households});
 if (!simulation) throw new Error('Persistence slot does not exist.');
 if (args.has('cold-store')) await simulation.useHistoryStore(new ColdHistoryStore(new NodeCheckpointStorage(args.get('cold-store')!),nodeSha256));
 if (args.has('archive-history') && !simulation.history) {

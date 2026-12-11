@@ -28,6 +28,7 @@ export interface LifeState {
   stats: { produced: number; consumed: number; trades: number; wagesCents: number; expensesCents: number; defaultsCents: number };
 }
 export type LifeCommand =
+  | import('./households').HouseholdCommand
   | DevelopmentCommand
   | { type: 'goods.adjust'; ownerId: string; goodId: string; delta: number; reason: string }
   | { type: 'food.transfer'; fromId: string; toId: string; goodId: string; quantity: number; priceCents?: number; strategy?: FoodStrategyLabel }

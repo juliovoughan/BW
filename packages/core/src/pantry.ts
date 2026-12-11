@@ -1,7 +1,7 @@
 import { isUrbanResident } from './demography/selectors';
 import { isPredictiveFoodWorkload } from './household-food';
 import { isInTransit } from './mobility/routes';
-import type { Citizen, WorldState } from './model';
+import type { Building, Citizen, Position, WorldState } from './model';
 
 const PREFIX = 'pantry:';
 export const PANTRY_CAPACITY = 4;
@@ -39,11 +39,14 @@ export function hasPantryAccess(world: WorldState, citizen: Citizen, staged: Pan
   if (!isPredictiveFoodWorkload(world.simulationConfig?.workload) || !citizen.alive || citizen.age < 18) return false;
   if (!(staged.resident ?? isUrbanResident(world, citizen.id)) || (staged.travelling ?? isInTransit(world, citizen.id))) return false;
   if (staged.busy ?? !!world.life?.activeActions[citizen.id]) return false;
-  const home = world.buildings[citizen.homeId], at = citizen.position;
+  return isAtSafePantry(world, citizen.position, world.buildings[citizen.homeId]);
+}
+
+export function isAtSafePantry(world: WorldState, at: Position, home: Building | undefined, reach = 4): boolean {
   const region = home && world.regions[home.position.regionId];
   return !!home && home.kind === 'home' && !!region && region.flood < .6 && region.fire < .25
     && at.regionId === home.position.regionId
-    && Math.hypot(at.x - home.position.x, at.y - home.position.y) <= 4;
+    && Math.hypot(at.x - home.position.x, at.y - home.position.y) <= reach;
 }
 
 export function pantryAtHome(world: WorldState, citizen: Citizen): Readonly<Record<string, number>> | undefined {

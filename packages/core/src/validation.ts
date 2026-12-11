@@ -3,6 +3,7 @@ import { assertWarmArchiveIntegrity } from './storage/warm-archive';
 import { assertIndustryIntegrity } from './industry';
 import { assertPropertyIntegrity } from './property';
 import { assertMobilityIntegrity } from './mobility';
+import { assertHouseholdIntegrity } from './households';
 import { assertSpaceIntegrity } from './spaces';
 import { assertColdHistoryIntegrity } from './storage/cold-history';
 import { assertEconomicIntegrity } from './economics';
@@ -216,6 +217,7 @@ export function assertWorldIntegrity(world: WorldState): void {
   for (const key of ['brainTransitions', 'decisions', 'events', 'wagesPaidCents'] as const) invariant(Number.isSafeInteger(world.stats[key]) && world.stats[key] >= 0, 'Stats must be nonnegative integers');
   assertRecoveryIntegrity(world);
   assertIndustryIntegrity(world); assertPropertyIntegrity(world); assertMobilityIntegrity(world); assertSpaceIntegrity(world);
+  if (world.households !== undefined) assertHouseholdIntegrity(world);
   assertLifeIntegrity(world);
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);
   assertSocietyIntegrity(world); assertAutonomyIntegrity(world); assertEcologyIntegrity(world); assertTransportIntegrity(world);
