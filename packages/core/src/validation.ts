@@ -11,6 +11,7 @@ import { assertDemographyIntegrity, isUrbanResident } from './demography';
 import type { Citizen, Needs, Position, Region, WorldState } from './model';
 import { hasHouseholdFoodPlanning, type FoodPurchaseRetry, type HouseholdFoodRecord } from './household-food';
 import { validateActionQueue } from './actions/validation';
+import { assertOrganizationIntegrity, organizationById } from './organizations';
 import { assertLifeIntegrity } from './life-validation';
 import { assertSocietyIntegrity } from './society';
 import { assertAutonomyIntegrity } from './autonomy';
@@ -171,8 +172,11 @@ export function assertWorldIntegrity(world: WorldState): void {
     invariant(typeof item.name === 'string' && item.name.length > 0, `Item ${id} name missing`);
     invariant(owned.get(id) === item.ownerId, `Item ${id} absent from owner's inventory`);
   }
+  assertOrganizationIntegrity(world, entityIds);
   for (const [id, account] of Object.entries(world.accounts)) {
     invariant(id === account.id && Number.isSafeInteger(account.balanceCents) && account.balanceCents >= 0, `Invalid account ${id}`);
+    const org = organizationById(world, account.ownerId);
+    invariant(!org || org.accountId === id, 'Organization account must be its treasury');
     invariant(account.ownerId === 'world' || account.ownerId === 'treasury' || entityIds.has(account.ownerId) || Object.hasOwn(world.archives, account.ownerId), `Account ${id} owner missing`);
   }
   for (const citizen of Object.values(world.citizens)) {

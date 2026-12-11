@@ -14,6 +14,7 @@ import type { AutonomyCommand, AutonomyState } from './autonomy/model';
 import type { EcologyCommand, EcologyState } from './ecology/model';
 import type { TransportCommand, TransportState } from './transport/model';
 import type { ActionQueue } from './actions/model';
+import type { OrganizationCommand, OrganizationState } from './organizations';
 import type { SpaceCommand, SpaceRefusalEvent, SpaceState } from './spaces/model';
 import type { LifeCycleCommand, LifeCycleState } from './lifecycle/model';
 /** All coordinates are metres; time is integer minutes since 2026-09-01 00:00 UTC. */
@@ -61,6 +62,7 @@ export interface WorldState {
   households?: HouseholdState;
   /** Phase 15.2 opt-in basic life cycle (births, dependents, adult transition); absent unless enabled. */
   lifeCycle?: LifeCycleState;
+  organizations?: OrganizationState;
   life?: LifeState;
   version: 1; seed: string; time: Tick; revision: number; nextId: number; player: Player;
   citizens: Record<EntityId, Citizen>; archives: Record<EntityId, CitizenArchive>; buildings: Record<EntityId, Building>;
@@ -71,7 +73,7 @@ export interface WorldState {
 export type CitizenPatch = Partial<Pick<Citizen, 'needs' | 'health' | 'emotion' | 'goals' | 'memories' | 'knowledge' | 'brain' | 'promotedUntil' | 'activity' | 'nextDecisionAt' | 'lastUpdateAt' | 'skills' | 'householdFood'>> & { foodPurchaseRetry?: FoodPurchaseRetry | null; actionQueue?: ActionQueue | null };
 export type RegionPatch = Partial<Omit<Region, 'id' | 'name' | 'biome' | 'center' | 'radius'>>;
 export type WorldCommand =
-  | IndustryCommand | PropertyCommand | MobilityCommand | SpaceCommand | LifeCycleCommand
+  | IndustryCommand | PropertyCommand | MobilityCommand | SpaceCommand | LifeCycleCommand | OrganizationCommand
   | SocietyCommand | AutonomyCommand | EcologyCommand | TransportCommand | EconomicCommand | DemographyCommand
   | { type: 'recovery.actor'; actor: RecoveryActor }
   | { type: 'recovery.stats'; key: keyof RecoveryStats; delta: number }

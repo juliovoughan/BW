@@ -12,6 +12,7 @@ import { isUrbanResident } from './demography/selectors';
 import { validateActionQueue } from './actions/validation';
 import { pruneActionHistory } from './actions/queue';
 import type { ActionQueue } from './actions/model';
+import { organizationById, OrganizationDraft, type Organization, type OrganizationCommand } from './organizations';
 import { isAtBuilding } from './spaces';
 import { dependentsOf, lifeCycleHousing } from './lifecycle/selectors';
 
@@ -37,6 +38,7 @@ class Draft {
   readonly stats = new Map<keyof WorldState['stats'], number>();
   private readonly lifeDraft = new LifeDraft(this);
   private extensionDraft?: ExtensionDraft;
+  private organizationDraft?: OrganizationDraft;
   private mobilityDepth = 0;
   nextId: number;
   player?: Player;
@@ -148,6 +150,41 @@ class Draft {
     if (!result) { invariant(Object.hasOwn(this.world.accounts, id), `Unknown account ${id}`); result = { ...this.world.accounts[id]! }; this.accounts.set(id, result); }
     return result;
   }
+  private organizations(): OrganizationDraft {
+    return this.organizationDraft ??= new OrganizationDraft({
+      world: this.world,
+      actor: id => this.peekActor(id),
+      isResident: id => this.isUrbanResident(id),
+      isTravelling: id => this.isTravelling(id),
+      id: prefix => this.id(prefix),
+      createTreasury: org => this.createOrganizationTreasury(org),
+      transferMoney: (from, to, amount, reason) => this.transferMoney(from, to, amount, reason),
+      transferStock: (from, to, good, amount) => this.lifeDraft.transferOrganizationStock(from, to, good, amount),
+      expense: id => this.lifeDraft.expense(id),
+      putExpense: (expense, treasuryId) => this.lifeDraft.putExpense(expense, treasuryId),
+    });
+  }
+  private createOrganizationTreasury(org: Organization): void {
+    const { id, accountId } = org;
+    invariant(!this.peekActor(id) && !this.peekBuilding(id) && !Object.hasOwn(this.world.items, id)
+      && !Object.hasOwn(this.world.archives, id) && !organizationById(this.world, id), 'Organization identity already exists');
+    invariant(!this.accounts.has(accountId) && !Object.hasOwn(this.world.accounts, accountId), 'Organization treasury already exists');
+    this.accounts.set(accountId, { id: accountId, ownerId: id, balanceCents: 0 });
+  }
+  private transferMoney(fromId: string, toId: string, amountCents: number, reason: string): void {
+    invariant(Number.isSafeInteger(amountCents) && amountCents > 0, 'Money transfer must use positive integer cents');
+    invariant(fromId !== toId, 'Money transfer requires distinct accounts');
+    const from = this.account(fromId), to = this.account(toId);
+    invariant(from.balanceCents >= amountCents, `Insufficient funds in ${from.id}`);
+    invariant(Number.isSafeInteger(to.balanceCents + amountCents), 'Account balance overflow');
+    from.balanceCents -= amountCents;
+    to.balanceCents += amountCents;
+    this.transactions.push({ id: this.id('transaction'), at: this.world.time, from: from.id, to: to.id, amountCents, reason });
+  }
+  private isOrganizationTreasury(accountId: string): boolean {
+    const owner = this.accounts.get(accountId)?.ownerId ?? this.world.accounts[accountId]?.ownerId;
+    return owner !== undefined && !!(this.organizationDraft?.get(owner) ?? organizationById(this.world, owner));
+  }
   building(id: string): Building {
     let result = this.buildings.get(id);
     if (!result) { invariant(Object.hasOwn(this.world.buildings, id), `Unknown building ${id}`); result = structuredClone(this.world.buildings[id]!); this.buildings.set(id, result); }
@@ -220,13 +257,8 @@ class Draft {
         break;
       }
       case 'money.transfer': {
-        invariant(Number.isSafeInteger(command.amountCents) && command.amountCents > 0, 'Money transfer must use positive integer cents');
-        invariant(command.from !== command.to, 'Money transfer requires distinct accounts');
-        const from = this.account(command.from), to = this.account(command.to);
-        invariant(from.balanceCents >= command.amountCents, `Insufficient funds in ${from.id}`);
-        invariant(Number.isSafeInteger(to.balanceCents + command.amountCents), 'Account balance overflow');
-        from.balanceCents -= command.amountCents; to.balanceCents += command.amountCents;
-        this.transactions.push({ id: this.id('transaction'), at: now, from: from.id, to: to.id, amountCents: command.amountCents, reason: command.reason });
+        if (this.world.organizations) invariant(!this.isOrganizationTreasury(command.from) && !this.isOrganizationTreasury(command.to), 'Organization treasury requires an authorized organization command');
+        this.transferMoney(command.from, command.to, command.amountCents, command.reason);
         break;
       }
       case 'relationship.change': {
@@ -293,6 +325,10 @@ class Draft {
         invariant(Number.isSafeInteger(value), 'Stat overflow'); this.stats.set(command.key, value); break;
       }
       default:
+        if (command.type.startsWith('organization.')) {
+          this.organizations().apply(command as OrganizationCommand);
+          break;
+        }
         if (isExtensionCommand(command)) {
           const mobility = command.type.startsWith('mobility.'); if (mobility) this.mobilityDepth++;
           try { (this.extensionDraft ??= new ExtensionDraft(this)).apply(command); } finally { if (mobility) this.mobilityDepth--; }
@@ -315,6 +351,7 @@ class Draft {
     }
     this.reconcileSpaces();
     if (this.world.households) this.lifeDraft.reconcileHouseholds(this.player ? [...this.citizens.keys(), this.player.id] : this.citizens.keys());
+    if (this.world.organizations && this.citizens.size) this.organizations().reconcile(this.citizens.keys());
     this.lifeDraft.prepare();
     this.extensionDraft?.prepare();
     const world = this.world;
@@ -341,6 +378,7 @@ class Draft {
     }
     this.lifeDraft.commit();
     this.extensionDraft?.commit();
+    this.organizationDraft?.commit();
     world.nextId = this.nextId;
     world.revision++;
   }
@@ -358,8 +396,10 @@ function resources(command: WorldCommand, world: WorldState): string[] {
     case 'narrative.record': return [`occurrence:${command.occurrence.id}`, `cooldown:${command.occurrence.eventId}`];
     case 'narrative.resolve': return [`occurrence:${command.occurrenceId}`];
     case 'flag.set': return [`flag:${command.flag}`];
-    case 'money.transfer': case 'stats.add': case 'log.add': return [];
-    default: return extensionResources(command) ?? lifeResources(command as LifeCommand);
+    case 'money.transfer': case 'stats.add': case 'log.add': case 'organization.create': return [];
+    default:
+      if ('organizationId' in command) return [`organization:${command.organizationId}`];
+      return extensionResources(command) ?? lifeResources(command as LifeCommand);
   }
 }
 function conflicts(key: string, claimed: Set<string>): boolean {

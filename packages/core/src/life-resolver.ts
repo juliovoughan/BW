@@ -1,9 +1,10 @@
 import { isInTransit } from './mobility';
 import { SPACE_PRESENCE_METERS } from './spaces';
 import type { Building, Citizen, Player, WorldState } from './model';
-import type { LifeCommand, LifeState, ObjectActionKind } from './life-model';
+import type { LifeCommand, LifeState, ObjectActionKind, RecurringExpense } from './life-model';
 import { invariant, tick, validateNeeds } from './validation';
 import { integer, inventoryOwner, lifeId, validateChallenge, validateContract, validateExpense } from './life-validation';
+import { organizationById } from './organizations';
 import { DevelopmentDraft } from './development/resolver';
 import type { DevelopmentCommand } from './development-model';
 import { isUrbanResident, reservedImmigrationJobs } from './demography/selectors';
@@ -54,6 +55,22 @@ export class LifeDraft {
     integer(next, 'stock quantity');
     inventory[goodId] = next;
     if (!current) this.set('inventories', ownerId, inventory);
+  }
+  /** Only the authorized organization draft can move these compartment balances. */
+  transferOrganizationStock(from: string, to: string, good: string, quantity: number): void {
+    integer(quantity, 'organization stock quantity', 1);
+    invariant(Object.hasOwn(this.life.goods, good) && !foodShelfLifeMinutes(this.host.world, good), 'Organization stock requires a known non-perishable good');
+    invariant((this.inventory(from)?.[good] ?? 0) >= quantity, 'Insufficient organization transfer stock');
+    this.changeQuantity(from, good, -quantity);
+    this.changeQuantity(to, good, quantity);
+  }
+  expense(id: string): RecurringExpense | undefined { return this.get('expenses', id); }
+  putExpense(expense: RecurringExpense, stagedTreasury?: string): void {
+    validateExpense(expense, this.host.world, stagedTreasury);
+    const previous = this.expense(expense.id);
+    invariant(!previous || previous.actorId === expense.actorId && previous.payeeAccountId === expense.payeeAccountId
+      && expense.nextDueAt >= previous.nextDueAt, 'Expense identity/due date cannot regress');
+    this.set('expenses', expense.id, structuredClone(expense));
   }
   private shelfLife(): FoodShelfLifeDraft {
     invariant(this.life.foodShelfLife, 'Food shelf life is not enabled');
@@ -287,10 +304,9 @@ export class LifeDraft {
         break;
       }
       case 'expense.update': {
-        validateExpense(command.expense, world);
-        const previous = this.get('expenses', command.expense.id);
-        invariant(!previous || previous.actorId === command.expense.actorId && previous.payeeAccountId === command.expense.payeeAccountId && command.expense.nextDueAt >= previous.nextDueAt, 'Expense identity/due date cannot regress');
-        this.set('expenses', command.expense.id, structuredClone(command.expense)); break;
+        invariant(!organizationById(world, command.expense.actorId), 'Organization expenses require steward authority');
+        this.putExpense(command.expense);
+        break;
       }
       case 'trait.acquire': {
         if (this.life.version === 2) { this.development.acquire(command.actorId, command.traitId); break; }
