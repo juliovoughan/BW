@@ -85,6 +85,21 @@ function renamedWorld(ids: string[]) {
 function load(save: SaveSnapshot) {
   return keep(Simulation.fromSave(parseSave(serializeSave(save))));
 }
+function compareAfterReload(sim: Simulation, actorId: string) {
+  const serialized = bytes(sim);
+  const resumed = keep(Simulation.fromSave(parseSave(serialized)));
+  const resumedTicks = ticks(resumed);
+  expect(bytes(resumed)).toBe(serialized);
+  const update: WorldCommand = { type: 'citizen.update', citizenId: actorId,
+    patch: { activity: { kind: 'idle', startedAt: 420, until: 427 } } };
+  const continuousTicks = ticks(sim);
+  commit(sim, update);
+  commit(resumed, update);
+  expect(continuousTicks).toEqual(resumedTicks);
+  expect(bytes(sim)).toBe(bytes(resumed));
+  expect(resumed.bus.errors).toEqual([]);
+  return continuousTicks.length;
+}
 const ledgers = (sim: Simulation) => JSON.stringify([sim.world.economics!.businesses, sim.world.economics!.stats]);
 
 describe('16.3 retained production inputs', () => {
@@ -100,12 +115,10 @@ describe('16.3 retained production inputs', () => {
     expect(log).toEqual([]);
     expect(sim.world.revision).toBe(revision + 1);
     expect(ledgers(sim)).toBe(books);
-    expect(engine.workerBusiness.get(actorId)).toBe('undefined');
+    expect(engine.workerBusiness.has(actorId)).toBe(false);
     expect(engine.inputs.get(actorId)!.workplaceId).toBeUndefined();
 
-    // As in 16.0, the untouched index still settles the old business at the next real change.
-    commit(sim, { type: 'citizen.update', citizenId: actorId, patch: { activity: { kind: 'idle', startedAt: 420, until: 427 } } });
-    expect(log).toHaveLength(1);
+    expect(compareAfterReload(sim, actorId)).toBe(0);
     expect(sim.bus.errors).toEqual([]);
   });
 
@@ -132,12 +145,10 @@ describe('16.3 retained production inputs', () => {
     expect(log).toEqual([]);
     expect(sim.world.revision).toBe(revision + 1);
     expect(ledgers(sim)).toBe(books);
-    expect(engine.workerBusiness.get(actorId)).toBe(oldId);
+    expect(engine.workerBusiness.get(actorId)).toBe(newId);
     expect(engine.inputs.get(actorId)).toMatchObject({ workplaceId: newId, regionId: region });
 
-    // The next real change ticks both the still-indexed old business and the current one.
-    commit(sim, { type: 'citizen.update', citizenId: actorId, patch: { activity: { kind: 'idle', startedAt: 420, until: 427 } } });
-    expect(log).toHaveLength(2);
+    expect(compareAfterReload(sim, actorId)).toBe(1);
     expect(engine.workerBusiness.get(actorId)).toBe(newId);
     expect(sim.bus.errors).toEqual([]);
   });

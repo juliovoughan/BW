@@ -83,8 +83,14 @@ export class ProductionMarketEngine {
       && previous.activity === activity && previous.startedAt === startedAt && previous.until === until && previous.regionId === regionId) return false;
     const next = { alive, resident, workplaceId, activity, startedAt, until, regionId };
     this.inputs.set(id, next);
-    // 16.0 compared this text, so different fields that spell the same text are not a change.
-    return !previous || legacySignature(previous) !== legacySignature(next);
+    if (!previous || legacySignature(previous) !== legacySignature(next)) return true;
+    // Keep the legacy no-tick decision for equal text, but not a stale workplace.
+    // Reload rebuilds this derived index from jobs, so live state must do the same.
+    if (previous.workplaceId !== workplaceId) {
+      if (workplaceId) this.workerBusiness.set(id, workplaceId);
+      else this.workerBusiness.delete(id);
+    }
+    return false;
   }
   private sync(): void {
     const { world, scheduler } = this.ctx;
