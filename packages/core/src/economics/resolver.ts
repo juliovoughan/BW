@@ -159,13 +159,21 @@ export class EconomicDraft {
       desired += wants; effective += Math.min(wants, Math.floor(this.host.world.accounts[c.accountId]!.balanceCents / Math.max(1, price)));
     }
     b.physicalNeed = physical / competitors; b.desiredFoodPerDay = desired / competitors; b.effectiveDemand = effective / competitors;
-    const staff = building.employees.filter(id => world.citizens[id]?.alive && isUrbanResident(world, id) && world.life!.jobs[id]?.workplaceId === b.id);
-    const staffMinutes = staff.reduce((n, id) => { const job = world.life!.jobs[id]!; return n + shiftOverlap(0, 1440, job.startMinute, job.endMinute) * (1 + Math.min(10, getActorSkillLevel(world, id, 'service')) * 0.05); }, 0);
-    const hours = Math.min(shiftOverlap(0, 1440, market.opensAt, market.closesAt) / 60, Math.max(0, ...staff.map(id => { const job = world.life!.jobs[id]!; return shiftOverlap(0, 1440, job.startMinute, job.endMinute) / 60; })));
+    // All three daily projections use the same contractual shift, not current attendance.
+    let staffMinutes = 0, longestHours = 0, wagesPerDay = 0;
+    for (const id of building.employees) {
+      if (!world.citizens[id]?.alive || !isUrbanResident(world, id)) continue;
+      const job = world.life!.jobs[id];
+      if (!job || job.workplaceId !== b.id) continue;
+      const minutes = shiftOverlap(0, 1440, job.startMinute, job.endMinute);
+      staffMinutes += minutes * (1 + Math.min(10, getActorSkillLevel(world, id, 'service')) * 0.05);
+      longestHours = Math.max(longestHours, minutes / 60);
+      wagesPerDay += minutes * job.wageCentsPerMinute;
+    }
+    const hours = Math.min(shiftOverlap(0, 1440, market.opensAt, market.closesAt) / 60, longestHours);
     b.potentialFoodPerDay = Math.min(b.ovens * settings.machineBatchesPerHour * hours, staffMinutes / settings.workerMinutesPerBatch) * 2;
     b.inputTarget = Math.ceil(Math.min(b.storageCapacity, Math.max(4, b.effectiveDemand * settings.desiredReserveDays / 2)));
     b.unmetDemand = Math.max(0, b.effectiveDemand - b.periodSales / Math.max(days, 1 / 1440));
-    const wagesPerDay = staff.reduce((n, id) => { const j = world.life!.jobs[id]!; return n + shiftOverlap(0, 1440, j.startMinute, j.endMinute) * j.wageCentsPerMinute; }, 0);
     const inputPrice = world.transport?.externalMarket?.prices.flour ?? 50;
     b.unitCostCents = Math.max(1, Math.round(inputPrice / 2 + (wagesPerDay + settings.fixedCostPerDayCents) / Math.max(1, b.potentialFoodPerDay)));
     const available = (stock.bread ?? 0) + (stock.cracker ?? 0) / 2;

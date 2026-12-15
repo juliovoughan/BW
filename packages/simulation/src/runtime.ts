@@ -41,8 +41,10 @@ import { migrateActionQueues } from './actions/migration';
 import { ActionPlanCache } from './actions/derived-cache';
 import { ActionSequencePlanner, type ActionSequenceOptions } from './actions/sequence';
 import { SpaceEngine, defaultSpaceLayout, type SpaceExitResult, type SpaceLayoutOptions, type SpaceResult } from './spaces';
-import { initializeSpaces, initializeHouseholds, initializeOrganizations, type HouseholdCommand, type OrganizationCommand } from '@blackwater/core';
+import { initializeWater, enableMachineWear, enableBeliefRevision, FORESTRY, initializeSpaces, initializeHouseholds, initializeOrganizations, initializeServices, initializeCare, type HouseholdCommand, type OrganizationCommand } from '@blackwater/core';
 import { LifeCycleEngine, initializeLifeCycle } from './lifecycle';
+import { CareEngine, type CareResult } from './care';
+import { ServiceEngine, defaultServiceDefinitions, type ServiceOptions, type ServiceRequest, type ServiceResult } from './services';
 
 export type SimulationWorkload = 'phase03' | NonNullable<WorldState['simulationConfig']>['workload'];
 export const DEFAULT_SIMULATION_WORKLOAD = 'phase04' satisfies SimulationWorkload;
@@ -50,16 +52,35 @@ const workloadRank = { phase03: 3, phase04: 4, phase05: 5, phase06: 6, phase09: 
 export function isSimulationWorkload(value: unknown): value is SimulationWorkload {
   return typeof value === 'string' && Object.hasOwn(workloadRank, value);
 }
-export interface SimulationOptions { deliberateActionQueue?: true; recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
+export interface SimulationOptions {
+  /** 15.8: only new scenarios can opt in; saves keep their existing finite allocation. */
+  water?: true; deliberateActionQueue?: true; recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Phase 15.0 opt-in logical spaces (requires a workload with persistent mobility). */
   spaces?: true | SpaceLayoutOptions; households?: true;
   /** Phase 15.2 opt-in basic life cycle (requires phase04 or newer). */
-  lifeCycle?: true; organizations?: true }
+  lifeCycle?: true; organizations?: true;
+  /** Phase 15.4 opt-in timed services; requires logical spaces. */
+  services?: true | ServiceOptions;
+  /** Phase 15.5 opt-in injuries, rest and clinic care; requires services. */
+  care?: true;
+  /** Phase 15.6 opt-in wear and scheduled repair of one forestry machine. */
+  machineWear?: true;
+  /** Phase 15.7 opt-in revisable shop beliefs (requires phase04 or newer). */
+  beliefRevision?: true }
 export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Explicitly adds logical spaces to a save that has none; saves that already have them keep theirs. */
   spaces?: true | SpaceLayoutOptions; households?: true;
   /** Explicitly adds an empty life cycle to a save that has none; saves that already have one keep it. */
-  lifeCycle?: true; organizations?: true }
+  lifeCycle?: true; organizations?: true;
+  services?: true | ServiceOptions; care?: true; machineWear?: true; beliefRevision?: true }
+function enableCare(world: WorldState): void {
+  if (!world.services) throw new Error('Care requires timed services (enable services explicitly).');
+  initializeCare(world);
+}
+function enableServices(world: WorldState, option: true | ServiceOptions): void {
+  if (!world.spaces) throw new Error('Services require logical spaces (enable spaces explicitly).');
+  initializeServices(world, defaultServiceDefinitions(world, option === true ? {} : option));
+}
 function enableSpaces(world: WorldState, option: true | SpaceLayoutOptions): void {
   if (!world.mobility) throw new Error('Logical spaces require a workload with persistent mobility (phase06 or newer).');
   initializeSpaces(world, defaultSpaceLayout(world, option === true ? {} : option));
@@ -92,6 +113,8 @@ export class Simulation {
   readonly mobility?: MobilityEngine;
   readonly spaces?: SpaceEngine;
   readonly lifeCycle?: LifeCycleEngine;
+  readonly services?: ServiceEngine;
+  readonly care?: CareEngine;
   warmArchive?: WarmArchiveStore;
   private readonly cacheReleases = new Map<object, () => void>();
   private operationSequence = 0;
@@ -144,6 +167,8 @@ export class Simulation {
     }
     if (world.mobility) this.mobility = new MobilityEngine(context);
     if (world.spaces) this.spaces = new SpaceEngine(context);
+    if (world.services) this.services = new ServiceEngine(context);
+    if (world.care) this.care = new CareEngine(context, request => this.services!.book(request));
     if (world.industry) this.industry = new IndustryEngine(context);
     if (world.property) this.property = new PropertyEngine(context, {
       procure: (owner, good, quantity) => this.industry!.procure(owner, good, quantity),
@@ -193,6 +218,8 @@ export class Simulation {
     this.bus.on('simulation.interrupt', event => { if (this.advancing) this.interruptReason = event.reason; });
     this.mobility?.install();
     this.spaces?.install();
+    this.services?.install();
+    this.care?.install();
     this.foodExpiry?.install();
     this.environment.install();
     this.population.install();
@@ -253,6 +280,11 @@ export class Simulation {
     if (options.households) initializeHouseholds(world);
     if (options.lifeCycle) initializeLifeCycle(world);
     if (options.organizations) initializeOrganizations(world);
+    if (options.services) enableServices(world, options.services);
+    if (options.care) enableCare(world);
+    if (options.machineWear) enableMachineWear(world);
+    if (options.beliefRevision) enableBeliefRevision(world);
+    if (options.water) initializeWater(world);
     assertWorldIntegrity(world);
     return new Simulation(world, rng, new WorldScheduler(world.time), true, options.memoryBudget, options.causal,
       options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);
@@ -301,7 +333,15 @@ export class Simulation {
     if (addLifeCycle) initializeLifeCycle(copy.world);
     const addOrganizations = !!options.organizations && !copy.world.organizations;
     if (addOrganizations) initializeOrganizations(copy.world);
-    if (needsLifeMigration || target !== current || options.recovery !== undefined || addSpaces || addHouseholds || addLifeCycle || addOrganizations) validateSave(copy);
+    const addServices = !!options.services && !copy.world.services;
+    if (addServices) enableServices(copy.world, options.services!);
+    const addCare = !!options.care && !copy.world.care;
+    if (addCare) enableCare(copy.world);
+    const upgradeWear = copy.world.industry?.facilities[FORESTRY]?.machineWear;
+    if (options.machineWear || (upgradeWear && upgradeWear.preparedSlots === undefined)) enableMachineWear(copy.world);
+    const addBeliefRevision = !!options.beliefRevision && !copy.world.society?.beliefRevision;
+    if (addBeliefRevision) enableBeliefRevision(copy.world);
+    if (needsLifeMigration || target !== current || options.recovery !== undefined || addSpaces || addHouseholds || addLifeCycle || addOrganizations || addServices || addCare || options.machineWear || addBeliefRevision) validateSave(copy);
     if (copy.world.time !== copy.scheduler.now) throw new Error('Save world/scheduler clock mismatch.');
     return new Simulation(copy.world, RandomStreams.fromSnapshot(copy.rng), WorldScheduler.fromSnapshot(copy.scheduler),
       bootstrapSocial, options.memoryBudget, options.causal, options.actionPlanCache, options.actionPlanningLimit, options.actionSequence, options.personRouteMemo);
@@ -554,6 +594,30 @@ export class Simulation {
     return { ok: true };
   }
 
+  /** Phase 15.4 timed services (opt-in). The customer pays the establishment's account once, on completion. */
+  bookService(request: ServiceRequest): ServiceResult {
+    this.ensureActive();
+    return this.services ? this.services.book(request) : { ok: false, reason: 'Services are not enabled.' };
+  }
+  startService(bookingId: string): ServiceResult {
+    this.ensureActive();
+    return this.services ? this.services.start(bookingId) : { ok: false, reason: 'Services are not enabled.' };
+  }
+  cancelService(bookingId: string, reason: 'customer' | 'worker' = 'customer'): ServiceResult {
+    this.ensureActive();
+    return this.services ? this.services.cancel(bookingId, reason) : { ok: false, reason: 'Services are not enabled.' };
+  }
+
+  /** Phase 15.5 care (opt-in). Injury, then a real 15.4 clinic booking; the injury is treated only when that booking completes. */
+  injure(actorId: string, severity: 1 | 2 | 3 = 1): CareResult {
+    this.ensureActive();
+    return this.care ? this.care.injure(actorId, severity) : { ok: false, reason: 'Care is not enabled.' };
+  }
+  requestCare(actorId: string, workerId?: string): CareResult {
+    this.ensureActive();
+    return this.care ? this.care.requestCare(actorId, workerId) : { ok: false, reason: 'Care is not enabled.' };
+  }
+
   useObject(objectId: string, affordanceId: string): LifeResult {
     this.ensureActive();
     const result = this.objects.use(this.world.player.id, objectId, affordanceId);
@@ -588,7 +652,7 @@ export class Simulation {
     this.environment.dispose(); this.population.dispose(); this.narrative.dispose();
     this.economy.dispose(); this.employment.dispose(); this.objects.dispose(); this.challenges.dispose(); this.playerNeeds.dispose();
     this.development.dispose();
-    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose(); this.demography?.dispose(); this.urban?.dispose(); this.industry?.dispose(); this.property?.dispose(); this.mobility?.dispose(); this.spaces?.dispose(); this.lifeCycle?.dispose();
+    this.social?.dispose(); this.autonomy?.dispose(); this.ecology?.dispose(); this.transport?.dispose(); this.demography?.dispose(); this.urban?.dispose(); this.industry?.dispose(); this.property?.dispose(); this.mobility?.dispose(); this.spaces?.dispose(); this.lifeCycle?.dispose(); this.services?.dispose(); this.care?.dispose();
     for (const release of this.cacheReleases.values()) release(); this.cacheReleases.clear();
     this.disposed = true;
   }

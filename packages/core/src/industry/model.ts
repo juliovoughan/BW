@@ -1,3 +1,4 @@
+import type { WaterCommand, WaterService } from './water';
 import type { Tick } from '../model';
 
 /** Generic recipes are shared by primary extraction and secondary processing. */
@@ -6,13 +7,21 @@ export interface IndustryRecipe {
   workerMinutesPerBatch: number; machineBatchesPerHour: number; equipmentGoodId: string;
   outputGoodId: string; inputReserveBatches: number; storageUnits: number;
 }
-export type IndustryBottleneck = 'none' | 'labor' | 'inputs' | 'equipment' | 'storage' | 'closed';
+export type IndustryBottleneck = 'none' | 'labor' | 'inputs' | 'equipment' | 'storage' | 'closed' | 'water';
 export interface IndustryObservation {
   at: Tick; produced: number; stock: number; demand: number; priceCents: number;
   bottleneck: IndustryBottleneck; cashCents: number;
 }
+export interface MachineWear {
+  /** Remaining complete batches before loss of the first equipment slot. */
+  condition: number; attempts: number; repairs: number;
+  /** Installed slots at rate preparation. Absent only in pre-fix pilot saves. */
+  preparedSlots?: number;
+  pending?: { startedAt: Tick; dueAt: Tick };
+}
 /** Identity, cash, jobs, equipment and goods live in the existing canonical records. */
 export interface IndustryFacility {
+  machineWear?: MachineWear;
   id: string; buildingId: string; recipeId: string; status: 'operating' | 'closed';
   machineryLimit: number; storageCapacity: number; expectedPriceCents: number;
   lastProductionAt: Tick; rateValidUntil: Tick; rateMilliBatches: number; productionCredit: number;
@@ -29,6 +38,7 @@ export interface IndustrySettings {
   wageCentsPerMinute: number; staffingTarget: number; hiringReserveDays: number;
 }
 export interface IndustryState {
+  water?: WaterService;
   version: 1; facilities: Record<string, IndustryFacility>; recipes: Record<string, IndustryRecipe>;
   demands: Record<string, IndustryDemand>; settings: IndustrySettings;
   /** Explicit, finite scenario endowments. These are audit records, never restocking targets. */
@@ -38,6 +48,8 @@ export interface IndustryState {
 }
 export interface IndustryOffer { facilityId: string; buildingId: string; quantity: number; unitPriceCents: number }
 export type IndustryCommand =
+  | WaterCommand
+  | { type: 'industry.repair-start' | 'industry.repair-cancel' | 'industry.repair-finish'; facilityId: string; attempt: number }
   | { type: 'industry.tick'; facilityId: string }
   | { type: 'industry.review'; facilityId: string }
   | { type: 'industry.demand'; buyerId: string; goodId: string; target: number }

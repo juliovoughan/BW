@@ -257,6 +257,8 @@ export class SpaceDraft implements SpaceReader {
   playerHome() { return this.host.peekPlayerHome(); }
   /** Staged location: undefined when this transaction never touched spaces. */
   stagedOccupant(actorId: string): string | null | undefined { return this.next ? own(this.next.occupants, actorId) ?? null : undefined; }
+  /** Whole space state as staged by this transaction (doors and occupants); undefined when untouched. */
+  stagedState(): SpaceState | undefined { return this.next; }
   private pass(actorId: string, passage: Extract<SpacePassage, { ok: true }>): void {
     const state = this.edit();
     if (passage.to === null) { delete state.occupants[actorId]; state.stats.exits++; }

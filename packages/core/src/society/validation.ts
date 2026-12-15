@@ -55,6 +55,7 @@ export function validateSocialActor(actor: SocialActor, world: WorldState, getFa
   for (const [id, contact] of Object.entries(actor.contacts)) { invariant(id === contact.actorId && id !== actor.actorId, 'Invalid contact key'); validateContact(contact, world); }
   for (const [id, value] of Object.entries(actor.knowledge)) { invariant(id === value.factId, 'Knowledge key mismatch'); validateKnowledge(value, world, getFact); }
   for (const [id, value] of Object.entries(actor.beliefs)) { invariant(id === value.factId && Object.hasOwn(actor.knowledge, id), 'Belief lacks received information'); validateBelief(value, world, getFact); }
+  validatePlaceBeliefs(actor, world);
   invariant(Array.isArray(actor.memories), 'Social memories missing'); const memoryIds = new Set<string>();
   for (const memory of actor.memories) {
     lifeId(memory.id, 'social memory'); invariant(!memoryIds.has(memory.id), 'Duplicate social memory'); memoryIds.add(memory.id); past(memory.at, world, 'memory.at');
@@ -64,6 +65,21 @@ export function validateSocialActor(actor: SocialActor, world: WorldState, getFa
   }
   invariant(Number.isSafeInteger(actor.encounterDay) && actor.encounterDay >= -1 && actor.encounterDay <= Math.floor(world.time / 1440), 'Invalid encounter day'); integer(actor.encountersToday, 'daily encounters'); integer(actor.updates, 'social updates'); past(actor.lastEncounterAt, world, 'last encounter');
   if (actor.lastDecision) { past(actor.lastDecision.at, world, 'social decision'); knownActor(world, actor.lastDecision.targetId); invariant(encounterKinds.includes(actor.lastDecision.kind), 'Unknown social decision'); lifeId(actor.lastDecision.reason, 'social decision reason'); }
+}
+function validatePlaceBeliefs(actor: SocialActor, world: WorldState): void {
+  if (actor.placeBeliefs === undefined) return;
+  const state = world.society!; invariant(state.beliefRevision, 'Place beliefs require belief revision');
+  record(actor.placeBeliefs, 'place beliefs'); invariant(Object.keys(actor.placeBeliefs).length <= state.settings.maxKnowledge, 'Place belief capacity exceeded');
+  for (const [id, value] of Object.entries(actor.placeBeliefs)) {
+    invariant(id === value.placeId && world.life?.markets[id] && Object.hasOwn(world.buildings, id), 'Belief about an unknown place');
+    invariant(typeof value.open === 'boolean', 'Invalid place status');
+    past(value.observedAt, world, 'place observedAt'); past(value.receivedAt, world, 'place receivedAt'); invariant(value.observedAt <= value.receivedAt, 'Belief delivered before it was observed');
+    knownActor(world, value.witnessId); knownActor(world, value.sourceId); range(value.confidence, 0, 1, 'place confidence');
+    integer(value.hops, 'place hops'); invariant(value.hops <= state.settings.maxRumorHops, 'Place report exceeds rumor bounds');
+    const own = value.witnessId === actor.actorId;
+    invariant(value.hops === 0 ? own && value.sourceId === actor.actorId && value.observedAt === value.receivedAt && value.confidence === 1
+      : !own && value.sourceId !== actor.actorId && (value.hops > 1 || value.sourceId === value.witnessId), 'Invalid place belief provenance');
+  }
 }
 export function validateBond(bond: FormalBond, world: WorldState): void {
   lifeId(bond.id, 'bond'); knownActor(world, bond.a); knownActor(world, bond.b); invariant(bond.a !== bond.b, 'A bond needs two distinct adults');
@@ -76,6 +92,10 @@ export function validateSocietySettings(state: SocietyState): void {
 }
 export function assertSocietyIntegrity(world: WorldState): void {
   const state = world.society; if (!state) return;
+  if (state.beliefRevision !== undefined) {
+    invariant(state.beliefRevision?.version === 1, 'Unsupported belief revision version');
+    for (const key of ['observations', 'reports', 'corrections'] as const) integer(state.beliefRevision[key], `belief revision ${key}`);
+  }
   invariant(state.version === 1, 'Unsupported society version'); past(state.initializedAt, world, 'society initializedAt'); validateSocietySettings(state);
   record(state.actors, 'social actors'); record(state.facts, 'world facts'); record(state.bonds, 'formal bonds');
   for (const id of [world.player.id, ...Object.keys(world.citizens)]) invariant(Object.hasOwn(state.actors, id), `Social actor missing ${id}`);

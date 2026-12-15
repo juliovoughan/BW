@@ -19,6 +19,8 @@ export * from './property';
 export * from './mobility';
 export * from './spaces';
 export * from './lifecycle';
+export * from './services';
+export * from './care';
 export * from './causal';
 export * from './actions/derived-cache';
 export * from './actions/derived-plan';

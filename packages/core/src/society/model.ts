@@ -20,6 +20,16 @@ export interface CharacterKnowledge {
 export interface CharacterBelief {
   factId: string; claim: FactClaim; confidence: number; source: InformationSource; updatedAt: Tick;
 }
+/** One revisable belief per place (Phase 15.7, opt-in). */
+export interface PlaceBelief {
+  placeId: string; open: boolean;
+  /** When the witness saw it (event time). */
+  observedAt: Tick;
+  /** When the holder got it (delivery time). Never used to rank evidence. */
+  receivedAt: Tick;
+  /** Who saw it, and who delivered it to the holder. Both are the holder for own observations. */
+  witnessId: string; sourceId: string; hops: number; confidence: number;
+}
 export interface SocialMemory {
   id: string; at: Tick; kind: 'meeting' | 'information' | 'conflict' | 'bond';
   actorIds: string[]; factId?: string; importance: number; protected: boolean;
@@ -38,6 +48,7 @@ export interface SocialActor {
   knowledge: Record<string, CharacterKnowledge>; beliefs: Record<string, CharacterBelief>; memories: SocialMemory[];
   encounterDay: number; encountersToday: number; lastEncounterAt: Tick; updates: number;
   lastDecision?: { at: Tick; targetId: string; kind: EncounterKind; reason: string };
+  placeBeliefs?: Record<string, PlaceBelief>;
 }
 export interface SocietySettings {
   interactionRadius: number; intervalMinutes: number; minimumEncounterInterval: number;
@@ -48,6 +59,8 @@ export interface SocietyState {
   version: 1; initializedAt: Tick; actors: Record<string, SocialActor>; facts: Record<string, WorldFact>;
   bonds: Record<string, FormalBond>; nextEncounterSequence: number; settings: SocietySettings;
   stats: { encounters: number; conflicts: number; transmissions: number; distortedTransmissions: number; facts: number };
+  /** Absent in worlds that never opted in. */
+  beliefRevision?: { version: 1; observations: number; reports: number; corrections: number };
 }
 export interface SocialTransmission { from: string; to: string; factId: string; claim: FactClaim; confidence: number; distorted: boolean }
 export type SocietyCommand =
@@ -56,6 +69,8 @@ export type SocietyCommand =
   | { type: 'social.encounter'; sequence: number; a: string; b: string; kind: EncounterKind; reason: string; transmissions: SocialTransmission[] }
   | { type: 'social.discover-job'; actorId: string; workplaceId: string; roleId: string; skillId: string; minimumLevel: number }
   | { type: 'social.fact'; fact: WorldFact; witnessIds: string[] }
+  /** The observed status is read from the world, never supplied by the caller. */
+  | { type: 'social.observe-place'; placeId: string; witnessIds: string[] }
   | { type: 'social.bond'; bond: FormalBond; consentIds: string[] };
 
 export const DEFAULT_SOCIETY_SETTINGS: SocietySettings = {

@@ -3,7 +3,7 @@ import { mealFailure } from '../recovery/failures';
 import { actionLevel, compareActionPriority, pantryAtHome, pantryInventoryId, isInTransit, isPredictiveFoodWorkload, findMobilityRoute, foodTripDestination,
   FOOD_STOP_SERVICE_MINUTES, planJourney, type JourneyPurpose, isUrbanResident, memberOrder, changesUrbanMembership, getEffectivePersonality, getSkillLevel, type DevelopmentEvidence, type Activity, type BrainTier, type Citizen, type CitizenPatch, type EventBus, type Memory, type Needs,
   type ActionRequest, type Position, type RandomStreams, type ScheduledTask, type StateResolver, type TaskOutcome,
-  type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState } from '@blackwater/core';
+  type WorldCommand, type WorldEventMap, type WorldScheduler, type WorldState, isIncapacitated } from '@blackwater/core';
 import { chooseBrain, CollectiveFullBrain, CollectiveSimpleBrain, IndividualBrain, regionalContext, type Intention, type SharedContext, type BrainDistances, BRAIN_DISTANCE, validateBrainDistances } from './brains';
 import { planMeal, planWorkPayment } from '../economy';
 import { createFoodMetrics, edibleGood, planOwnedMeal, ROUTINE_MEAL_MINUTES } from '../food/meals';
@@ -496,6 +496,10 @@ export class PopulationEngine {
     }
     this.actions?.recordPlanningPass();
     let intention = this.decide(current, brain, context);
+    // Opt-in Phase 15.5: an injured resident does not start work, socializing or exploring; they rest (which heals faster).
+    if (world.care && (intention.kind === 'work' || intention.kind === 'socialize' || intention.kind === 'explore') && isIncapacitated(world, citizen.id)) {
+      intention = { kind: 'rest', targetId: citizen.homeId, priority: intention.priority, reason: 'injured: rest instead of ' + intention.kind };
+    }
     if (predictiveFood && intention.kind === 'eat' && mealHere) intention = { kind: 'eat', priority: intention.priority, reason: 'owned food at the present location' };
     if (predictiveFood && intention.kind === 'rest' && mealHere && context.isNight && current.needs.hunger >= (brain === 'simple' ? 76 : 73)) {
       intention = { kind: 'eat', priority: intention.priority, reason: 'use owned food before the longer rest' };

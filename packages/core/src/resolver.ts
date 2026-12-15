@@ -15,6 +15,8 @@ import type { ActionQueue } from './actions/model';
 import { organizationById, OrganizationDraft, type Organization, type OrganizationCommand } from './organizations';
 import { isAtBuilding } from './spaces';
 import { dependentsOf, lifeCycleHousing } from './lifecycle/selectors';
+import { ServiceDraft, serviceResources, type ServiceCommand } from './services';
+import { CareDraft, careResources, type CareCommand } from './care';
 
 type PendingEvent = { [K in keyof WorldEventMap]: { type: K; payload: WorldEventMap[K] } }[keyof WorldEventMap];
 const allowedCitizenFields = new Set(['needs', 'health', 'emotion', 'goals', 'memories', 'knowledge', 'brain', 'promotedUntil', 'activity', 'nextDecisionAt', 'lastUpdateAt', 'skills', 'householdFood', 'foodPurchaseRetry', 'actionQueue']);
@@ -39,6 +41,8 @@ class Draft {
   private readonly lifeDraft = new LifeDraft(this);
   private extensionDraft?: ExtensionDraft;
   private organizationDraft?: OrganizationDraft;
+  private serviceDraft?: ServiceDraft;
+  private careDraft?: CareDraft;
   private mobilityDepth = 0;
   nextId: number;
   player?: Player;
@@ -163,6 +167,38 @@ class Draft {
       expense: id => this.lifeDraft.expense(id),
       putExpense: (expense, treasuryId) => this.lifeDraft.putExpense(expense, treasuryId),
     });
+  }
+  private services(): ServiceDraft {
+    return this.serviceDraft ??= new ServiceDraft({
+      world: this.world,
+      actor: id => this.peekActor(id),
+      isResident: id => this.isUrbanResident(id),
+      isTravelling: id => this.isTravelling(id),
+      building: id => this.peekBuilding(id),
+      job: id => this.peekJob(id),
+      occupant: id => { const staged = this.extensionDraft?.spaceOccupant(id); return staged === undefined ? this.world.spaces?.occupants[id] : staged ?? undefined; },
+      spaceState: () => this.extensionDraft?.spaceState() ?? this.world.spaces!,
+      citizen: id => Object.hasOwn(this.world.citizens, id) || this.citizens.has(id) ? this.citizen(id, false) : undefined,
+      balance: id => (this.accounts.get(id) ?? this.world.accounts[id])?.balanceCents ?? 0,
+      id: prefix => this.id(prefix),
+      transferMoney: (from, to, amount, reason) => this.transferMoney(from, to, amount, reason),
+    });
+  }
+  private care(): CareDraft {
+    return this.careDraft ??= new CareDraft({
+      world: this.world,
+      citizen: id => Object.hasOwn(this.world.citizens, id) || this.citizens.has(id) ? this.citizen(id, false) : undefined,
+      isResident: id => this.isUrbanResident(id),
+      id: prefix => this.id(prefix),
+    });
+  }
+  /**
+   * Opt-in Phase 15.4: a service in progress whose customer or worker is no longer there at the end of this
+   * transaction is cancelled (uncharged) in the same transaction, so it can never be revived by a later return.
+   */
+  private reconcileServices(): void {
+    if (!this.world.services) return;
+    for (const bookingId of this.services().interrupted()) this.apply({ type: 'service.cancel', bookingId, reason: 'interrupted' });
   }
   private createOrganizationTreasury(org: Organization): void {
     const { id, accountId } = org;
@@ -329,6 +365,20 @@ class Draft {
           this.organizations().apply(command as OrganizationCommand);
           break;
         }
+        if (command.type.startsWith('service.')) {
+          this.services().apply(command as ServiceCommand);
+          // Opt-in Phase 15.5: a completed clinic service treats the customer's injury in this same transaction.
+          if (command.type === 'service.complete' && this.world.care) {
+            const booking = this.services().get(command.bookingId)!;
+            if (this.peekBuilding(booking.buildingId)?.kind === 'clinic') this.care().treat(booking.customerId, booking.id);
+          }
+          break;
+        }
+        if (command.type.startsWith('care.')) {
+          invariant(this.world.care, 'Care is not enabled');
+          this.care().apply(command as CareCommand);
+          break;
+        }
         if (isExtensionCommand(command)) {
           const mobility = command.type.startsWith('mobility.'); if (mobility) this.mobilityDepth++;
           try { (this.extensionDraft ??= new ExtensionDraft(this)).apply(command); } finally { if (mobility) this.mobilityDepth--; }
@@ -350,10 +400,13 @@ class Draft {
       invariant(building.residents.length + Number(playerHome === building.id) + reserved.length + lifeCycleHousing(lifeCycle, building.id) <= building.capacity, 'Staged housing capacity exceeded');
     }
     this.reconcileSpaces();
+    this.reconcileServices();
     if (this.world.households) this.lifeDraft.reconcileHouseholds(this.player ? [...this.citizens.keys(), this.player.id] : this.citizens.keys());
     if (this.world.organizations && this.citizens.size) this.organizations().reconcile(this.citizens.keys());
     this.lifeDraft.prepare();
     this.extensionDraft?.prepare();
+    this.serviceDraft?.prepare();
+    this.careDraft?.prepare();
     const world = this.world;
     for (const [id, value] of this.citizens) world.citizens[id] = value;
     for (const [id, value] of this.buildings) world.buildings[id] = value;
@@ -379,6 +432,8 @@ class Draft {
     this.lifeDraft.commit();
     this.extensionDraft?.commit();
     this.organizationDraft?.commit();
+    this.serviceDraft?.commit();
+    this.careDraft?.commit();
     world.nextId = this.nextId;
     world.revision++;
   }
@@ -398,6 +453,8 @@ function resources(command: WorldCommand, world: WorldState): string[] {
     case 'flag.set': return [`flag:${command.flag}`];
     case 'money.transfer': case 'stats.add': case 'log.add': case 'organization.create': return [];
     default:
+      if (command.type.startsWith('service.')) return serviceResources(command as ServiceCommand, world);
+      if (command.type.startsWith('care.')) return careResources(command as CareCommand, world);
       if ('organizationId' in command) return [`organization:${command.organizationId}`];
       return extensionResources(command) ?? lifeResources(command as LifeCommand);
   }

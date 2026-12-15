@@ -1,5 +1,5 @@
 import {
-  incomingIndustryGoods, industryOffers, industryStoredUnits, industryStorageEligible, isUrbanResident, planShipment,
+  FORESTRY, WATER_CLIENTS, incomingIndustryGoods, industryOffers, industryStoredUnits, industryStorageEligible, isUrbanResident, planShipment,
   type IndustryCommand, type IndustryFacility, type LifeResult, type WorldCommand,
 } from '@blackwater/core';
 import type { EngineContext } from '../context';
@@ -21,6 +21,14 @@ export class IndustryEngine {
     if (this.installed || !world.industry) return;
     this.installed = true;
     for (const facility of Object.values(world.industry.facilities)) this.rememberStock(facility.id);
+    scheduler.register('industry.repair', () => {
+      const wear = world.industry!.facilities[FORESTRY]?.machineWear;
+      if (!wear?.pending) return;
+      if (wear.pending.dueAt > world.time) return { nextAt: wear.pending.dueAt };
+      const result = this.command({ type: 'industry.repair-finish', facilityId: FORESTRY, attempt: wear.attempts });
+      if (!result.ok) throw new Error(result.reason);
+    });
+    this.syncRepair();
     scheduler.register('industry.production', task => {
       if (typeof task.payload !== 'string') throw new Error('Invalid industry task payload');
       const f = world.industry!.facilities[task.payload]; if (!f) return;
@@ -38,6 +46,7 @@ export class IndustryEngine {
     this.off.push(bus.on('world.changed', event => {
       // Recipe commands prepare their own facility. Freight issued by this
       // engine is still a stock change and must invalidate its real supplier.
+      if (event.commands.some(type => type.startsWith('industry.repair-'))) this.syncRepair();
       if (event.source === 'industry' && event.commands.every(command => command.startsWith('industry.'))) return;
       const changed = new Set(event.actorIds ?? []), regions = new Set(event.regionIds ?? []);
       let invalidated = false;
@@ -68,6 +77,7 @@ export class IndustryEngine {
     // Capture only this command's settled facility, synchronously. Refreshing all
     // references in a queued own-event callback could hide an external stock
     // change whose world.changed event has not been delivered yet.
+    if (result.ok && command.type === 'industry.water-switch') for (const id of WATER_CLIENTS) this.rememberStock(id);
     if (result.ok && 'facilityId' in command) this.rememberStock(command.facilityId);
     return result;
   }
@@ -148,6 +158,14 @@ export class IndustryEngine {
       const ovenAvailable = (world.life!.inventories[business.id]?.oven ?? 0) + incomingIndustryGoods(world, business.id, 'oven');
       if (expansionNeeded && ovenAvailable > 0) this.procure(business.id, 'building-material', settings.materialsPerOven);
     }
+  }
+  private syncRepair(): void {
+    const { world, scheduler } = this.ctx;
+    const pending = world.industry!.facilities[FORESTRY]?.machineWear?.pending;
+    const id = 'industry:repair:forestry', task = scheduler.getTask(id);
+    if (!pending) { if (task) scheduler.cancel(id); return; }
+    if (!task) scheduler.schedule({ id, kind: 'industry.repair', dueAt: pending.dueAt, priority: 22 });
+    else if (task.dueAt !== pending.dueAt) scheduler.reschedule(id, pending.dueAt);
   }
   private sync(): void {
     if (!this.installed) return;

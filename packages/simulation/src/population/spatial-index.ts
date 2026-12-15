@@ -27,13 +27,24 @@ export class CitizenSpatialIndex {
     if (!Number.isFinite(bucketSize) || bucketSize <= 0) throw new RangeError('Spatial bucket size must be positive.');
   }
   upsert(citizen: IndexedCitizen): void {
-    this.remove(citizen.id);
-    if (!citizen.alive) return;
-    const position = citizen.position;
-    if (![position.x, position.y].every(Number.isFinite)) throw new RangeError('Spatial coordinates must be finite.');
+    const { id, position } = citizen;
+    if (!citizen.alive) { this.remove(id); return; }
+    if (![position.x, position.y].every(Number.isFinite)) {
+      this.remove(id);
+      throw new RangeError('Spatial coordinates must be finite.');
+    }
     const bucket = this.key(position.regionId, Math.floor(position.x / this.bucketSize), Math.floor(position.y / this.bucketSize));
-    this.entries.set(citizen.id, { position: { ...position }, bucket });
-    insert(this.buckets, bucket, citizen.id); insert(this.regions, position.regionId, citizen.id);
+    const old = this.entries.get(id);
+    // Membership lists are sorted by ID only. Movement within a list never changes its order.
+    if (old?.bucket !== bucket) {
+      if (old) remove(this.buckets, old.bucket, id);
+      insert(this.buckets, bucket, id);
+    }
+    if (old?.position.regionId !== position.regionId) {
+      if (old) remove(this.regions, old.position.regionId, id);
+      insert(this.regions, position.regionId, id);
+    }
+    this.entries.set(id, { position: { ...position }, bucket });
   }
   remove(id: string): void {
     const old = this.entries.get(id); if (!old) return;
@@ -48,8 +59,15 @@ export class CitizenSpatialIndex {
     const y0 = Math.floor((position.y - radius) / this.bucketSize), y1 = Math.floor((position.y + radius) / this.bucketSize);
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > 4096) throw new RangeError('Spatial query covers too many buckets.');
     const cells: string[][] = [];
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-      const ids = this.buckets.get(this.key(position.regionId, x, y)); if (ids?.length) cells.push(ids);
+    if (!Number.isSafeInteger(x0) || !Number.isSafeInteger(x1) || !Number.isSafeInteger(y0) || !Number.isSafeInteger(y1)) {
+      // A unit step may stall here, even for finite positions. Treat the sorted region
+      // as one dense cell, retaining the usual sample budget and exact distance test.
+      const ids = this.regions.get(position.regionId);
+      if (ids?.length) cells.push(ids);
+    } else {
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const ids = this.buckets.get(this.key(position.regionId, x, y)); if (ids?.length) cells.push(ids);
+      }
     }
     const perCell = Math.max(1, Math.floor(maxExamined / Math.max(1, cells.length)));
     const matches: { id: string; distance: number }[] = [];
@@ -58,8 +76,11 @@ export class CitizenSpatialIndex {
       for (let offset = 0; offset < Math.min(ids.length, perCell) && this.lastQueryExamined < maxExamined; offset++) {
         const id = ids[(start + offset) % ids.length]!; this.lastQueryExamined++;
         if (id === excludeId) continue;
-        const candidate = this.entries.get(id)!;
-        const distance = Math.hypot(candidate.position.x - position.x, candidate.position.y - position.y);
+        const candidate = this.entries.get(id)!.position;
+        const dx = candidate.x - position.x, dy = candidate.y - position.y;
+        // Count the sample before rejecting it. Keep hypot (including its rounding) for the disk and ordering.
+        if (Math.abs(dx) > radius || Math.abs(dy) > radius) continue;
+        const distance = Math.hypot(dx, dy);
         if (distance <= radius) matches.push({ id, distance });
       }
     }

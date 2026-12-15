@@ -5,6 +5,8 @@ import { assertPropertyIntegrity } from './property';
 import { assertMobilityIntegrity } from './mobility';
 import { assertHouseholdIntegrity } from './households';
 import { assertSpaceIntegrity } from './spaces';
+import { assertServiceIntegrity } from './services';
+import { assertCareIntegrity } from './care';
 import { assertColdHistoryIntegrity } from './storage/cold-history';
 import { assertEconomicIntegrity } from './economics';
 import { assertDemographyIntegrity, isUrbanResident } from './demography';
@@ -221,7 +223,7 @@ export function assertWorldIntegrity(world: WorldState): void {
   invariant(world.stats && typeof world.stats === 'object', 'World stats missing');
   for (const key of ['brainTransitions', 'decisions', 'events', 'wagesPaidCents'] as const) invariant(Number.isSafeInteger(world.stats[key]) && world.stats[key] >= 0, 'Stats must be nonnegative integers');
   assertRecoveryIntegrity(world);
-  assertIndustryIntegrity(world); assertPropertyIntegrity(world); assertMobilityIntegrity(world); assertSpaceIntegrity(world);
+  assertIndustryIntegrity(world); assertPropertyIntegrity(world); assertMobilityIntegrity(world); assertSpaceIntegrity(world); assertServiceIntegrity(world); assertCareIntegrity(world);
   if (world.households !== undefined) assertHouseholdIntegrity(world);
   assertLifeIntegrity(world);
   assertEconomicIntegrity(world); assertDemographyIntegrity(world);

@@ -10,6 +10,7 @@ import { AutonomyDraft, autonomyResources, type AutonomyCommand } from './autono
 import { EcologyDraft, ecologyResources, type EcologyCommand } from './ecology';
 import { TransportDraft, transportResources, type TransportCommand } from './transport';
 import { SpaceDraft, spaceResources, type SpaceCommand, type SpaceRefusalEvent } from './spaces';
+import type { SpaceState } from './spaces/model';
 import type { EmploymentContract } from './life-model';
 import { LifeCycleDraft, lifeCycleResources } from './lifecycle/resolver';
 import type { LifeCycleCommand, LifeCycleState } from './lifecycle/model';
@@ -34,6 +35,7 @@ export class ExtensionDraft {
   /** Life-cycle state as staged by this transaction (committed state when untouched). */
   lifeCycleState(): LifeCycleState | undefined { return this.lifeCycle?.staged(); }
   spaceOccupant(id: string): string | null | undefined { return this.spaces?.stagedOccupant(id); }
+  spaceState(): SpaceState | undefined { return this.spaces?.stagedState(); }
   housingReservations(id: string): readonly string[] | undefined { return this.demography?.housingReservations(id); }
   profileHome(id: string): string | undefined { return this.property?.profileHome(id); }
   urbanResident(id: string): boolean | undefined { return this.demography?.urbanResident(id); }

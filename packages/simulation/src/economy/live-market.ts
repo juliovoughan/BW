@@ -1,11 +1,22 @@
 import { isUrbanResident, type BusinessState, type EconomicCommand, type LifeResult } from '@blackwater/core';
 import type { EngineContext } from '../context';
 
+/** The only actor facts whose change makes a business tick again. */
+interface ProductionInputs {
+  alive: boolean; resident: boolean; workplaceId: string | undefined;
+  activity: string; startedAt: number; until: number; regionId: string;
+}
+const legacySignature = (i: ProductionInputs): string =>
+  `${i.alive}:${i.resident}:${i.workplaceId}:${i.activity}:${i.startedAt}:${i.until}:${i.regionId}`;
+
 /** Operational layer of the existing EconomyEngine. Every mutation is a normal resolver proposal. */
 export class ProductionMarketEngine {
   private readonly subscriptions: (() => void)[] = [];
   private readonly workerBusiness = new Map<string, string>();
-  private readonly signatures = new Map<string, string>();
+  // Derived, never saved. A record is kept until one of its inputs differs.
+  // `null` is an observed id without a citizen (the player, an account owner);
+  // a missing entry is an id that was never observed.
+  private readonly inputs = new Map<string, ProductionInputs | null>();
   constructor(private readonly ctx: EngineContext) {}
   install(): void {
     const { world, scheduler, bus } = this.ctx;
@@ -27,13 +38,13 @@ export class ProductionMarketEngine {
       const nextAt = world.time + 1440; this.must([{ type: 'economic.entry-check', nextAt }]); this.sync(); return { nextAt };
     });
     this.sync();
-    for (const [id, job] of Object.entries(world.life!.jobs)) { this.workerBusiness.set(id, job.workplaceId); this.signatures.set(id, this.signature(id)); }
+    for (const [id, job] of Object.entries(world.life!.jobs)) { this.workerBusiness.set(id, job.workplaceId); this.refresh(id); }
     this.subscriptions.push(bus.on('world.changed', event => {
       if (event.source === 'economy-live') {
         // Structural decisions have already settled/reprepared their production explicitly.
         // Keep the derived cache canonical now, rather than creating extra ticks after a save/load.
         for (const id of event.actorIds ?? []) {
-          this.signatures.set(id,this.signature(id));
+          this.refresh(id);
           const workplace = world.life!.jobs[id]?.workplaceId;
           if (workplace) this.workerBusiness.set(id,workplace); else this.workerBusiness.delete(id);
         }
@@ -41,10 +52,10 @@ export class ProductionMarketEngine {
       }
       const affected = new Set<string>();
       for (const id of event.actorIds ?? []) {
-        const signature = this.signature(id), previous = this.signatures.get(id); if (signature === previous) continue;
+        if (!this.refresh(id)) continue;
         const old = this.workerBusiness.get(id), current = world.life!.jobs[id]?.workplaceId;
         if (old && world.economics!.businesses[old]) affected.add(old); if (current && world.economics!.businesses[current]) affected.add(current);
-        this.signatures.set(id, signature); if (current) this.workerBusiness.set(id, current); else this.workerBusiness.delete(id);
+        if (current) this.workerBusiness.set(id, current); else this.workerBusiness.delete(id);
       }
       if (event.commands.includes('transport.arrive') || event.commands.includes('goods.adjust')) for (const id of Object.keys(world.economics!.businesses)) affected.add(id);
       if (event.source === 'food-expiry') for (const id of event.inventoryOwners ?? []) if (world.economics!.businesses[id]) affected.add(id);
@@ -59,9 +70,21 @@ export class ProductionMarketEngine {
     return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
   }
   private must(commands: EconomicCommand[]): void { for (const command of commands) { const result = this.command(command); if (!result.ok) throw new Error(`Live economy rejected: ${result.reason}`); } }
-  private signature(id: string): string {
-    const { world } = this.ctx, c = world.citizens[id], job = world.life!.jobs[id];
-    return c ? `${c.alive}:${isUrbanResident(world,id)}:${job?.workplaceId}:${c.activity.kind}:${c.activity.startedAt}:${c.activity.until}:${c.position.regionId}` : '';
+  /** Compare the live inputs by value; rebuild the retained record only when one differs. */
+  private refresh(id: string): boolean {
+    const { world } = this.ctx, c = world.citizens[id], previous = this.inputs.get(id);
+    if (!c) {
+      if (previous === null) return false;
+      this.inputs.set(id, null); return true;
+    }
+    const alive = c.alive, resident = isUrbanResident(world, id), workplaceId = world.life!.jobs[id]?.workplaceId;
+    const { kind: activity, startedAt, until } = c.activity, regionId = c.position.regionId;
+    if (previous && previous.alive === alive && previous.resident === resident && previous.workplaceId === workplaceId
+      && previous.activity === activity && previous.startedAt === startedAt && previous.until === until && previous.regionId === regionId) return false;
+    const next = { alive, resident, workplaceId, activity, startedAt, until, regionId };
+    this.inputs.set(id, next);
+    // 16.0 compared this text, so different fields that spell the same text are not a change.
+    return !previous || legacySignature(previous) !== legacySignature(next);
   }
   private sync(): void {
     const { world, scheduler } = this.ctx;

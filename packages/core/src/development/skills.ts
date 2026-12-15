@@ -8,15 +8,20 @@ export function xpForLevel(level: number): number {
   if (!Number.isInteger(level) || level < 1 || level > rules.maxLevel) throw new RangeError('Invalid skill level.');
   return rules.acquisitionXp + rules.levelFactor * (level - 1) ** 2;
 }
-/** Whole-day decay is measured from the end of the grace period, never from read frequency. */
-export function settleSkill(skill: SkillState, now: number): SkillState {
+const decayDayIndex = (at: number, firstDecayAt: number): number => Math.max(0, Math.floor((at - firstDecayAt) / DAY));
+/** XP that settling at `now` would yield, with the same checks, without materialising the settled state. */
+function settledXp(skill: SkillState, now: number): number {
   validTime(now);
   if (!Number.isSafeInteger(skill.xp) || skill.xp < 0 || !Number.isSafeInteger(skill.lastPracticedAt) || skill.lastPracticedAt < 0 || !Number.isSafeInteger(skill.lastSettledAt) || skill.lastSettledAt < 0 || now < skill.lastSettledAt || skill.lastPracticedAt > now) throw new Error('Invalid skill state or backwards settlement.');
-  if (skill.learnedAt === undefined) return { ...skill, lastSettledAt: now };
+  if (skill.learnedAt === undefined) return skill.xp;
   const firstDecayAt = skill.lastPracticedAt + rules.graceMinutes;
-  const dayIndex = (at: number) => Math.max(0, Math.floor((at - firstDecayAt) / DAY));
-  const elapsedDays = dayIndex(now) - dayIndex(skill.lastSettledAt);
-  return { ...skill, xp: Math.max(rules.acquisitionXp, skill.xp - elapsedDays * rules.decayXpPerDay), lastSettledAt: now };
+  const elapsedDays = decayDayIndex(now, firstDecayAt) - decayDayIndex(skill.lastSettledAt, firstDecayAt);
+  return Math.max(rules.acquisitionXp, skill.xp - elapsedDays * rules.decayXpPerDay);
+}
+/** Whole-day decay is measured from the end of the grace period, never from read frequency. */
+export function settleSkill(skill: SkillState, now: number): SkillState {
+  const xp = settledXp(skill, now);
+  return { ...skill, xp, lastSettledAt: now };
 }
 export function getSkillLevel(skill: SkillState | undefined, now: number): number {
   validTime(now);
@@ -26,7 +31,7 @@ export function getSkillLevel(skill: SkillState | undefined, now: number): numbe
 }
 export function getSkillNextDecayAt(skill: SkillState | undefined, now: number): number | undefined {
   validTime(now);
-  if (!skill || skill.learnedAt === undefined || settleSkill(skill, now).xp <= rules.acquisitionXp) return undefined;
+  if (!skill || skill.learnedAt === undefined || settledXp(skill, now) <= rules.acquisitionXp) return undefined;
   const base = skill.lastPracticedAt + rules.graceMinutes;
   const next = base + (Math.max(0, Math.floor((now - base) / DAY)) + 1) * DAY;
   return Number.isSafeInteger(next) ? next : undefined;

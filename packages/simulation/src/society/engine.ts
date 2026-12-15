@@ -1,5 +1,5 @@
 import {
-  isUrbanResident, changesUrbanMembership, RandomStreams, jobFactId, getEffectivePersonality,
+  isUrbanResident, isInTransit, isPlaceOpen, changesUrbanMembership, type PlaceBelief, RandomStreams,jobFactId, getEffectivePersonality,
   type EncounterKind, type LifeResult, type ScheduledTask, type SocialActor,
   type SocialTransmission, type SocietyCommand, type WorldCommand, type IntentSource,
 } from '@blackwater/core';
@@ -99,6 +99,16 @@ export class SocialEngine {
     if (result.ok) for (let i = 0; i < rolls; i++) rng.next('society:rumors');
     return result;
   }
+  /** Direct observation by people who can actually see the place now (opt-in). */
+  observePlace(placeId: string, witnessIds: string[]): LifeResult {
+    if (!this.ctx.world.society?.beliefRevision) return failed('Belief revision is not enabled.');
+    return this.commit(`observe:${placeId}`, [{ type: 'social.observe-place', placeId, witnessIds }]);
+  }
+  /** What this actor believes, which may differ from the current world. */
+  placeBelief(actorId: string, placeId: string): PlaceBelief | undefined {
+    const belief = this.ctx.world.society?.actors[actorId]?.placeBeliefs?.[placeId];
+    return belief && structuredClone(belief);
+  }
   inspect(actorId: string, options: { offset?: number; limit?: number } = {}) {
     const { world, scheduler } = this.ctx, actor = world.society?.actors[actorId];
     if (!actor) throw new Error(`Unknown social actor ${actorId}.`);
@@ -110,6 +120,7 @@ export class SocialEngine {
       knowledge: Object.values(actor.knowledge).sort((a, b) => b.learnedAt - a.learnedAt || (a.factId < b.factId ? -1 : a.factId > b.factId ? 1 : 0)),
       beliefs: Object.values(actor.beliefs).sort((a, b) => b.updatedAt - a.updatedAt || (a.factId < b.factId ? -1 : a.factId > b.factId ? 1 : 0)),
       memories: [...actor.memories].sort((a, b) => Number(b.protected) - Number(a.protected) || b.importance - a.importance || b.at - a.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, 20), bonds: Object.values(world.society!.bonds).filter(bond => bond.a === actorId || bond.b === actorId),
+      ...(actor.placeBeliefs ? { placeBeliefs: Object.values(actor.placeBeliefs).sort((a, b) => a.placeId < b.placeId ? -1 : a.placeId > b.placeId ? 1 : 0) } : {}),
       lastDecision: actor.lastDecision, updates: actor.updates, nextUpdateAt: scheduler.getTask(taskId(position.regionId))?.dueAt,
     });
   }
@@ -123,6 +134,28 @@ export class SocialEngine {
       if (commands.length >= 128) { const result = this.commit('employment-knowledge', commands); if (!result.ok) throw new Error(result.reason); commands = []; }
     }
     if (commands.length) { const result = this.commit('employment-knowledge', commands); if (!result.ok) throw new Error(result.reason); }
+  }
+  /** Residents standing by a shop notice its state. Uses no randomness. */
+  private observeRegion(regionId: string, residentIds: readonly string[]): void {
+    const { world } = this.ctx, state = world.society!;
+    for (const placeId of Object.keys(world.life?.markets ?? {}).sort()) {
+      const position = world.buildings[placeId]?.position;
+      if (!position || position.regionId !== regionId) continue;
+      const open = isPlaceOpen(world, placeId);
+      const witnesses = residentIds.filter(id => {
+        const citizen = world.citizens[id]!;
+        if (!citizen.alive || !isUrbanResident(world, id) || citizen.position.regionId !== regionId
+          || Math.hypot(citizen.position.x - position.x, citizen.position.y - position.y) > state.settings.interactionRadius
+          || world.life!.activeActions[id] || isInTransit(world, id) || citizen.activity.kind === 'sleeping' && citizen.activity.until > world.time) return false;
+        const held = this.actor(id).placeBeliefs?.[placeId];
+        // Unchanged own observations are refreshed sparingly.
+        return !held || held.hops > 0 || held.open !== open || world.time - held.observedAt >= state.settings.minimumEncounterInterval;
+      });
+      for (let i = 0; i < witnesses.length; i += 64) {
+        const result = this.observePlace(placeId, witnesses.slice(i, i + 64));
+        if (!result.ok) throw new Error(result.reason);
+      }
+    }
   }
   private actor(id: string): SocialActor { return this.ctx.world.society!.actors[id]!; }
   private acceptsContact(id: string, other: string): boolean { const actor = this.actor(id); return !!actor.contacts[other] || Object.keys(actor.contacts).length < this.ctx.world.society!.settings.maxContacts; }
@@ -168,6 +201,7 @@ export class SocialEngine {
     this.metrics.scans++;
     const ids = this.index.regionIds(task.payload), used = new Set<string>();
     let completed = 0, earliest = Infinity;
+    if (state.beliefRevision) this.observeRegion(task.payload, ids);
     for (const id of ids) {
       if (used.has(id)) continue;
       const actor = this.actor(id), citizen = world.citizens[id]!;

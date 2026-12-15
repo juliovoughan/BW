@@ -45,6 +45,43 @@ describe('development data and skill math', () => {
     expect(getSkillNextDecayAt(state, 420)).toBe(420 + DAY * 8);
     expect(getSkillNextDecayAt(skill(30), 420)).toBeUndefined();
   });
+  it('keeps the next-decay boundaries for partially settled, floored and never-learned skills', () => {
+    const state = skill(50), first = 420 + DAY * 7;
+    // [now, next boundary]: 50 XP decays twice before reaching the permanent 30 XP floor.
+    for (const [now, next] of [[420, first + DAY], [first, first + DAY], [first + DAY - 1, first + DAY],
+      [first + DAY, first + DAY * 2], [first + DAY * 2 - 1, first + DAY * 2], [first + DAY * 2, undefined]] as const)
+      expect(getSkillNextDecayAt(state, now)).toBe(next);
+    // Already settled for one day: that day must not be subtracted again.
+    const partial = { ...skill(40), lastSettledAt: first + DAY };
+    expect(getSkillNextDecayAt(partial, first + DAY)).toBe(first + DAY * 2);
+    expect(getSkillNextDecayAt(partial, first + DAY * 2)).toBeUndefined();
+    expect(getSkillNextDecayAt(undefined, 420)).toBeUndefined();
+    expect(getSkillNextDecayAt({ ...state, learnedAt: undefined }, 420)).toBeUndefined();
+  });
+  it('rejects the same inputs as before', () => {
+    expect(() => getSkillNextDecayAt(undefined, -1)).toThrow(RangeError);
+    expect(() => getSkillNextDecayAt(skill(), 420.5)).toThrow(RangeError);
+    for (const bad of [{ xp: -1 }, { xp: 1.5 }, { lastPracticedAt: 421 }, { lastSettledAt: 421 }]) {
+      expect(() => getSkillNextDecayAt({ ...skill(), ...bad }, 420)).toThrow(/Invalid skill state/);
+      expect(() => settleSkill({ ...skill(), ...bad }, 420)).toThrow(/Invalid skill state/);
+      expect(() => settleSkill({ ...skill(), ...bad, learnedAt: undefined }, 420)).toThrow(/Invalid skill state/);
+    }
+    // A never-learned skill has no decay, so its state is not inspected here.
+    expect(getSkillNextDecayAt({ ...skill(), xp: -1, learnedAt: undefined }, 420)).toBeUndefined();
+  });
+  it('reads without mutating and always settles into a detached state with the same key order', () => {
+    for (const state of [skill(130), { ...skill(10), learnedAt: undefined }]) {
+      const input = Object.freeze(state), before = JSON.stringify(input);
+      for (const now of [420, 420 + DAY * 8]) {
+        getSkillNextDecayAt(input, now);
+        const settled = settleSkill(input, now);
+        expect(settled).not.toBe(input);
+        expect(Object.keys(settled)).toEqual(Object.keys(input));
+        settled.xp = 9999;
+      }
+      expect(JSON.stringify(input)).toBe(before);
+    }
+  });
   it('settling in batches is identical to one long advance and practice resets the inactivity horizon', () => {
     const original = skill(830);
     let split = original;

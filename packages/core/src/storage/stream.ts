@@ -127,7 +127,12 @@ function boundedLength(value: unknown, maxBytes: number, native: boolean, maxDep
     if (depth > maxDepth) throw new RangeError('JSON nesting exceeds streaming depth limit');
     if (field === null || field === undefined && arrayItem) { add(4); return; }
     if (typeof field === 'string') { string(field); return; }
-    if (typeof field === 'number') { if (!Number.isFinite(field)) throw new TypeError('Nonfinite numbers cannot be persisted'); add(JSON.stringify(field).length); return; }
+    if (typeof field === 'number') {
+      if (!Number.isFinite(field)) throw new TypeError('Nonfinite numbers cannot be persisted');
+      // Finite JSON numbers use the same ASCII decimal as String (including -0 → "0").
+      // Only count here; the actual page is still encoded by the native serializer.
+      add(String(field).length); return;
+    }
     if (typeof field === 'boolean') { add(field ? 4 : 5); return; }
     if (!field || typeof field !== 'object') throw new TypeError(`Unsupported JSON value: ${typeof field}`);
     if (ancestors.has(field)) throw new TypeError('Cyclic JSON value');

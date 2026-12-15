@@ -2,11 +2,13 @@ import { isUrbanResident } from '../demography';
 import type { Citizen, Player, WorldState } from '../model';
 import { invariant } from '../validation';
 import { getEffectivePersonality, getActorSkillLevel } from '../development/selectors';
-import type { CharacterKnowledge, EncounterKind, FactClaim, FormalBond, SocialActor, SocialContact, SocialMemory, SocietyCommand, SocietyState, WorldFact } from './model';
+import { isInTransit } from '../mobility';
+import { isPlaceOpen, supersedesPlaceBelief } from './place';
+import type { CharacterKnowledge, EncounterKind, FactClaim, FormalBond, PlaceBelief, SocialActor,SocialContact, SocialMemory, SocietyCommand, SocietyState, WorldFact } from './model';
 import { jobFactId } from './model';
 import { validateBond, validateClaim, validateSocialActor, validateWorldFact } from './validation';
 
-interface Host { isUrbanResident?(id:string): boolean; world: WorldState; actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen }
+interface Host { isUrbanResident?(id:string): boolean; isTravelling?(id: string): boolean; peekActor?(id: string): Player | Citizen | undefined; world: WorldState;actor(id: string, requireAlive?: boolean): Player | Citizen; citizen(id: string, requireAlive?: boolean): Citizen }
 const clamp = (value: number, minimum = 0, maximum = 100) => Math.round(Math.max(minimum, Math.min(maximum, value)) * 100) / 100;
 const sameClaim = (a: FactClaim, b: FactClaim) => JSON.stringify(a) === JSON.stringify(b);
 const blankContact = (actorId: string): SocialContact => ({ actorId, familiarity: 0, affinity: 0, trust: 0, respect: 50, friendship: 0, rivalry: 0, emotionalCloseness: 0, lastInteraction: 0, history: [] });
@@ -18,11 +20,16 @@ export class SocietyDraft {
   private readonly bonds = new Map<string, FormalBond>();
   private readonly stats = new Map<keyof SocietyState['stats'], number>();
   private nextSequence?: number;
+  private revision?: NonNullable<SocietyState['beliefRevision']>;
   constructor(private readonly host: Host) {}
   private get state(): SocietyState { invariant(this.host.world.society, 'Society is not initialized'); return this.host.world.society; }
   private getFact = (id: string): WorldFact | undefined => this.facts.get(id) ?? this.state.facts[id];
   private actor(id: string): SocialActor {
     this.host.actor(id);
+    return this.record(id);
+  }
+  /** The social record alone: does not mark the physical citizen as changed. */
+  private record(id: string): SocialActor {
     let actor = this.actors.get(id);
     if (!actor) { invariant(this.state.actors[id], 'Social actor not initialized'); actor = structuredClone(this.state.actors[id]!); this.actors.set(id, actor); }
     return actor;
@@ -50,6 +57,47 @@ export class SocietyDraft {
     actor.beliefs[fact.id] = { factId: fact.id, claim: structuredClone(knowledge.receivedClaim), confidence: knowledge.certainty, source: structuredClone(knowledge.source), updatedAt: this.host.world.time };
     this.memory(actor, { id: `information:${actor.actorId}:${fact.id}`, at: this.host.world.time, kind: 'information', actorIds: knowledge.source.kind === 'person' && knowledge.source.id ? [knowledge.source.id] : [], factId: fact.id, importance: fact.importance, protected: fact.claim.type === 'job-requirement' });
     return true;
+  }
+  private revisionStats(): NonNullable<SocietyState['beliefRevision']> {
+    invariant(this.state.beliefRevision, 'Belief revision is not enabled');
+    return this.revision ??= { ...this.state.beliefRevision };
+  }
+  /** Stores evidence only when it outranks what this actor already holds. */
+  private revise(actor: SocialActor, next: PlaceBelief): void {
+    const held = actor.placeBeliefs ??= {}, current = held[next.placeId];
+    if (!supersedesPlaceBelief(next, current)) return;
+    if (!current && Object.keys(held).length >= this.state.settings.maxKnowledge) {
+      // Bounded: forget the oldest event, unless the new evidence is older still.
+      const oldest = Object.values(held).sort((a, b) => a.observedAt - b.observedAt || (a.placeId < b.placeId ? -1 : 1))[0]!;
+      if (next.observedAt < oldest.observedAt) return;
+      delete held[oldest.placeId];
+    }
+    held[next.placeId] = next;
+    const stats = this.revisionStats();
+    if (next.hops === 0) stats.observations++; else stats.reports++;
+    if (current && current.open !== next.open) stats.corrections++;
+  }
+  /** Each participant passes on at most one belief that improves on the listener's. */
+  private exchangePlaceBeliefs(a: SocialActor, b: SocialActor): void {
+    const pick = (from: SocialActor, to: SocialActor): PlaceBelief | undefined => {
+      const trust = to.contacts[from.actorId]?.trust ?? 0;
+      let best: PlaceBelief | undefined;
+      for (const held of Object.values(from.placeBeliefs ?? {})) {
+        if (held.hops >= this.state.settings.maxRumorHops || held.witnessId === to.actorId) continue;
+        const current = to.placeBeliefs?.[held.placeId];
+        // Repeating an equally recent event adds nothing.
+        if (current && current.observedAt === held.observedAt && current.open === held.open) continue;
+        const report: PlaceBelief = { ...held, receivedAt: this.host.world.time, sourceId: from.actorId, hops: held.hops + 1,
+          confidence: Math.round(held.confidence * (0.55 + (trust + 100) / 400) * 0.95 * 10000) / 10000 };
+        if (!supersedesPlaceBelief(report, current)) continue;
+        if (!best || report.observedAt > best.observedAt || report.observedAt === best.observedAt && report.placeId < best.placeId) best = report;
+      }
+      return best;
+    };
+    // Both sides are chosen before either listens, so nothing echoes back.
+    const toB = pick(a, b), toA = pick(b, a);
+    if (toB) this.revise(b, toB);
+    if (toA) this.revise(a, toA);
   }
   apply(command: SocietyCommand): void {
     const { world } = this.host;
@@ -158,7 +206,26 @@ export class SocietyDraft {
             this.stat('transmissions'); if (transmission.distorted) this.stat('distortedTransmissions');
           }
         }
+        if (this.state.beliefRevision) this.exchangePlaceBeliefs(actors[0]!, actors[1]!);
         this.nextSequence = sequence + 1; this.stat('encounters'); if (command.kind === 'conflict') this.stat('conflicts');
+        break;
+      }
+      case 'social.observe-place': {
+        this.revisionStats();
+        const place = world.buildings[command.placeId];
+        invariant(place && world.life?.markets[command.placeId], 'Unknown observable place');
+        invariant(Array.isArray(command.witnessIds) && command.witnessIds.length > 0 && command.witnessIds.length <= 64 && new Set(command.witnessIds).size === command.witnessIds.length, 'An observation requires 1 to 64 distinct witnesses');
+        const open = isPlaceOpen(world, place.id);
+        for (const id of command.witnessIds) {
+          invariant(this.host.isUrbanResident?.(id) ?? isUrbanResident(world, id), 'Nonresident cannot observe an urban place');
+          // Read-only: looking at a shop must not wake workplace or citizen listeners.
+          const physical = this.host.peekActor?.(id) ?? this.host.actor(id), citizen = world.citizens[id] ? physical as Citizen : undefined;
+          invariant(!citizen || citizen.alive, 'A witness must be alive');
+          invariant(physical.position.regionId === place.position.regionId && Math.hypot(physical.position.x - place.position.x, physical.position.y - place.position.y) <= this.state.settings.interactionRadius, 'Witness cannot see this place');
+          invariant(!world.life.activeActions[id] && !(this.host.isTravelling?.(id) ?? isInTransit(world, id))
+            && !(citizen && citizen.activity.kind === 'sleeping' && citizen.activity.until > world.time), 'Witness is not able to observe');
+          this.revise(this.record(id), { placeId: place.id, open, observedAt: world.time, receivedAt: world.time, witnessId: id, sourceId: id, hops: 0, confidence: 1 });
+        }
         break;
       }
       case 'social.bond': {
@@ -206,6 +273,7 @@ export class SocietyDraft {
     for (const [id, bond] of this.bonds) state.bonds[id] = bond;
     for (const [key, value] of this.stats) state.stats[key] = value;
     if (this.nextSequence !== undefined) state.nextEncounterSequence = this.nextSequence;
+    if (this.revision) state.beliefRevision = this.revision;
   }
 }
 export function societyResources(command: SocietyCommand): string[] {
@@ -215,6 +283,7 @@ export function societyResources(command: SocietyCommand): string[] {
     case 'social.encounter': return ['social:sequence', `social:actor:${command.a}`, `social:actor:${command.b}`];
     case 'social.discover-job': return [`social:actor:${command.actorId}`, `social:fact:${jobFactId(command.workplaceId, command.roleId)}`];
     case 'social.fact': return [`social:fact:${command.fact.id}`, ...command.witnessIds.map(id => `social:actor:${id}`)];
+    case 'social.observe-place': return command.witnessIds.map(id => `social:actor:${id}`);
     case 'social.bond': return [`social:bond:${command.bond.id}`, `social:actor:${command.bond.a}`, `social:actor:${command.bond.b}`];
   }
 }

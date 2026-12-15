@@ -113,13 +113,14 @@ export class ColdHistoryStore {
   async validate(world: ColdWorld): Promise<void> {
     assertColdHistoryIntegrity(world);
     const count = logicalTransactionCount(world), seenOrdinals = new Set<number>(), seenIds = new Set<string>();
-    const accept = (ordinal: number, transaction: Transaction) => {
+    const accept = (ordinal: number, transaction: Transaction, knownHot = false) => {
       need(nonnegative(ordinal) && ordinal < count && !seenOrdinals.has(ordinal), 'Duplicate/out-of-range cold transaction ordinal'); seenOrdinals.add(ordinal);
-      this.transaction(transaction, world);
+      this.transaction(transaction, world, knownHot);
       need(!seenIds.has(transaction.id), 'Duplicate cold/hot transaction ID'); seenIds.add(transaction.id);
     };
     for (const segment of world.coldHistory?.segments ?? []) for (const record of await this.records(segment)) accept(record.ordinal, record.transaction);
-    for (let index = 0; index < world.transactions.length; index++) accept(ordinalAt(world, index), world.transactions[index]!);
+    // Hot entries are already members of the live ledger: searching it again per player entry is quadratic.
+    for (let index = 0; index < world.transactions.length; index++) accept(ordinalAt(world, index), world.transactions[index]!, true);
     need(seenOrdinals.size === count, 'Cold history has an ordinal gap');
   }
   /** Offset addresses the complete original ledger, not only its operational tail. */

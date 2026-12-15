@@ -148,6 +148,21 @@ describe('persistent character development', () => {
     expect(serializeSave(loaded.save())).toBe(serializeSave(h.save()));
     expect(h.bus.errors).toEqual([]); expect(loaded.bus.errors).toEqual([]);
   });
+  it('resumes a partly decayed skill after reload and leaves an earlier snapshot detached', () => {
+    const h = harness(); const practicedAt = h.world.time;
+    h.record('practice', 'study', { minutes: 500 }); h.advance(0); h.advance(9 * DAY);
+    const held = h.save(), bytes = serializeSave(held);
+    const loaded = harness(parseSave(bytes));
+    for (const x of [h, loaded]) expect(x.engine.skill('player', 'study')).toMatchObject({ xp: 480, nextDecayAt: practicedAt + 10 * DAY });
+    h.advance(3 * DAY);
+    expect(loaded.engine.skill('player', 'study').xp).toBe(480);
+    loaded.advance(3 * DAY);
+    expect(h.engine.skill('player', 'study')).toMatchObject({ xp: 450, nextDecayAt: practicedAt + 13 * DAY });
+    expect(serializeSave(loaded.save())).toBe(serializeSave(h.save()));
+    expect(serializeSave(held)).toBe(bytes);
+    assertWorldIntegrity(h.world); assertWorldIntegrity(loaded.world);
+    expect(h.bus.errors).toEqual([]); expect(loaded.bus.errors).toEqual([]);
+  });
   it('produces the same final save regardless of time-advance chunk sizes', () => {
     const a = harness(); a.record('practice', 'study', { minutes: 1000 }); a.advance(0);
     const b = harness(parseSave(serializeSave(a.save())));
