@@ -43,6 +43,7 @@ import { ActionSequencePlanner, type ActionSequenceOptions } from './actions/seq
 import { SpaceEngine, defaultSpaceLayout, type SpaceExitResult, type SpaceLayoutOptions, type SpaceResult } from './spaces';
 import { initializeWater, enableMachineWear, enableBeliefRevision, FORESTRY, initializeSpaces, initializeHouseholds, initializeOrganizations, initializeServices, initializeCare, type HouseholdCommand, type OrganizationCommand } from '@blackwater/core';
 import { LifeCycleEngine, initializeLifeCycle } from './lifecycle';
+import { isSimulationPresetId, presetFidelityOptions, simulationPreset, type SimulationPresetId } from './preset';
 import { CareEngine, type CareResult } from './care';
 import { ServiceEngine, defaultServiceDefinitions, type ServiceOptions, type ServiceRequest, type ServiceResult } from './services';
 
@@ -53,6 +54,8 @@ export function isSimulationWorkload(value: unknown): value is SimulationWorkloa
   return typeof value === 'string' && Object.hasOwn(workloadRank, value);
 }
 export interface SimulationOptions {
+  /** 17.1 opt-in preset: fixes fidelity for a new world (a conflicting explicit workload throws) and supplies default resource hints. */
+  preset?: SimulationPresetId;
   /** 15.8: only new scenarios can opt in; saves keep their existing finite allocation. */
   water?: true; deliberateActionQueue?: true; recovery?: boolean; causal?: CausalTurnOptions; memoryBudget?: MemoryBudgetOptions; seed?: string; population?: number; creation?: CreationOptions; workload?: SimulationWorkload; brainDistances?: { individual: number; batch: number; hysteresis: number }; actionPlanningLimit?: number; actionPlanCache?: ActionPlanCache; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Phase 15.0 opt-in logical spaces (requires a workload with persistent mobility). */
@@ -67,7 +70,10 @@ export interface SimulationOptions {
   machineWear?: true;
   /** Phase 15.7 opt-in revisable shop beliefs (requires phase04 or newer). */
   beliefRevision?: true }
-export interface SimulationRestoreOptions { recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
+export interface SimulationRestoreOptions {
+  /** 17.1: supplies resource hints only; the loaded save keeps its own fidelity. */
+  preset?: SimulationPresetId;
+recovery?: boolean; workload?: SimulationWorkload; memoryBudget?: MemoryBudgetOptions; causal?: CausalTurnOptions; actionPlanCache?: ActionPlanCache; actionPlanningLimit?: number; actionSequence?: ActionSequenceOptions; personRouteMemo?: PersonRouteMemo;
   /** Explicitly adds logical spaces to a save that has none; saves that already have them keep theirs. */
   spaces?: true | SpaceLayoutOptions; households?: true;
   /** Explicitly adds an empty life cycle to a save that has none; saves that already have one keep it. */
@@ -84,6 +90,26 @@ function enableServices(world: WorldState, option: true | ServiceOptions): void 
 function enableSpaces(world: WorldState, option: true | SpaceLayoutOptions): void {
   if (!world.mobility) throw new Error('Logical spaces require a workload with persistent mobility (phase06 or newer).');
   initializeSpaces(world, defaultSpaceLayout(world, option === true ? {} : option));
+}
+function applyCreatePreset(options: SimulationOptions): SimulationOptions {
+  if (!isSimulationPresetId(options.preset)) throw new Error(`Unsupported simulation preset: ${String(options.preset)}`);
+  const preset = simulationPreset(options.preset), fidelity = presetFidelityOptions(preset);
+  if (options.workload !== undefined && options.workload !== fidelity.workload) throw new Error(`Preset ${preset.id} fixes workload ${fidelity.workload}.`);
+  const { preset: _preset, ...rest } = options;
+  // An explicitly undefined option counts as omitted, so it cannot erase the preset's value.
+  for (const key of Object.keys(rest) as (keyof typeof rest)[]) if (rest[key] === undefined) delete rest[key];
+  return { ...fidelity, ...rest, workload: fidelity.workload, memoryBudget: presetMemoryBudget(preset, options.memoryBudget) };
+}
+function applyRestorePreset(options: SimulationRestoreOptions): SimulationRestoreOptions {
+  if (!isSimulationPresetId(options.preset)) throw new Error(`Unsupported simulation preset: ${String(options.preset)}`);
+  const { preset: _preset, ...rest } = options;
+  return { ...rest, memoryBudget: presetMemoryBudget(simulationPreset(options.preset), options.memoryBudget) };
+}
+/** Caller-defined budget fields win; omitted or undefined ones take the preset default. */
+function presetMemoryBudget(preset: ReturnType<typeof simulationPreset>, given?: MemoryBudgetOptions): MemoryBudgetOptions {
+  const budget: Record<string, unknown> = { ...preset.resources.memoryBudget };
+  if (given) for (const [key, value] of Object.entries(given)) if (value !== undefined) budget[key] = value;
+  return budget as unknown as MemoryBudgetOptions;
 }
 function initializePhase04(world: WorldState, brainDistances?: SimulationOptions['brainDistances']): void {
   initializeSociety(world); initializeAutonomy(world); initializeEcology(world); initializeTransport(world);
@@ -252,7 +278,8 @@ export class Simulation {
     return result.rejected.length ? { ok: false, reason: result.rejected[0]!.reason } : { ok: true };
   }
 
-  static create(options: SimulationOptions = {}): Simulation {
+  static create(requested: SimulationOptions = {}): Simulation {
+    const options = requested.preset === undefined ? requested : applyCreatePreset(requested);
     const workload = options.workload === undefined ? DEFAULT_SIMULATION_WORKLOAD : options.workload;
     if (!isSimulationWorkload(workload)) throw new Error(`Unsupported workload: ${String(workload)}`);
     const seed = options.seed ?? 'blackwater-bay';
@@ -295,7 +322,8 @@ export class Simulation {
     return Simulation.restoreOwned(copy,options);
   }
 
-  private static restoreOwned(copy: SaveSnapshot, options: SimulationRestoreOptions, allowCold = false): Simulation {
+  private static restoreOwned(copy: SaveSnapshot, requested: SimulationRestoreOptions, allowCold = false): Simulation {
+    const options = requested.preset === undefined ? requested : applyRestorePreset(requested);
     if ((copy.world.coldHistory || copy.world.warmArchive) && !allowCold) throw new Error('Cold history requires its storage adapter; use fromCheckpoint/fromJournal or a hydrated portable save.');
     validateSave(copy);
     const needsLifeMigration = copy.world.life?.version !== 2;

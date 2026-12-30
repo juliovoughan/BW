@@ -147,8 +147,9 @@ export class WarmArchiveStore {
   async copyTo(world: WarmWorld, target: CheckpointStorage, signal?: AbortSignal): Promise<void> {
     assertWarmArchiveIntegrity(world);
     for (const entry of world.warmArchive?.entries ?? []) for (const ref of entry.segments) {
-      checkAbort(signal); const bytes = await this.bytes(ref); if (target === this.storage) continue;
-      await target.put(`blobs/${ref.hash}`, bytes);
+      // Publication check: durable storage, never the cache, even when the target is the source.
+      checkAbort(signal); const bytes = await this.durableBytes(ref); if (target === this.storage) continue;
+      await target.put(`blobs/${ref.hash}`, new Uint8Array(bytes));
       const stored = await target.read(`blobs/${ref.hash}`, this.maxPageBytes);
       need(stored && stored.byteLength === ref.bytes && await this.digest(stored) === ref.hash, 'Copied warm archive dependency is not recoverable');
     }
@@ -166,13 +167,18 @@ export class WarmArchiveStore {
     need(Array.isArray(value) && value.length === entry.entries && value.every(item => typeof item === 'string'), 'Warm biography content does not match its schema/count');
     return value as string[];
   }
+  private async durableBytes(ref: SegmentReference): Promise<Uint8Array> {
+    need(hashPattern.test(ref.hash) && natural(ref.bytes) && ref.bytes > 0 && ref.bytes <= this.maxPageBytes, 'Warm segment exceeds configured read budget');
+    const bytes = await this.storage.read(`blobs/${ref.hash}`, this.maxPageBytes);
+    need(bytes && bytes.byteLength === ref.bytes && await this.digest(bytes) === ref.hash, 'Missing or corrupt warm archive segment');
+    return bytes;
+  }
   private async bytes(ref: SegmentReference): Promise<Uint8Array> {
     need(hashPattern.test(ref.hash) && natural(ref.bytes) && ref.bytes > 0 && ref.bytes <= this.maxPageBytes, 'Warm segment exceeds configured read budget');
     let bytes = this.cache.get(ref.hash);
     if (bytes) { this.cache.delete(ref.hash); this.cache.set(ref.hash, bytes); }
     else {
-      bytes = await this.storage.read(`blobs/${ref.hash}`, this.maxPageBytes);
-      need(bytes && bytes.byteLength === ref.bytes && await this.digest(bytes) === ref.hash, 'Missing or corrupt warm archive segment');
+      bytes = await this.durableBytes(ref);
       if (bytes.byteLength <= this.cacheLimitBytes) {
         const existing = this.cache.get(ref.hash);
         if (existing) { this.cache.delete(ref.hash); this.cache.set(ref.hash, existing); bytes = existing; }

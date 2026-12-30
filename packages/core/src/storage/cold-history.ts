@@ -9,7 +9,21 @@ export interface ColdHistoryState {
   version: 1; archivedCount: number; logicalCountAtArchive: number; nextIdFloor: number; maxPageBytes: number;
   retainedOrdinals: number[]; segments: ColdTransactionSegment[];
 }
-export interface ColdHistoryOptions { maxPageBytes?: number; pageEntries?: number; cacheBytes?: number }
+/** Optional placement for cached pages outside the JS heap. Never authoritative: the store verifies every returned page
+ * and reads durable storage whenever the backend misses, fails or returns different bytes.
+ * Calls must be applied in the order made and settle in bounded time. `put` receives a private copy, and whatever `get`
+ * returns is copied before it is verified, so a backend cannot change bytes the store has already checked.
+ */
+export interface ColdPageBackend {
+  /** False means the page was declined (for example over the device budget); nothing is retained. */
+  put(key: string, bytes: Uint8Array): Promise<boolean>;
+  get(key: string): Promise<Uint8Array | undefined>;
+  delete(key: string): Promise<void>;
+  clear(): Promise<void>;
+}
+export interface ColdCacheStats { hits: number; misses: number; stored: number; declined: number; evictions: number; rejected: number; backendErrors: number }
+/** `cacheBytes` is the LRU capacity, in host memory by default or in `pageBackend` when one is given. */
+export interface ColdHistoryOptions { maxPageBytes?: number; pageEntries?: number; cacheBytes?: number; pageBackend?: ColdPageBackend }
 export interface ColdArchiveOptions { keepRecent?: number; beforeAt?: number; signal?: AbortSignal }
 export interface ColdArchiveResult { archivedTransactions: number; retainedTransactions: number; totalArchivedTransactions: number; logicalTransactions: number; writtenSegments: number; segmentBytes: number }
 export interface ColdArchivePlan extends ColdArchiveResult { readonly epoch: Readonly<{ time: number; revision: number; nextId: number }> }
@@ -59,14 +73,29 @@ export function applyColdArchivePlan(world: ColdWorld, plan: ColdArchivePlan): C
 export class ColdHistoryStore {
   readonly maxPageBytes: number; readonly pageEntries: number; readonly cacheLimitBytes: number;
   private readonly cache = new Map<string, Uint8Array>(); private cachedBytes = 0;
+  private readonly backend: ColdPageBackend | undefined;
+  /** LRU order and sizes of backend pages only; no page bytes are held here. */
+  private readonly offloaded = new Map<string, number>(); private offloadedTotal = 0; private generation = 0;
+  /** Counts `clearCache` calls: a read requested before the latest one must not repopulate the cache. */
+  private clears = 0;
+  /** Settles when the last queued backend read does. It is deliberately void so that no page stays reachable. */
+  private turn: Promise<void> = Promise.resolve();
+  readonly cacheStats: ColdCacheStats = { hits: 0, misses: 0, stored: 0, declined: 0, evictions: 0, rejected: 0, backendErrors: 0 };
   constructor(readonly storage: CheckpointStorage, private readonly digest: ContentDigest = webSha256, options: ColdHistoryOptions = {}) {
     this.maxPageBytes = options.maxPageBytes ?? 262144; this.pageEntries = options.pageEntries ?? 256; this.cacheLimitBytes = options.cacheBytes ?? 0;
     if (!Number.isSafeInteger(this.maxPageBytes) || this.maxPageBytes < 1024 || this.maxPageBytes > 64 * 1024 * 1024) throw new RangeError('Invalid cold history page budget');
     if (!Number.isSafeInteger(this.pageEntries) || this.pageEntries < 1 || this.pageEntries > 100000) throw new RangeError('Invalid cold history entry budget');
     if (!nonnegative(this.cacheLimitBytes)) throw new RangeError('Invalid cold history cache budget');
+    this.backend = options.pageBackend;
   }
+  /** Host-resident page cache bytes; zero when pages are placed in a backend. */
   get cacheBytes(): number { return this.cachedBytes; }
-  clearCache(): void { this.cache.clear(); this.cachedBytes = 0; }
+  get offloadedCacheBytes(): number { return this.offloadedTotal; }
+  /** Drops every cached page. Reads already queued or in flight still return verified bytes but cache nothing. */
+  clearCache(): void {
+    this.clears++; this.cache.clear(); this.cachedBytes = 0;
+    if (this.backend && this.cacheLimitBytes) this.resetOffloaded();
+  }
   async prepare(world: ColdWorld, options: ColdArchiveOptions = {}): Promise<ColdArchivePlan> {
     const keepRecent = options.keepRecent ?? 512, beforeAt = options.beforeAt ?? world.time;
     if (!nonnegative(keepRecent) || !nonnegative(beforeAt)) throw new RangeError('Invalid cold history archive cutoff');
@@ -110,7 +139,8 @@ export class ColdHistoryStore {
     preparedPlans.set(plan, { world, original, length, oldState, transactions: retained, nextState }); return plan;
   }
   /** Validate all external contents once before enabling a restored runtime; pages do not stay parsed in RAM. */
-  async validate(world: ColdWorld): Promise<void> {
+  async validate(world: ColdWorld): Promise<void> { return this.validateAtGeneration(world, this.clears); }
+  private async validateAtGeneration(world: ColdWorld, clears: number): Promise<void> {
     assertColdHistoryIntegrity(world);
     const count = logicalTransactionCount(world), seenOrdinals = new Set<number>(), seenIds = new Set<string>();
     const accept = (ordinal: number, transaction: Transaction, knownHot = false) => {
@@ -118,19 +148,20 @@ export class ColdHistoryStore {
       this.transaction(transaction, world, knownHot);
       need(!seenIds.has(transaction.id), 'Duplicate cold/hot transaction ID'); seenIds.add(transaction.id);
     };
-    for (const segment of world.coldHistory?.segments ?? []) for (const record of await this.records(segment)) accept(record.ordinal, record.transaction);
+    for (const segment of world.coldHistory?.segments ?? []) for (const record of await this.records(segment, clears)) accept(record.ordinal, record.transaction);
     // Hot entries are already members of the live ledger: searching it again per player entry is quadratic.
     for (let index = 0; index < world.transactions.length; index++) accept(ordinalAt(world, index), world.transactions[index]!, true);
     need(seenOrdinals.size === count, 'Cold history has an ordinal gap');
   }
   /** Offset addresses the complete original ledger, not only its operational tail. */
   async page(world: ColdWorld, options: { offset?: number; limit?: number } = {}): Promise<ColdTransactionPage> {
+    const clears = this.clears;
     const offset = options.offset ?? 0, limit = options.limit ?? 100;
     if (!nonnegative(offset) || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new RangeError('Invalid cold ledger page window');
     const view: ColdWorld = { ...world, transactions: world.transactions.slice() }; assertColdHistoryIntegrity(view);
     const total = logicalTransactionCount(view), end = Math.min(total, offset + limit), selected = new Map<number, Transaction>();
     for (const segment of view.coldHistory?.segments ?? []) if (segment.lastOrdinal >= offset && segment.firstOrdinal < end)
-      for (const record of await this.records(segment)) if (record.ordinal >= offset && record.ordinal < end) { need(!selected.has(record.ordinal), 'Overlapping cold ledger pages'); selected.set(record.ordinal, record.transaction); }
+      for (const record of await this.records(segment, clears)) if (record.ordinal >= offset && record.ordinal < end) { need(!selected.has(record.ordinal), 'Overlapping cold ledger pages'); selected.set(record.ordinal, record.transaction); }
     for (let index = 0; index < view.transactions.length; index++) { const ordinal = ordinalAt(view, index); if (ordinal >= offset && ordinal < end) { need(!selected.has(ordinal), 'Overlapping hot/cold ledger'); selected.set(ordinal, structuredClone(view.transactions[index]!)); } }
     const transactions: Transaction[] = [];
     for (let at = offset; at < end; at++) { const transaction = selected.get(at); need(transaction, 'Cold ledger page has a missing ordinal'); transactions.push(transaction); }
@@ -142,6 +173,7 @@ export class ColdHistoryStore {
    * page ranges overlap. The caller must keep the world at an I/O boundary.
    */
   async *streamTransactions(world: ColdWorld, options: { signal?: AbortSignal; windowEntries?: number } = {}): AsyncGenerator<Transaction> {
+    const clears = this.clears;
     const windowEntries = options.windowEntries ?? Math.min(this.pageEntries, 1000);
     if (!Number.isSafeInteger(windowEntries) || windowEntries < 1 || windowEntries > 1000) throw new RangeError('Invalid cold ledger stream window');
     assertColdHistoryIntegrity(world);
@@ -161,7 +193,7 @@ export class ColdHistoryStore {
       for (let at = active.length - 1; at >= 0; at--) if (active[at]!.lastOrdinal < offset) active.splice(at, 1);
       while (nextSegment < segments.length && segments[nextSegment]!.firstOrdinal < end) active.push(segments[nextSegment++]!);
       for (const segment of active) {
-        unchanged(); const records = await this.records(segment); unchanged();
+        unchanged(); const records = await this.records(segment, clears); unchanged();
         for (const record of records) if (record.ordinal >= offset && record.ordinal < end) {
           need(!selected.has(record.ordinal), 'Overlapping cold ledger stream pages'); this.transaction(record.transaction, world);
           selected.set(record.ordinal, record.transaction);
@@ -182,19 +214,22 @@ export class ColdHistoryStore {
   }
   /** A portable detached JSON save deliberately restores all ledger data, leaving the active world cold. */
   async hydrateSnapshot(snapshot: SaveSnapshot): Promise<SaveSnapshot> {
+    const clears = this.clears;
     const copy = structuredClone(snapshot), world: ColdWorld = copy.world;
-    await this.validate(world);
+    await this.validateAtGeneration(world, clears);
     if (!world.coldHistory) return copy;
     const transactions = new Array<Transaction>(logicalTransactionCount(world));
-    for (const segment of world.coldHistory.segments) for (const record of await this.records(segment)) transactions[record.ordinal] = record.transaction;
+    for (const segment of world.coldHistory.segments) for (const record of await this.records(segment, clears)) transactions[record.ordinal] = record.transaction;
     for (let index = 0; index < world.transactions.length; index++) transactions[ordinalAt(world, index)] = world.transactions[index]!;
     world.transactions = transactions; delete world.coldHistory; return copy;
   }
-  /** A checkpoint/journal on another adapter must carry its cold dependencies too. */
+  /** Run before publishing a checkpoint or journal. Every dependency is read from durable storage, never from a cache,
+   * even when the target is the source; another adapter then receives it and is read back.
+   */
   async copyTo(world: ColdWorld, target: CheckpointStorage): Promise<void> {
     for (const segment of world.coldHistory?.segments ?? []) {
-      const bytes = await this.bytes(segment); if (target === this.storage) continue;
-      await target.put(`blobs/${segment.hash}`, bytes.slice());
+      const bytes = await this.durableBytes(segment); if (target === this.storage) continue;
+      await target.put(`blobs/${segment.hash}`, new Uint8Array(bytes));
       const written = await target.read(`blobs/${segment.hash}`, this.maxPageBytes);
       need(written && written.byteLength === segment.bytes && await this.digest(written) === segment.hash, 'Copied cold history dependency is not recoverable');
     }
@@ -204,32 +239,85 @@ export class ColdHistoryStore {
       && Number.isSafeInteger(value.amountCents) && value.amountCents > 0 && typeof value.reason === 'string', 'Invalid archived financial transaction');
     need(knownHot || value.from !== world.player.accountId && value.to !== world.player.accountId || world.transactions.some(t => t.id === value.id), 'Player challenge transaction was incorrectly moved to cold storage');
   }
-  private async records(segment: ColdTransactionSegment): Promise<ColdRecord[]> {
+  private async records(segment: ColdTransactionSegment, clears: number): Promise<ColdRecord[]> {
     let page: ColdPage;
-    try { page = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await this.bytes(segment))) as ColdPage; }
+    try { page = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await this.bytes(segment, clears))) as ColdPage; }
     catch (error) { if (error instanceof CheckpointCorruption) throw error; throw new CheckpointCorruption('Invalid cold history JSON'); }
     need(page?.format === 'blackwater-cold-transactions' && page.version === 1 && Array.isArray(page.records) && page.records.length === segment.count, 'Cold history page schema/count mismatch');
     let previous = -1;
     for (const record of page.records) { need(record && nonnegative(record.ordinal) && record.ordinal > previous, 'Cold page ordinals are not strictly ordered'); previous = record.ordinal; }
     need(page.records[0]?.ordinal === segment.firstOrdinal && page.records.at(-1)?.ordinal === segment.lastOrdinal, 'Cold history page ordinal range mismatch'); return page.records;
   }
-  private async bytes(segment: SegmentReference): Promise<Uint8Array> {
+  private async bytes(segment: SegmentReference, clears: number): Promise<Uint8Array> {
     need(hashPattern.test(segment.hash) && nonnegative(segment.bytes) && segment.bytes > 0 && segment.bytes <= this.maxPageBytes, 'Cold page exceeds configured read budget');
+    if (clears !== this.clears) return this.durableBytes(segment);
+    if (this.backend && this.cacheLimitBytes) {
+      // One lookup at a time keeps the index and the backend's contents in step.
+      const result = this.turn.then(() => this.offloadedBytes(segment, clears));
+      this.turn = result.then(() => undefined, () => undefined);
+      return result;
+    }
     let bytes = this.cache.get(segment.hash);
-    if (bytes) { this.cache.delete(segment.hash); this.cache.set(segment.hash, bytes); }
+    if (bytes) { this.cacheStats.hits++; this.cache.delete(segment.hash); this.cache.set(segment.hash, bytes); }
     else {
-      bytes = await this.storage.read(`blobs/${segment.hash}`, this.maxPageBytes);
-      need(bytes && bytes.byteLength === segment.bytes && await this.digest(bytes) === segment.hash, 'Missing or corrupt cold history page');
-      if (bytes.byteLength <= this.cacheLimitBytes) {
+      this.cacheStats.misses++;
+      bytes = await this.durableBytes(segment);
+      if (bytes.byteLength <= this.cacheLimitBytes && clears === this.clears) {
         // Another read can populate this hash while storage/digest awaits yield.
         const existing = this.cache.get(segment.hash);
         if (existing) { this.cache.delete(segment.hash); this.cache.set(segment.hash, existing); bytes = existing; }
         else {
-          while (this.cachedBytes + bytes.byteLength > this.cacheLimitBytes) { const key = this.cache.keys().next().value!; this.cachedBytes -= this.cache.get(key)!.byteLength; this.cache.delete(key); }
-          this.cache.set(segment.hash, bytes); this.cachedBytes += bytes.byteLength;
+          while (this.cachedBytes + bytes.byteLength > this.cacheLimitBytes) { const key = this.cache.keys().next().value!; this.cachedBytes -= this.cache.get(key)!.byteLength; this.cache.delete(key); this.cacheStats.evictions++; }
+          this.cache.set(segment.hash, bytes); this.cachedBytes += bytes.byteLength; this.cacheStats.stored++;
         }
       }
     }
     need(bytes.byteLength === segment.bytes, 'Cold history cached page length differs'); return bytes;
+  }
+  private async durableBytes(segment: SegmentReference): Promise<Uint8Array> {
+    need(hashPattern.test(segment.hash) && nonnegative(segment.bytes) && segment.bytes > 0 && segment.bytes <= this.maxPageBytes, 'Cold page exceeds configured read budget');
+    const bytes = await this.storage.read(`blobs/${segment.hash}`, this.maxPageBytes);
+    need(bytes && bytes.byteLength === segment.bytes && await this.digest(bytes) === segment.hash, 'Missing or corrupt cold history page');
+    return bytes;
+  }
+  private async offloadedBytes(segment: SegmentReference, clears: number): Promise<Uint8Array> {
+    if (clears !== this.clears) return this.durableBytes(segment);
+    const backend = this.backend!, key = segment.hash;
+    let generation = this.generation;
+    const size = this.offloaded.get(key);
+    if (size !== undefined) {
+      try {
+        const held = await backend.get(key);
+        // A real copy (Buffer.slice is only a view): the backend keeps no handle on what gets verified and returned.
+        const cached = held && held.byteLength === segment.bytes ? new Uint8Array(held) : undefined;
+        if (cached && await this.digest(cached) === key) {
+          if (generation === this.generation) { this.offloaded.delete(key); this.offloaded.set(key, size); }
+          this.cacheStats.hits++; return cached;
+        }
+        this.cacheStats.rejected++;
+        if (generation === this.generation) { this.forget(key); await backend.delete(key); }
+      } catch { this.failed(); generation = this.generation; }
+    }
+    this.cacheStats.misses++;
+    const bytes = await this.durableBytes(segment);
+    const stale = () => generation !== this.generation || clears !== this.clears;
+    if (bytes.byteLength > this.cacheLimitBytes || stale()) return bytes;
+    try {
+      while (this.offloadedTotal + bytes.byteLength > this.cacheLimitBytes) {
+        const oldest = this.offloaded.keys().next().value!; this.forget(oldest); this.cacheStats.evictions++; await backend.delete(oldest);
+      }
+      if (stale()) return bytes;
+      if (!await backend.put(key, new Uint8Array(bytes))) this.cacheStats.declined++;
+      // A clear issued while the put was pending is applied after it by the ordered backend.
+      else if (!stale()) { this.offloaded.set(key, bytes.byteLength); this.offloadedTotal += bytes.byteLength; this.cacheStats.stored++; }
+    } catch { this.failed(); }
+    return bytes;
+  }
+  private forget(key: string): void { this.offloadedTotal -= this.offloaded.get(key) ?? 0; this.offloaded.delete(key); }
+  /** A timeout, reset or lost device invalidates everything the backend was holding. */
+  private failed(): void { this.cacheStats.backendErrors++; this.resetOffloaded(); }
+  private resetOffloaded(): void {
+    this.offloaded.clear(); this.offloadedTotal = 0; this.generation++;
+    try { void this.backend!.clear().catch(() => undefined); } catch { /* unavailable backend: durable storage remains */ }
   }
 }

@@ -7,6 +7,7 @@ import type { EngineContext } from '../context';
 import { commitDeliberate } from '../actions/deliberate';
 import { employmentRoles } from '../economy/roles';
 import { CitizenSpatialIndex } from '../population/spatial-index';
+import { acceleratable, type ProximityAccelerator } from '../population/proximity-accelerator';
 
 const KIND = 'society.region';
 const taskId = (regionId: string) => `society:${regionId}`;
@@ -38,6 +39,53 @@ export class SocialEngine {
     this.subscriptions.push(bus.on('weather.changed', event => {
       const task = scheduler.getTask(taskId(event.regionId)); if (task && task.dueAt > world.time) scheduler.reschedule(task.id, world.time);
     }));
+  }
+  /**
+   * 17.5 opt-in experiment. Never saved and never changes a result: every citizen still runs the CPU query and its answer is
+   * returned. The accelerator's "alone" claims are checked against it; any inconsistency, error or invalid answer disables
+   * the accelerator for the rest of the run.
+   */
+  setProximityAccelerator(accelerator: ProximityAccelerator | null): void {
+    this.accelerator = accelerator;
+    Object.assign(this.proximity, { disabled: false, reason: '' });
+  }
+  /**
+   * `provedAlone` rows are those the backend claimed empty; each one is re-run on the CPU (`confirmed`), so the CPU result is
+   * always the one used and there is no unchecked path. Nothing is skipped: until a safer policy exists the accelerator can
+   * only add cost, and this measures that cost.
+   */
+  readonly proximity = { batches: 0, rows: 0, provedAlone: 0, confirmed: 0, mismatches: 0, stale: 0, unaccelerated: 0, backendMs: 0, disabled: false, reason: '' };
+  private accelerator: ProximityAccelerator | null = null;
+  private disableProximity(reason: string): void { this.accelerator = null; this.proximity.disabled = true; this.proximity.reason = reason; }
+  private proximityBatch(snapshot: { version: number; xs: Float64Array; ys: Float64Array }, radius: number): { version: number; counts: Uint32Array; xs: Float64Array; ys: Float64Array } | null {
+    const accelerator = this.accelerator, n = snapshot.xs.length;
+    if (!accelerator) return null;
+    if (n < accelerator.minBatch || n > accelerator.maxBatch) { this.proximity.unaccelerated++; return null; }
+    if (!acceleratable(snapshot.xs, snapshot.ys, radius)) { this.proximity.unaccelerated++; return null; }
+    const started = performance.now();
+    let counts: Uint32Array | null = null;
+    try { counts = accelerator.boxCounts(Float32Array.from(snapshot.xs), Float32Array.from(snapshot.ys), radius); }
+    catch { this.disableProximity('backend-error'); return null; }
+    this.proximity.backendMs += performance.now() - started;
+    if (!counts || counts.length !== n) { this.disableProximity('invalid-result'); return null; }
+    // Every point is inside its own box, so each count is at least 1 and at most n. Anything else is a broken answer.
+    for (let i = 0; i < n; i++) if (!(counts[i]! >= 1 && counts[i]! <= n)) { this.disableProximity('invalid-result'); return null; }
+    this.proximity.batches++; this.proximity.rows += n;
+    return { version: snapshot.version, counts, xs: snapshot.xs, ys: snapshot.ys };
+  }
+  private acceleratedQuery(batch: { version: number; counts: Uint32Array; xs: Float64Array; ys: Float64Array }, row: number,
+    position: { x: number; y: number; regionId: string }, radius: number, id: string, regionId: string): string[] {
+    // The CPU answer is authoritative and is always the one returned.
+    const real = this.index.query(position, radius, 12, id, 64), examined = this.index.lastQueryExamined;
+    if (batch.version !== this.index.version) { this.proximity.stale++; return real; }
+    if (position.regionId !== regionId || batch.xs[row] !== position.x || batch.ys[row] !== position.y || batch.counts[row] !== 1) return real;
+    // The backend claims this citizen is alone: check the claim and the empty-result reproduction against the CPU result.
+    this.proximity.provedAlone++;
+    const reproduced = this.index.skipQuery(position, radius, 12, 64), reproducedExamined = this.index.lastQueryExamined;
+    this.index.lastQueryExamined = examined;
+    this.proximity.confirmed++;
+    if (real.length || reproduced.length || reproducedExamined !== examined) { this.proximity.mismatches++; this.disableProximity('verification-mismatch'); }
+    return real;
   }
   dispose(): void { for (const unsubscribe of this.subscriptions.splice(0)) unsubscribe(); this.installed = false; }
 
@@ -199,10 +247,13 @@ export class SocialEngine {
     const region = world.regions[task.payload]!;
     if (region.weather.condition === 'storm' || region.flood >= 0.6 || region.fire >= 0.25) return { nextAt: Math.max(world.time + 1, Math.min(world.time + 120, region.weather.stormUntil > world.time ? region.weather.stormUntil : world.time + 120)) };
     this.metrics.scans++;
-    const ids = this.index.regionIds(task.payload), used = new Set<string>();
-    let completed = 0, earliest = Infinity;
+    const snapshot = this.accelerator ? this.index.regionSnapshot(task.payload) : null;
+    const ids = snapshot?.ids ?? this.index.regionIds(task.payload), used = new Set<string>();
+    const batch = snapshot ? this.proximityBatch(snapshot, state.settings.interactionRadius) : null;
+    let completed = 0, earliest = Infinity, row = -1;
     if (state.beliefRevision) this.observeRegion(task.payload, ids);
     for (const id of ids) {
+      row++;
       if (used.has(id)) continue;
       const actor = this.actor(id), citizen = world.citizens[id]!;
       if (!this.eligible(id)) {
@@ -211,7 +262,8 @@ export class SocialEngine {
         else if (citizen.activity.until > world.time) earliest = Math.min(earliest, citizen.activity.until);
         continue;
       }
-      const candidates = this.index.query(citizen.position, state.settings.interactionRadius, 12, id, 64);
+      const candidates = batch && this.accelerator ? this.acceleratedQuery(batch, row, citizen.position, state.settings.interactionRadius, id, task.payload)
+        : this.index.query(citizen.position, state.settings.interactionRadius, 12, id, 64);
       this.metrics.examined += this.index.lastQueryExamined;
       candidates.sort((a, b) => (actor.contacts[b]?.trust ?? 0) - (actor.contacts[a]?.trust ?? 0) || (a < b ? -1 : a > b ? 1 : 0));
       const otherId = candidates.find(candidate => !used.has(candidate) && this.eligible(candidate) && this.acceptsContact(id, candidate) && this.acceptsContact(candidate, id) && (actor.contacts[candidate]?.rivalry ?? 0) < 80);
