@@ -22,7 +22,9 @@ export interface ColdPageBackend {
   clear(): Promise<void>;
 }
 /** A backend that also decides placement. It tells its ordinary choices apart from a refusal, a lost page or bad bytes.
- * Every ColdPageBackend is one that always wants the page. */
+ * Every ColdPageBackend is one that always wants the page.
+ * A page from `get` that fails verification is followed by `delete` of the same key before the next lookup, even if a clear
+ * came in between: that is how a backend learns that it returned bad bytes. */
 export interface PlacingPageBackend extends Omit<ColdPageBackend, 'get' | 'put'> {
   /** Asked after a disk read and before anything is evicted for the page. False: it stays on disk only and `put` is not called. */
   admit?(key: string, bytes: number): Promise<boolean>;
@@ -31,6 +33,9 @@ export interface PlacingPageBackend extends Omit<ColdPageBackend, 'get' | 'put'>
   /** 'bypass': the page is still held, but durable storage is to be read this time.
    * 'released': the backend itself no longer holds the page. Undefined is a held page that is missing without explanation. */
   get(key: string): Promise<Uint8Array | 'bypass' | 'released' | undefined>;
+  /** Announces the durable read that belongs to this lookup, right before it. Every other read of the same storage (copies,
+   * archive checks, reads requested before a clear) is none of the backend's business. */
+  reading?(key: string): void;
 }
 /** `hits` + `misses` are all lookups; a bypassed, released or rejected page is also a miss, because durable storage was read. */
 export interface ColdCacheStats {
@@ -323,11 +328,15 @@ export class ColdHistoryStore {
           const cached = held && held.byteLength === segment.bytes ? new Uint8Array(held) : undefined;
           if (cached && await this.digest(cached) === key) { touch(); this.cacheStats.hits++; return cached; }
           this.cacheStats.rejected++;
-          if (generation === this.generation) { this.forget(key); await backend.delete(key); }
+          if (generation === this.generation) this.forget(key);
+          // Not only while the index still knows the page: after a clear the backend must hear of the bad bytes too. Lookups
+          // run one at a time, so no newer copy can have been stored since.
+          await backend.delete(key);
         }
       } catch { this.failed(); generation = this.generation; }
     }
     this.cacheStats.misses++;
+    try { backend.reading?.(key); } catch { /* serves a measurement only, so it must not cost the durable read */ }
     const bytes = await this.durableBytes(segment);
     const stale = () => generation !== this.generation || clears !== this.clears;
     // A bypassed page is still held, so there is nothing to store.

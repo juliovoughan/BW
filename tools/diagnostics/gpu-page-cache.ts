@@ -13,7 +13,10 @@ export const maxGpuPageBytes = 8 * 1024 * 1024;
 export const maxGpuCacheBytes = 256 * 1024 * 1024;
 const requestTimeoutMs = 5_000;
 const readyTimeoutMs = 20_000;
+/** How long each step of ending the helper may take: end of input, then SIGTERM, then SIGKILL. */
 const closeTimeoutMs = 2_000;
+/** A closed input can mean that the helper is just exiting by itself, so its own exit code gets this long to arrive. */
+const exitGraceMs = 500;
 /** The helper kills itself after this, so an abandoned process cannot hold memory indefinitely. */
 const helperLifetimeMs = 20 * 60_000;
 /** Exit codes gpu-d3d11.cs uses for a planned end under a managed lifetime: idle for too long, or its total time is up. */
@@ -42,7 +45,10 @@ export interface GpuPageCache extends ColdPageBackend {
   caps(): Promise<Record<string, unknown>>;
   /** After a failed call: true if the helper had ended because its agreed lifetime was over, false for any other reason. */
   expired(): Promise<boolean>;
-  /** Ends the helper, which releases every buffer and the device. Safe to call more than once. */
+  /**
+   * Ends the helper, which releases every buffer and the device. Safe to call more than once. Resolves only once the process
+   * is gone. Rejects, in bounded time, if that could not be confirmed: then nothing may be started in its place.
+   */
   close(): Promise<void>;
 }
 
@@ -74,7 +80,8 @@ const shapes = {
   caps: (r: Reply) => hasKeys(r, 'api', 'kind', 'adapterId', 'vendorId', 'unifiedMemory', 'doubles', 'maxBufferBytes', 'completion'),
 };
 
-export interface HelperProcess { executable: string; args: string[]; cwd?: string; timeoutMs?: number; onExit?(): void }
+/** `onExit` runs once, and only when the process is certainly gone. */
+export interface HelperProcess { executable: string; args: string[]; cwd?: string; timeoutMs?: number; closeTimeoutMs?: number; onExit?(): void }
 
 /** Line protocol over a child process. Requests run strictly one at a time, in call order. */
 export function pageCacheProcess(options: HelperProcess): GpuPageCache & { readonly pendingReplyChars: number } {
@@ -83,30 +90,57 @@ export function pageCacheProcess(options: HelperProcess): GpuPageCache & { reado
   let waiting: { resolve(line: string): void; reject(error: Error): void } | null = null;
   // Void on purpose: a settled queue must not keep the last reply (a whole page) reachable.
   let queue: Promise<void> = Promise.resolve();
-  const fail = (reason: string) => {
+  /** Nothing is accepted from the helper any more. */
+  const abandon = (reason: string) => {
     failure ||= reason;
     chunks = []; length = 0;
     waiting?.reject(new Error(`GPU page cache failed: ${failure}`));
     waiting = null;
-    child.kill();
   };
+  const kill = (signal: 'SIGTERM' | 'SIGKILL') => { try { child.kill(signal); } catch { /* endsWithin() finds out whether it worked */ } };
   // The helper also ends when its input closes; this covers an ordinary exit of the parent that skipped close().
-  const reap = () => { child.kill(); };
+  const reap = () => kill('SIGKILL');
   process.once('exit', reap);
-  let plannedEnd = false;
-  const exited = new Promise<void>(resolve => {
-    let finished = false; // a failed spawn reports both `error` and `close`
-    const done = () => {
-      if (finished) return;
-      finished = true;
-      process.off('exit', reap);
-      try { options.onExit?.(); } finally { resolve(); }
-    };
-    child.once('error', error => { fail(error.message); done(); });
-    // The code is the helper's own only if it ended by itself: a kill() from here reports a signal instead.
-    child.once('close', code => { plannedEnd = !closing && plannedExitCodes.includes(code); fail(closing ? 'closed' : plannedEnd ? 'helper lifetime over' : 'helper exited'); done(); });
+
+  let over = false, resolveExited: () => void = () => undefined;
+  const exited = new Promise<void>(resolve => { resolveExited = resolve; });
+  const done = () => {
+    if (over) return; // a failed spawn reports both `error` and `close`
+    over = true;
+    process.off('exit', reap);
+    try { options.onExit?.(); } finally { resolveExited(); }
+  };
+  const endsWithin = (ms: number): Promise<boolean> => over ? Promise.resolve(true) : new Promise(resolve => {
+    const timer = setTimeout(() => resolve(over), ms);
+    void exited.then(() => { clearTimeout(timer); resolve(true); });
   });
-  child.stdin.on('error', error => fail(error.message));
+  const stepMs = options.closeTimeoutMs ?? closeTimeoutMs;
+  let ending: Promise<boolean> | null = null;
+  /**
+   * Ends the process by force, once. False: its end could not be confirmed, so it must be treated as alive.
+   * POSIX: SIGTERM can be ignored, SIGKILL cannot, but a process stuck inside the kernel outlives both for a while.
+   * Windows: Node ends the process unconditionally for either signal, so the second one is only another attempt. The request
+   * can be refused or, with a thread stuck in a driver, take effect much later. So the last deadline is needed on both.
+   */
+  const terminate = (graceMs = 0): Promise<boolean> => ending ??= (async () => {
+    if (graceMs && await endsWithin(graceMs)) return true;
+    for (const signal of ['SIGTERM', 'SIGKILL'] as const) { kill(signal); if (await endsWithin(stepMs)) return true; }
+    // `close` also waits for the pipes, which something else may have inherited. The exit status alone is certain.
+    const gone = child.exitCode !== null || child.signalCode !== null;
+    // Neither the pipes nor the process may keep this program alive. If it does end later, onExit still runs.
+    child.stdin.destroy(); child.stdout.destroy(); child.unref();
+    if (gone) done();
+    return gone;
+  })();
+  const fail = (reason: string) => { abandon(reason); void terminate(); };
+
+  let plannedEnd = false;
+  // Also emitted when a kill() is refused, and then the process still exists. Only without an id was there never one.
+  child.on('error', error => { abandon(error.message); if (child.pid === undefined) done(); });
+  // The code is the helper's own only if it ended by itself: a kill() from here reports a signal instead.
+  child.once('exit', code => { plannedEnd = !closing && plannedExitCodes.includes(code); });
+  child.once('close', () => { abandon(closing ? 'closed' : plannedEnd ? 'helper lifetime over' : 'helper exited'); done(); });
+  child.stdin.on('error', error => { abandon(error.message); void terminate(exitGraceMs); });
   child.stdout.setEncoding('ascii');
   child.stdout.on('data', (chunk: string) => {
     if (failure) return;
@@ -126,6 +160,7 @@ export function pageCacheProcess(options: HelperProcess): GpuPageCache & { reado
   });
   // The first request also pays process start and device creation.
   let first = true;
+  let closed: Promise<void> | null = null;
   const ask = <T>(shape: keyof typeof shapes, line: () => string): Promise<T> => {
     const result = queue.then(async () => {
       const timeoutMs = options.timeoutMs ?? (first ? readyTimeoutMs : requestTimeoutMs);
@@ -167,24 +202,25 @@ export function pageCacheProcess(options: HelperProcess): GpuPageCache & { reado
     caps: () => ask<Record<string, unknown>>('caps', () => 'caps'),
     async expired() {
       if (!failure) return false;
-      // A write can fail before the exit is reported, so the exit code decides. fail() has already ended the process.
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      await Promise.race([exited, new Promise<void>(resolve => { timer = setTimeout(resolve, closeTimeoutMs); })]);
-      clearTimeout(timer);
+      // A write can fail before the exit is reported, so the exit code decides. The process is already being ended. An exit
+      // that is not reported in time counts as a fault, because only a planned end allows another start.
+      await endsWithin(closeTimeoutMs);
       return plannedEnd;
     },
-    async close() {
-      if (!closing) {
-        await queue;
-        closing = true;
-        chunks = []; length = 0;
-        child.stdin.end(); // end of input: the helper releases its buffers and exits
-      }
-      const timer = setTimeout(() => child.kill(), closeTimeoutMs);
-      await exited; clearTimeout(timer);
-    },
+    close: () => closed ??= (async () => {
+      await queue;
+      closing = true;
+      chunks = []; length = 0;
+      child.stdin.end(); // end of input: the helper releases its buffers and exits
+      if (ending ? await ending : await endsWithin(stepMs) || await terminate()) return;
+      throw new Error('GPU page cache helper could not be confirmed to have ended');
+    })(),
   };
 }
+
+/** Ends a helper that will not be used. Never rejects. */
+export const discardHelper = (cache: GpuPageCache, reason: string): Promise<{ unavailable: string }> =>
+  cache.close().then(() => ({ unavailable: reason }), () => ({ unavailable: 'helper-not-ended' }));
 
 /**
  * Builds the helper and accepts only a discrete hardware adapter that reports this process's own local budget. Without a
@@ -200,9 +236,6 @@ export async function startGpuPageCache(lifetime?: HelperLifetime): Promise<GpuP
     // A one-byte round trip proves eligibility, budget, allocation and readback before anything relies on the cache.
     if (!await cache.put('0', new Uint8Array([175])) || (await cache.get('0'))?.[0] !== 175) throw new Error('probe');
     await cache.delete('0');
-  } catch {
-    await cache.close();
-    return { unavailable: 'adapter-not-eligible-or-helper-failed' };
-  }
+  } catch { return discardHelper(cache, 'adapter-not-eligible-or-helper-failed'); }
   return cache;
 }

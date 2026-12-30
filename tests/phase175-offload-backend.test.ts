@@ -1,7 +1,7 @@
-import { spawnSync } from 'node:child_process';
+import { ChildProcess, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { MemoryCheckpointStorage, serializeSave, type CheckpointStorage } from '@blackwater/core';
+import { MemoryCheckpointStorage, serializeSave, type CheckpointStorage, type ContentDigest } from '@blackwater/core';
 import { createSimulation } from '@blackwater/simulation';
 import { ColdHistoryStore } from '../packages/core/src/storage/cold-history';
 import {
@@ -242,6 +242,43 @@ describe('offload: capabilities', () => {
     await expect(silent.clear()).rejects.toThrow('timeout'); expect(await silent.expired()).toBe(false);
     await silent.close(); expect(process.listenerCount('exit')).toBe(before);
   });
+
+  /** Answers one request, then neither another one nor the end of its input nor, on POSIX, SIGTERM. Windows ends it at the first kill(). */
+  const stubborn = `process.on('SIGTERM',()=>{});setInterval(()=>{},1000);let n=0;
+    process.stdin.on('data',()=>{if(!n++)process.stdout.write('{"cleared":true}'+String.fromCharCode(10))})`;
+
+  it.each(['close', 'timeout'] as const)('ends a helper that ignores every polite request, in bounded time (%s)', async how => {
+    const onExit = vi.fn(), cache = pageCacheProcess({ executable: process.execPath, args: ['-e', stubborn], timeoutMs: how === 'timeout' ? 3000 : 10_000, closeTimeoutMs: 200, onExit });
+    await cache.clear(); // its SIGTERM handler is installed by now
+    if (how === 'timeout') { await expect(cache.clear()).rejects.toThrow('timeout'); expect(cache.failure).toBe('timeout'); }
+    await Promise.all([cache.close(), cache.close()]);
+    expect(onExit).toHaveBeenCalledOnce();
+  }, 20_000);
+
+  it.each<[string, (this: ChildProcess) => boolean]>([
+    ['has no effect yet', () => true],
+    ['is refused', function () { this.emit('error', new Error('kill EPERM')); return false; }],
+  ])('does not call a helper gone when the kill %s', async (_, impotent) => {
+    const onExit = vi.fn(), cache = pageCacheProcess({ executable: process.execPath, args: ['-e', stubborn], timeoutMs: 10_000, closeTimeoutMs: 100, onExit });
+    await cache.clear();
+    const kill = vi.spyOn(ChildProcess.prototype, 'kill').mockImplementation(impotent);
+    let child: ChildProcess | undefined;
+    try {
+      await expect(cache.close()).rejects.toThrow('could not be confirmed');
+      expect(kill.mock.calls.map(([signal]) => signal)).toEqual(['SIGTERM', 'SIGKILL']); expect(onExit).not.toHaveBeenCalled();
+      await expect(cache.clear()).rejects.toThrow(/unavailable/);
+    } finally { child = kill.mock.contexts[0] as ChildProcess | undefined; kill.mockRestore(); child?.kill('SIGKILL'); }
+    await vi.waitFor(() => expect(onExit).toHaveBeenCalledOnce(), { timeout: 5000 }); // it did end later
+  }, 20_000);
+
+  // POSIX only: the stand-in reads and closes its input by descriptor.
+  it.skipIf(process.platform === 'win32')('waits for the exit code of a helper whose input closed before it was gone', async () => {
+    const cache = pageCacheProcess({ executable: process.execPath, timeoutMs: 10_000, args: ['-e', `const fs=require('node:fs');fs.readSync(0,Buffer.alloc(64));fs.closeSync(0);
+      fs.writeSync(1,'{"cleared":true}'+String.fromCharCode(10));setTimeout(()=>process.exit(40),150)`] });
+    await cache.clear(); await expect(cache.clear()).rejects.toThrow();
+    expect(await cache.expired()).toBe(true);
+    await cache.close();
+  });
 });
 
 const capabilities: AdapterCapabilities = { api: 'd3d11', adapterKey: 'a', adapterClass: 'discrete', vendorId: null, sharedMemory: false, maxBufferBytes: 1 << 27,
@@ -252,7 +289,7 @@ type Placement = 'cpu' | 'work' | 'calibrate' | DecisionReason;
 /** Places by a given rule and checks that every GPU decision is closed exactly once. */
 function fakePolicy(options: { mode?: OffloadMode; start?: boolean; place?: (seen: { gpu: number; system: SystemObservation | null }) => Placement } = {}) {
   const mode = options.mode ?? 'maximum', open = new Set<OffloadDecision>();
-  const log = { open, active: false, detached: 0, requests: [] as OffloadRequest[], problems: [] as string[], cpu: [] as number[], gpu: [] as number[], failures: [] as { failure: GpuFailure; lostMs: number }[], unavailable: '', attached: 0, startupMs: -1 };
+  const log = { open, decides: 0, active: false, detached: 0, requests: [] as OffloadRequest[], problems: [] as string[], cpu: [] as number[], gpu: [] as number[], failures: [] as { failure: GpuFailure; lostMs: number }[], unavailable: '', attached: 0, startupMs: -1 };
   let system: SystemObservation | null = null, cpuPending = 0;
   const close = (decision: OffloadDecision) => { if (!open.delete(decision)) log.problems.push('a decision was closed twice or never made'); };
   const policy: OffloadPolicy = {
@@ -262,6 +299,7 @@ function fakePolicy(options: { mode?: OffloadMode; start?: boolean; place?: (see
     forbids() { const place = options.place?.({ gpu: log.gpu.length, system }) ?? 'work'; return place === 'cpu' || place === 'work' || place === 'calibrate' ? null : place; },
     unavailable(reason) { log.unavailable = reason; }, observe(latest) { system = latest; },
     decide(request: OffloadRequest) {
+      log.decides++;
       if (cpuPending) log.problems.push('a CPU decision was not reported');
       const place = options.place?.({ gpu: log.gpu.length, system }) ?? 'work', gpu = place === 'work' || place === 'calibrate';
       const decision: OffloadDecision = { path: gpu ? 'gpu' : 'cpu', purpose: place === 'calibrate' ? 'calibrate' : 'work', strategy: gpu ? 'pooled-full' : null,
@@ -282,7 +320,7 @@ function fakePolicy(options: { mode?: OffloadMode; start?: boolean; place?: (see
 
 /** Real world, real archive; reads cost 10 ms, a device put 4 ms and a device get 1 ms on a fake clock. */
 async function coldWorld(fake: { policy: OffloadPolicy; log?: ReturnType<typeof fakePolicy>['log'] }, device: Partial<PageDevice> = {}, start?: () => Promise<{ unavailable: string }>,
-  more: Partial<Pick<ControlledPageOptions, 'lifetime' | 'maxStarts' | 'observe'>> & { cacheBytes?: number; capabilities?: AdapterCapabilities } = {}) {
+  more: Partial<Pick<ControlledPageOptions, 'lifetime' | 'maxStarts' | 'observe'>> & { cacheBytes?: number; capabilities?: AdapterCapabilities; digest?: ContentDigest } = {}) {
   const s = createSimulation({ population: 20, seed: 'phase175-offload', workload: 'phase05' });
   s.advance(1440, { interruptible: false });
   const original = s.snapshot(), total = original.world.transactions.length, memory = new MemoryCheckpointStorage(), clock = { ms: 0 };
@@ -302,16 +340,16 @@ async function coldWorld(fake: { policy: OffloadPolicy; log?: ReturnType<typeof 
   const controlled = controlledPageBackend({ policy: fake.policy, start: started, now: () => clock.ms,
     observe: more.observe ?? (() => ({ deviceBudgetBytes: 1 << 30, deviceUsageBytes: 0, hostAvailableBytes: 1 << 30, rendererActive: system.rendererActive })),
     ...(more.lifetime ? { lifetime: more.lifetime } : {}), ...(more.maxStarts ? { maxStarts: more.maxStarts } : {}) });
-  const store = new ColdHistoryStore(timedStorage(disk, controlled.onRead, () => clock.ms), nodeSha256, { maxPageBytes: 2048, cacheBytes: more.cacheBytes ?? 1 << 20, pageBackend: controlled });
+  const store = new ColdHistoryStore(timedStorage(disk, controlled.onRead, () => clock.ms), more.digest ?? nodeSha256, { maxPageBytes: 2048, cacheBytes: more.cacheBytes ?? 1 << 20, pageBackend: controlled });
   const sweep = async (times = 1) => {
     for (let i = 0; i < times; i++) for (let offset = 0; offset < total; offset += 5) expect((await store.page(s.world, { offset, limit: 5 })).transactions).toEqual(original.world.transactions.slice(offset, offset + 5));
   };
-  /** Same save as before archiving, every decision closed, and the device released exactly once. */
+  /** Same save as before archiving, exactly one outcome per decision and none without one, and the device released exactly once. */
   const finish = async () => {
     await s.useHistoryStore(store);
     expect(serializeSave(await s.snapshotAsync())).toBe(serializeSave(original));
     await controlled.close(); await controlled.close();
-    if (fake.log) { expect(fake.log.problems).toEqual([]); expect(fake.log.open.size).toBe(0); expect(backend.close).toHaveBeenCalledTimes(fake.log.attached); }
+    if (fake.log) { expect(fake.log.problems).toEqual([]); expect(fake.log.open.size).toBe(0); expect(fake.log.cpu.length + fake.log.gpu.length + fake.log.failures.length).toBe(fake.log.decides); expect(backend.close).toHaveBeenCalledTimes(fake.log.attached); }
     s.dispose();
   };
   return { s, memory, store, sweep, finish, controlled, backend, started, pages, system, clock };
@@ -590,6 +628,98 @@ describe('offload: controlled cold pages (synthetic device, real store)', () => 
     expect(fake.log.unavailable).toBe('device-ended'); expect(fake.log.attached).toBe(1); expect(world.backend.close).toHaveBeenCalledOnce();
     expect(world.controlled.residentBytes()).toBe(0);
     await world.finish();
+  });
+
+  it('reports pages that were never used as lost, not as run, when the device crashes', async () => {
+    let crashed = false;
+    const fake = fakePolicy(), world = await coldWorld(fake, { ended: async () => crashed ? 'failed' : null }, undefined,
+      { observe: () => { if (crashed) throw new Error('helper exited'); return roomy; } });
+    for (const expected of [false, false, true]) { world.controlled.onRead('ab', 3, 10); expect(await world.controlled.admit('ab', 3)).toBe(expected); }
+    expect(await world.controlled.put('ab', new Uint8Array(3))).toBe(true);
+    crashed = true;
+    expect(await world.controlled.get('ab')).toBe('released'); world.controlled.onRead('ab', 3, 10); // the store reads disk instead
+    expect(fake.log.gpu).toEqual([]); expect(fake.log.failures).toEqual([{ failure: 'backend-error', lostMs: 4 }]);
+    expect(fake.log.unavailable).toBe('device-ended'); expect(world.backend.get).not.toHaveBeenCalled();
+    await world.finish();
+  });
+
+  it('starts nothing after a device whose end is uncertain', async () => {
+    const fake = fakePolicy(), world = await coldWorld(fake, {}, undefined, { lifetime });
+    world.backend.close.mockRejectedValue(new Error('not confirmed'));
+    await world.sweep(4); expect(world.controlled.deviceGone()).toBe(true);
+    world.clock.ms += 25 * minute; await world.sweep(4);
+    expect(fake.log.detached).toBe(1); expect(fake.log.unavailable).toBe('device-not-ended'); expect(world.started).toHaveBeenCalledOnce();
+    expect(world.controlled.deviceGone()).toBe(false); expect(world.controlled.residentBytes()).toBe(0);
+    await world.finish(); // close() still resolves, so that a long run can report it
+  });
+
+  it.each(['corrupt', 'intact'] as const)('waits for the verdict on a page when a clear overlaps its verification (%s)', async page => {
+    let entered = () => {}, open = () => {}, gate: Promise<void> | null = null;
+    const digest: ContentDigest = async bytes => { const wait = gate; gate = null; if (wait) { entered(); await wait; } return nodeSha256(bytes); };
+    const fake = fakePolicy(), world = await coldWorld(fake, {}, undefined, { digest }), { backend, store } = world;
+    await world.sweep(3);
+    if (page === 'corrupt') backend.get.mockImplementationOnce(async key => { const bytes = world.pages.get(key)!.slice(); bytes[0] = bytes[0]! ^ 1; return bytes; });
+    const before = { ...store.cacheStats }, gets = backend.get.mock.calls.length, verifying = new Promise<void>(resolve => { entered = resolve; });
+    gate = new Promise<void>(resolve => { open = resolve; });
+    const reading = world.sweep(1); // its first lookup is a page held on the device
+    await verifying; expect(backend.get).toHaveBeenCalledTimes(gets + 1);
+    store.clearCache(); await vi.waitFor(() => expect(backend.clear).toHaveBeenCalled());
+    open(); await reading; await world.sweep(2);
+    if (page === 'corrupt') {
+      expect(fake.log.failures).toEqual([{ failure: 'invalid-result', lostMs: expect.any(Number) }]);
+      expect(store.cacheStats).toMatchObject({ rejected: before.rejected + 1, hits: before.hits, backendErrors: 0, declined: 0 });
+      expect(backend.close).toHaveBeenCalledOnce(); expect(world.started).toHaveBeenCalledOnce();
+      expect(backend.get).toHaveBeenCalledTimes(gets + 1); expect(world.controlled.residentBytes()).toBe(0); // never asked again
+    } else {
+      expect(fake.log.failures).toEqual([]); expect(backend.close).not.toHaveBeenCalled();
+      expect(store.cacheStats).toMatchObject({ rejected: 0, backendErrors: 0 }); expect(store.cacheStats.hits).toBeGreaterThan(before.hits + 1);
+    }
+    await world.finish();
+  });
+
+  it('decides before every measured disk read, with a page still waiting for its first hit as well', async () => {
+    const inner = createOffloadPolicy({ mode: 'maximum', startupEstimateMs: 1 }), count = { decides: 0, outcomes: 0 };
+    const policy: OffloadPolicy = { ...inner, decide(request) { count.decides++; return inner.decide(request); },
+      observeCpu(request, ms) { count.outcomes++; inner.observeCpu(request, ms); }, observeGpu(decision, outcome) { count.outcomes++; inner.observeGpu(decision, outcome); },
+      failGpu(decision, failure, lostMs) { count.outcomes++; inner.failGpu(decision, failure, lostMs); } };
+    let system: SystemObservation = roomy;
+    const world = await coldWorld({ policy }, { put: async () => { system = { ...roomy, hostAvailableBytes: 2 ** 20 }; return true; } }, undefined, { observe: () => system });
+    for (let i = 0; i < 20 && !world.backend.put.mock.calls.length; i++) await world.sweep(1);
+    expect(world.backend.put).toHaveBeenCalledOnce();
+    await world.sweep(1); // from here on every view, however recent, shows the shortage
+    const before = { ...count }, bypassed = world.store.cacheStats.bypassed, pressure = inner.snapshot().decisions['host-pressure'] ?? 0;
+    await world.sweep(2);
+    expect(world.store.cacheStats.bypassed).toBeGreaterThan(bypassed); expect(world.backend.get).not.toHaveBeenCalled();
+    expect(count.outcomes - before.outcomes).toBe(count.decides - before.decides); expect(count.decides - count.outcomes).toBe(1); // the put
+    expect(inner.snapshot().decisions['host-pressure']! - pressure).toBe(count.decides - before.decides);
+    await world.finish();
+    expect(count.outcomes).toBe(count.decides);
+  });
+
+  it('measures only the disk read of the lookup itself', async () => {
+    const other = (world: Awaited<ReturnType<typeof coldWorld>>, key: string) => {
+      world.controlled.reading(key); world.controlled.onRead('ee', 3, 99); // a copy of another page, before
+      world.controlled.onRead(key, 3, 10); world.controlled.onRead(key, 3, 99); world.controlled.onRead('ee', 3, 99); // and of this one and another, after
+    };
+    const idle = fakePolicy({ start: false }), missing = await coldWorld(idle);
+    for (let i = 0; i < 3; i++) { other(missing, 'ab'); expect(await missing.controlled.admit('ab', 3)).toBe(false); }
+    expect(idle.log.cpu).toEqual([10, 10]); // the first read of a page is no candidate
+    await missing.finish();
+
+    let cpu = false;
+    const fake = fakePolicy({ place: () => cpu ? 'cpu' : 'work' }), held = await coldWorld(fake);
+    for (const expected of [false, false, true]) { other(held, 'ab'); expect(await held.controlled.admit('ab', 3)).toBe(expected); }
+    expect(await held.controlled.put('ab', new Uint8Array(3))).toBe(true); expect(await held.controlled.get('ab')).toBeInstanceOf(Uint8Array);
+    cpu = true; const reads = fake.log.cpu.length;
+    expect(await held.controlled.get('ab')).toBe('bypass'); other(held, 'ab');
+    expect(fake.log.cpu.slice(reads)).toEqual([10]);
+    await held.controlled.clear(); cpu = false;
+
+    const reading = vi.spyOn(held.controlled, 'reading');
+    await held.sweep(1); expect(reading).toHaveBeenCalledTimes(held.store.cacheStats.misses);
+    const announced = reading.mock.calls.length;
+    await held.store.copyTo(held.s.world, new MemoryCheckpointStorage()); expect(reading).toHaveBeenCalledTimes(announced);
+    await held.finish();
   });
 
   it('keeps device and index in step under concurrent reads and clears', async () => {

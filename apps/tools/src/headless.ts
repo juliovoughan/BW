@@ -189,7 +189,7 @@ await withCleanup(async defer => {
       // is the whole process so far; the helper is another process, reported under coldPages.helper.
       measurements: { openMs, advanceMs: elapsedMs, durabilityMs, serializationMs, persistMs,
         nodePeakRssBytes: process.resourceUsage().maxRSS * 1024, helperPeakDeviceBytes: offload.pages.peakDeviceBytes() },
-      coldPages: coldStore ? { status: 'controlled', cacheBytes: offload.cacheBytes, deviceCacheBytes, stats: coldStore.cacheStats, helper } : { status: 'no-eligible-work' },
+      coldPages: coldStore ? { status: 'controlled', cacheBytes: offload.cacheBytes, deviceCacheBytes, stats: coldStore.cacheStats, helper, helperGone: offload.pages.deviceGone() } : { status: 'no-eligible-work' },
       proximity: { operation: 'proximity.box-count/1', authority: 'advisory', offloaded: false },
       // The adapter key holds a machine-local identifier (LUID) that a shared report does not need.
       policy: { ...policy, adapter: policy.adapter && { ...policy.adapter, adapterKey: 'redacted' } },

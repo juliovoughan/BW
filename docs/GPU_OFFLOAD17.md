@@ -1,12 +1,13 @@
 # Adaptive GPU offload controller (special task on top of 17.5)
 
-**Status (2026-12-30): experimental, with corrections (fix-1418) that have NOT BEEN EXECUTED.** Two states must not be mixed:
+**Status (2026-12-30): experimental, with a second round of corrections that has NOT BEEN EXECUTED.** Do not mix the two states:
 
-- **Commit `2e194f3`, before the corrections:** other sessions reported a clean type check, 1,230 tests passed and 4 skipped,
-  and equal hashes, including on a Linux VM without a GPU. In those runs the helper never started. Their review found the
-  defects corrected here, among them a device call for a resident page without checking the limits again.
-- **The corrections:** written and reviewed by reading. The authoring session was refused permission to run tests, so nothing
-  is type-checked, tested or compiled (C# included), and no result above carries over. They need independent validation.
+- **Commit `20ec52b`, first round (fix-1418):** independent validation reported a clean type check, 1,281 tests passed and 5
+  skipped, and unchanged hashes and no EventBus errors in runs of 300 people × 72 h and 3,000 people × 24 h. That was on a VM
+  without a GPU, and the C# helper was not tested. A later audit reproduced two P2 defects and one P3 defect.
+- **Second round, on top of it:** corrects those three and what was confirmed of four suspicions (see "Audit findings").
+  Written and reviewed by reading only: the authoring session has no permission to run tests or the type check. No result
+  above carries over to it.
 
 No real GPU run, benchmark or 60-day run exists for this controller. Nothing below is a measured result unless it cites
 `GPU_BASELINE17.md`. This is not a finished phase and does not complete 17.5, 17.6 or 17.7. Default behaviour is unchanged.
@@ -109,6 +110,27 @@ starts only after new eligible work has paid for it, twice as much after each on
 64 times per session. A stuck request (30 s), crash or timeout is a failure and final. The helper also ends when its input
 closes, so it does not outlive its parent. Without the controller, 17.5 keeps its single 20-minute limit.
 
+Ending a helper takes at most three steps of 2 s after the request in progress: end of input, `SIGTERM`, `SIGKILL`. If the
+process still cannot be confirmed as gone, it counts as alive: `close()` of the page cache rejects, the controller starts
+nothing more, and the report shows `helperGone: false` (and `device-not-ended`, unless an earlier failure is the reason).
+The helper's temporary directory is then removed only if the process ends later.
+
+- **POSIX:** `SIGTERM` can be ignored, `SIGKILL` cannot. A process stuck in the kernel can still outlast it.
+- **Windows:** Node ends the process unconditionally for either signal, so `SIGKILL` is only a second attempt. The request can
+  be refused, or take effect late if a thread is stuck in a driver. This path has not been tested with the real helper.
+
+## Audit findings (second round)
+
+| Finding | Verdict | Result |
+| --- | --- | --- |
+| Clear during the verification of a corrupt hit | Reproduced by the audit | The hit stays open across a clear. The store always reports bad bytes, so the failure is recorded once and the device ends |
+| Shutdown without a deadline | Reproduced by the audit | See above. A refused `kill()` was also taken for the end of the process; it no longer is |
+| Disk read of a resident page without a decision | Reproduced by the audit | Every measured read has one `decide()`, also without a device. The device is still not asked |
+| A crash seen while observing closed unused pages as run | Confirmed by reading | They are now reported as failed, with the cost of their upload |
+| Exit code 40 or 41 taken for a failure | Possible by reading; not seen with the real helper | If the input closed before the exit, the parent killed the helper and lost its code. It now waits 500 ms first. An exit not reported within 2 s is still a final failure, on purpose |
+| Another disk read measured as the lookup's own | Confirmed by reading for overlapping copies and archive checks | The store announces its own read; others are ignored until the next lookup. `validate` uses ordinary lookups, so its reads count on purpose |
+| `put / hits` overstates cost | Confirmed; kept on purpose | See "Known limits" |
+
 ## What this means for the game today
 
 - **Proximity (17.5) will not be offloaded in any mode.** Its counts are advisory: the CPU repeats every query. The earlier
@@ -162,7 +184,14 @@ filter with an exact CPU check. float64 needs a bit-exact test per adapter and d
 ## Known limits
 
 - No strategy, threshold or saving has been measured. `estimatedNetMs` is the policy's own estimate, not a benchmark.
-- A VRAM hit is charged `get + put / hits so far`, which over-counts the put. The bias favours the CPU.
+- A VRAM hit is charged `get + put / hits so far`. That is the page's average cost up to then, which suits the cost model, but
+  the sum over n hits charges the put 1 + 1/2 + … + 1/n times (2.9 times after 10 hits). So `gpuMs` is too high and
+  `estimatedNetMs` too low. The bias favours the CPU and makes a restart harder to earn. Exact totals would need a second
+  figure in the contract.
+- `policy.decisions` counts answers, not runs: a GPU answer is still run on the CPU if a limit changed or four calibrations
+  are open. `operations` counts runs.
+- The controller must be closed after the last read. A page still being verified at that moment is counted as good; its bytes
+  are checked and replaced from disk all the same.
 - The lifetime limits are choices, not measurements, and were never exercised for hours with a real helper. Each restart
   compiles the helper again.
 - Under memory pressure resident pages stay in VRAM (bounded by the cache size); they are not used, but not freed either.

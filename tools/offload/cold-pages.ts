@@ -13,12 +13,15 @@
  *  - A decision never outlives its limits. Host memory, device budget and renderer are observed again immediately before
  *    every put and get, whoever decided it and however recently. If they forbid it, the device is not asked for anything,
  *    the page is not dropped, and an open decision stays open until the page can be used again or leaves.
- *  - A hit is reported when the next call shows that the store kept it; `delete` of the same page right after `get` means
- *    the bytes failed verification, which ends the backend.
+ *  - Every measured disk read has exactly one decide() before it, also when no device exists or one may not be asked. So the
+ *    policy's `decisions` count its answers; `cpuCalls` and `gpuCalls` count what ran. The two can differ when a limit
+ *    changes after a GPU answer.
+ *  - A hit is reported when the store's next lookup shows that it kept the page; `delete` of the same page after `get` means
+ *    the bytes failed verification, which ends the backend. A clear in between proves neither, so the hit stays open.
  *
  * Lifetime: a device has an idle and an absolute limit. Reaching one is a planned end: every page counts as gone, reads go
  * to disk, and another device is started only after new eligible CPU work has paid for it. Any other end is a failure and
- * final. Two devices never exist at once.
+ * final, and so is a device whose end cannot be confirmed. Two devices never exist at once.
  */
 import type { PlacingPageBackend } from '../../packages/core/src/storage/cold-history';
 import type { CheckpointStorage } from '../../packages/core/src/storage/types';
@@ -26,7 +29,7 @@ import type {
   AdapterCapabilities, DecisionReason, GpuFailure, OffloadDecision, OffloadOperation, OffloadPolicy, OffloadRequest, SystemObservation, TransferStrategy,
 } from '../../packages/simulation/src/offload/contract';
 import { coldPageLayout, layoutObstacle, planLayout } from '../../packages/simulation/src/offload/layout';
-import { startGpuPageCache, type GpuPageCache, type HelperLifetime } from '../diagnostics/gpu-page-cache';
+import { discardHelper, startGpuPageCache, type GpuPageCache, type HelperLifetime } from '../diagnostics/gpu-page-cache';
 import { adapterFacts } from './box-session';
 import { hostAvailableBytes } from './host-memory';
 
@@ -75,7 +78,7 @@ export interface PageDevice {
   clear(): Promise<void>;
   /** After a failed call: 'planned' if the device had only reached its agreed lifetime, 'failed' if it is gone for another reason, null if it still works. */
   ended?(): Promise<'planned' | 'failed' | null>;
-  /** Resolves once the device is gone. */
+  /** Resolves once the device is gone. Must settle in bounded time, so it rejects if that cannot be confirmed. */
   close(): Promise<void>;
 }
 export interface ControlledPageOptions {
@@ -93,9 +96,13 @@ export interface ControlledPageBackend extends PlacingPageBackend {
   admit(key: string, bytes: number): Promise<boolean>;
   /** Give this to timedStorage; without it no disk read is measured and nothing ever starts. */
   readonly onRead: StoredRead;
+  reading(key: string): void;
   /** Page bytes on the live device. The store's own figure can lag after a planned end, until it asks for those pages. */
   residentBytes(): number;
-  /** Settles every open decision and ends the device. Safe to call more than once. */
+  /** False once a device could not be confirmed to have ended. Nothing is started after that. */
+  deviceGone(): boolean;
+  /** Settles every open decision and ends the device. Safe to call more than once, and never rejects: see deviceGone().
+   * Call it after the last read has finished; a page still being verified would be counted as good. */
   close(): Promise<void>;
 }
 
@@ -105,9 +112,11 @@ interface HeldPage { readonly bytes: number; readonly readMs: number; readonly p
 export function controlledPageBackend(options: ControlledPageOptions): ControlledPageBackend {
   const { policy, lifetime, maxStarts = defaultMaxStarts } = options, now = options.now ?? (() => performance.now());
   const held = new Map<string, HeldPage>(), seen = new Set<string>();
-  let device: PageDevice | null = null, capabilities: AdapterCapabilities | null = null, releasing: Promise<void> = Promise.resolve();
-  let startable = policy.mode !== 'cpu-only', starts = 0, startedAt = 0, usedAt = 0;
+  let device: PageDevice | null = null, capabilities: AdapterCapabilities | null = null, releasing: Promise<unknown> = Promise.resolve();
+  let startable = policy.mode !== 'cpu-only', starts = 0, startedAt = 0, usedAt = 0, gone = true;
   let lastRead: { key: string; bytes: number; ms: number } | null = null;
+  /** The disk read the store has announced. Until the next lookup it is the only one measured, and only once. */
+  let announced: { key: string; measured: boolean } | null = null;
   let hit: { key: string; decision: OffloadDecision; totalMs: number } | null = null;
   /** Admitted on the GPU, `put` still to come. `at` is when the decision began. */
   let admitted: { key: string; decision: OffloadDecision; readMs: number; at: number } | null = null;
@@ -133,6 +142,7 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
     if (open?.purpose === 'calibrate') openCalibrations--;
     return open;
   };
+  /** Only where a new lookup has begun, or at the very end: until then the store may still be verifying the page. */
   const settleHit = () => {
     if (!hit) return;
     const { decision, totalMs } = hit;
@@ -151,18 +161,23 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
     held.delete(key);
     if (page && open) policy.observeGpu(open, { totalMs: page.readMs + page.putMs, verifyMs: 0 });
   };
+  /** Pages given up in good order. One without a hit was a working but useless put, and is charged as one. */
   const dropAll = () => { for (const key of [...held.keys()]) drop(key); };
-  /** Ends the device for good: whatever it still held is lost with it. */
-  const stop = (decision: OffloadDecision, failure: GpuFailure, lostMs: number) => {
-    const open: OffloadDecision[] = [];
-    for (const page of held.values()) { const other = takeOpen(page); if (other) { open.push(other); lostMs += page.putMs; } }
+  /** True once the device is gone. If that is uncertain it may still hold memory, so there is no other device after it. */
+  const endDevice = async (dead: PageDevice): Promise<boolean> => {
+    try { await dead.close(); return true; }
+    catch { gone = false; startable = false; policy.unavailable('device-not-ended'); return false; }
+  };
+  /** Ends the device for good. What it still held is lost with it, so no open decision has succeeded. */
+  const stop = (decision: OffloadDecision | null, failure: GpuFailure, lostMs: number) => {
+    const lost = decision ? [decision] : [];
+    for (const page of held.values()) { const open = takeOpen(page); if (open) { lost.push(open); lostMs += page.putMs; } }
     held.clear();
     // The first report ends the session, so it carries the whole loss.
-    policy.failGpu(decision, failure, lostMs);
-    for (const other of open) policy.failGpu(other, failure, 0);
+    lost.forEach((each, i) => policy.failGpu(each, failure, i ? 0 : lostMs));
     const dead = device;
-    device = null;
-    if (dead) releasing = dead.close().catch(() => undefined);
+    device = null; startable = false;
+    if (dead) releasing = endDevice(dead);
   };
   const failureOf = (error: unknown): GpuFailure => /time(d )?-?out/i.test(error instanceof Error ? error.message : String(error)) ? 'timeout' : 'backend-error';
 
@@ -175,11 +190,11 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
   const retire = async () => {
     const ending = device;
     if (!ending) return;
-    settleHit(); dropAll();
+    dropAll();
     device = null; observedAt = null;
     policy.detach('lifetime-over');
+    if (!await endDevice(ending)) return;
     if (starts >= maxStarts) policy.unavailable('start-limit'); else startable = true;
-    await ending.close().catch(() => undefined);
   };
   /** A device call that belongs to no decision. */
   const housekeeping = async (run: (target: PageDevice) => Promise<void>) => {
@@ -198,15 +213,11 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
     try {
       system = await options.observe();
       usedAt = now();
-    } catch {
+    } catch (error) {
       const end = await ended();
       if (end === 'planned') { await retire(); return true; }
-      if (end === 'failed' && device) {
-        settleHit(); dropAll();
-        releasing = device.close().catch(() => undefined);
-        device = null;
-        policy.unavailable('device-ended');
-      }
+      // With pages that were never used the policy records the failure itself; without any, this is the only report.
+      if (end === 'failed' && device) { stop(null, failureOf(error), 0); policy.unavailable('device-ended'); }
       // Unknown memory keeps work on the CPU.
       system = { deviceBudgetBytes: null, deviceUsageBytes: null, hostAvailableBytes: null, rendererActive };
     }
@@ -222,7 +233,7 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
     if ('unavailable' in started) { policy.unavailable(started.unavailable); return; }
     // A backend whose data format does not fit is no backend, however fast it may be.
     const obstacle = layoutObstacle(coldPageLayout, started.capabilities);
-    if (obstacle) { await started.backend.close().catch(() => undefined); policy.unavailable(obstacle); return; }
+    if (obstacle) { await endDevice(started.backend); policy.unavailable(obstacle); return; }
     device = started.backend; capabilities = started.capabilities;
     startedAt = at; usedAt = now();
     observedAt = null; // the last view had no device figures
@@ -237,7 +248,13 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
   };
 
   return {
+    reading(key) { announced = { key, measured: false }; lastRead = null; },
     onRead(key, bytes, ms) {
+      if (announced) {
+        // A copy or an archive check that overlaps the lookup, or a second read of the same page.
+        if (announced.measured || announced.key !== key) return;
+        announced.measured = true;
+      }
       if (awaited?.key !== key) { lastRead = { key, bytes, ms }; return; }
       const { request: ran } = awaited;
       awaited = null; lastRead = null; // decided and reported: admit() must not count this read again
@@ -246,13 +263,14 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
     admit: (key, size) => serial(async () => {
       settleHit(); settleAdmitted();
       const read = lastRead;
-      lastRead = null; awaited = null;
+      lastRead = null; awaited = null; announced = null;
       drop(key);
       const readMs = read?.key === key && read.bytes === size ? read.ms : null, again = readAgain(key);
       if (!again || readMs === null) return false;
       if (lifetimeOver()) await retire();
       const at = now(), wanted = request(size, false);
       const looked = (device || startable) && await refresh();
+      const decision = policy.decide(wanted);
       if (!device) {
         policy.observeCpu(wanted, readMs);
         // This page is offered again after its next read.
@@ -263,7 +281,6 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
         policy.observeCpu(wanted, readMs);
         return false;
       }
-      const decision = policy.decide(wanted);
       // An admission makes the store evict, so it is not given on an old view.
       if (decision.path === 'gpu' && !looked) await refresh(true);
       if (decision.path === 'cpu' || policy.forbids(wanted)) { policy.observeCpu(wanted, readMs); return false; }
@@ -296,7 +313,7 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
     }),
     get: key => serial(async () => {
       settleHit(); settleAdmitted();
-      awaited = null;
+      awaited = null; announced = null;
       if (lifetimeOver()) await retire();
       const page = held.get(key);
       if (!device || !page) return 'released';
@@ -311,16 +328,18 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
       let looked = false, decided: OffloadDecision | null = null;
       if (!page.open) {
         looked = await refresh();
-        if (!held.has(key)) return 'released'; // the device ended
         decided = policy.decide(wanted);
+        if (!held.has(key)) return 'released'; // the device ended
         if (decided.path === 'cpu') return onDisk(decided.reason);
       }
       // An open decision is as old as its put, and any other one may rest on a view that is up to 250 ms old.
       if (!looked) await refresh(true);
       const target: PageDevice | null = device;
-      if (!target || !held.has(key)) return 'released';
+      // An open decision stays with the page, or was closed with it. Reading disk instead is a run of its own, so it needs its
+      // own decision; under these conditions that can only be the CPU.
+      if (!target || !held.has(key)) { decided ??= policy.decide(wanted); return 'released'; }
       const forbidden = policy.forbids(wanted);
-      if (forbidden) return onDisk(forbidden); // an open decision stays with the page
+      if (forbidden) { decided ??= policy.decide(wanted); return onDisk(forbidden); }
       awaited = null;
       const spentMs = page.open ? page.putMs : 0, decision = takeOpen(page) ?? decided;
       if (!decision) return 'bypass'; // cannot happen: the page was either open or decided above
@@ -357,17 +376,19 @@ export function controlledPageBackend(options: ControlledPageOptions): Controlle
       await housekeeping(live => live.delete(key));
     }),
     clear: () => serial(async () => {
-      settleHit(); settleAdmitted(); dropAll();
+      // Not settleHit(): a clear can arrive while the store is still verifying the page of the latest get.
+      settleAdmitted(); dropAll();
       await housekeeping(live => live.clear());
     }),
     residentBytes: () => [...held.values()].reduce((sum, page) => sum + page.bytes, 0),
+    deviceGone: () => gone,
     close: () => closing ??= serial(async () => {
       startable = false;
       settleHit(); settleAdmitted(); dropAll();
       const ending = device;
       device = null;
       await releasing;
-      await ending?.close();
+      if (ending) await endDevice(ending);
     }),
   };
 }
@@ -389,7 +410,7 @@ export function gpuPageBackend(policy: OffloadPolicy, lifetime: HelperLifetime =
         const caps = await started.caps(), budget = await started.budget();
         // Later a missing figure may come back; a helper that starts without one would only wait.
         const facts = budget ? adapterFacts(caps, budget, { strategies: coldPageStrategies, operations: [coldPageOperation.id] }) : { unavailable: 'budget-unreadable' };
-        if ('unavailable' in facts) { await started.close(); return facts; }
+        if ('unavailable' in facts) return await discardHelper(started, facts.unavailable);
         cache = started;
         const backend: PageDevice = {
           put: (key, bytes) => started.put(key, bytes), get: key => started.get(key), delete: key => started.delete(key), clear: () => started.clear(),
@@ -397,7 +418,7 @@ export function gpuPageBackend(policy: OffloadPolicy, lifetime: HelperLifetime =
           close() { if (cache === started) cache = undefined; return started.close(); },
         };
         return { backend, capabilities: facts.capabilities };
-      } catch { await started.close(); return { unavailable: 'capabilities-failed' }; }
+      } catch { return discardHelper(started, 'capabilities-failed'); }
     },
     async observe() {
       // Only the helper can read a device budget, so before it exists there is nothing to wait for.

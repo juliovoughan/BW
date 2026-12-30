@@ -134,6 +134,7 @@ export interface OffloadSnapshot {
   readonly stateReason: string;
   readonly adapter: AdapterCapabilities | null;
   readonly deviceCapBytes: number;
+  /** What decide() answered. What ran is in `operations`: a host still runs a GPU answer on the CPU if a limit has changed since. */
   readonly decisions: Readonly<Partial<Record<DecisionReason, number>>>;
   readonly switches: number;
   /** Backends started so far, the obstacle to starting one now (null when there is none or it does not matter), and progress towards it. */
