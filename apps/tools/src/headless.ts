@@ -181,7 +181,7 @@ await withCleanup(async defer => {
   let gpuOffload: Record<string, unknown> | undefined;
   if (offload) {
     const helper = await offload.pages.usage()?.catch(() => undefined);
-    const deviceCacheBytes = coldStore?.offloadedCacheBytes ?? 0;
+    const deviceCacheBytes = offload.pages.residentBytes();
     await offload.pages.close(); // settles what is still open, so that the snapshot counts pages that were never reused
     const policy = offload.policy.snapshot();
     gpuOffload = {

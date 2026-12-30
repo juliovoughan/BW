@@ -2,6 +2,7 @@
  * 17.5 opt-in: a ColdPageBackend that keeps verified cold-history pages in D3D11 buffers owned by the helper process.
  * It is a cache only. ColdHistoryStore checks length and SHA-256 of every page it gets back and re-reads durable storage
  * on any failure. A timeout, error reply or helper exit makes this backend permanently unavailable; it never restarts.
+ * An owner that wants to go on after a planned end starts another one (tools/offload/cold-pages.ts).
  */
 import { spawn } from 'node:child_process';
 import type { ColdPageBackend } from '../../packages/core/src/storage/cold-history';
@@ -15,6 +16,14 @@ const readyTimeoutMs = 20_000;
 const closeTimeoutMs = 2_000;
 /** The helper kills itself after this, so an abandoned process cannot hold memory indefinitely. */
 const helperLifetimeMs = 20 * 60_000;
+/** Exit codes gpu-d3d11.cs uses for a planned end under a managed lifetime: idle for too long, or its total time is up. */
+const plannedExitCodes: readonly (number | null)[] = [40, 41];
+
+/**
+ * Two separate limits for a long run. `idleMs` ends a helper nobody uses, `absoluteMs` one that has simply run long enough.
+ * The helper enforces both itself, and also ends when its input closes, which the OS does when the parent dies.
+ */
+export interface HelperLifetime { readonly absoluteMs: number; readonly idleMs: number }
 const maxReplyChars = Math.ceil(maxGpuPageBytes / 3) * 4 + 1024;
 
 export interface GpuCacheUsage {
@@ -27,10 +36,12 @@ export interface GpuPageCache extends ColdPageBackend {
   /** Why the backend stopped working, or empty. */
   readonly failure: string;
   usage(): Promise<GpuCacheUsage>;
-  /** OS budget of the helper's own process. A null, foreign or malformed answer ends the cache like any bad reply. */
-  budget(): Promise<HelperBudget>;
+  /** OS budget of the helper's own process, or null if the OS gives none right now. A foreign or malformed answer ends the cache like any bad reply. */
+  budget(): Promise<HelperBudget | null>;
   /** Raw `caps` reply, only checked for its fields; tools/offload/box-session.ts interprets it. */
   caps(): Promise<Record<string, unknown>>;
+  /** After a failed call: true if the helper had ended because its agreed lifetime was over, false for any other reason. */
+  expired(): Promise<boolean>;
   /** Ends the helper, which releases every buffer and the device. Safe to call more than once. */
   close(): Promise<void>;
 }
@@ -79,15 +90,21 @@ export function pageCacheProcess(options: HelperProcess): GpuPageCache & { reado
     waiting = null;
     child.kill();
   };
+  // The helper also ends when its input closes; this covers an ordinary exit of the parent that skipped close().
+  const reap = () => { child.kill(); };
+  process.once('exit', reap);
+  let plannedEnd = false;
   const exited = new Promise<void>(resolve => {
     let finished = false; // a failed spawn reports both `error` and `close`
     const done = () => {
       if (finished) return;
       finished = true;
+      process.off('exit', reap);
       try { options.onExit?.(); } finally { resolve(); }
     };
     child.once('error', error => { fail(error.message); done(); });
-    child.once('close', () => { fail(closing ? 'closed' : 'helper exited'); done(); });
+    // The code is the helper's own only if it ended by itself: a kill() from here reports a signal instead.
+    child.once('close', code => { plannedEnd = !closing && plannedExitCodes.includes(code); fail(closing ? 'closed' : plannedEnd ? 'helper lifetime over' : 'helper exited'); done(); });
   });
   child.stdin.on('error', error => fail(error.message));
   child.stdout.setEncoding('ascii');
@@ -116,6 +133,7 @@ export function pageCacheProcess(options: HelperProcess): GpuPageCache & { reado
       const text = await exchange(line(), timeoutMs);
       let reply: unknown;
       try { reply = JSON.parse(text); } catch { reply = undefined; }
+      if (shape === 'budget' && reply === null) return null as T;
       if (!reply || typeof reply !== 'object' || Array.isArray(reply) || !shapes[shape](reply as Reply)) { fail('bad or error reply'); throw new Error('GPU page cache error reply'); }
       return reply as T;
     });
@@ -142,11 +160,19 @@ export function pageCacheProcess(options: HelperProcess): GpuPageCache & { reado
     async clear() { await ask('clear', () => 'cclear'); },
     usage: () => ask<GpuCacheUsage>('usage', () => 'cstat'),
     async budget() {
-      const reply = await ask<HelperBudget>('budget', () => 'budget');
-      if (reply.processId !== child.pid) { fail('foreign budget'); throw new Error('GPU page cache reported a foreign budget'); }
+      const reply = await ask<HelperBudget | null>('budget', () => 'budget');
+      if (reply && reply.processId !== child.pid) { fail('foreign budget'); throw new Error('GPU page cache reported a foreign budget'); }
       return reply;
     },
     caps: () => ask<Record<string, unknown>>('caps', () => 'caps'),
+    async expired() {
+      if (!failure) return false;
+      // A write can fail before the exit is reported, so the exit code decides. fail() has already ended the process.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([exited, new Promise<void>(resolve => { timer = setTimeout(resolve, closeTimeoutMs); })]);
+      clearTimeout(timer);
+      return plannedEnd;
+    },
     async close() {
       if (!closing) {
         await queue;
@@ -160,13 +186,16 @@ export function pageCacheProcess(options: HelperProcess): GpuPageCache & { reado
   };
 }
 
-/** Builds the helper and accepts only a discrete hardware adapter that reports this process's own local budget. */
-export async function startGpuPageCache(): Promise<GpuPageCache | { unavailable: string }> {
+/**
+ * Builds the helper and accepts only a discrete hardware adapter that reports this process's own local budget. Without a
+ * `lifetime` the helper ends after 20 minutes whatever it is doing, as in 17.5.
+ */
+export async function startGpuPageCache(lifetime?: HelperLifetime): Promise<GpuPageCache | { unavailable: string }> {
   let built: ReturnType<typeof buildD3d11Helper>;
   try { built = buildD3d11Helper(); } catch { return { unavailable: 'build-failed' }; }
   if (!built) return { unavailable: 'no-compiler' };
   const { executable, directory, remove } = built;
-  const cache = pageCacheProcess({ executable, args: [String(helperLifetimeMs)], cwd: directory, onExit: remove });
+  const cache = pageCacheProcess({ executable, args: lifetime ? [String(lifetime.absoluteMs), String(lifetime.idleMs)] : [String(helperLifetimeMs)], cwd: directory, onExit: remove });
   try {
     // A one-byte round trip proves eligibility, budget, allocation and readback before anything relies on the cache.
     if (!await cache.put('0', new Uint8Array([175])) || (await cache.get('0'))?.[0] !== 175) throw new Error('probe');

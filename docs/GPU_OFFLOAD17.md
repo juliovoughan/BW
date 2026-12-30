@@ -1,8 +1,14 @@
 # Adaptive GPU offload controller (special task on top of 17.5)
 
-**Status (2026-12-30): written and reviewed by reading, NOT EXECUTED.** The session could not get approval to run any
-program, so there was no type check, no test, no C# compilation, no GPU run and no benchmark. Skyrim and free memory could
-not be checked either, so the real-GPU test was skipped. Nothing below is a measured result unless it cites
+**Status (2026-12-30): experimental, with corrections (fix-1418) that have NOT BEEN EXECUTED.** Two states must not be mixed:
+
+- **Commit `2e194f3`, before the corrections:** other sessions reported a clean type check, 1,230 tests passed and 4 skipped,
+  and equal hashes, including on a Linux VM without a GPU. In those runs the helper never started. Their review found the
+  defects corrected here, among them a device call for a resident page without checking the limits again.
+- **The corrections:** written and reviewed by reading. The authoring session was refused permission to run tests, so nothing
+  is type-checked, tested or compiled (C# included), and no result above carries over. They need independent validation.
+
+No real GPU run, benchmark or 60-day run exists for this controller. Nothing below is a measured result unless it cites
 `GPU_BASELINE17.md`. This is not a finished phase and does not complete 17.5, 17.6 or 17.7. Default behaviour is unchanged.
 
 ## What it decides
@@ -22,9 +28,13 @@ to the CPU. No durable data exists only in VRAM.
 | --- | --- |
 | `packages/simulation/src/offload/contract.ts` | Interfaces between policy and backend |
 | `.../offload/policy.ts`, `cost-model.ts`, `budget.ts` | Pure policy: no clock, no randomness, no Node imports |
-| `tools/offload/cold-pages.ts` | Real integration: cold-history pages in VRAM, controlled by the policy |
+| `.../offload/layout.ts` | Pure data contract per kernel: types, sizes, order, packing, unpacking, refusals |
+| `tools/offload/cold-pages.ts` | Real integration: cold-history pages in VRAM, controlled by the policy; device lifetime |
 | `tools/offload/box-session.ts`, `delta.ts` | Pooled and delta uploads of the box-count kernel; capability reader |
-| `tools/diagnostics/gpu-d3d11.cs` | New requests `caps`, `boxpool`, `trim`; the older requests are unchanged |
+| `tools/offload/box-batch.ts` | One box-count batch: pack, check limits, run, unpack, verify, or the exact CPU answer |
+| `tools/offload/host-memory.ts` | Available host memory; null when it cannot be established |
+| `tools/offload/synthetic.ts` | Simulated scenarios; judges rules and economics separately |
+| `tools/diagnostics/gpu-d3d11.cs` | New requests `caps`, `boxpool`, `trim`, and a managed lifetime; the older requests are unchanged |
 | `tools/diagnostics/gpu-offload.ts` | `--synthetic` (no GPU) and `--kernel` (short real benchmark) |
 | `apps/tools/src/headless.ts` | `--gpu-mode cpu-only\|essential\|maximum` |
 
@@ -53,8 +63,51 @@ Test arms for placement, not player presets. Without `--gpu-mode` the program be
   costs over twice the CPU. The losing side is re-measured every 100 decisions, inside the calibration allowance.
 - **Startup:** compiling and starting the helper is charged. It only starts once eligible CPU work has cost as much. If no
   more work follows, startup has at most doubled the time spent, as far as its estimate holds. Derived here, not cited.
+  Work counts as eligible only while a backend could take it: never without an observation, beside a renderer in
+  `essential`, or with host memory unknown or short. Only the helper can read the device budget, so before the start the host
+  states that this one figure comes later (`deviceMemoryAfterStart`); every other unknown blocks the start.
 - **Failure:** timeout, device loss, invalid data or a backend error ends offloading for the session. A declined allocation
   pauses it for 50 decisions. The wasted time is charged.
+
+## Limits are checked at the moment of use
+
+A decision is only valid for the limits it was taken under. Host memory, device budget and renderer are observed again
+right before every page put and get, including the first read after an upload and however recent the last view is
+(`policy.forbids`). The box-count benchmark does the same before each dispatch and before the full upload that follows a
+stale base. If anything is short or unknown:
+
+- the device gets no put, get, delete or dispatch; only its budget is read;
+- the page is read from durable storage and verified as always;
+- the resident page stays, and is used again without a new upload once conditions recover. Only a renderer that the mode
+  yields to, the cache size limit, the end of the device or failed verification removes it.
+
+Other processes can still take memory between the check and the driver call. The helper checks its own budget as well.
+
+`coldPages` statistics: `skipped` (placement kept it on disk), `bypassed` (held, but disk was read), `released` (given up by
+the backend), `declined` (a real device refused), `rejected` (integrity only).
+
+## Data contract: CPU → GPU → CPU
+
+| | Box counts | Cold pages |
+| --- | --- | --- |
+| APIs | D3D11 only; any other name is refused | D3D11 only |
+| Input | float64 x and y → two float32 arrays, 4-byte aligned, at most 4,096 points | Opaque bytes, unchanged, at most 8 MiB |
+| Precision | Conservative: the kernel's tolerance covers rounding within a checked value range | Identical bytes |
+| Order and identity | Slots sorted by entity id; counts are mapped back to the caller's order; duplicate ids are refused | SHA-256 key |
+| Dependencies | The whole batch: never split, void if the world revision changed | None |
+| Check on return | Length, range 1 to n, and samples against the exact float64 answer | Length and SHA-256 |
+| Authority | Advisory | Verified; disk stays the authority |
+
+Packing, unpacking and verification are timed and charged. Every refusal has a name and means "use the CPU". Packing
+copies; it never reorders or rounds simulation data.
+
+## Helper lifetime
+
+The controller's helper has an idle limit (20 minutes) and an absolute one (4 hours), both enforced by the helper too. At
+either limit the controller settles open decisions, waits for the old process to end and reads from disk. Another helper
+starts only after new eligible work has paid for it, twice as much after each one that did not pay for itself, and at most
+64 times per session. A stuck request (30 s), crash or timeout is a failure and final. The helper also ends when its input
+closes, so it does not outlive its parent. Without the controller, 17.5 keeps its single 20-minute limit.
 
 ## What this means for the game today
 
@@ -110,13 +163,18 @@ filter with an exact CPU check. float64 needs a bit-exact test per adapter and d
 
 - No strategy, threshold or saving has been measured. `estimatedNetMs` is the policy's own estimate, not a benchmark.
 - A VRAM hit is charged `get + put / hits so far`, which over-counts the put. The bias favours the CPU.
-- The page helper ends itself after 20 minutes. In a longer run offloading stops there and reads continue from disk. **This
-  must be settled before a 60-day arm can represent the GPU for its whole length.**
+- The lifetime limits are choices, not measurements, and were never exercised for hours with a real helper. Each restart
+  compiles the helper again.
+- Under memory pressure resident pages stay in VRAM (bounded by the cache size); they are not used, but not freed either.
+- After memory recovers, a new admission can wait up to 250 ms for the next observation.
+- If the helper's own budget check fails during a get, it still drops that page (17.5 behaviour); disk answers.
+- After a planned end the store's index can lag until it asks for those pages; `residentBytes()` is exact.
+- Inside a container the memory figure leaves out reclaimable cache, which errs towards the CPU.
 - Page reads stay on JSON/base64 pipes. Binary transport is only worth adding if `--kernel` shows transport dominating.
 - The kernel-length gate needs five samples, so about six long kernels can run first. The helper bounds each at 4096 points.
 - Returning to a GPU that recovered takes about 500 decisions.
 - With `--gpu-mode`, publishing a checkpoint into the cold store's own directory reads each page back once more.
-- The peak device figure is sampled at most every 250 ms, when a decision is made.
+- The peak device figure is sampled only when the budget is read, so a peak within a request can be missed.
 - The policy accepts a "renderer active" flag, but nothing sets it yet: headless always reports none.
 
 ## Integrating 17.6 and 17.7 later
@@ -133,8 +191,9 @@ an honest `authority`, a CPU path for the same request, and a check cheaper than
 
 ```powershell
 npm run typecheck
-npx vitest run tests/phase175-offload-policy.test.ts tests/phase175-offload-backend.test.ts --no-file-parallelism
+npx vitest run tests/phase175-offload-policy.test.ts tests/phase175-offload-backend.test.ts tests/phase175-offload-layout.test.ts --no-file-parallelism
 npx vitest run tests/phase175 tests/cold-history --no-file-parallelism   # helper-input compiles the C# helper; no GPU
+npm test                                                                 # the whole suite: cold-history.ts is shared
 npm run diagnose:gpu-offload -- --synthetic                              # simulated costs, no GPU
 # Only with the PC idle, Skyrim closed and at least 4 GiB free:
 npm run diagnose:gpu-proximity -- --kernel                               # the 17.5 kernel still behaves
@@ -142,12 +201,18 @@ npm run diagnose:gpu-offload -- --kernel --confirm-idle true             # short
 Get-Process gpu-d3d11 -ErrorAction SilentlyContinue                      # must list nothing afterwards
 ```
 
+The synthetic command answers two questions. `functional` decides the exit code: no forbidden call or start, none after a
+failure, and no loss beyond the documented bound (startup, calibration allowance, one overshoot, one failed call).
+`economics` lists which rows gained with their invented costs, all parts included. A bounded calibration loss is allowed but
+never listed as approved, and an approved row says nothing about real hardware.
+
 The kernel benchmark fails on any undercount or difference from the float32 reference. Its table reports upload bytes, host
 wall time, helper time and kernel time beside both CPU alternatives.
 
 ## Plan for the three arms: 3,000 NPCs × 60 days (not run)
 
-Preconditions: everything above passes, the helper lifetime is settled, and a 1-day rehearsal of each arm gives equal hashes.
+Preconditions: everything above passes on the corrected code, an independent review accepts it, and a 1-day rehearsal of each
+arm gives equal hashes.
 
 - **Same in every arm:** machine, commit, Node version, power plan, `--preset equilibrado`, population 3000,
   `--minutes 86400`, `--batch-minutes 1440`, `--archive-history true`. New empty directories for every run, on the same disk.
@@ -168,7 +233,7 @@ npm run headless -- --gpu-mode $mode --load "$run\save.json" --preset equilibrad
 | Load | `openMs` of the second command; `openMs` of the first is world creation |
 | Peak RAM | `nodePeakRssBytes`, plus the helper's `hostPrivateBytes` under `coldPages.helper` (at the end, not a peak) |
 | Peak VRAM | `helperPeakDeviceBytes`; null means the helper never started |
-| Offload activity | `policy.decisions`, `operations`, `startupMs`, `calibrationMs` |
+| Offload activity | `policy.decisions`, `operations`, `starts`, `startObstacle`, `startupMs`, `calibrationMs` |
 
 **Acceptance:** `stateHash`, integrity and EventBus errors must match between arms for each seed; otherwise timings are void.
 Report every run, the median and the spread. Call a difference real only if it exceeds the repeat noise and has the same sign

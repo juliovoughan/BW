@@ -48,7 +48,15 @@ export interface SystemObservation {
   readonly hostAvailableBytes: number | null;
   /** A renderer shares this GPU right now. */
   readonly rendererActive: boolean;
+  /**
+   * Set before a backend exists, when the null device figures are only missing because the backend itself reports them. It
+   * lets a start go ahead without them. Left out, an unknown device budget is a known obstacle and nothing is started.
+   */
+  readonly deviceMemoryAfterStart?: boolean;
 }
+
+/** Why starting a backend would be pointless now, from what can be observed without one. */
+export type StartObstacle = 'never-observed' | 'renderer-active' | 'memory-unknown' | 'host-pressure' | 'device-budget';
 
 export interface OffloadOperation {
   /** Kernel and version, for example 'cold-page.read/1'. */
@@ -92,12 +100,13 @@ export interface OffloadDecision {
 
 /** Host wall time of the whole call, so nothing recurring is hidden. `parts` is diagnosis only and need not add up. */
 export interface GpuOutcome {
-  /** Preparation, transport, upload, queue wait, kernel, readback and decoding. Excludes verifyMs. */
+  /** Packing, preparation, transport, upload, queue wait, kernel, readback, decoding and unpacking. Excludes verifyMs. */
   readonly totalMs: number;
   /** CPU time spent checking the result. */
   readonly verifyMs: number;
-  readonly parts?: { readonly prepareMs?: number; readonly transportMs?: number; readonly uploadMs?: number;
-    readonly kernelMs?: number; readonly waitMs?: number; readonly readbackMs?: number };
+  /** `packMs` and `unpackMs` rearrange data between the host's and the kernel's layout (./layout). */
+  readonly parts?: { readonly packMs?: number; readonly prepareMs?: number; readonly transportMs?: number; readonly uploadMs?: number;
+    readonly kernelMs?: number; readonly waitMs?: number; readonly readbackMs?: number; readonly unpackMs?: number };
 }
 
 /** 'declined' is a normal refusal (memory) and only pauses offloading. Everything else ends it for the session. */
@@ -127,6 +136,10 @@ export interface OffloadSnapshot {
   readonly deviceCapBytes: number;
   readonly decisions: Readonly<Partial<Record<DecisionReason, number>>>;
   readonly switches: number;
+  /** Backends started so far, the obstacle to starting one now (null when there is none or it does not matter), and progress towards it. */
+  readonly starts: number;
+  readonly startObstacle: StartObstacle | null;
+  readonly eligibleCpuMs: number; readonly startNeedsCpuMs: number;
   readonly startupMs: number;
   /** Net time lost to calibration so far, and the most the policy currently allows. */
   readonly calibrationMs: number; readonly calibrationLimitMs: number;
@@ -136,17 +149,26 @@ export interface OffloadSnapshot {
 }
 
 /**
- * Host sequence. Before a backend exists: decide() answers CPU; report observeCpu(); when shouldStart() is true, start the
- * backend and call attach() or unavailable(). Afterwards: observe() memory, decide(), run, then exactly one of
- * observeCpu(), observeGpu() or failGpu(). After failGpu() the host runs the same request on the CPU.
+ * Host sequence. Before a backend exists: observe() what can be seen without one; decide() answers CPU; report
+ * observeCpu(); when shouldStart() is true, start the backend and call attach() or unavailable(). Afterwards: observe()
+ * memory, decide(), run, then exactly one of observeCpu(), observeGpu() or failGpu(). After failGpu() the host runs the same
+ * request on the CPU. When the backend reaches the end of its agreed lifetime: settle what is open, then detach().
  */
 export interface OffloadPolicy {
   readonly mode: OffloadMode;
+  /** False without an observation, and while a known requirement is not met. */
   shouldStart(): boolean;
   attach(capabilities: AdapterCapabilities, startupMs: number): void;
+  /** A planned end, not a failure. Another start must be earned again by new CPU work: twice as much after each backend that did not pay for itself. */
+  detach(reason: string): void;
   unavailable(reason: string): void;
   observe(system: SystemObservation): void;
   decide(request: OffloadRequest): OffloadDecision;
+  /**
+   * What forbids the GPU for this request as of the latest observe(), or null. Not a decision, and cost plays no part. A
+   * host asks right before every transfer, dispatch and readback: a decision only holds for the limits it was taken under.
+   */
+  forbids(request: OffloadRequest): DecisionReason | null;
   /** Also valid for work the host always runs on the CPU. */
   observeCpu(request: OffloadRequest, ms: number): void;
   observeGpu(decision: OffloadDecision, outcome: GpuOutcome): void;

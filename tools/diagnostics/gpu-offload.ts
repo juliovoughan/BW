@@ -2,19 +2,25 @@
  * Offload controller diagnostic, opt-in: node --import tsx tools/diagnostics/gpu-offload.ts --synthetic | --kernel
  *
  * --synthetic  The real policy against a fake backend with SIMULATED costs. No GPU, no compiler, no real timing: it shows
- *              which placement follows from given costs, not how fast anything is.
- * --kernel     Short benchmark of the real box-count kernel: transient-full, pooled-full and pooled-delta uploads.
- *              Needs --confirm-idle true, 4 GiB of free memory and no running Skyrim. [--reps R] (default 15, at most 50)
+ *              which placement follows from given costs, not how fast anything is. The exit code covers functional
+ *              correctness only; economic gain is reported apart and can be "not approved" (tools/offload/synthetic.ts).
+ * --kernel     Short benchmark of the real box-count kernel: transient-full, pooled-full and pooled-delta uploads, with
+ *              packing, unpacking and checking measured as well.
+ *              Needs --confirm-idle true, 4 GiB of available memory and no running Skyrim. [--reps R] (default 15, at most 50)
  *
  * No flag is a usage error and touches nothing. Every kernel answer is checked; a mismatch or a missing backend exits 1.
  */
 import { execFileSync } from 'node:child_process';
-import { freemem } from 'node:os';
 import { join } from 'node:path';
 import { argumentsMap, integerArgument } from '../../apps/tools/src/arguments';
-import { OFFLOAD_MODES, type AdapterCapabilities, type OffloadMode, type OffloadRequest, type TransferStrategy } from '../../packages/simulation/src/offload/contract';
-import { acceleratable, conservativeBoxCounts, exactBoxCounts } from '../../packages/simulation/src/population/proximity-accelerator';
-import { boxCountSession, readBoxAdapter, type BoxCountRun } from '../offload/box-session';
+import { memoryRefusal } from '../../packages/simulation/src/offload/budget';
+import type { DecisionReason, OffloadRequest, TransferStrategy } from '../../packages/simulation/src/offload/contract';
+import { offloadTuning } from '../../packages/simulation/src/offload/policy';
+import { conservativeBoxCounts, exactBoxCounts } from '../../packages/simulation/src/population/proximity-accelerator';
+import { runBoxBatch, type BoxBatchResult } from '../offload/box-batch';
+import { boxCountSession, readBoxAdapter } from '../offload/box-session';
+import { hostAvailableBytes } from '../offload/host-memory';
+import { runSynthetic } from '../offload/synthetic';
 import { startGpuBoxCountBridge } from './gpu-boxcount';
 
 const args = argumentsMap();
@@ -24,56 +30,9 @@ for (const name of args.keys()) if (!['kernel', 'synthetic', 'confirm-idle', 're
 
 const report = (value: unknown, failed: boolean) => { console.log(JSON.stringify(value, null, 1)); if (failed) process.exitCode = 1; };
 
-// ---- synthetic -------------------------------------------------------------------------------------------------------
-
-interface Scenario {
-  name: string; cpuMs(work: number): number; gpuMs(work: number): number;
-  advisory?: boolean; renderer?: boolean; unknownMemory?: boolean; failAt?: number;
-  /** Modes in which no GPU call may happen. cpu-only never may. */
-  forbidden?: readonly OffloadMode[];
-}
-const scenarios: Scenario[] = [
-  { name: 'gpu-cheaper', cpuMs: work => work / 1000, gpuMs: work => 1 + work / 10_000 },
-  { name: 'cpu-cheaper', cpuMs: work => work / 4000, gpuMs: work => 3 + work / 2000 },
-  { name: 'cpu-work-too-small', cpuMs: work => work / 1e6, gpuMs: () => 0.001, forbidden: OFFLOAD_MODES },
-  { name: 'advisory', cpuMs: work => work / 1000, gpuMs: () => 0.1, advisory: true, forbidden: OFFLOAD_MODES },
-  { name: 'renderer-active', cpuMs: work => work / 1000, gpuMs: work => 1 + work / 10_000, renderer: true, forbidden: ['essential'] },
-  { name: 'memory-unknown', cpuMs: work => work / 1000, gpuMs: () => 0.1, unknownMemory: true, forbidden: OFFLOAD_MODES },
-  { name: 'device-lost', cpuMs: work => work / 1000, gpuMs: work => 1 + work / 10_000, failAt: 40 },
-];
-const MiB = 2 ** 20, GiB = 2 ** 30;
-const fakeAdapter: AdapterCapabilities = { api: 'synthetic', adapterKey: 'synthetic', adapterClass: 'discrete', vendorId: null, sharedMemory: false,
-  maxBufferBytes: 128 * MiB, completion: true, doubles: false, strategies: ['pooled-full'], operations: ['synthetic/1'] };
-
-async function synthetic(): Promise<void> {
-  const { createOffloadPolicy } = await import('../../packages/simulation/src/offload/policy');
-  const startupMs = 1500, calls = 3000, problems: string[] = [], rows: unknown[] = [];
-  for (const scenario of scenarios) for (const offloadMode of OFFLOAD_MODES) {
-    const policy = createOffloadPolicy({ mode: offloadMode, presetMemoryBytes: GiB, startupEstimateMs: startupMs });
-    let simulatedMs = 0, cpuOnlyMs = 0, gpuCalls = 0, failed = false;
-    for (let i = 0; i < calls; i++) {
-      const work = [2000, 4000, 8000][i % 3]!, cpuMs = scenario.cpuMs(work);
-      const request: OffloadRequest = { operation: { id: 'synthetic/1', authority: scenario.advisory ? 'advisory' : 'verified' }, work,
-        uploadBytes: 8 * work, readbackBytes: 4 * work, deviceBytes: 16 * work, dirtyBytes: null };
-      cpuOnlyMs += cpuMs;
-      if (policy.shouldStart()) { policy.attach(fakeAdapter, startupMs); simulatedMs += startupMs; }
-      policy.observe({ deviceBudgetBytes: scenario.unknownMemory ? null : 6 * GiB, deviceUsageBytes: 64 * MiB, hostAvailableBytes: 8 * GiB, rendererActive: !!scenario.renderer });
-      const decision = policy.decide(request);
-      if (decision.path === 'gpu') {
-        const gpuMs = scenario.gpuMs(work);
-        if (failed) problems.push(`${scenario.name}/${offloadMode}: GPU used after it failed`);
-        gpuCalls++; simulatedMs += gpuMs;
-        if (gpuCalls !== scenario.failAt) { policy.observeGpu(decision, { totalMs: gpuMs, verifyMs: 0 }); continue; }
-        failed = true;
-        policy.failGpu(decision, 'device-lost', gpuMs);
-        simulatedMs += cpuMs; // the same request again, on the CPU
-      } else { policy.observeCpu(request, cpuMs); simulatedMs += cpuMs; }
-    }
-    if (gpuCalls && (offloadMode === 'cpu-only' || scenario.forbidden?.includes(offloadMode))) problems.push(`${scenario.name}/${offloadMode}: ${gpuCalls} GPU calls where none is allowed`);
-    rows.push({ scenario: scenario.name, mode: offloadMode, calls, gpuCalls, simulatedMs, cpuOnlyMs, policy: policy.snapshot() });
-  }
-  report({ mode, evidence: 'simulated', status: problems.length ? 'failed' : 'passed', problems: problems.slice(0, 20), rows,
-    note: 'All costs are invented inputs. Nothing here measures a GPU or the game.' }, problems.length > 0);
+function synthetic(): void {
+  const result = runSynthetic();
+  report({ mode, ...result }, result.functional.status === 'failed');
 }
 
 // ---- kernel ----------------------------------------------------------------------------------------------------------
@@ -82,7 +41,9 @@ async function synthetic(): Promise<void> {
 function refusal(): string | null {
   if (args.get('confirm-idle') !== 'true') return 'needs --confirm-idle true: no game or other GPU work may be running';
   if (process.platform !== 'win32') return 'not-windows';
-  if (freemem() < 4 * GiB) return 'less than 4 GiB of free memory';
+  const available = hostAvailableBytes();
+  if (available === null) return 'the available memory could not be read';
+  if (available < 4 * 2 ** 30) return 'less than 4 GiB of available memory';
   let list: string;
   try {
     list = execFileSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tasklist.exe'), ['/fo', 'csv', '/nh'],
@@ -115,46 +76,57 @@ function kernel(): void {
   try {
     const adapter = readBoxAdapter(bridge);
     if ('unavailable' in adapter || !adapter.capabilities.strategies.length) return report({ mode, status: 'unavailable', reason: 'unavailable' in adapter ? adapter.unavailable : adapter.note }, true);
-    const session = boxCountSession(bridge);
+    const session = boxCountSession(bridge), { memory: limits } = offloadTuning.maximum;
+    // The counts are advisory, so the policy would never run them; this benchmark borrows its memory rules only.
+    const forbids = (request: OffloadRequest): DecisionReason | null => {
+      const current = readBoxAdapter(bridge);
+      if ('unavailable' in current) return 'backend-unavailable';
+      return memoryRefusal(request, { ...current.memory, hostAvailableBytes: hostAvailableBytes(), rendererActive: false }, current.capabilities, limits.capBytes, limits);
+    };
     for (const n of [64, 256, 1024, 2048]) for (const { strategy, dirty } of variants) {
       // Every variant sees the same scene and the same kind of changes: up to eight runs of neighbouring points.
       const random = lcg(1750 + n), side = Math.sqrt(n) * radius * 1.5;
       const xs = Array.from({ length: n }, () => (random() - 0.5) * side), ys = Array.from({ length: n }, () => (random() - 0.5) * side);
+      // Ids run against the array order, so that the way back really has to rearrange the counts.
+      const ids = Array.from({ length: n }, (_, i) => String(n - i).padStart(5, '0'));
       const changed = Math.max(1, Math.round(n * dirty)), blocks = Math.min(8, changed);
-      const runs: BoxCountRun[] = [], cpuExact: number[] = [], cpuFloat32: number[] = [];
+      const results: Extract<BoxBatchResult, { path: 'gpu' }>[] = [], cpuExact: number[] = [], cpuFloat32: number[] = [];
       for (let rep = 0; rep < warmups + reps; rep++) {
         for (let k = 0; k < changed; k++) {
           const i = (Math.floor((k % blocks) * n / blocks) + Math.floor(k / blocks)) % n;
           xs[i] = (random() - 0.5) * side; ys[i] = (random() - 0.5) * side;
         }
         const label = `${strategy}/${n}/${dirty}#${rep}`;
-        if (!acceleratable(xs, ys, radius)) { failures.push(`${label}: scene is not acceleratable`); continue; }
-        const f32x = Float32Array.from(xs), f32y = Float32Array.from(ys);
-        const [exact, exactMs] = time(() => exactBoxCounts(xs, ys, radius)), [reference, referenceMs] = time(() => conservativeBoxCounts(f32x, f32y, radius));
-        const run = session.run(strategy, f32x, f32y, radius);
-        compileMs += run.compileMs;
+        const [exact, exactMs] = time(() => exactBoxCounts(xs, ys, radius));
+        const [reference, referenceMs] = time(() => conservativeBoxCounts(Float32Array.from(xs), Float32Array.from(ys), radius));
+        const result = runBoxBatch(session, adapter.capabilities, strategy, { ids, xs, ys, radius, revision: rep }, { forbids });
+        // The fallback answer is right, but it is not a measurement of the GPU.
+        if (result.path === 'cpu') throw new Error(`${label}: fell back to the CPU: ${result.reason}`);
+        compileMs += result.run.compileMs;
         for (let i = 0; i < n; i++) {
-          if (run.counts[i]! < exact[i]!) failures.push(`${label}[${i}]: UNDERCOUNT gpu=${run.counts[i]} exact=${exact[i]}`);
-          else if (run.counts[i] !== reference[i]) failures.push(`${label}[${i}]: gpu=${run.counts[i]} float32 reference=${reference[i]}`);
+          if (result.counts[i]! < exact[i]!) failures.push(`${label}[${i}]: UNDERCOUNT gpu=${result.counts[i]} exact=${exact[i]}`);
+          else if (result.counts[i] !== reference[i]) failures.push(`${label}[${i}]: gpu=${result.counts[i]} float32 reference=${reference[i]}`);
         }
         if (rep < warmups) continue;
-        runs.push(run); cpuExact.push(exactMs); cpuFloat32.push(referenceMs);
+        results.push(result); cpuExact.push(exactMs); cpuFloat32.push(referenceMs);
       }
-      const ran = runs.reduce<Record<string, number>>((sum, run) => { sum[run.strategy] = (sum[run.strategy] ?? 0) + 1; return sum; }, {});
-      rows.push({ n, requested: strategy, dirtyFraction: dirty, ran, stale: runs.filter(run => run.stale).length, uploadBytes: median(runs.map(run => run.uploadBytes)),
-        medianMs: { hostWall: median(runs.map(run => run.outcome.totalMs)), helper: median(runs.map(run => run.helperMs)),
-          kernel: median(runs.flatMap(run => run.outcome.parts?.kernelMs ?? [])), cpuExactFloat64: median(cpuExact), cpuFloat32Reference: median(cpuFloat32) } });
+      const ran = results.reduce<Record<string, number>>((sum, { run }) => { sum[run.strategy] = (sum[run.strategy] ?? 0) + 1; return sum; }, {});
+      const part = (name: 'packMs' | 'kernelMs' | 'unpackMs') => median(results.flatMap(({ outcome }) => outcome.parts?.[name] ?? []));
+      rows.push({ n, requested: strategy, dirtyFraction: dirty, ran, stale: results.filter(({ run }) => run.stale).length, uploadBytes: median(results.map(({ run }) => run.uploadBytes)),
+        medianMs: { whole: median(results.map(({ outcome }) => outcome.totalMs + outcome.verifyMs)), pack: part('packMs'), session: median(results.map(({ run }) => run.outcome.totalMs)),
+          helper: median(results.map(({ run }) => run.helperMs)), kernel: part('kernelMs'), unpack: part('unpackMs'), verify: median(results.map(({ outcome }) => outcome.verifyMs)),
+          cpuExactFloat64: median(cpuExact), cpuFloat32Reference: median(cpuFloat32) } });
     }
     session.trim();
     const after = readBoxAdapter(bridge);
     report({ mode, status: failures.length ? 'failed' : 'measured', failures: failures.slice(0, 20), failureCount: failures.length, reps, warmups, radius,
       startup: { bridgeMs: startupMs, shaderCompileMs: compileMs }, adapter: { ...adapter.capabilities, adapterKey: 'redacted' },
       memory: { before: adapter.memory, afterTrim: 'unavailable' in after ? null : after.memory }, rows,
-      note: 'hostWall includes diffing, base64, the worker hop, pipes, GPU and parsing. The CPU columns are whole-batch O(n^2) tests, not the engine\'s spatial index. The counts are advisory, so none of this is a saving in the game.',
+      note: 'whole = pack + memory check + session + unpack + verify. session includes diffing, base64, the worker hop, pipes, GPU and parsing. The CPU columns are whole-batch O(n^2) tests, not the engine\'s spatial index. The counts are advisory, so none of this is a saving in the game.',
     }, failures.length > 0);
   } catch (error) {
     report({ mode, status: 'failed', failures: [...failures.slice(0, 20), (error as Error).message], rows }, true);
   } finally { bridge.dispose(); }
 }
 
-if (mode === 'kernel') kernel(); else await synthetic();
+if (mode === 'kernel') kernel(); else synthetic();

@@ -92,7 +92,8 @@ export interface BoxCountRun {
 }
 
 export interface BoxCountSession {
-  run(strategy: TransferStrategy, xs: Float32Array, ys: Float32Array, radius: number): BoxCountRun;
+  /** `mayResend` is asked before the full upload that follows a stale base; false ends the run as 'declined', with nothing more sent. */
+  run(strategy: TransferStrategy, xs: Float32Array, ys: Float32Array, radius: number, mayResend?: () => boolean): BoxCountRun;
   /** Releases the helper's retained buffers. The next run uploads everything. */
   trim(): void;
 }
@@ -168,7 +169,7 @@ export function boxCountSession(backend: LineBackend, now: () => number = () => 
   };
 
   return {
-    run(strategy, xs, ys, radius) {
+    run(strategy, xs, ys, radius, mayResend) {
       if (!xs.length || xs.length !== ys.length) throw new RangeError('Box counts need two non-empty arrays of equal length');
       const started = now(), n = xs.length, base = retained;
       sentBytes = 0; transportMs = 0;
@@ -178,6 +179,8 @@ export function boxCountSession(backend: LineBackend, now: () => number = () => 
         else {
           const ranges = strategy === 'pooled-delta' && base ? planDelta(base, { xs, ys }) : null;
           if (ranges && base) { result = pooled(xs, ys, radius, base.version, ranges); stale = !result; }
+          // A second transfer, larger than the one that was allowed.
+          if (stale && mayResend && !mayResend()) throw new BoxSessionError('declined', 'no full upload after a stale base');
           if (!result) { ran = 'pooled-full'; result = pooled(xs, ys, radius, 0, null); }
           if (!result) throw new BoxSessionError('invalid-result', 'a full upload was called stale');
         }

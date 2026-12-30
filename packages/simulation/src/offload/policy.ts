@@ -1,4 +1,4 @@
-import { deviceCapBytes, memoryRefusal } from './budget';
+import { deviceCapBytes, memoryRefusal, startObstacle } from './budget';
 import { isOffloadMode } from './contract';
 import type {
   AdapterCapabilities, CreateOffloadPolicy, DecisionReason, GpuFailure, OffloadDecision, OffloadRequest, OffloadSnapshot,
@@ -48,6 +48,8 @@ export const createOffloadPolicy: CreateOffloadPolicy = options => {
   let adapter: AdapterCapabilities | null = null, system: SystemObservation | null = null;
   let decided = 0, coolUntil = 0, switches = 0;
   let startupMs = 0, eligibleMs = 0, observedMs = 0, calibrationMs = 0;
+  /** `unpaid` counts backends in a row that ended without having saved their own cost. */
+  let starts = 0, unpaid = 0, expectedStartupMs = startupEstimateMs, netAtAttach = 0;
   /** The CPU re-measurement whose time has not been reported yet; observeCpu() does not receive the decision. */
   let pendingCpu: OffloadDecision | null = null;
 
@@ -55,6 +57,9 @@ export const createOffloadPolicy: CreateOffloadPolicy = options => {
   // Only the first runs of a size have no expected loss, so overspending is limited to the runs a host has open at once
   // (one for a synchronous host; tools/offload/cold-pages.ts bounds its own).
   const affordable = (expectedLossMs: number) => calibrationMs + Math.max(0, expectedLossMs) < calibrationLimitMs();
+  const netMs = () => [...operations.values()].reduce((sum, row) => sum + row.estimatedSavedMs, 0) - startupMs - calibrationMs;
+  const obstacle = () => startObstacle(system, tuning.besideRenderer, tuning.memory);
+  const startNeedsMs = () => expectedStartupMs * tuning.startupFactor * 2 ** unpaid;
 
   function gpuKey(device: AdapterCapabilities, request: OffloadRequest, kind: TransferStrategy | 'kernel'): string {
     const key = `${device.adapterKey}|${request.operation.id}|${kind}`;
@@ -82,25 +87,29 @@ export const createOffloadPolicy: CreateOffloadPolicy = options => {
     else { state = 'failed'; stateReason = failure; }
   }
 
+  /** Everything but cost. The memory part depends only on the latest observation and this request. */
+  function forbids(request: OffloadRequest): DecisionReason | null {
+    if (mode === 'cpu-only') return 'mode-cpu-only';
+    if (request.operation.authority !== 'verified') return 'advisory-no-saving';
+    if (!validRequest(request)) return 'invalid-request';
+    if (state === 'failed') return 'backend-failed';
+    if (state === 'unavailable') return 'backend-unavailable';
+    if (state !== 'active' || !adapter) return 'backend-not-started';
+    if ((adapter.adapterClass !== 'discrete' && adapter.adapterClass !== 'integrated') || !adapter.completion || adapter.strategies.length === 0) return 'adapter-unsupported';
+    if (!adapter.operations.includes(request.operation.id)) return 'operation-unsupported';
+    if (system?.rendererActive && !tuning.besideRenderer) return 'renderer-active';
+    return memoryRefusal(request, system, adapter, capBytes, tuning.memory);
+  }
+
   function place(request: OffloadRequest): OffloadDecision {
     let cpuMs: number | null = null, gpuMs: number | null = null;
     const answer = (reason: DecisionReason, strategy: TransferStrategy | null = null): OffloadDecision => ({
       path: strategy ? 'gpu' : 'cpu', purpose: reason === 'calibrate-gpu' || reason === 'calibrate-cpu' ? 'calibrate' : 'work',
       strategy, reason, predictedCpuMs: cpuMs, predictedGpuMs: gpuMs, request,
     });
-    if (mode === 'cpu-only') return answer('mode-cpu-only');
-    if (request.operation.authority !== 'verified') return answer('advisory-no-saving');
-    if (!validRequest(request)) return answer('invalid-request');
-    if (state === 'failed') return answer('backend-failed');
-    if (state === 'unavailable') return answer('backend-unavailable');
-    if (state !== 'active' || !adapter) return answer('backend-not-started');
-    const device = adapter;
-    if ((device.adapterClass !== 'discrete' && device.adapterClass !== 'integrated') || !device.completion || device.strategies.length === 0) return answer('adapter-unsupported');
-    if (!device.operations.includes(request.operation.id)) return answer('operation-unsupported');
+    const device = adapter, forbidden = forbids(request);
+    if (forbidden || !device) return answer(forbidden ?? 'backend-not-started');
     const rendering = system?.rendererActive ?? false;
-    if (rendering && !tuning.besideRenderer) return answer('renderer-active');
-    const refusal = memoryRefusal(request, system, device, capBytes, tuning.memory);
-    if (refusal) return answer(refusal);
     if (decided <= coolUntil) return answer('cooldown');
 
     const { work, dirtyBytes, uploadBytes } = request;
@@ -150,13 +159,23 @@ export const createOffloadPolicy: CreateOffloadPolicy = options => {
     mode,
     // Rent or buy, derived here: wait until eligible CPU work has cost as much as starting is expected to. If no more work
     // follows, startup has then at most doubled the time spent (as far as the estimate holds).
-    shouldStart: () => state === 'not-started' && eligibleMs >= startupEstimateMs * tuning.startupFactor,
+    shouldStart: () => state === 'not-started' && eligibleMs >= startNeedsMs() && obstacle() === null,
     attach(capabilities, ms) {
       if (state !== 'not-started' && state !== 'active') return;
       if (adapter?.adapterKey !== capabilities.adapterKey) { gpuModel.clear(); groups.clear(); coolUntil = 0; }
       adapter = { ...capabilities, strategies: [...capabilities.strategies], operations: [...capabilities.operations] };
+      netAtAttach = netMs(); // before the start is charged, so that this backend has to earn it back
       startupMs += validMs(ms) ? ms : startupEstimateMs;
+      if (validMs(ms)) expectedStartupMs = Math.max(startupEstimateMs, ms);
+      starts++;
       state = 'active'; stateReason = 'attached';
+    },
+    detach(reason) {
+      if (state !== 'active') return;
+      unpaid = netMs() > netAtAttach ? 0 : unpaid + 1;
+      // The adapter and what was measured on it are kept: attach() drops them if another adapter answers.
+      eligibleMs = 0; coolUntil = 0; pendingCpu = null;
+      state = 'not-started'; stateReason = reason;
     },
     unavailable(reason) {
       if (state === 'not-started' || state === 'active') { state = 'unavailable'; stateReason = reason; }
@@ -169,6 +188,7 @@ export const createOffloadPolicy: CreateOffloadPolicy = options => {
       pendingCpu = decision.reason === 'calibrate-cpu' ? decision : null;
       return decision;
     },
+    forbids,
     observeCpu(request, ms) {
       const pending = pendingCpu; pendingCpu = null;
       if (!validRequest(request) || !validMs(ms)) return;
@@ -176,7 +196,8 @@ export const createOffloadPolicy: CreateOffloadPolicy = options => {
       summary.cpuCalls++; summary.cpuMs += ms;
       if (request.operation.authority !== 'verified') return;
       observedMs += ms;
-      if (ms >= tuning.minCpuMs) eligibleMs += ms;
+      // Work that a backend could not have taken either is no reason to start one.
+      if (state === 'not-started' && ms >= tuning.minCpuMs && obstacle() === null) eligibleMs += ms;
       if (pending && pending.request.operation.id === request.operation.id && pending.request.work === request.work) {
         calibrationMs += Math.max(0, ms - (pending.predictedGpuMs ?? 0));
       }
@@ -207,8 +228,10 @@ export const createOffloadPolicy: CreateOffloadPolicy = options => {
       return {
         mode, state, stateReason,
         adapter: adapter && { ...adapter, strategies: [...adapter.strategies], operations: [...adapter.operations] },
-        deviceCapBytes: capBytes, decisions: { ...decisions }, switches, startupMs, calibrationMs, calibrationLimitMs: calibrationLimitMs(),
-        estimatedNetMs: rows.reduce((sum, row) => sum + row.estimatedSavedMs, 0) - startupMs - calibrationMs,
+        deviceCapBytes: capBytes, decisions: { ...decisions }, switches,
+        starts, startObstacle: state === 'not-started' ? obstacle() : null, eligibleCpuMs: eligibleMs, startNeedsCpuMs: mode === 'cpu-only' ? 0 : startNeedsMs(),
+        startupMs, calibrationMs, calibrationLimitMs: calibrationLimitMs(),
+        estimatedNetMs: netMs(),
         operations: rows,
       };
     },

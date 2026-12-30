@@ -62,6 +62,7 @@ describe('17.5 offload policy: what never reaches the GPU', () => {
   it('starts only once large-enough verified CPU work has cost as much as starting', () => {
     for (const [mode, needed] of [['maximum', 10], ['essential', 20]] as const) {
       const policy = createOffloadPolicy({ mode, startupEstimateMs: 100 });
+      policy.observe(roomy());
       for (let i = 0; i < 1000; i++) policy.observeCpu(request(), 0.4);
       expect(policy.decide(request()).reason).toBe('backend-not-started');
       for (let i = 1; i < needed; i++) policy.observeCpu(request(), 10);
@@ -73,6 +74,67 @@ describe('17.5 offload policy: what never reaches the GPU', () => {
       expect(policy.decide(request()).reason).toBe('backend-unavailable');
       expect(policy.snapshot().stateReason).toBe('no adapter');
     }
+  });
+
+  it('neither starts nor saves up for a start while a known requirement is unmet, and starts after recovery', () => {
+    const before = { deviceBudgetBytes: null, deviceUsageBytes: null, deviceMemoryAfterStart: true };
+    const cases: [string, OffloadMode, SystemObservation | null, string | null][] = [
+      ['never observed', 'maximum', null, 'never-observed'],
+      ['renderer, essential', 'essential', roomy({ rendererActive: true }), 'renderer-active'],
+      ['renderer, maximum', 'maximum', roomy({ rendererActive: true }), null],
+      ['host unknown', 'maximum', roomy({ ...before, hostAvailableBytes: null }), 'memory-unknown'],
+      ['host short', 'maximum', roomy({ ...before, hostAvailableBytes: GiB - 1 }), 'host-pressure'],
+      ['device short', 'maximum', roomy({ deviceUsageBytes: 8 * GiB }), 'device-budget'],
+      ['device unknown for good', 'maximum', roomy({ deviceBudgetBytes: null, deviceUsageBytes: null }), 'memory-unknown'],
+      ['device half known', 'maximum', roomy({ ...before, deviceUsageBytes: 0 }), 'memory-unknown'],
+      ['device known after the start', 'maximum', roomy(before), null],
+    ];
+    for (const [name, mode, system, obstacle] of cases) {
+      const policy = createOffloadPolicy({ mode, startupEstimateMs: 100 });
+      if (system) policy.observe(system);
+      for (let i = 0; i < 50; i++) policy.observeCpu(request(), 10);
+      expect([name, policy.shouldStart(), policy.snapshot().startObstacle, policy.snapshot().eligibleCpuMs]).toEqual([name, obstacle === null, obstacle, obstacle ? 0 : 500]);
+      policy.observe(roomy());
+      expect(policy.shouldStart()).toBe(obstacle === null); // the work done meanwhile was no reason to start
+      for (let i = 0; i < 20; i++) policy.observeCpu(request(), 10);
+      expect([name, policy.shouldStart()]).toEqual([name, true]);
+    }
+  });
+
+  it('answers what forbids a request from the latest observation, without counting a decision', () => {
+    const policy = started('maximum'), item = request();
+    expect(last(run(policy, 20, 10, 2)).reason).toBe('gpu-faster');
+    const decisions = policy.snapshot().decisions;
+    expect(policy.forbids(item)).toBeNull();
+    for (const [system, reason] of [[{ hostAvailableBytes: 1 }, 'host-pressure'], [{ deviceUsageBytes: 8 * GiB }, 'device-budget'], [{ deviceBudgetBytes: null }, 'memory-unknown']] as const) {
+      policy.observe(roomy(system)); expect(policy.forbids(item)).toBe(reason);
+      policy.observe(roomy()); expect(policy.forbids(item)).toBeNull();
+    }
+    expect(policy.snapshot().decisions).toEqual(decisions);
+    policy.failGpu(policy.decide(item), 'timeout'); expect(policy.forbids(item)).toBe('backend-failed');
+    expect(createOffloadPolicy({ mode: 'cpu-only' }).forbids(item)).toBe('mode-cpu-only');
+    expect(createOffloadPolicy({ mode: 'maximum' }).forbids(item)).toBe('backend-not-started');
+  });
+
+  it('makes each new backend earn its start, twice as much after one that did not pay', () => {
+    const policy = createOffloadPolicy({ mode: 'maximum', startupEstimateMs: 100 });
+    policy.observe(roomy());
+    const earned = () => { let calls = 0; while (!policy.shouldStart()) { policy.observeCpu(request(), 10); if (++calls > 1000) throw new Error('never'); } return calls; };
+    expect(earned()).toBe(10);
+    policy.attach(adapter(), 100); policy.detach('over');
+    expect(policy.snapshot()).toMatchObject({ state: 'not-started', stateReason: 'over', starts: 1, eligibleCpuMs: 0 });
+    expect(policy.decide(request()).reason).toBe('backend-not-started');
+    expect(earned()).toBe(20);
+    policy.attach(adapter(), 100); policy.detach('over');
+    expect(earned()).toBe(40);
+    policy.attach(adapter(), 150); // slower than expected, but this one pays
+    expect(run(policy, 200, 10, 2).filter(d => d.reason === 'gpu-faster').length).toBeGreaterThan(100);
+    policy.detach('over');
+    expect(earned()).toBe(15);
+    // The same adapter: what was learned still holds.
+    policy.attach(adapter(), 100); expect(policy.decide(request()).reason).toBe('gpu-faster');
+    policy.failGpu(policy.decide(request()), 'device-lost'); policy.detach('over');
+    expect(policy.snapshot().state).toBe('failed');
   });
 
   it('keeps small work on the CPU', () => {

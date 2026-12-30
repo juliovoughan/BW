@@ -26,4 +26,20 @@ describe.skipIf(!findCompiler())('17.5 review: D3D11 helper input bounds', () =>
       expect(closed).toEqual({ replies: ['{"error":true}'], code: 2 });
     } finally { built.remove(); }
   });
+
+  it('ends itself at the idle or the absolute limit, and at once when its input closes', async () => {
+    const built = buildD3d11Helper()!;
+    const ends = (absoluteMs: number, idleMs: number, busyEveryMs = 0, input?: string) => new Promise<number | null>((resolve, reject) => {
+      const child = spawn(built.executable, [String(absoluteMs), String(idleMs)], { cwd: built.directory, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+      const beat = busyEveryMs ? setInterval(() => child.stdin.write('cclear\n'), busyEveryMs) : undefined;
+      child.stdout.resume(); child.stdin.on('error', () => { /* it has just ended */ }); child.on('error', reject);
+      child.on('close', code => { clearInterval(beat); resolve(code); });
+      if (input !== undefined) child.stdin.end(input);
+    });
+    try {
+      expect(await ends(60_000, 1000)).toBe(40);
+      expect(await ends(3000, 2000, 300)).toBe(41); // never idle for long, so only the total time ends it
+      expect(await ends(60_000, 60_000, 0, 'cclear\n')).toBe(0); // what the OS does when the parent dies
+    } finally { built.remove(); }
+  });
 });

@@ -21,9 +21,35 @@ export interface ColdPageBackend {
   delete(key: string): Promise<void>;
   clear(): Promise<void>;
 }
-export interface ColdCacheStats { hits: number; misses: number; stored: number; declined: number; evictions: number; rejected: number; backendErrors: number }
+/** A backend that also decides placement. It tells its ordinary choices apart from a refusal, a lost page or bad bytes.
+ * Every ColdPageBackend is one that always wants the page. */
+export interface PlacingPageBackend extends Omit<ColdPageBackend, 'get' | 'put'> {
+  /** Asked after a disk read and before anything is evicted for the page. False: it stays on disk only and `put` is not called. */
+  admit?(key: string, bytes: number): Promise<boolean>;
+  /** False means the device was asked and refused. 'skipped': no device was asked, because the conditions of the admission no longer hold. */
+  put(key: string, bytes: Uint8Array): Promise<boolean | 'skipped'>;
+  /** 'bypass': the page is still held, but durable storage is to be read this time.
+   * 'released': the backend itself no longer holds the page. Undefined is a held page that is missing without explanation. */
+  get(key: string): Promise<Uint8Array | 'bypass' | 'released' | undefined>;
+}
+/** `hits` + `misses` are all lookups; a bypassed, released or rejected page is also a miss, because durable storage was read. */
+export interface ColdCacheStats {
+  hits: number; misses: number; stored: number;
+  /** The backend was asked to store a page and refused (for example over the device budget). */
+  declined: number;
+  /** The backend's placement did not want the page, or no device exists: nothing was asked of a device. */
+  skipped: number;
+  /** A held page was left where it is and durable storage read instead. */
+  bypassed: number;
+  /** A held page was given up by the backend: memory needed elsewhere or the end of its device. */
+  released: number;
+  evictions: number;
+  /** Integrity only: wrong length, wrong digest, or missing without explanation. */
+  rejected: number;
+  backendErrors: number;
+}
 /** `cacheBytes` is the LRU capacity, in host memory by default or in `pageBackend` when one is given. */
-export interface ColdHistoryOptions { maxPageBytes?: number; pageEntries?: number; cacheBytes?: number; pageBackend?: ColdPageBackend }
+export interface ColdHistoryOptions { maxPageBytes?: number; pageEntries?: number; cacheBytes?: number; pageBackend?: PlacingPageBackend }
 export interface ColdArchiveOptions { keepRecent?: number; beforeAt?: number; signal?: AbortSignal }
 export interface ColdArchiveResult { archivedTransactions: number; retainedTransactions: number; totalArchivedTransactions: number; logicalTransactions: number; writtenSegments: number; segmentBytes: number }
 export interface ColdArchivePlan extends ColdArchiveResult { readonly epoch: Readonly<{ time: number; revision: number; nextId: number }> }
@@ -73,14 +99,14 @@ export function applyColdArchivePlan(world: ColdWorld, plan: ColdArchivePlan): C
 export class ColdHistoryStore {
   readonly maxPageBytes: number; readonly pageEntries: number; readonly cacheLimitBytes: number;
   private readonly cache = new Map<string, Uint8Array>(); private cachedBytes = 0;
-  private readonly backend: ColdPageBackend | undefined;
+  private readonly backend: PlacingPageBackend | undefined;
   /** LRU order and sizes of backend pages only; no page bytes are held here. */
   private readonly offloaded = new Map<string, number>(); private offloadedTotal = 0; private generation = 0;
   /** Counts `clearCache` calls: a read requested before the latest one must not repopulate the cache. */
   private clears = 0;
   /** Settles when the last queued backend read does. It is deliberately void so that no page stays reachable. */
   private turn: Promise<void> = Promise.resolve();
-  readonly cacheStats: ColdCacheStats = { hits: 0, misses: 0, stored: 0, declined: 0, evictions: 0, rejected: 0, backendErrors: 0 };
+  readonly cacheStats: ColdCacheStats = { hits: 0, misses: 0, stored: 0, declined: 0, skipped: 0, bypassed: 0, released: 0, evictions: 0, rejected: 0, backendErrors: 0 };
   constructor(readonly storage: CheckpointStorage, private readonly digest: ContentDigest = webSha256, options: ColdHistoryOptions = {}) {
     this.maxPageBytes = options.maxPageBytes ?? 262144; this.pageEntries = options.pageEntries ?? 256; this.cacheLimitBytes = options.cacheBytes ?? 0;
     if (!Number.isSafeInteger(this.maxPageBytes) || this.maxPageBytes < 1024 || this.maxPageBytes > 64 * 1024 * 1024) throw new RangeError('Invalid cold history page budget');
@@ -285,29 +311,37 @@ export class ColdHistoryStore {
     const backend = this.backend!, key = segment.hash;
     let generation = this.generation;
     const size = this.offloaded.get(key);
+    let bypassed = false;
     if (size !== undefined) {
+      const touch = () => { if (generation === this.generation) { this.offloaded.delete(key); this.offloaded.set(key, size); } };
       try {
         const held = await backend.get(key);
-        // A real copy (Buffer.slice is only a view): the backend keeps no handle on what gets verified and returned.
-        const cached = held && held.byteLength === segment.bytes ? new Uint8Array(held) : undefined;
-        if (cached && await this.digest(cached) === key) {
-          if (generation === this.generation) { this.offloaded.delete(key); this.offloaded.set(key, size); }
-          this.cacheStats.hits++; return cached;
+        if (held === 'bypass') { this.cacheStats.bypassed++; bypassed = true; touch(); }
+        else if (held === 'released') { this.cacheStats.released++; if (generation === this.generation) this.forget(key); }
+        else {
+          // A real copy (Buffer.slice is only a view): the backend keeps no handle on what gets verified and returned.
+          const cached = held && held.byteLength === segment.bytes ? new Uint8Array(held) : undefined;
+          if (cached && await this.digest(cached) === key) { touch(); this.cacheStats.hits++; return cached; }
+          this.cacheStats.rejected++;
+          if (generation === this.generation) { this.forget(key); await backend.delete(key); }
         }
-        this.cacheStats.rejected++;
-        if (generation === this.generation) { this.forget(key); await backend.delete(key); }
       } catch { this.failed(); generation = this.generation; }
     }
     this.cacheStats.misses++;
     const bytes = await this.durableBytes(segment);
     const stale = () => generation !== this.generation || clears !== this.clears;
-    if (bytes.byteLength > this.cacheLimitBytes || stale()) return bytes;
+    // A bypassed page is still held, so there is nothing to store.
+    if (bypassed || bytes.byteLength > this.cacheLimitBytes || stale()) return bytes;
     try {
+      // Placement comes first: a page that stays on disk must not push out one that is held.
+      if (backend.admit && !await backend.admit(key, bytes.byteLength)) { this.cacheStats.skipped++; return bytes; }
       while (this.offloadedTotal + bytes.byteLength > this.cacheLimitBytes) {
         const oldest = this.offloaded.keys().next().value!; this.forget(oldest); this.cacheStats.evictions++; await backend.delete(oldest);
       }
       if (stale()) return bytes;
-      if (!await backend.put(key, new Uint8Array(bytes))) this.cacheStats.declined++;
+      const placed = await backend.put(key, new Uint8Array(bytes));
+      if (placed === 'skipped') this.cacheStats.skipped++;
+      else if (!placed) this.cacheStats.declined++;
       // A clear issued while the put was pending is applied after it by the ordered backend.
       else if (!stale()) { this.offloaded.set(key, bytes.byteLength); this.offloadedTotal += bytes.byteLength; this.cacheStats.stored++; }
     } catch { this.failed(); }

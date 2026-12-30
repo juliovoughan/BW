@@ -988,15 +988,64 @@ void main(uint3 id : SV_DispatchThreadID)
         return line.ToString();
     }
 
+    // ---- Managed lifetime (offload controller only) --------------------------------------------------------------------
+    // Two arguments: absolute lifetime and idle limit, both in ms. Without the second one the older single limit applies.
+    // The exit code tells the parent why the process ended. The first two are a planned end (gpu-page-cache.ts), not a fault.
+    private const uint ExitIdle = 40, ExitLifetime = 41, ExitStuck = 42;
+    private const int StuckRequestMs = 30000;
+    private static readonly Stopwatch uptime = Stopwatch.StartNew();
+    private static long activityMs; // when the current request arrived, or the last one ended
+    private static int working;
+
+    [DllImport("kernel32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern IntPtr GetCurrentProcess();
+    [DllImport("kernel32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern bool TerminateProcess(IntPtr process, uint exitCode);
+
+    /// Marks the start (1) or end (0) of a request.
+    private static void Activity(int busy)
+    {
+        Interlocked.Exchange(ref activityMs, uptime.ElapsedMilliseconds);
+        Interlocked.Exchange(ref working, busy);
+    }
+
+    /// Ends the process at once, even if the main thread never returns from a driver call. The OS then frees everything.
+    private static void Supervise(int idleMs)
+    {
+        for (;;)
+        {
+            Thread.Sleep(250);
+            // Activity is read before the clock, so that a request arriving in between cannot look old.
+            bool busy = Thread.VolatileRead(ref working) != 0;
+            long since = Interlocked.Read(ref activityMs), now = uptime.ElapsedMilliseconds;
+            uint code = 0;
+            if (busy && now - since > StuckRequestMs) code = ExitStuck;
+            else if (!busy && now - since > idleMs) code = ExitIdle;
+            // A running request gets the time it may legitimately need, but no more.
+            else if (now > lifetimeMs + (busy ? StuckRequestMs : 0)) code = ExitLifetime;
+            if (code != 0) TerminateProcess(GetCurrentProcess(), code);
+        }
+    }
+
     private static int Main(string[] args)
     {
         // The caller may ask for a longer lifetime (bounded) for a headless run; the default is the diagnostic's 60 s.
-        int requested;
+        int requested, idleMs = 0;
         if (args.Length == 1 && int.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out requested))
             lifetimeMs = Math.Max(1000, Math.Min(1800000, requested));
+        else if (args.Length == 2 && int.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out requested)
+            && int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out idleMs))
+        {
+            lifetimeMs = Math.Max(1000, Math.Min(86400000, requested));
+            idleMs = Math.Max(1000, Math.Min(1800000, idleMs));
+        }
+        else idleMs = 0;
         // Last resort if the parent dies or a driver call never returns.
         Thread watchdog = new Thread(delegate()
         {
+            if (idleMs > 0) Supervise(idleMs);
             Thread.Sleep(lifetimeMs);
             Process.GetCurrentProcess().Kill();
         });
@@ -1012,6 +1061,7 @@ void main(uint3 id : SV_DispatchThreadID)
             while ((line = ReadRequest(input, out oversized)) != null)
             {
                 string reply;
+                Activity(1);
                 try
                 {
                     if (line == "describe") reply = Describe();
@@ -1034,6 +1084,7 @@ void main(uint3 id : SV_DispatchThreadID)
                 output.Write(reply);
                 output.Write('\n');
                 output.Flush();
+                Activity(0);
             }
             if (!oversized) return 0;
             // Fail closed: the rest of the stream cannot be trusted, so answer once and exit, releasing everything.
